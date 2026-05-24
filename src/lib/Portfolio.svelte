@@ -27,27 +27,39 @@
 		"I'm a Backend Software Engineer 👨‍💻 with professional experience at Magdi Yacoub Heart Center and NTI/ITIDA in Egypt. I specialize in designing and building robust backend systems, APIs, and infrastructure using Node.js, NestJS, Go, PostgreSQL, and Docker. I'm passionate about clean architecture, system design, and solving complex problems 🔥 My goal is to engineer reliable, scalable backend solutions that make a real impact 🌟";
 
 	onMount(() => {
-		const revealElements = document.querySelectorAll('.scroll-reveal');
+		const revealElements =
+			document.querySelectorAll(".scroll-reveal");
 
 		const observer = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting) {
-						entry.target.classList.add('revealed');
+						entry.target.classList.add(
+							"revealed",
+						);
 						// Also reveal child elements with staggered delay
-						const children = entry.target.querySelectorAll('.scroll-reveal-child');
-						children.forEach((child, index) => {
-							child.style.transitionDelay = `${index * 0.1}s`;
-							child.classList.add('revealed');
-						});
-						observer.unobserve(entry.target);
+						const children =
+							entry.target.querySelectorAll(
+								".scroll-reveal-child",
+							);
+						children.forEach(
+							(child, index) => {
+								child.style.transitionDelay = `${index * 0.1}s`;
+								child.classList.add(
+									"revealed",
+								);
+							},
+						);
+						observer.unobserve(
+							entry.target,
+						);
 					}
 				});
 			},
 			{
 				threshold: 0,
-				rootMargin: '0px 0px -10% 0px'
-			}
+				rootMargin: "0px 0px -10% 0px",
+			},
 		);
 
 		revealElements.forEach((el) => observer.observe(el));
@@ -141,7 +153,6 @@
 		--shadow-glow: 0 0 40px rgba(255, 0, 85, 0.3);
 	}
 
-
 	:global(html) {
 		font-size: 62.5%;
 		overflow-x: hidden;
@@ -211,7 +222,8 @@
 	:global(.scroll-reveal) {
 		opacity: 0;
 		transform: translateY(60px);
-		transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+		transition:
+			opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
 			transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
@@ -223,7 +235,8 @@
 	:global(.scroll-reveal-child) {
 		opacity: 0;
 		transform: translateY(30px);
-		transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+		transition:
+			opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
 			transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 

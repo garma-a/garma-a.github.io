@@ -4,7 +4,7 @@
 	export let projects = [
 		{
 			slug: "qc-project",
-			title: "Quality Control (QC) System",
+			title: "Magdi Yacoub Foundation Quality Control System For Labs",
 			description:
 				"A comprehensive Quality Control and Machine Monitoring system built to track industrial processes, manage quality alerts, and oversee user roles. Features real-time monitoring and detailed reporting.",
 			stack: [
@@ -14,16 +14,23 @@
 				"PostgreSQL",
 				"shadcn/ui",
 				"TAILWIND CSS",
+				"Drizzle ORM",
 			],
 			image: `${base}/imgs/Qc_project_imges/002_admin_dashboard.png`,
 			featured: true,
 		},
 		{
 			slug: "redisgo",
-			title: "RedisGo — Redis from Scratch",
+			title: "Redis Database built From Scratch With The Go programming language",
 			description:
 				"A Redis-compatible in-memory database server built from scratch in Go. Implements RESP protocol parsing, string/list/stream data types, and channel-based blocking operations.",
-			stack: ["Go", "TCP", "RESP", "Concurrency"],
+			stack: [
+				"Go",
+				"TCP",
+				"RESP",
+				"Concurrency",
+				"System Design",
+			],
 			image: `${base}/imgs/RedisGo/architecture.png`,
 			featured: true,
 		},

@@ -8,8 +8,24 @@
 			description:
 				"Placed 8th university-wide in a 6-hour Build with AI hackathon by Google Developer Group, competing against Engineering, Computing, and other colleges. Teamed up with Youssef Hesham using an AI-native workflow — Antigravity Pro, Gemini CLI, Copilot, and Claude/GPT — with MCP servers giving the AI live access to Supabase and GitHub. Split the app into parallel tasks using session management and Caveman/Brainstorm skills, enabling both teammates to ship independently with zero conflicts. Stack: Next.js, Supabase, Tailwind CSS.",
 			year: "2026",
-			tags: ["8th Place", "AI Hackathon", "Google GDG", "Next.js", "Supabase", "MCP"],
+			tags: [
+				"8th Place",
+				"AI Hackathon",
+				"Google GDG",
+				"Next.js",
+				"Supabase",
+				"MCP",
+			],
 			link: "https://github.com/garma-a/vibe_code",
+		},
+
+		{
+			image: `${base}/imgs/arab_academy_GPA_Above_3.5_certificte.jpg`,
+			title: "Academic Excellence — Arab Academy for Science & Technology",
+			description:
+				"Achieved a GPA above 3.5 across multiple semesters in Computing & Information Technology at Arab Academy for Science, Technology and Maritime Transport — Aswan Branch. Recognized for consistent academic distinction.",
+			year: "2025",
+			tags: ["GPA Above 3.5", "CS Student", "AAST"],
 		},
 		{
 			image: `${base}/imgs/ITIDA_NTI_certificate.png`,
@@ -25,15 +41,11 @@
 			description:
 				"Completed professional training and development work at Magdi Yacoub Heart Foundation, one of Egypt's leading healthcare institutions. Contributed to building web applications for healthcare management systems.",
 			year: "2024",
-			tags: ["Healthcare", "Real-World Impact", "Backend Dev"],
-		},
-		{
-			image: `${base}/imgs/arab_academy_GPA_Above_3.5_certificte.jpg`,
-			title: "Academic Excellence — Arab Academy for Science & Technology",
-			description:
-				"Achieved a GPA above 3.5 across multiple semesters in Computing & Information Technology at Arab Academy for Science, Technology and Maritime Transport — Aswan Branch. Recognized for consistent academic distinction.",
-			year: "2024",
-			tags: ["GPA Above 3.5", "CS Student", "AAST"],
+			tags: [
+				"Healthcare",
+				"Real-World Impact",
+				"Backend Dev",
+			],
 		},
 	];
 </script>
@@ -55,16 +67,25 @@
 					<div class="card-body">
 						<div class="card-info">
 							<span class="card-year">
-								<i class="bx bx-calendar"></i>
+								<i
+									class="bx bx-calendar"
+								></i>
 								{item.year}
 							</span>
-							<h3 class="card-title">{item.title}</h3>
-							<p class="card-description">
+							<h3 class="card-title">
+								{item.title}
+							</h3>
+							<p
+								class="card-description"
+							>
 								{item.description}
 							</p>
 							<div class="card-tags">
 								{#each item.tags as tag}
-									<span class="tag">{tag}</span>
+									<span
+										class="tag"
+										>{tag}</span
+									>
 								{/each}
 							</div>
 						</div>
@@ -74,15 +95,24 @@
 								alt={item.title}
 								loading="lazy"
 							/>
-							<div class="image-hover">
+							<div
+								class="image-hover"
+							>
 								<a
-									href={item.link ?? item.image}
+									href={item.link ??
+										item.image}
 									target="_blank"
 									rel="noopener noreferrer"
 									class="view-link"
 								>
-									<i class="bx {item.link ? 'bx-link-external' : 'bx-expand'}"></i>
-									{item.link ? 'View Repo' : 'View'}
+									<i
+										class="bx {item.link
+											? 'bx-link-external'
+											: 'bx-expand'}"
+									></i>
+									{item.link
+										? "View Repo"
+										: "View"}
 								</a>
 							</div>
 						</div>
@@ -194,7 +224,8 @@
 		height: 1.4rem;
 		background: var(--primary);
 		border-radius: 50%;
-		box-shadow: 0 0 0 4px rgba(255, 0, 85, 0.2),
+		box-shadow:
+			0 0 0 4px rgba(255, 0, 85, 0.2),
 			0 0 20px rgba(255, 0, 85, 0.3);
 		z-index: 2;
 		transition: all 0.3s ease;
@@ -202,14 +233,16 @@
 
 	.journey-card:hover::before {
 		transform: scale(1.4);
-		box-shadow: 0 0 0 6px rgba(255, 0, 85, 0.3),
+		box-shadow:
+			0 0 0 6px rgba(255, 0, 85, 0.3),
 			0 0 30px rgba(255, 0, 85, 0.4);
 	}
 
 	.journey-card:hover {
 		border-color: rgba(255, 0, 85, 0.3);
 		transform: translateX(8px);
-		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+		box-shadow:
+			0 10px 40px rgba(0, 0, 0, 0.3),
 			0 0 60px rgba(255, 0, 85, 0.08);
 	}
 
