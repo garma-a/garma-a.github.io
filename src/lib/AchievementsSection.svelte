@@ -18,6 +18,15 @@
 			],
 			link: "https://github.com/garma-a/vibe_code",
 		},
+		{
+			image: `${base}/imgs/esEnglishCertificate.png`,
+			title: "C1 Advanced English Certificate — EF SET",
+			description:
+				"Achieved the C1 Advanced level in English according to the Common European Framework of Reference (CEFR). Demonstrates advanced proficiency in reading, listening, writing, and speaking.",
+			year: "2026",
+			tags: ["C1 Advanced", "EF SET", "English"],
+			link: "https://cert.efset.org/r96o53",
+		},
 
 		{
 			image: `${base}/imgs/arab_academy_GPA_Above_3.5_certificte.jpg`,
