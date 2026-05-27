@@ -24,7 +24,7 @@
 				{title}
 				<br />
 				<span class="frontend-glow"
-					>Can Do Frontend with React.js</span
+					>Can Do Fullstack With Next.js</span
 				>
 			</h3>
 		</div>
