@@ -522,8 +522,14 @@
 
 		// Camera Setup
 		camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 1000);
-		camera.position.set(45, 40, 55); // Pulled back further
-		camera.lookAt(0, 30, 0); // Point higher so character moves down on screen
+		if (isMobile) {
+			// Pull camera back ~33% further so scene appears ~25% smaller and doesn't overflow
+			camera.position.set(60, 53, 73);
+			camera.lookAt(0, 25, 0);
+		} else {
+			camera.position.set(45, 40, 55);
+			camera.lookAt(0, 30, 0);
+		}
 
 		// Renderer Setup
 		renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // false for blocky look
@@ -595,9 +601,12 @@
 			mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 			
 			// Optional subtle camera parallax based on mouse
-			camera.position.x += (45 + mouse.x * 5 - camera.position.x) * 0.05;
-			camera.position.y += (40 + mouse.y * 5 - camera.position.y) * 0.05;
-			camera.lookAt(0, 30, 0);
+			const baseCamX = isMobile ? 60 : 45;
+			const baseCamY = isMobile ? 53 : 40;
+			const lookAtY = isMobile ? 25 : 30;
+			camera.position.x += (baseCamX + mouse.x * 5 - camera.position.x) * 0.05;
+			camera.position.y += (baseCamY + mouse.y * 5 - camera.position.y) * 0.05;
+			camera.lookAt(0, lookAtY, 0);
 
 			raycaster.setFromCamera(mouse, camera);
 			const intersects = raycaster.intersectObject(character, true);
