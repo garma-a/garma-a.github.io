@@ -7,6 +7,10 @@
 	onMount(() => {
 		if (!container) return;
 
+		// Mobile & accessibility detection
+		const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 		// Scene Setup
 		const scene = new THREE.Scene();
 		// Deep space/cyberpunk dark background fog
@@ -17,14 +21,14 @@
 		camera.position.z = 1000;
 
 		// Renderer Setup
-		const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-		renderer.setPixelRatio(window.devicePixelRatio);
+		const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 		renderer.setSize(window.innerWidth, window.innerHeight);
 		container.appendChild(renderer.domElement);
 
 		// Particle System Setup
 		const geometry = new THREE.BufferGeometry();
-		const particlesCount = 2000;
+		const particlesCount = isMobile ? 600 : 1500;
 		const posArray = new Float32Array(particlesCount * 3);
 		const colorsArray = new Float32Array(particlesCount * 3);
 		const scalesArray = new Float32Array(particlesCount);
@@ -89,7 +93,7 @@
 
 		// Interconnecting Lines (The "Plexus" effect for a few particles)
         // We will create a wireframe sphere in the center for a tech-core look
-        const coreGeometry = new THREE.IcosahedronGeometry(400, 2);
+        const coreGeometry = new THREE.IcosahedronGeometry(400, isMobile ? 1 : 2);
         const coreMaterial = new THREE.MeshBasicMaterial({
             color: 0x7000ff,
             wireframe: true,
@@ -100,7 +104,7 @@
         const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
         scene.add(coreMesh);
         
-        const coreGeometry2 = new THREE.IcosahedronGeometry(450, 1);
+        const coreGeometry2 = new THREE.IcosahedronGeometry(450, isMobile ? 0 : 1);
         const coreMaterial2 = new THREE.MeshBasicMaterial({
             color: 0xff0055,
             wireframe: true,
@@ -123,13 +127,32 @@
 			mouseX = (event.clientX - windowHalfX);
 			mouseY = (event.clientY - windowHalfY);
 		};
-		document.addEventListener('mousemove', onDocumentMouseMove);
+		if (!isMobile) {
+			document.addEventListener('mousemove', onDocumentMouseMove);
+		}
 
 		// Animation Loop
 		const clock = new THREE.Clock();
 		let reqFrame;
 
+		// IntersectionObserver to pause off-screen animations
+		let isVisible = true;
+		let animating = true;
+		const observer = new IntersectionObserver(([entry]) => {
+			isVisible = entry.isIntersecting;
+			if (isVisible && !animating) {
+				animating = true;
+				clock.start();
+				animate();
+			}
+		}, { threshold: 0.05 });
+		observer.observe(container);
+
 		const animate = () => {
+			if (!isVisible) {
+				animating = false;
+				return;
+			}
 			reqFrame = requestAnimationFrame(animate);
 			const elapsedTime = clock.getElapsedTime();
 
@@ -158,19 +181,29 @@
 			renderer.render(scene, camera);
 		};
 
+		// Render a single static frame, then stop if user prefers reduced motion
+		renderer.render(scene, camera);
+		if (prefersReducedMotion) return;
+
 		animate();
 
-		// Handle Resize
+		// Handle Resize (debounced)
+		let resizeTimeout;
 		const onWindowResize = () => {
-			camera.aspect = window.innerWidth / window.innerHeight;
-			camera.updateProjectionMatrix();
-			renderer.setSize(window.innerWidth, window.innerHeight);
+			clearTimeout(resizeTimeout);
+			resizeTimeout = setTimeout(() => {
+				camera.aspect = window.innerWidth / window.innerHeight;
+				camera.updateProjectionMatrix();
+				renderer.setSize(window.innerWidth, window.innerHeight);
+			}, 150);
 		};
 		window.addEventListener('resize', onWindowResize);
 
 		// Cleanup
 		return () => {
 			cancelAnimationFrame(reqFrame);
+			clearTimeout(resizeTimeout);
+			if (observer) observer.disconnect();
 			document.removeEventListener('mousemove', onDocumentMouseMove);
 			window.removeEventListener('resize', onWindowResize);
 			if (container && renderer.domElement) {
@@ -199,6 +232,7 @@
 		z-index: 0;
 		pointer-events: none;
 		overflow: hidden;
+		will-change: transform;
 	}
 	
 	/* Massive vignette to blend the edges deeply into the background */

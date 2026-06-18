@@ -8,6 +8,18 @@
 	// They walk across the screen at different depths (parallax layers)
 	onMount(() => {
 		let W, H, dpr, raf;
+		let isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+		let isVisible = true;
+		let animating = true;
+
+		const observer = new IntersectionObserver(([entry]) => {
+			isVisible = entry.isIntersecting;
+			if (isVisible && !animating) {
+				animating = true;
+				draw();
+			}
+		}, { threshold: 0.05 });
+		if (container) observer.observe(container);
 
 		const robots = Array.from({ length: 8 }, (_, i) => ({
 			x: Math.random() * 1.5 - 0.25,
@@ -21,7 +33,7 @@
 
 		function setup() {
 			if (!canvas || !container) return;
-			dpr = window.devicePixelRatio || 1;
+			dpr = isMobile ? 1 : (window.devicePixelRatio || 1);
 			W = container.clientWidth;
 			H = container.clientHeight;
 			canvas.width = W * dpr;
@@ -168,6 +180,10 @@
 
 		function draw() {
 			if (!canvas) return;
+			if (!isVisible) {
+				animating = false;
+				return;
+			}
 			const ctx = canvas.getContext("2d");
 			ctx.clearRect(0, 0, W, H);
 
@@ -188,8 +204,10 @@
 			raf = requestAnimationFrame(draw);
 		}
 
+		let resizeTimeout;
 		function onResize() {
-			setup();
+			clearTimeout(resizeTimeout);
+			resizeTimeout = setTimeout(setup, 150);
 		}
 
 		setup();
@@ -199,6 +217,8 @@
 		return () => {
 			cancelAnimationFrame(raf);
 			window.removeEventListener("resize", onResize);
+			if (observer) observer.disconnect();
+			clearTimeout(resizeTimeout);
 		};
 	});
 </script>

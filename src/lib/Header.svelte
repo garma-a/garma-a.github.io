@@ -549,4 +549,15 @@
 		.brand-logo { max-width: 10rem; }
 		.mobile-drawer { width: 100%; }
 	}
+
+	@media (max-width: 768px) {
+		:global(.letter-g) *,
+		:global(.letter-a1) *,
+		:global(.letter-r) *,
+		:global(.letter-m) *,
+		:global(.letter-a2) * {
+			animation-iteration-count: 1 !important;
+			animation-fill-mode: forwards !important;
+		}
+	}
 </style>

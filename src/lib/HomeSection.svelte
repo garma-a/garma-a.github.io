@@ -103,6 +103,8 @@
 		pointer-events: none;
 		z-index: 1;
 		animation: orbFloat 10s ease-in-out infinite;
+		will-change: transform;
+		contain: layout style;
 	}
 
 	.orb-1 {
@@ -185,6 +187,7 @@
 		border-radius: 50%;
 		box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
 		animation: pulse-dot 2s ease-in-out infinite;
+		will-change: box-shadow;
 	}
 
 	@keyframes pulse-dot {
@@ -419,8 +422,8 @@
 	}
 
 	@keyframes scroll-dot {
-		0% { opacity: 1; top: 0.8rem; transform: translateX(-50%) scale(1); }
-		100% { opacity: 0; top: 2.5rem; transform: translateX(-50%) scale(0.5); }
+		0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+		100% { opacity: 0; transform: translateX(-50%) translateY(1.7rem) scale(0.5); }
 	}
 
 	.frontend-glow {
@@ -434,6 +437,7 @@
 			fadeUpGlow 1s ease-out 0.8s forwards,
 			pulseGlow 3s ease-in-out infinite alternate 1.8s;
 		letter-spacing: 0.02em;
+		will-change: filter;
 	}
 
 	@keyframes fadeUpGlow {
@@ -455,6 +459,10 @@
 	@media (max-width: 768px) {
 		.home-content h1 { font-size: 6rem; }
 		.greeting { font-size: 1.8rem; }
+		.orb { animation-duration: 20s; }
+		.orb-1 { width: 300px; height: 300px; filter: blur(60px); }
+		.orb-2 { width: 350px; height: 350px; filter: blur(60px); }
+		.orb-3 { width: 250px; height: 250px; filter: blur(60px); }
 	}
 
 	@media (max-width: 520px) {

@@ -61,6 +61,21 @@
 		let mouseX = -1, mouseY = -1;
 		let time = 0;
 
+		// Mobile detection & DPR cap
+		const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+		// IntersectionObserver to pause canvas when off-screen
+		let isVisible = true;
+		let animating = true;
+		const observer = new IntersectionObserver(([entry]) => {
+			isVisible = entry.isIntersecting;
+			if (isVisible && !animating) {
+				animating = true;
+				draw();
+			}
+		}, { threshold: 0.05 });
+		if (graphContainer) observer.observe(graphContainer);
+
 		// Each link gets independent signal particles
 		const signals = L.map((_, i) => ({
 			t: Math.random(), // position along path 0..1
@@ -71,7 +86,7 @@
 
 		function setup() {
 			if (!canvasElement || !graphContainer) return;
-			dpr = window.devicePixelRatio || 1;
+			dpr = isMobile ? 1 : (window.devicePixelRatio || 1);
 			W = graphContainer.getBoundingClientRect().width;
 			H = Math.min(520, Math.max(380, W * 0.55));
 			canvasElement.style.width = W + 'px';
@@ -98,6 +113,10 @@
 
 		function draw() {
 			if (!canvasElement) return;
+			if (!isVisible) {
+				animating = false;
+				return;
+			}
 			const ctx = canvasElement.getContext('2d');
 			time += 0.016;
 			ctx.clearRect(0, 0, W, H);
@@ -292,15 +311,24 @@
 
 		canvasElement.addEventListener('mousemove', handleMouseMove);
 		canvasElement.addEventListener('mouseleave', handleMouseLeave);
-		window.addEventListener('resize', setup);
+
+		// Debounced resize handler
+		let resizeTimeout;
+		const debouncedResize = () => {
+			clearTimeout(resizeTimeout);
+			resizeTimeout = setTimeout(setup, 150);
+		};
+		window.addEventListener('resize', debouncedResize);
 
 		return () => {
 			cancelAnimationFrame(reqFrame);
+			clearTimeout(resizeTimeout);
 			if (canvasElement) {
 				canvasElement.removeEventListener('mousemove', handleMouseMove);
 				canvasElement.removeEventListener('mouseleave', handleMouseLeave);
 			}
-			window.removeEventListener('resize', setup);
+			window.removeEventListener('resize', debouncedResize);
+			if (observer) observer.disconnect();
 		};
 	});
 
@@ -355,7 +383,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/codeForces_solved_443_proplem.png`}>
-                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.png" alt="Codeforces Stats" />
+                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.png" alt="Codeforces Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -374,7 +402,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/leetCode_Solved_131.png`}>
-                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.png" alt="LeetCode Stats" />
+                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.png" alt="LeetCode Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -393,7 +421,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/neetCode150.png`}>
-                        <img src="{base}/imgs/Problem_solving/neetCode150.png" alt="NeetCode Stats" />
+                        <img src="{base}/imgs/Problem_solving/neetCode150.png" alt="NeetCode Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>

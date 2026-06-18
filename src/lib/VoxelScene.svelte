@@ -7,6 +7,7 @@
 	let container;
 	let reqFrame;
 	let observer;
+	let isMobile = false;
 
 	// Animation state
 	const STATES = {
@@ -39,10 +40,12 @@
 		const hairMat = new THREE.MeshLambertMaterial({ color: 0x09090b }); 
 		const shoeMat = new THREE.MeshLambertMaterial({ color: 0xef4444 }); // Red sneakers
 		const eyeMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
-		const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.5, opacity: 0.8, transparent: true, roughness: 0.1 });
+		const glassMat = isMobile 
+			? new THREE.MeshLambertMaterial({ color: 0xccccff, transparent: true, opacity: 0.5 })
+			: new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.5, opacity: 0.8, transparent: true, roughness: 0.1 });
 
 		// Neck
-		const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2, 2, 32), skinMat);
+		const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2, 2, isMobile ? 12 : 32), skinMat);
 		neck.position.y = 24.5;
 		charGroup.add(neck);
 
@@ -76,26 +79,26 @@
 		// Headphones
 		const hpMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
 		const hpGlow = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x6d28d9 });
-		const hpBand = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 1.5, 32, 1, false, 0, Math.PI), hpMat);
+		const hpBand = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 1.5, isMobile ? 12 : 32, 1, false, 0, Math.PI), hpMat);
 		hpBand.rotation.x = Math.PI / 2;
 		hpBand.position.set(0, 4, 0);
 		head.add(hpBand);
 		
-		const hpEarL = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1.5, 32), hpMat);
+		const hpEarL = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1.5, isMobile ? 12 : 32), hpMat);
 		hpEarL.rotation.z = Math.PI / 2;
 		hpEarL.position.set(-4.5, 0, 0);
 		head.add(hpEarL);
-		const hpEarR = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1.5, 32), hpMat);
+		const hpEarR = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1.5, isMobile ? 12 : 32), hpMat);
 		hpEarR.rotation.z = Math.PI / 2;
 		hpEarR.position.set(4.5, 0, 0);
 		head.add(hpEarR);
 		
 		// headphone glow
-		const hpGlowL = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1.6, 32), hpGlow);
+		const hpGlowL = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1.6, isMobile ? 12 : 32), hpGlow);
 		hpGlowL.rotation.z = Math.PI / 2;
 		hpGlowL.position.set(-4.55, 0, 0);
 		head.add(hpGlowL);
-		const hpGlowR = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1.6, 32), hpGlow);
+		const hpGlowR = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1.6, isMobile ? 12 : 32), hpGlow);
 		hpGlowR.rotation.z = Math.PI / 2;
 		hpGlowR.position.set(4.55, 0, 0);
 		head.add(hpGlowR);
@@ -127,13 +130,13 @@
 		charGroup.add(body);
 
 		// ARMS
-		const armGeo = new THREE.CylinderGeometry(1.8, 1.5, 10, 32);
+		const armGeo = new THREE.CylinderGeometry(1.8, 1.5, 10, isMobile ? 12 : 32);
 		leftArmPivot = new THREE.Group();
 		leftArmPivot.position.set(-5.5, 23, 0);
 		const leftArm = new THREE.Mesh(armGeo, shirtMat);
 		leftArm.position.y = -5;
 		leftArmPivot.add(leftArm);
-		const leftHand = new THREE.Mesh(new THREE.SphereGeometry(1.8, 32, 32), skinMat);
+		const leftHand = new THREE.Mesh(new THREE.SphereGeometry(1.8, isMobile ? 12 : 32, isMobile ? 12 : 32), skinMat);
 		leftHand.position.y = -10.5;
 		leftArmPivot.add(leftHand);
 		charGroup.add(leftArmPivot);
@@ -143,13 +146,13 @@
 		const rightArm = new THREE.Mesh(armGeo, shirtMat);
 		rightArm.position.y = -5;
 		rightArmPivot.add(rightArm);
-		const rightHand = new THREE.Mesh(new THREE.SphereGeometry(1.8, 32, 32), skinMat);
+		const rightHand = new THREE.Mesh(new THREE.SphereGeometry(1.8, isMobile ? 12 : 32, isMobile ? 12 : 32), skinMat);
 		rightHand.position.y = -10.5;
 		rightArmPivot.add(rightHand);
 		charGroup.add(rightArmPivot);
 
 		// LEGS
-		const legGeo = new THREE.CylinderGeometry(2, 1.8, 11, 32);
+		const legGeo = new THREE.CylinderGeometry(2, 1.8, 11, isMobile ? 12 : 32);
 		leftLegPivot = new THREE.Group();
 		leftLegPivot.position.set(-2, 12, 0);
 		const leftLeg = new THREE.Mesh(legGeo, pantsMat);
@@ -187,7 +190,9 @@
 
 	function createOfficeScene() {
 		const office = new THREE.Group();
-		const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.5, opacity: 0.8, transparent: true, roughness: 0.1 });
+		const glassMat = isMobile 
+			? new THREE.MeshLambertMaterial({ color: 0xccccff, transparent: true, opacity: 0.5 })
+			: new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.5, opacity: 0.8, transparent: true, roughness: 0.1 });
 
 		// Desk surface (Modern dark wood/carbon)
 		const deskMat = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
@@ -202,8 +207,10 @@
 		office.add(ledStrip);
 
 		// Desk legs (Cylindrical metal standing desk legs)
-		const legGeo = new THREE.CylinderGeometry(1.5, 1.5, 15, 32);
-		const legMat = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 });
+		const legGeo = new THREE.CylinderGeometry(1.5, 1.5, 15, isMobile ? 8 : 32);
+		const legMat = isMobile
+			? new THREE.MeshLambertMaterial({ color: 0x222222 })
+			: new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 });
 		const leftLeg = new THREE.Mesh(legGeo, legMat);
 		leftLeg.position.set(-16, 7.5, 8);
 		office.add(leftLeg);
@@ -284,7 +291,7 @@
 		office.add(monR);
 		
 		// Dual Monitor Base (Metal round base)
-		const standBase = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.5, 32), monitorMat);
+		const standBase = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.5, isMobile ? 8 : 32), monitorMat);
 		standBase.position.set(0, 16, 14);
 		office.add(standBase);
 
@@ -302,15 +309,23 @@
 		const kbBase = new THREE.Mesh(new THREE.BoxGeometry(11, 0.4, 4.5), kbMat);
 		keyboard.add(kbBase);
 		
-		// RGB Keys
-		const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffff00];
-		for(let r=0; r<4; r++) {
-			for(let c=0; c<9; c++) {
-				const keyMat = new THREE.MeshLambertMaterial({ color: colors[(r+c)%colors.length], emissive: colors[(r+c)%colors.length], emissiveIntensity: 0.8 });
-				const key = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.8), keyMat);
-				key.position.set(-4.5 + c * 1.1, 0.25, -1.5 + r * 1.1);
-				keyboard.add(key);
+		// RGB Keys (skip individual keys on mobile — use a flat glow surface instead)
+		if (!isMobile) {
+			const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffff00];
+			for(let r=0; r<4; r++) {
+				for(let c=0; c<9; c++) {
+					const keyMat = new THREE.MeshLambertMaterial({ color: colors[(r+c)%colors.length], emissive: colors[(r+c)%colors.length], emissiveIntensity: 0.8 });
+					const key = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.8), keyMat);
+					key.position.set(-4.5 + c * 1.1, 0.25, -1.5 + r * 1.1);
+					keyboard.add(key);
+				}
 			}
+		} else {
+			// Simplified RGB keyboard surface for mobile
+			const kbGlowMat = new THREE.MeshLambertMaterial({ color: 0x00ffff, emissive: 0x005555 });
+			const kbGlow = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 3.8), kbGlowMat);
+			kbGlow.position.set(0, 0.25, 0);
+			keyboard.add(kbGlow);
 		}
 		office.add(keyboard);
 
@@ -378,11 +393,11 @@
 		const coffeeMat = new THREE.MeshLambertMaterial({ color: 0x3d2314 });
 		const mugGroup = new THREE.Group();
 		mugGroup.position.set(13, 17, 9);
-		const mug = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.5, 32), mugMat);
+		const mug = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.5, isMobile ? 8 : 32), mugMat);
 		mugGroup.add(mug);
-		const coffee = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.51, 32), coffeeMat);
+		const coffee = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.51, isMobile ? 8 : 32), coffeeMat);
 		mugGroup.add(coffee);
-		const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.2, 16, 32), mugMat);
+		const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.2, isMobile ? 6 : 16, isMobile ? 8 : 32), mugMat);
 		mugHandle.position.set(1.2, 0, 0);
 		mugGroup.add(mugHandle);
 		office.add(mugGroup);
@@ -390,9 +405,9 @@
 		// Little potted plant
 		const plantGroup = new THREE.Group();
 		plantGroup.position.set(14, 17, 14);
-		const pot = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.2, 2.5, 32), new THREE.MeshLambertMaterial({color: 0xdddddd}));
+		const pot = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.2, 2.5, isMobile ? 8 : 32), new THREE.MeshLambertMaterial({color: 0xdddddd}));
 		plantGroup.add(pot);
-		const dirt = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.6, 32), new THREE.MeshLambertMaterial({color: 0x3d2314}));
+		const dirt = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.6, isMobile ? 8 : 32), new THREE.MeshLambertMaterial({color: 0x3d2314}));
 		plantGroup.add(dirt);
 		const leafMat = new THREE.MeshLambertMaterial({color: 0x22c55e});
 		const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), leafMat);
@@ -425,7 +440,7 @@
 		backAccent.position.set(0, 18, -4);
 		chair.add(backAccent);
 		
-		const headrest = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 6, 32), chairMat);
+		const headrest = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 6, isMobile ? 8 : 32), chairMat);
 		headrest.rotation.z = Math.PI / 2;
 		headrest.position.set(0, 26, -4);
 		chair.add(headrest);
@@ -439,7 +454,12 @@
 		chair.add(armrestR);
 		
 		// Gas lift cylinder
-		const chairLift = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 8, 32), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8, roughness: 0.2 }));
+		const chairLift = new THREE.Mesh(
+			new THREE.CylinderGeometry(0.8, 0.8, 8, isMobile ? 8 : 32),
+			isMobile
+				? new THREE.MeshLambertMaterial({ color: 0x111111 })
+				: new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8, roughness: 0.2 })
+		);
 		chairLift.position.set(0, 5, 0);
 		chair.add(chairLift);
 		
@@ -453,7 +473,7 @@
 			legGroup.add(leg);
 			
 			// Caster wheel
-			const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1, 32), new THREE.MeshLambertMaterial({color: 0x050505}));
+			const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1, isMobile ? 8 : 32), new THREE.MeshLambertMaterial({color: 0x050505}));
 			wheel.rotation.z = Math.PI / 2;
 			wheel.position.set(0, 0.4, 9);
 			legGroup.add(wheel);
@@ -492,6 +512,9 @@
 	onMount(() => {
 		if (!container) return;
 
+		// Mobile detection
+		isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+
 		// Scene Setup
 		scene = new THREE.Scene();
 		scene.background = new THREE.Color(0x08080c); // match sec-bg-color
@@ -504,9 +527,9 @@
 
 		// Renderer Setup
 		renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // false for blocky look
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 		renderer.setSize(container.clientWidth, container.clientHeight);
-		renderer.shadowMap.enabled = true;
+		renderer.shadowMap.enabled = !isMobile;
 		container.appendChild(renderer.domElement);
 
 		// Lights
@@ -517,8 +540,8 @@
 		dirLight.position.set(20, 50, 20);
 		dirLight.castShadow = true;
 		// Improve shadows
-		dirLight.shadow.mapSize.width = 1024;
-		dirLight.shadow.mapSize.height = 1024;
+		dirLight.shadow.mapSize.width = 512;
+		dirLight.shadow.mapSize.height = 512;
 		dirLight.shadow.camera.near = 0.5;
 		dirLight.shadow.camera.far = 100;
 		dirLight.shadow.camera.left = -30;
@@ -565,7 +588,7 @@
 		};
 		renderer.domElement.addEventListener('click', onMouseClick);
 		
-		// Make cursor pointer when hovering character
+		// Make cursor pointer when hovering character (throttled, skip on mobile)
 		const onMouseMove = (event) => {
 			const rect = renderer.domElement.getBoundingClientRect();
 			mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -584,7 +607,17 @@
 				renderer.domElement.style.cursor = 'default';
 			}
 		};
-		document.addEventListener('mousemove', onMouseMove);
+		let throttledMouseMove;
+		if (!isMobile) {
+			let lastMoveTime = 0;
+			throttledMouseMove = (event) => {
+				const now = performance.now();
+				if (now - lastMoveTime < 50) return; // 20fps max for hover
+				lastMoveTime = now;
+				onMouseMove(event);
+			};
+			document.addEventListener('mousemove', throttledMouseMove);
+		}
 
 		// Intersection Observer for pausing
 		let isVisible = true;
@@ -683,21 +716,27 @@
 
 		animate();
 
-		// Handle Resize
+		// Handle Resize (debounced)
 		const onWindowResize = () => {
 			if (!container) return;
 			camera.aspect = container.clientWidth / container.clientHeight;
 			camera.updateProjectionMatrix();
 			renderer.setSize(container.clientWidth, container.clientHeight);
 		};
-		window.addEventListener('resize', onWindowResize);
+		let resizeTimeout;
+		const debouncedResize = () => {
+			clearTimeout(resizeTimeout);
+			resizeTimeout = setTimeout(onWindowResize, 150);
+		};
+		window.addEventListener('resize', debouncedResize);
 
 		// Cleanup
 		return () => {
 			cancelAnimationFrame(reqFrame);
+			clearTimeout(resizeTimeout);
 			if (observer) observer.disconnect();
-			document.removeEventListener('mousemove', onMouseMove);
-			window.removeEventListener('resize', onWindowResize);
+			if (throttledMouseMove) document.removeEventListener('mousemove', throttledMouseMove);
+			window.removeEventListener('resize', debouncedResize);
 			if (renderer && renderer.domElement) {
 				renderer.domElement.removeEventListener('click', onMouseClick);
 				if (container) container.removeChild(renderer.domElement);

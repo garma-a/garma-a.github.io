@@ -151,20 +151,20 @@
 
 	.img-border {
 		position: absolute;
-		top: 1.5rem;
-		left: 1.5rem;
+		top: 0;
+		left: 0;
+		transform: translate(1.5rem, 1.5rem);
 		width: 100%;
 		height: 100%;
 		border: 2px solid var(--primary);
 		border-radius: 2rem;
 		z-index: 1;
-		transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 		box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
 	}
 
 	.img-container:hover .img-border {
-		top: 0.8rem;
-		left: 0.8rem;
+		transform: translate(0.8rem, 0.8rem);
 		box-shadow: 0 0 40px rgba(255, 0, 85, 0.4);
 	}
 

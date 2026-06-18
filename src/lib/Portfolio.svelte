@@ -206,6 +206,8 @@
 		min-height: 100vh;
 		padding: 10rem 9% 6rem;
 		position: relative;
+		content-visibility: auto;
+		contain-intrinsic-size: 100vh;
 	}
 
 	:global(::selection) {
@@ -257,13 +259,17 @@
 		transform: translateY(0);
 	}
 
-	/* Reduce motion for accessibility */
-	@media (prefers-reduced-motion: reduce) {
+	/* Reduce motion for accessibility and mobile performance */
+	@media (prefers-reduced-motion: reduce), (max-width: 768px) {
 		:global(.scroll-reveal),
 		:global(.scroll-reveal-child) {
-			transition: none;
-			opacity: 1;
-			transform: none;
+			transition: none !important;
+			opacity: 1 !important;
+			transform: none !important;
+		}
+		
+		:global(.orb) {
+			animation: none !important;
 		}
 	}
 </style>

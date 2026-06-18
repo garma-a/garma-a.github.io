@@ -15,8 +15,17 @@
 		let W, H, dpr, raf;
 		let mouse = { x: -9999, y: -9999 };
 
-		// Build nodes
-		const nodes = Array.from({ length: nodeCount }, () => ({
+		// Mobile detection — reduce work on constrained devices
+		const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+		const actualNodeCount = isMobile ? Math.min(nodeCount, 25) : nodeCount;
+
+		// IntersectionObserver state — pause animation when off-screen
+		let isVisible = true;
+		let animating = true;
+		let observer = null;
+
+		// Build nodes with potentially reduced count on mobile
+		const nodes = Array.from({ length: actualNodeCount }, () => ({
 			x: Math.random(),
 			y: Math.random(),
 			vx: (Math.random() - 0.5) * 0.0002,
@@ -28,7 +37,8 @@
 
 		function setup() {
 			if (!canvas || !container) return;
-			dpr = window.devicePixelRatio || 1;
+			// Cap DPR on mobile to reduce pixel count (quarter the work)
+			dpr = isMobile ? 1 : (window.devicePixelRatio || 1);
 			W = container.clientWidth;
 			H = container.clientHeight;
 			canvas.width = W * dpr;
@@ -48,6 +58,13 @@
 
 		function draw() {
 			if (!canvas) return;
+
+			// If off-screen, stop the animation loop to save CPU/GPU
+			if (!isVisible) {
+				animating = false;
+				return;
+			}
+
 			const ctx = canvas.getContext("2d");
 			ctx.clearRect(0, 0, W, H);
 
@@ -65,14 +82,16 @@
 			const mx = mouse.x / W;
 			const my = mouse.y / H;
 			const maxDist = 0.28;
+			const maxDistSq = maxDist * maxDist;
 
-			// Draw connections
+			// Draw connections — optimized with squared-distance early bailout
 			for (let i = 0; i < nodes.length; i++) {
 				for (let j = i + 1; j < nodes.length; j++) {
 					const dx = nodes[i].x - nodes[j].x;
 					const dy = nodes[i].y - nodes[j].y;
-					const dist = Math.sqrt(dx * dx + dy * dy);
-					if (dist > maxDist) continue;
+					const distSq = dx * dx + dy * dy;
+					if (distSq > maxDistSq) continue;
+					const dist = Math.sqrt(distSq);
 
 					const alpha = (1 - dist / maxDist) * 0.5;
 					// Check if near mouse
@@ -113,15 +132,18 @@
 					ctx.stroke();
 
 					// Signal pulse: a bright dot traveling from i to j
-					const t = (Date.now() * 0.0005 + i * 0.17 + j * 0.13) % 1;
-					const px = nodes[i].x * W + (nodes[j].x - nodes[i].x) * W * t;
-					const py = nodes[i].y * H + (nodes[j].y - nodes[i].y) * H * t;
-					const pAlpha = alpha * 2 + boost;
+					// Skip on mobile — barely visible on small screens and costs draw calls
+					if (!isMobile) {
+						const t = (Date.now() * 0.0005 + i * 0.17 + j * 0.13) % 1;
+						const px = nodes[i].x * W + (nodes[j].x - nodes[i].x) * W * t;
+						const py = nodes[i].y * H + (nodes[j].y - nodes[i].y) * H * t;
+						const pAlpha = alpha * 2 + boost;
 
-					ctx.beginPath();
-					ctx.arc(px, py, 1.2 + boost, 0, Math.PI * 2);
-					ctx.fillStyle = col.replace(/[\d.]+\)$/, `${Math.min(1, pAlpha)})`);
-					ctx.fill();
+						ctx.beginPath();
+						ctx.arc(px, py, 1.2 + boost, 0, Math.PI * 2);
+						ctx.fillStyle = col.replace(/[\d.]+\)$/, `${Math.min(1, pAlpha)})`);
+						ctx.fill();
+					}
 				}
 			}
 
@@ -138,8 +160,8 @@
 
 				const col = palette[i % palette.length];
 
-				// Glow
-				if (boost > 0.1 || pulseFactor > 0.7) {
+				// Glow — skip on mobile (radial gradients are expensive, barely visible on small screens)
+				if (!isMobile && (boost > 0.1 || pulseFactor > 0.7)) {
 					const grd = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
 					grd.addColorStop(
 						0,
@@ -175,12 +197,38 @@
 			mouse.y = -9999;
 		}
 
+		// Debounced resize handler to avoid layout thrash
+		let resizeTimer;
 		function onResize() {
-			setup();
+			clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(() => {
+				setup();
+			}, 150);
 		}
 
 		setup();
 		draw();
+
+		// Respect prefers-reduced-motion: draw one static frame, then stop
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (prefersReducedMotion) {
+			cancelAnimationFrame(raf);
+			return () => {
+				if (observer) observer.disconnect();
+			};
+		}
+
+		// Set up IntersectionObserver to pause off-screen instances
+		if (container) {
+			observer = new IntersectionObserver(([entry]) => {
+				isVisible = entry.isIntersecting;
+				if (isVisible && !animating) {
+					animating = true;
+					draw();
+				}
+			}, { threshold: 0.05 });
+			observer.observe(container);
+		}
 
 		if (interactive) {
 			canvas.addEventListener("mousemove", onMouseMove);
@@ -190,6 +238,8 @@
 
 		return () => {
 			cancelAnimationFrame(raf);
+			clearTimeout(resizeTimer);
+			if (observer) observer.disconnect();
 			if (interactive) {
 				canvas.removeEventListener("mousemove", onMouseMove);
 				canvas.removeEventListener("mouseleave", onMouseLeave);

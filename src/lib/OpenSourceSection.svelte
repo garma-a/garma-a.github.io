@@ -112,6 +112,7 @@
 		z-index: 1;
 		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         margin: 0 auto;
+		contain: layout style;
 	}
 
 	.card-inner {
@@ -140,6 +141,7 @@
 		border-radius: 2.2rem;
 		z-index: 0;
 		animation: glowMove 8s linear infinite;
+		will-change: background-position;
 	}
 
 	.glowing-blur-anim {
@@ -161,6 +163,7 @@
 		filter: blur(8px);
 		opacity: 0.3;
 		transition: opacity 0.3s ease;
+		will-change: background-position;
 	}
 
 	.os-card:hover .glowing-blur-anim {
