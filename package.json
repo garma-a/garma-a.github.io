@@ -47,5 +47,10 @@
 		"component-library",
 		"personal-website",
 		"responsive"
-	]
+	],
+	"dependencies": {
+		"@tsparticles/svelte": "^4.2.0",
+		"three": "^0.184.0",
+		"tsparticles": "^4.2.0"
+	}
 }

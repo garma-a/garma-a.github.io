@@ -5,6 +5,7 @@
 	import HomeSection from "./HomeSection.svelte";
 	import AboutSection from "./AboutSection.svelte";
 	import SkillsSection from "./SkillsSection.svelte";
+	import LifeSection from "./LifeSection.svelte";
 	import ProjectsSection from "./ProjectsSection.svelte";
 	import AchievementsSection from "./AchievementsSection.svelte";
 	import OpenSourceSection from "./OpenSourceSection.svelte";
@@ -73,8 +74,10 @@
 		href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
 		rel="stylesheet"
 	/>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link
-		href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+		href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;500;700&display=swap"
 		rel="stylesheet"
 	/>
 </svelte:head>
@@ -93,6 +96,8 @@
 />
 
 <AboutSection {aboutImage} {aboutText} title="Backend Software Engineer" />
+
+<LifeSection />
 
 <SkillsSection />
 
@@ -114,54 +119,61 @@
 		border: none;
 		outline: none;
 		scroll-behavior: smooth;
-		font-family: "Poppins", sans-serif;
+		font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		text-decoration: none;
 	}
 
+	:global(h1, h2, h3, h4, h5, h6) {
+		font-family: "Outfit", "Space Grotesk", sans-serif;
+	}
+
 	:global(:root) {
-		--bg-color: #0a0a0f;
-		--sec-bg-color: #12121a;
-		--card-bg: rgba(255, 255, 255, 0.03);
+		--bg-color: #030305;
+		--sec-bg-color: #08080c;
+		--card-bg: rgba(255, 255, 255, 0.015);
 		--text-color: #94a3b8;
-		--text-muted: #64748b;
-		--white: #f8fafc;
+		--text-muted: #475569;
+		--white: #ffffff;
 		--primary: #ff0055;
 		--primary-light: #ff3377;
 		--primary-dark: #cc0044;
 		--accent: #7000ff;
-		--accent-secondary: #a855f7;
+		--accent-secondary: #00d2ff;
 		--gradient-primary: linear-gradient(
 			135deg,
 			#ff0055 0%,
-			#a855f7 50%,
-			#7000ff 100%
+			#7000ff 50%,
+			#00d2ff 100%
 		);
 		--gradient-text: linear-gradient(
 			135deg,
 			#ff0055 0%,
-			#7000ff 100%
+			#00d2ff 100%
 		);
 		--gradient-card: linear-gradient(
 			135deg,
-			rgba(255, 0, 85, 0.1) 0%,
-			rgba(112, 0, 255, 0.05) 100%
+			rgba(255, 255, 255, 0.03) 0%,
+			rgba(255, 255, 255, 0.005) 100%
 		);
-		--border-color: rgba(255, 255, 255, 0.08);
-		--shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-		--shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
-		--shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
-		--shadow-glow: 0 0 40px rgba(255, 0, 85, 0.3);
+		--border-color: rgba(255, 255, 255, 0.06);
+		--glass-border: 1px solid var(--border-color);
+		--shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.5);
+		--shadow-md: 0 8px 32px rgba(0, 0, 0, 0.6);
+		--shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.7);
+		--shadow-glow: 0 0 40px rgba(112, 0, 255, 0.2);
 	}
 
 	:global(html) {
 		font-size: 62.5%;
 		overflow-x: hidden;
+		background: var(--bg-color);
 	}
 
 	:global(body) {
 		background-color: var(--bg-color);
-		color: var(--white);
-		line-height: 1.6;
+		color: var(--text-color);
+		line-height: 1.7;
+		font-weight: 400;
 	}
 
 	:global(body::before) {

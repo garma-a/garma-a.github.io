@@ -1,7 +1,34 @@
 <script>
 	import { base } from "$app/paths";
 
-	export let journeyItems = [
+	export let experienceItems = [
+		{
+			image: `${base}/imgs/classic-dark.png`,
+			title: "Back-End AI Engineer Intern — flyRank",
+			description:
+				"Accepted into the prestigious flyRank AI internship program. flyRank is a forward-thinking AI company focused on building advanced AI solutions. As a Back-End AI Engineer intern, I will be developing robust backend architectures, working with cutting-edge AI technologies, and building scalable APIs.",
+			year: "2026",
+			tags: ["flyRank", "AI Intern", "Backend", "AI Engineer"],
+		},
+		{
+			image: `${base}/imgs/magdiYacoubCertificate.png`,
+			title: "Software Developer — Magdi Yacoub Heart Foundation",
+			description:
+				"Completed professional training and development work at Magdi Yacoub Heart Foundation, one of Egypt's leading healthcare institutions. Contributed to building web applications for healthcare management systems.",
+			year: "2024",
+			tags: ["Healthcare", "Real-World Impact", "Backend Dev"],
+		},
+		{
+			image: `${base}/imgs/ITIDA_NTI_certificate.png`,
+			title: "Full Stack Web Development — NTI & ITIDA",
+			description:
+				"Intensive full-stack web development program by the National Telecommunication Institute (NTI) and Information Technology Industry Development Agency (ITIDA). Mastered modern web technologies including React, Next.js, Node.js, NestJS, and database management.",
+			year: "2025",
+			tags: ["NTI Certified", "ITIDA Funded", "Full Stack"],
+		},
+	];
+
+	export let certificateItems = [
 		{
 			image: `${base}/imgs/8thPlaceAICompetion.png`,
 			title: "8th Place — Build with AI Hackathon (Google Developer Group)",
@@ -27,34 +54,16 @@
 			tags: ["C1 Advanced", "EF SET", "English"],
 			link: "https://cert.efset.org/r96o53",
 		},
-
 		{
-			image: `${base}/imgs/arab_academy_GPA_Above_3.5_certificte.jpg`,
+			images: [
+				`${base}/imgs/arab_academy_gpa_above_3.5_certificate.jpg`,
+				`${base}/imgs/ara.jpg`,
+			],
 			title: "Academic Excellence — Arab Academy for Science & Technology",
 			description:
 				"Achieved a GPA above 3.5 across multiple semesters in Computing & Information Technology at Arab Academy for Science, Technology and Maritime Transport — Aswan Branch. Recognized for consistent academic distinction.",
 			year: "2025",
 			tags: ["GPA Above 3.5", "CS Student", "AAST"],
-		},
-		{
-			image: `${base}/imgs/ITIDA_NTI_certificate.png`,
-			title: "Full Stack Web Development — NTI & ITIDA",
-			description:
-				"Intensive full-stack web development program by the National Telecommunication Institute (NTI) and Information Technology Industry Development Agency (ITIDA). Mastered modern web technologies including React, Next.js, Node.js, NestJS, and database management.",
-			year: "2025",
-			tags: ["NTI Certified", "ITIDA Funded", "Full Stack"],
-		},
-		{
-			image: `${base}/imgs/magdiYacoubCertificate.png`,
-			title: "Software Developer — Magdi Yacoub Heart Foundation",
-			description:
-				"Completed professional training and development work at Magdi Yacoub Heart Foundation, one of Egypt's leading healthcare institutions. Contributed to building web applications for healthcare management systems.",
-			year: "2024",
-			tags: [
-				"Healthcare",
-				"Real-World Impact",
-				"Backend Dev",
-			],
 		},
 	];
 </script>
@@ -63,71 +72,121 @@
 	<div class="container">
 		<h2 class="heading">My <span>Journey</span></h2>
 		<p class="section-subtitle">
-			Milestones and certifications along my path
+			Milestones and experience along my path
 		</p>
 
-		<div class="journey-timeline">
-			{#each journeyItems as item, index}
-				<div
-					class="journey-card scroll-reveal-child"
-					style="--delay: {index * 0.15}s"
-				>
-					<div class="card-accent"></div>
-					<div class="card-body">
-						<div class="card-info">
-							<span class="card-year">
-								<i
-									class="bx bx-calendar"
-								></i>
-								{item.year}
-							</span>
-							<h3 class="card-title">
-								{item.title}
-							</h3>
-							<p
-								class="card-description"
-							>
-								{item.description}
-							</p>
-							<div class="card-tags">
-								{#each item.tags as tag}
-									<span
-										class="tag"
-										>{tag}</span
-									>
-								{/each}
-							</div>
-						</div>
-						<div class="card-image">
-							<img
-								src={item.image}
-								alt={item.title}
-								loading="lazy"
-							/>
-							<div
-								class="image-hover"
-							>
-								<a
-									href={item.link ??
-										item.image}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="view-link"
-								>
-									<i
-										class="bx {item.link
-											? 'bx-link-external'
-											: 'bx-expand'}"
-									></i>
-									{item.link
-										? "View Repo"
-										: "View"}
-								</a>
-							</div>
-						</div>
-					</div>
+		<div class="categories-wrapper">
+			<!-- Experience Section -->
+			<div class="journey-category">
+				<div class="category-header">
+					<i class='bx bxs-briefcase'></i>
+					<h3>Experience</h3>
 				</div>
-			{/each}
+				<div class="journey-timeline">
+					{#each experienceItems as item, index}
+						<div
+							class="journey-card scroll-reveal-child"
+							style="--delay: {index * 0.15}s"
+						>
+							<div class="card-accent"></div>
+							<div class="card-body">
+								<div class="card-info">
+									<span class="card-year">
+										<i class="bx bx-calendar"></i>
+										{item.year}
+									</span>
+									<h3 class="card-title">
+										{item.title}
+									</h3>
+									<p class="card-description">
+										{item.description}
+									</p>
+									<div class="card-tags">
+										{#each item.tags as tag}
+											<span class="tag">{tag}</span>
+										{/each}
+									</div>
+								</div>
+								<div class="card-media">
+									<div class="card-image single-image">
+										<img src={item.image} alt={item.title} loading="lazy" />
+										<div class="image-hover">
+											<a href={item.link ?? item.image} target="_blank" rel="noopener noreferrer" class="view-link">
+												<i class="bx {item.link ? 'bx-link-external' : 'bx-expand'}"></i>
+												{item.link ? "View Repo" : "View"}
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Certificates & Competitions Section -->
+			<div class="journey-category">
+				<div class="category-header">
+					<i class='bx bxs-certification'></i>
+					<h3>Certificates & Competitions</h3>
+				</div>
+				<div class="journey-timeline">
+					{#each certificateItems as item, index}
+						<div
+							class="journey-card scroll-reveal-child"
+							style="--delay: {index * 0.15}s"
+						>
+							<div class="card-accent"></div>
+							<div class="card-body">
+								<div class="card-info">
+									<span class="card-year">
+										<i class="bx bx-calendar"></i>
+										{item.year}
+									</span>
+									<h3 class="card-title">
+										{item.title}
+									</h3>
+									<p class="card-description">
+										{item.description}
+									</p>
+									<div class="card-tags">
+										{#each item.tags as tag}
+											<span class="tag">{tag}</span>
+										{/each}
+									</div>
+								</div>
+								
+								<div class="card-media">
+									{#if item.images}
+										<div class="card-images-stack">
+											{#each item.images as img}
+												<div class="stacked-image">
+													<img src={img} alt={item.title} loading="lazy" />
+													<div class="image-hover">
+														<a href={img} target="_blank" rel="noopener noreferrer" class="view-link">
+															<i class="bx bx-expand"></i> View
+														</a>
+													</div>
+												</div>
+											{/each}
+										</div>
+									{:else}
+										<div class="card-image single-image">
+											<img src={item.image} alt={item.title} loading="lazy" />
+											<div class="image-hover">
+												<a href={item.link ?? item.image} target="_blank" rel="noopener noreferrer" class="view-link">
+													<i class="bx {item.link ? 'bx-link-external' : 'bx-expand'}"></i>
+													{item.link ? "View Repo" : "View"}
+												</a>
+											</div>
+										</div>
+									{/if}
+								</div>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
 		</div>
 	</div>
 </section>
@@ -137,6 +196,7 @@
 		background: var(--bg-color);
 		position: relative;
 		overflow: hidden;
+		padding: 10rem 2rem;
 	}
 
 	.journey::before {
@@ -186,7 +246,36 @@
 		text-align: center;
 		font-size: 1.6rem;
 		color: var(--text-muted);
-		margin-bottom: 5rem;
+		margin-bottom: 6rem;
+	}
+
+	.categories-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 8rem;
+	}
+
+	.category-header {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		margin-bottom: 4rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.category-header i {
+		font-size: 3rem;
+		color: var(--primary-light);
+		background: rgba(99, 102, 241, 0.1);
+		padding: 1rem;
+		border-radius: 1rem;
+	}
+
+	.category-header h3 {
+		font-size: 2.8rem;
+		font-weight: 600;
+		color: var(--white);
 	}
 
 	/* Timeline */
@@ -264,7 +353,7 @@
 		display: flex;
 		align-items: stretch;
 		gap: 3rem;
-		padding: 2.5rem;
+		padding: 3rem;
 	}
 
 	.card-info {
@@ -305,13 +394,14 @@
 		font-size: 1.4rem;
 		color: var(--text-color);
 		line-height: 1.8;
-		margin-bottom: 1.5rem;
+		margin-bottom: 2rem;
 	}
 
 	.card-tags {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.8rem;
+		margin-top: auto;
 	}
 
 	.tag {
@@ -325,28 +415,79 @@
 		letter-spacing: 0.02em;
 	}
 
-	/* Image */
-	.card-image {
-		position: relative;
-		width: 22rem;
-		min-height: 16rem;
+	/* Media */
+	.card-media {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		flex-shrink: 0;
+	}
+
+	/* Single Image */
+	.card-image.single-image {
+		position: relative;
+		width: 24rem;
+		height: 18rem;
 		border-radius: 1rem;
 		overflow: hidden;
 		border: 1px solid var(--border-color);
 	}
 
-	.card-image img {
+	.card-image img, .stacked-image img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		transition: transform 0.5s ease;
 	}
 
-	.journey-card:hover .card-image img {
+	.journey-card:hover .card-image img, .journey-card:hover .stacked-image img {
 		transform: scale(1.05);
 	}
 
+	/* Stacked Images */
+	.card-images-stack {
+		position: relative;
+		width: 26rem;
+		height: 20rem;
+		perspective: 1000px;
+	}
+
+	.stacked-image {
+		position: absolute;
+		width: 18rem;
+		height: 14rem;
+		border-radius: 1rem;
+		overflow: hidden;
+		border: 3px solid rgba(255, 255, 255, 0.05);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	.stacked-image:nth-child(1) {
+		top: 1rem;
+		left: 1rem;
+		z-index: 2;
+		transform: rotate(-3deg);
+	}
+
+	.stacked-image:nth-child(2) {
+		bottom: 1rem;
+		right: 1rem;
+		z-index: 1;
+		transform: rotate(4deg);
+	}
+
+	.card-images-stack:hover .stacked-image:nth-child(1) {
+		transform: translateY(-10px) translateX(-5px) rotate(-6deg) scale(1.05);
+		border-color: rgba(255, 0, 85, 0.3);
+	}
+
+	.card-images-stack:hover .stacked-image:nth-child(2) {
+		transform: translateY(10px) translateX(5px) rotate(6deg) scale(1.05);
+		border-color: rgba(99, 102, 241, 0.3);
+	}
+
+	/* Hover Effect */
 	.image-hover {
 		position: absolute;
 		inset: 0;
@@ -359,7 +500,7 @@
 		transition: opacity 0.3s ease;
 	}
 
-	.card-image:hover .image-hover {
+	.card-image:hover .image-hover, .stacked-image:hover .image-hover {
 		opacity: 1;
 	}
 
@@ -396,13 +537,43 @@
 			font-size: 3.5rem;
 		}
 
+		.category-header h3 {
+			font-size: 2.2rem;
+		}
+
 		.card-body {
 			flex-direction: column;
 		}
 
-		.card-image {
+		.card-media {
 			width: 100%;
-			min-height: 20rem;
+			justify-content: flex-start;
+		}
+
+		.card-image.single-image {
+			width: 100%;
+			height: 20rem;
+		}
+
+		.card-images-stack {
+			width: 100%;
+			min-height: 24rem;
+			display: block;
+		}
+
+		.stacked-image {
+			width: 65%;
+			height: 18rem;
+		}
+		
+		.stacked-image:nth-child(1) {
+			top: 0;
+			left: 0;
+		}
+		
+		.stacked-image:nth-child(2) {
+			bottom: 2rem;
+			right: 0;
 		}
 
 		.card-title {
@@ -425,12 +596,24 @@
 			font-size: 3rem;
 		}
 
+		.category-header h3 {
+			font-size: 2rem;
+		}
+
 		.card-body {
 			padding: 2rem;
 		}
 
-		.card-image {
-			min-height: 16rem;
+		.card-image.single-image {
+			height: 16rem;
+		}
+
+		.card-images-stack {
+			min-height: 20rem;
+		}
+
+		.stacked-image {
+			height: 14rem;
 		}
 
 		.card-title {

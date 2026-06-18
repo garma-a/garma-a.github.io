@@ -1,38 +1,44 @@
 <script>
 	import { base } from "$app/paths";
+	import NeuralBackground from "./NeuralBackground.svelte";
 
 	export let projects = [
 		{
 			slug: "qc-project",
-			title: "Magdi Yacoub Foundation Quality Control System For Labs",
+			title: "Magdi Yacoub Foundation Quality Control System",
 			description:
-				"A comprehensive Quality Control and Machine Monitoring system built to track industrial processes, manage quality alerts, and oversee user roles. Features real-time monitoring and detailed reporting.",
+				"A highly secure, comprehensive Quality Control and Machine Monitoring system built to track industrial processes, manage quality alerts, and oversee user roles. Features real-time monitoring and detailed reporting within a hospital environment.",
 			stack: [
-				"Next.Js",
+				"Next.js",
 				"NestJS",
 				"TypeScript",
 				"PostgreSQL",
 				"shadcn/ui",
-				"TAILWIND CSS",
 				"Drizzle ORM",
 			],
-			image: `${base}/imgs/Qc_project_imges/002_admin_dashboard.png`,
+			image: `${base}/imgs/projects/hospital.jpg`,
+			logo: `${base}/imgs/magdi_yacoub_logo.png`,
 			featured: true,
+			icon: "bx-plus-medical",
+			accent: "rgba(255, 0, 85, 1)"
 		},
 		{
 			slug: "redisgo",
-			title: "Redis Database built From Scratch With The Go programming language",
+			title: "Distributed Redis Database Built in Go",
 			description:
-				"A Redis-compatible in-memory database server built from scratch in Go. Implements RESP protocol parsing, string/list/stream data types, and channel-based blocking operations.",
+				"A Redis-compatible in-memory database server built entirely from scratch in Go. Implements core RESP protocol parsing, string/list/stream data types, and channel-based blocking operations for high-throughput caching.",
 			stack: [
 				"Go",
-				"TCP",
-				"RESP",
+				"TCP Networking",
+				"RESP Protocol",
 				"Concurrency",
 				"System Design",
 			],
-			image: `${base}/imgs/RedisGo/architecture.png`,
+			image: `${base}/imgs/projects/redis.jpg`,
+			logo: null,
 			featured: true,
+			icon: "bx-data",
+			accent: "rgba(0, 210, 255, 1)"
 		},
 	];
 
@@ -42,10 +48,19 @@
 </script>
 
 <section class="projects scroll-reveal" id="projects">
+	<div class="projects-neural-bg">
+		<NeuralBackground
+			nodeCount={40}
+			color1="rgba(255, 0, 85, 0.7)"
+			color2="rgba(112, 0, 255, 0.7)"
+			color3="rgba(168, 85, 247, 0.6)"
+			interactive={false}
+		/>
+	</div>
 	<div class="container">
 		<h2 class="heading">My <span>Projects</span></h2>
 		<p class="section-subtitle">
-			Backend systems and APIs built to solve real problems
+			Enterprise-grade backend systems and APIs built to solve real-world problems
 		</p>
 
 		<div class="projects-grid">
@@ -53,7 +68,7 @@
 				<button
 					class="project-card scroll-reveal-child"
 					class:featured={project.featured}
-					style="--delay: {index * 0.12}s"
+					style="--delay: {index * 0.12}s; --project-accent: {project.accent};"
 					on:click={() =>
 						handleProjectClick(
 							project.slug,
@@ -65,23 +80,21 @@
 							class="card-image-bg"
 							style="background-image: url('{project.image}');"
 						></div>
-						<div
-							class="card-image-fallback"
-						>
-							<i class="bx bx-server"
-							></i>
-							<span
-								>{project.title}</span
-							>
+						
+						<div class="card-image-overlay"></div>
+						
+						<div class="card-logo-container">
+							{#if project.logo}
+								<img src={project.logo} alt="{project.title} logo" class="project-brand-logo" />
+							{:else}
+								<i class="bx {project.icon} project-brand-icon" style="color: {project.accent}"></i>
+							{/if}
 						</div>
-						<div class="card-overlay">
-							<span
-								class="view-project"
-							>
-								<i
-									class="bx bx-right-arrow-alt"
-								></i>
-								View Project
+						
+						<div class="card-overlay-hover">
+							<span class="view-project">
+								<i class="bx bx-right-arrow-alt"></i>
+								View System Architecture
 							</span>
 						</div>
 					</div>
@@ -89,12 +102,12 @@
 						<h3 class="project-title">
 							{project.title}
 						</h3>
+						<p class="project-description">
+							{project.description}
+						</p>
 						<div class="stack-badges">
 							{#each project.stack as tech}
-								<span
-									class="stack-badge"
-									>{tech}</span
-								>
+								<span class="stack-badge">{tech}</span>
 							{/each}
 						</div>
 					</div>
@@ -109,6 +122,15 @@
 		background: var(--bg-color);
 		position: relative;
 		overflow: hidden;
+		padding: 10rem 2rem;
+	}
+
+	.projects-neural-bg {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		opacity: 0.25;
+		pointer-events: none;
 	}
 
 	.projects::before {
@@ -165,7 +187,7 @@
 	.projects-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 3rem;
+		gap: 4rem;
 	}
 
 	/* Card */
@@ -182,26 +204,28 @@
 		padding: 0;
 		color: inherit;
 		font-family: inherit;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 	}
 
 	.project-card:hover {
-		border-color: rgba(255, 0, 85, 0.3);
+		border-color: rgba(255, 255, 255, 0.2);
 		transform: translateY(-8px);
 		box-shadow:
-			0 20px 60px rgba(0, 0, 0, 0.3),
-			0 0 40px rgba(255, 0, 85, 0.08);
+			0 20px 60px rgba(0, 0, 0, 0.4),
+			0 0 40px var(--project-accent);
 	}
 
 	.project-card.featured {
-		border-color: rgba(255, 0, 85, 0.15);
+		/* Subtly highlight featured projects if desired */
 	}
 
-	/* Image area - 80% */
+	/* Image area - Premium Design */
 	.card-image-area {
 		position: relative;
 		width: 100%;
 		padding-top: 60%;
 		overflow: hidden;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 	}
 
 	.card-image-bg {
@@ -209,55 +233,73 @@
 		inset: 0;
 		background-size: cover;
 		background-position: center;
-		transition: transform 0.5s ease;
+		transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	.project-card:hover .card-image-bg {
-		transform: scale(1.05);
+		transform: scale(1.08);
 	}
 
-	.card-image-fallback {
+	.card-image-overlay {
 		position: absolute;
 		inset: 0;
+		background: linear-gradient(
+			to top,
+			rgba(10, 10, 15, 1) 0%,
+			rgba(10, 10, 15, 0.4) 30%,
+			rgba(10, 10, 15, 0) 100%
+		);
+		z-index: 1;
+	}
+
+	.card-logo-container {
+		position: absolute;
+		top: 2rem;
+		left: 2rem;
+		z-index: 2;
+		background: rgba(10, 10, 15, 0.7);
+		backdrop-filter: blur(12px);
+		padding: 1.2rem;
+		border-radius: 1.2rem;
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 1.5rem;
-		background: linear-gradient(
-			135deg,
-			rgba(255, 0, 85, 0.08) 0%,
-			rgba(112, 0, 255, 0.12) 100%
-		);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+		transition: transform 0.4s ease, border-color 0.4s ease;
 	}
 
-	.card-image-fallback i {
-		font-size: 5rem;
-		color: var(--primary);
-		opacity: 0.6;
+	.project-card:hover .card-logo-container {
+		transform: translateY(-5px);
+		border-color: rgba(255, 255, 255, 0.3);
 	}
 
-	.card-image-fallback span {
-		font-size: 1.6rem;
-		font-weight: 600;
-		color: var(--text-muted);
-		text-align: center;
-		max-width: 80%;
+	.project-brand-logo {
+		height: 3.5rem;
+		width: auto;
+		object-fit: contain;
+		filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
 	}
 
-	.card-overlay {
+	.project-brand-icon {
+		font-size: 3.5rem;
+		filter: drop-shadow(0 0 10px currentColor);
+	}
+
+	.card-overlay-hover {
 		position: absolute;
 		inset: 0;
-		background: rgba(10, 10, 15, 0.7);
-		backdrop-filter: blur(4px);
+		background: rgba(10, 10, 15, 0.75);
+		backdrop-filter: blur(6px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		opacity: 0;
-		transition: opacity 0.3s ease;
+		z-index: 3;
+		transition: opacity 0.4s ease;
 	}
 
-	.project-card:hover .card-overlay {
+	.project-card:hover .card-overlay-hover {
 		opacity: 1;
 	}
 
@@ -265,13 +307,16 @@
 		display: flex;
 		align-items: center;
 		gap: 0.8rem;
-		padding: 1.2rem 2.5rem;
+		padding: 1.4rem 2.8rem;
 		background: var(--gradient-primary);
 		color: var(--white);
 		border-radius: 5rem;
-		font-size: 1.5rem;
+		font-size: 1.4rem;
 		font-weight: 600;
-		transition: transform 0.3s ease;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		transition: transform 0.3s ease, box-shadow 0.3s ease;
+		box-shadow: 0 10px 20px rgba(0,0,0,0.3);
 	}
 
 	.view-project i {
@@ -279,41 +324,56 @@
 	}
 
 	.project-card:hover .view-project {
-		transform: scale(1.05);
+		transform: scale(1.05) translateY(-5px);
+		box-shadow: 0 15px 30px rgba(255, 0, 85, 0.4);
 	}
 
 	/* Info area */
 	.card-info-area {
-		padding: 2rem 2.5rem;
+		padding: 3rem;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 1rem;
-		border-top: 1px solid var(--border-color);
+		gap: 1.5rem;
+		flex-grow: 1;
 	}
 
 	.project-title {
-		font-size: 1.6rem;
-		font-weight: 600;
+		font-size: 2.2rem;
+		font-weight: 700;
 		color: var(--white);
-		line-height: 1.4;
+		line-height: 1.3;
+	}
+
+	.project-description {
+		font-size: 1.4rem;
+		color: var(--text-color);
+		line-height: 1.7;
+		margin-bottom: auto;
 	}
 
 	.stack-badges {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
-		flex-shrink: 0;
+		gap: 0.8rem;
+		margin-top: 1rem;
 	}
 
 	.stack-badge {
 		font-size: 1.1rem;
 		font-weight: 600;
-		color: var(--primary-light);
-		background: rgba(255, 0, 85, 0.1);
-		border: 1px solid rgba(255, 0, 85, 0.2);
-		padding: 0.3rem 1rem;
+		color: var(--white);
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		padding: 0.5rem 1.2rem;
 		border-radius: 5rem;
+		letter-spacing: 0.05em;
+		transition: background 0.3s ease, border-color 0.3s ease;
+	}
+
+	.project-card:hover .stack-badge {
+		border-color: rgba(255, 255, 255, 0.2);
+		background: rgba(255, 255, 255, 0.1);
 	}
 
 	/* Responsive */
@@ -324,7 +384,7 @@
 
 		.projects-grid {
 			grid-template-columns: 1fr;
-			max-width: 60rem;
+			max-width: 70rem;
 			margin: 0 auto;
 		}
 	}
@@ -332,6 +392,10 @@
 	@media (max-width: 768px) {
 		.heading {
 			font-size: 3.5rem;
+		}
+		
+		.card-info-area {
+			padding: 2rem;
 		}
 	}
 
@@ -344,12 +408,12 @@
 			padding-top: 55%;
 		}
 
-		.card-info-area {
-			padding: 1.5rem 2rem;
+		.project-title {
+			font-size: 1.8rem;
 		}
 
-		.project-title {
-			font-size: 1.4rem;
+		.project-description {
+			font-size: 1.3rem;
 		}
 
 		.stack-badge {

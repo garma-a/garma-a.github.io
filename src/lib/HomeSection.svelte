@@ -1,7 +1,9 @@
 <script>
 	import { base } from "$app/paths";
+	import ThreeBackground from "./ThreeBackground.svelte";
+
 	export let name = "Girgis Emad";
-	export let title = "Full Stack Web Developer";
+	export let title = "Backend Software Engineer";
 	export let motto = "THE ONLY WAY IS UP";
 	export let resumeUrl =
 		"https://drive.google.com/file/d/1hIZq9aV6i2IUEiFz1IBvanmuC_PNJzR8/view?usp=sharing";
@@ -12,44 +14,59 @@
 </script>
 
 <section class="home show-animate" id="home">
-	<div
-		class="home-bg"
-		style="background-image: url('{base}/imgs/HEADER.jpeg');"
-	></div>
+	<!-- Ultra Premium 3D Background -->
+	<ThreeBackground />
+
+	<!-- Neural grid overlay -->
+	<div class="hero-grid-overlay"></div>
+
+	<!-- Ambient orbs for deep glassmorphism glows -->
+	<div class="orb orb-1"></div>
+	<div class="orb orb-2"></div>
+	<div class="orb orb-3"></div>
+
 	<div class="home-content">
-		<span class="greeting">Hello, I'm</span>
+		<div class="hero-top-stack">
+			<div class="hero-badge">
+				<span class="badge-dot"></span>
+				<span>Available for opportunities</span>
+			</div>
+			<span class="greeting">Hello, I'm</span>
+		</div>
+
 		<h1><span class="name-gradient">{name}</span></h1>
+		
 		<div class="text-animate">
 			<h3>
 				{title}
 				<br />
-				<span class="frontend-glow"
-					>Can Do Fullstack With Next.js</span
-				>
+				<span class="frontend-glow">Can Do Fullstack With Next.js</span>
 			</h3>
 		</div>
+		
 		<p class="motto">{motto}</p>
+
 		<div class="btn-box">
-			<a
-				href={resumeUrl}
-				class="btn btn-primary"
-				target="_blank"
-			>
+			<a href={resumeUrl} class="btn btn-primary" target="_blank">
 				<i class="bx bx-download"></i> Resume
 			</a>
-			<a
-				href={linkedinUrl}
-				class="btn btn-outline"
-				target="_blank"
-			>
-				<i class="bx bxl-linkedin"></i> LinkedIn
+			<a href={linkedinUrl} class="btn btn-outline" target="_blank">
+				<i class="bxl-linkedin bx"></i> LinkedIn
 			</a>
 		</div>
 
-		<div class="scroll-indicator">
-			<span></span>
-			<p>Scroll Down</p>
+		<!-- Floating tech tags with layout fix -->
+		<div class="floating-tags">
+			{#each ["Node.js", "NestJS", "Go", "PostgreSQL", "Docker", "AWS"] as tag, i}
+				<span class="float-tag" style="--i:{i};">{tag}</span>
+			{/each}
 		</div>
+	</div>
+
+	<!-- Absolute positioned scroll indicator placed safely at bottom -->
+	<div class="scroll-indicator">
+		<span></span>
+		<p>Scroll Down</p>
 	</div>
 </section>
 
@@ -58,65 +75,144 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0 9%;
+		padding: 12rem 0 8rem;
 		position: relative;
 		overflow: hidden;
-		background: linear-gradient(
-			135deg,
-			var(--bg-color) 0%,
-			#0f0f1a 100%
-		);
+		background: var(--bg-color);
+		min-height: 100vh;
 	}
 
-	.home-bg {
+	/* Grid overlay */
+	.hero-grid-overlay {
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-repeat: no-repeat;
-		background-position: center center;
-		background-size: cover;
-		opacity: 0.15;
-		filter: blur(2px);
+		inset: 0;
+		background-image:
+			linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+		background-size: 50px 50px;
+		z-index: 2;
+		pointer-events: none;
+		mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
 	}
 
-	.home-bg::after {
-		content: "";
+	/* Ambient glow orbs */
+	.orb {
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: linear-gradient(
-			180deg,
-			transparent 0%,
-			var(--bg-color) 100%
-		);
+		border-radius: 50%;
+		filter: blur(100px);
+		pointer-events: none;
+		z-index: 1;
+		animation: orbFloat 10s ease-in-out infinite;
 	}
 
+	.orb-1 {
+		width: 600px;
+		height: 600px;
+		background: radial-gradient(circle, rgba(255, 0, 85, 0.15), transparent 60%);
+		top: -150px;
+		left: -150px;
+		animation-delay: 0s;
+	}
+
+	.orb-2 {
+		width: 700px;
+		height: 700px;
+		background: radial-gradient(circle, rgba(112, 0, 255, 0.15), transparent 60%);
+		top: 10%;
+		right: -200px;
+		animation-delay: -3s;
+	}
+
+	.orb-3 {
+		width: 500px;
+		height: 500px;
+		background: radial-gradient(circle, rgba(0, 210, 255, 0.1), transparent 60%);
+		bottom: -100px;
+		left: 20%;
+		animation-delay: -5s;
+	}
+
+	@keyframes orbFloat {
+		0%, 100% { transform: translate(0, 0) scale(1); }
+		33% { transform: translate(30px, -30px) scale(1.1); }
+		66% { transform: translate(-20px, 20px) scale(0.9); }
+	}
+
+	/* Content */
 	.home-content {
-		max-width: 80rem;
+		max-width: 90rem;
+		width: 100%;
 		z-index: 10;
 		text-align: center;
+		position: relative;
+		/* Prevent content from overlapping scroll indicator */
+		padding: 0 9% 6rem;
+	}
+
+	/* Top Stack (Badge & Greeting) */
+	.hero-top-stack {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		margin-bottom: 2rem;
+	}
+
+	/* Badge */
+	.hero-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		box-shadow: 0 4px 20px rgba(0,0,0,0.2), inset 0 0 10px rgba(255,255,255,0.02);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		padding: 0.8rem 2.2rem;
+		border-radius: 5rem;
+		font-size: 1.25rem;
+		color: var(--white);
+		font-weight: 500;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		animation: fadeDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	}
+
+	.badge-dot {
+		width: 8px;
+		height: 8px;
+		background: #22c55e;
+		border-radius: 50%;
+		box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+		animation: pulse-dot 2s ease-in-out infinite;
+	}
+
+	@keyframes pulse-dot {
+		0%, 100% { box-shadow: 0 0 8px rgba(34, 197, 94, 0.8); opacity: 1; }
+		50% { box-shadow: 0 0 20px rgba(34, 197, 94, 1), 0 0 40px rgba(34, 197, 94, 0.4); opacity: 0.7; }
 	}
 
 	.greeting {
-		display: inline-block;
-		font-size: 1.8rem;
-		font-weight: 500;
-		color: var(--primary-light);
-		margin-bottom: 1rem;
-		letter-spacing: 0.2em;
+		display: block;
+		font-size: 2.2rem;
+		font-weight: 300;
+		color: var(--white);
+		letter-spacing: 0.4em;
 		text-transform: uppercase;
+		animation: fadeDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+		opacity: 0.9;
 	}
 
 	.home-content h1 {
-		font-size: 7rem;
-		font-weight: 800;
+		font-size: clamp(5rem, 8vw, 9rem);
+		font-weight: 900;
 		line-height: 1.1;
-		margin-bottom: 1.5rem;
+		margin-bottom: 2rem;
 		color: var(--white);
+		animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+		letter-spacing: -0.03em;
+		/* Use a sophisticated font if available globally, otherwise fallback to system UI */
+		font-family: 'Outfit', 'Space Grotesk', 'Inter', sans-serif;
 	}
 
 	.name-gradient {
@@ -124,149 +220,162 @@
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 		background-clip: text;
+		filter: drop-shadow(0 0 40px rgba(255, 0, 85, 0.25));
 	}
 
 	.home-content .text-animate h3 {
-		font-size: 2.8rem;
-		font-weight: 600;
-		color: var(--text-color);
-		margin-bottom: 2rem;
+		font-size: clamp(2rem, 3vw, 3.2rem);
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.85);
+		margin-bottom: 2.5rem;
+		animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+		line-height: 1.4;
 	}
 
 	.motto {
-		font-size: 1.6rem;
-		color: var(--text-muted);
-		margin-bottom: 4rem;
-		letter-spacing: 0.3em;
+		font-size: 1.4rem;
+		color: rgba(255, 255, 255, 0.5);
+		margin-bottom: 5rem;
+		letter-spacing: 0.5em;
 		text-transform: uppercase;
+		animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
 	}
 
+	/* Buttons with deep premium glassmorphism */
 	.btn-box {
 		display: flex;
 		justify-content: center;
-		gap: 2rem;
+		gap: 2.5rem;
 		flex-wrap: wrap;
+		animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both;
+		margin-bottom: 6rem;
 	}
 
 	.btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 1rem;
-		padding: 1.4rem 3.5rem;
+		gap: 1.2rem;
+		padding: 1.8rem 4.5rem;
 		font-size: 1.6rem;
 		font-weight: 600;
 		border-radius: 5rem;
 		cursor: pointer;
-		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 		text-decoration: none;
+		position: relative;
+		overflow: hidden;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+
+	.btn::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+		transform: translateX(-100%) skewX(-15deg);
+		transition: transform 0.6s ease;
+	}
+
+	.btn:hover::before {
+		transform: translateX(100%) skewX(-15deg);
 	}
 
 	.btn i {
-		font-size: 2rem;
+		font-size: 2.2rem;
 	}
 
 	.btn-primary {
 		background: var(--gradient-primary);
 		color: var(--white);
-		box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+		box-shadow: 0 10px 30px rgba(255, 0, 85, 0.3), inset 0 0 0 1px rgba(255,255,255,0.2);
+		border: none;
 	}
 
 	.btn-primary:hover {
-		transform: translateY(-3px);
-		box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+		transform: translateY(-5px);
+		box-shadow: 0 15px 40px rgba(255, 0, 85, 0.5), inset 0 0 0 1px rgba(255,255,255,0.4);
 	}
 
 	.btn-outline {
-		background: transparent;
+		background: rgba(255, 255, 255, 0.02);
 		color: var(--white);
-		border: 2px solid var(--border-color);
-		backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 	}
 
 	.btn-outline:hover {
-		border-color: var(--primary);
-		background: rgba(99, 102, 241, 0.1);
-		transform: translateY(-3px);
+		border-color: rgba(255, 255, 255, 0.4);
+		background: rgba(255, 255, 255, 0.08);
+		transform: translateY(-5px);
+		box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
 	}
 
-	.home-sci {
-		position: absolute;
-		left: 5%;
-		top: 50%;
-		transform: translateY(-50%);
+	/* Floating tech tags */
+	.floating-tags {
 		display: flex;
-		flex-direction: column;
-		gap: 2rem;
-	}
-
-	.home-sci a {
-		display: flex;
+		width: 100%;
+		margin: 0 auto;
+		flex-wrap: wrap;
 		justify-content: center;
 		align-items: center;
-		width: 5rem;
-		height: 5rem;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid var(--border-color);
-		border-radius: 50%;
-		font-size: 2.2rem;
-		color: var(--text-color);
-		transition: all 0.4s ease;
+		gap: 1.2rem;
+		animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
 	}
 
-	.home-sci a:hover {
+	.float-tag {
+		font-size: 1.2rem;
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.7);
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		padding: 0.8rem 1.8rem;
+		border-radius: 5rem;
+		letter-spacing: 0.05em;
+		backdrop-filter: blur(5px);
+		-webkit-backdrop-filter: blur(5px);
+		animation: floatTag 4s ease-in-out infinite;
+		animation-delay: calc(var(--i) * 0.4s);
+		transition: all 0.3s ease;
+	}
+
+	.float-tag:hover {
 		color: var(--white);
 		border-color: var(--primary);
-		background: rgba(99, 102, 241, 0.1);
-		transform: translateY(-3px);
-		box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+		background: rgba(255, 0, 85, 0.15);
+		box-shadow: 0 0 20px rgba(255, 0, 85, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1);
+		transform: scale(1.05);
 	}
 
-	.home-sci-mobile {
-		display: none;
-		justify-content: center;
-		gap: 2rem;
-		margin-top: 4rem;
+	@keyframes floatTag {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-8px); }
 	}
 
-	.home-sci-mobile a {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		width: 5rem;
-		height: 5rem;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid var(--border-color);
-		border-radius: 50%;
-		font-size: 2.2rem;
-		color: var(--text-color);
-		transition: all 0.4s ease;
-	}
-
-	.home-sci-mobile a:hover {
-		color: var(--white);
-		border-color: var(--primary);
-		background: rgba(99, 102, 241, 0.1);
-		transform: translateY(-3px);
-		box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
-	}
-
+	/* Scroll indicator placed absolutely so tags do not push it down */
 	.scroll-indicator {
 		position: absolute;
-		bottom: 4rem;
+		bottom: 3rem;
 		left: 50%;
 		transform: translateX(-50%);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		animation: bounce 2s infinite;
+		gap: 1.2rem;
+		animation: fadeUpCenter 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1s both;
+		opacity: 0.5;
+		transition: opacity 0.3s ease;
+	}
+	
+	.scroll-indicator:hover {
+		opacity: 1;
 	}
 
 	.scroll-indicator span {
-		width: 2.5rem;
-		height: 4rem;
-		border: 2px solid var(--border-color);
+		width: 2.8rem;
+		height: 4.5rem;
+		border: 2px solid rgba(255, 255, 255, 0.3);
 		border-radius: 2rem;
 		position: relative;
 	}
@@ -279,180 +388,80 @@
 		transform: translateX(-50%);
 		width: 0.6rem;
 		height: 0.6rem;
-		background: var(--primary);
+		background: var(--white);
 		border-radius: 50%;
-		animation: scroll-dot 2s infinite;
+		animation: scroll-dot 2s cubic-bezier(0.15, 0.41, 0.69, 0.94) infinite;
+		box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
 	}
 
 	.scroll-indicator p {
-		font-size: 1.2rem;
-		color: var(--text-muted);
+		font-size: 1.1rem;
+		color: rgba(255, 255, 255, 0.6);
 		text-transform: uppercase;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.3em;
+		padding-left: 0.3em; /* Compensate for right-side letter spacing */
+	}
+
+	/* Keyframes */
+	@keyframes fadeDown {
+		from { opacity: 0; transform: translateY(-30px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes fadeUp {
+		from { opacity: 0; transform: translateY(40px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes fadeUpCenter {
+		from { opacity: 0; transform: translate(-50%, 40px); }
+		to { opacity: 1; transform: translate(-50%, 0); }
+	}
+
+	@keyframes scroll-dot {
+		0% { opacity: 1; top: 0.8rem; transform: translateX(-50%) scale(1); }
+		100% { opacity: 0; top: 2.5rem; transform: translateX(-50%) scale(0.5); }
 	}
 
 	.frontend-glow {
 		display: inline-block;
-		font-size: 2.4rem;
-		margin-top: 1rem;
-		color: var(--text-color);
+		font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+		margin-top: 1.5rem;
+		color: var(--white);
 		font-weight: 700;
-		text-shadow: 0 0 5px rgba(168, 85, 247, 0.4);
 		opacity: 0;
 		animation:
-			fadeUpGlow 1s ease-out 0.5s forwards,
-			pulseGlow 2.5s ease-in-out infinite alternate 1.5s;
-		letter-spacing: 0.1em;
+			fadeUpGlow 1s ease-out 0.8s forwards,
+			pulseGlow 3s ease-in-out infinite alternate 1.8s;
+		letter-spacing: 0.02em;
 	}
 
 	@keyframes fadeUpGlow {
-		0% {
-			opacity: 0;
-			transform: translateY(10px);
-		}
-		100% {
-			opacity: 1;
-			transform: translateY(0);
-		}
+		0% { opacity: 0; transform: translateY(15px); }
+		100% { opacity: 1; transform: translateY(0); }
 	}
 
 	@keyframes pulseGlow {
-		0% {
-			text-shadow: 0 0 5px rgba(168, 85, 247, 0.3);
-		}
-		100% {
-			text-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
-		}
+		0% { text-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
+		100% { text-shadow: 0 0 30px rgba(168, 85, 247, 0.9), 0 0 60px rgba(168, 85, 247, 0.5); }
 	}
 
-	@keyframes bounce {
-		0%,
-		20%,
-		50%,
-		80%,
-		100% {
-			transform: translateX(-50%) translateY(0);
-		}
-		40% {
-			transform: translateX(-50%) translateY(-10px);
-		}
-		60% {
-			transform: translateX(-50%) translateY(-5px);
-		}
-	}
-
-	@keyframes scroll-dot {
-		0% {
-			opacity: 1;
-			top: 0.8rem;
-		}
-		100% {
-			opacity: 0;
-			top: 2rem;
-		}
-	}
-
-	/* Mobile responsiveness */
+	/* Responsive */
 	@media (max-width: 991px) {
-		.home-sci {
-			display: none;
-		}
-
-		.home-sci-mobile {
-			display: flex;
-		}
-
-		.scroll-indicator {
-			display: none;
-		}
+		.home { padding-top: 15rem; }
+		.scroll-indicator { display: none; }
 	}
 
 	@media (max-width: 768px) {
-		.home-content h1 {
-			font-size: 5rem;
-		}
-
-		.home-content .text-animate h3 {
-			font-size: 2.4rem;
-		}
-
-		.frontend-glow {
-			font-size: 2.2rem;
-		}
-
-		.greeting {
-			font-size: 1.5rem;
-		}
+		.home-content h1 { font-size: 6rem; }
+		.greeting { font-size: 1.8rem; }
 	}
 
 	@media (max-width: 520px) {
-		.home-content h1 {
-			font-size: 4rem;
-		}
-
-		.btn-box {
-			flex-direction: column;
-			align-items: center;
-		}
-
-		.btn {
-			width: 100%;
-			max-width: 28rem;
-		}
-	}
-
-	@media (max-width: 420px) {
-		.home {
-			padding: 0 5%;
-		}
-
-		.home-content {
-			padding: 2rem 0;
-		}
-
-		.greeting {
-			font-size: 1.3rem;
-			letter-spacing: 0.15em;
-		}
-
-		.home-content h1 {
-			font-size: 3.2rem;
-			word-break: break-word;
-		}
-
-		.home-content .text-animate h3 {
-			font-size: 2.4rem;
-		}
-
-		.frontend-glow {
-			font-size: 1.8rem;
-		}
-
-		.motto {
-			font-size: 1.2rem;
-			letter-spacing: 0.15em;
-			margin-bottom: 3rem;
-		}
-
-		.btn {
-			padding: 1.2rem 2.5rem;
-			font-size: 1.4rem;
-			max-width: 24rem;
-		}
-
-		.btn i {
-			font-size: 1.6rem;
-		}
-
-		.home-sci-mobile {
-			margin-top: 3rem;
-			gap: 1.5rem;
-		}
-
-		.home-sci-mobile a {
-			width: 4.5rem;
-			height: 4.5rem;
-			font-size: 2rem;
-		}
+		.home { padding: 12rem 0 6rem; }
+		.home-content { padding: 0 5% 6rem; }
+		.home-content h1 { font-size: 4.5rem; }
+		.btn-box { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+		.btn { width: 100%; max-width: none; }
 	}
 </style>

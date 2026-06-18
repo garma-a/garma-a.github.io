@@ -8,3 +8,6 @@ export { default as ProjectsSection } from "./ProjectsSection.svelte";
 export { default as AchievementsSection } from "./AchievementsSection.svelte";
 export { default as BooksSection } from "./BooksSection.svelte";
 export { default as Footer } from "./Footer.svelte";
+export { default as NeuralBackground } from "./NeuralBackground.svelte";
+export { default as RobotBackground } from "./RobotBackground.svelte";
+export { default as LifeSection } from "./LifeSection.svelte";

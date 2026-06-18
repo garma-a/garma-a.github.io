@@ -1,10 +1,9 @@
 <script>
 	import { base } from "$app/paths";
+	import NeuralBackground from "./NeuralBackground.svelte";
 
 	export let aboutImage = `${base}/imgs/myImage.jpg`;
-	export let title = "Full Stack Web Developer";
-		
-
+	export let title = "Backend Software Engineer";
 	export let backendTitle = "Full API Design & Backend Architecture";
 	export let backendExpertiseText =
 		"End-to-end experience building production-ready APIs — from database schema design to authentication flows, middleware architecture, and deployment. Proficient in the complete backend lifecycle with a strong focus on SQL and PostgreSQL.";
@@ -12,6 +11,17 @@
 </script>
 
 <section class="about scroll-reveal" id="about">
+	<!-- Neural network background -->
+	<div class="neural-bg">
+		<NeuralBackground
+			nodeCount={55}
+			color1="rgba(99, 102, 241, 0.7)"
+			color2="rgba(168, 85, 247, 0.7)"
+			color3="rgba(34, 211, 238, 0.6)"
+			interactive={false}
+		/>
+	</div>
+
 	<div class="container">
 		<h2 class="heading">About <span>Me</span></h2>
 		<div class="about-wrapper">
@@ -20,6 +30,10 @@
 					<img src={aboutImage} alt="About me" />
 					<div class="img-border"></div>
 					<div class="img-glow"></div>
+					<!-- Floating decorative dots -->
+					<div class="float-dot dot-1"></div>
+					<div class="float-dot dot-2"></div>
+					<div class="float-dot dot-3"></div>
 				</div>
 			</div>
 
@@ -28,7 +42,6 @@
 					<i class="bx bx-code-alt"></i>
 					<span>{title}</span>
 				</div>
-				
 
 				<div class="api-card">
 					<div class="api-glow"></div>
@@ -40,41 +53,207 @@
 						<h3>{backendTitle}</h3>
 						<p>{backendExpertiseText}</p>
 						<div class="api-tech-grid">
-							{#each techStack as tech}
-								<span class="api-tech">{tech}</span>
+							{#each techStack as tech, i}
+								<span class="api-tech" style="--i: {i}">{tech}</span>
 							{/each}
 						</div>
 					</div>
 				</div>
-
-
 			</div>
 		</div>
 	</div>
 </section>
 
 <style>
-	/* API Design Card inside About */
+	.about {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		background: var(--sec-bg-color);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.neural-bg {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		opacity: 0.4;
+	}
+
+	.about::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(ellipse 50% 50% at 20% 20%, rgba(99, 102, 241, 0.08), transparent),
+			radial-gradient(ellipse 40% 40% at 80% 80%, rgba(168, 85, 247, 0.06), transparent);
+		pointer-events: none;
+		z-index: 1;
+	}
+
+	.container {
+		max-width: 120rem;
+		width: 100%;
+		margin: 0 auto;
+		position: relative;
+		z-index: 2;
+	}
+
+	.heading {
+		font-size: 4.5rem;
+		font-weight: 700;
+		text-align: center;
+		margin-bottom: 6rem;
+		color: var(--white);
+	}
+
+	.heading span {
+		background: var(--gradient-primary);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+	}
+
+	.about-wrapper {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 6rem;
+		align-items: center;
+	}
+
+	/* Image */
+	.about-img {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.img-container {
+		position: relative;
+		width: 32rem;
+		height: 32rem;
+	}
+
+	.img-container img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 2rem;
+		position: relative;
+		z-index: 2;
+		transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.img-container:hover img {
+		transform: scale(1.03);
+	}
+
+	.img-border {
+		position: absolute;
+		top: 1.5rem;
+		left: 1.5rem;
+		width: 100%;
+		height: 100%;
+		border: 2px solid var(--primary);
+		border-radius: 2rem;
+		z-index: 1;
+		transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
+	}
+
+	.img-container:hover .img-border {
+		top: 0.8rem;
+		left: 0.8rem;
+		box-shadow: 0 0 40px rgba(255, 0, 85, 0.4);
+	}
+
+	.img-glow {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 80%;
+		height: 80%;
+		background: var(--gradient-primary);
+		filter: blur(70px);
+		opacity: 0.2;
+		z-index: 0;
+		transition: opacity 0.5s ease;
+	}
+
+	.img-container:hover .img-glow {
+		opacity: 0.35;
+	}
+
+	/* Floating decorative dots */
+	.float-dot {
+		position: absolute;
+		border-radius: 50%;
+		z-index: 3;
+		animation: floatDot 4s ease-in-out infinite;
+	}
+
+	.dot-1 {
+		width: 14px;
+		height: 14px;
+		background: var(--primary);
+		box-shadow: 0 0 12px var(--primary);
+		top: -10px;
+		right: 20px;
+		animation-delay: 0s;
+	}
+
+	.dot-2 {
+		width: 10px;
+		height: 10px;
+		background: var(--accent-secondary);
+		box-shadow: 0 0 10px var(--accent-secondary);
+		bottom: 20px;
+		left: -8px;
+		animation-delay: -1.5s;
+	}
+
+	.dot-3 {
+		width: 8px;
+		height: 8px;
+		background: rgba(34, 211, 238, 1);
+		box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+		top: 40%;
+		right: -10px;
+		animation-delay: -3s;
+	}
+
+	@keyframes floatDot {
+		0%, 100% { transform: translateY(0) scale(1); }
+		50% { transform: translateY(-8px) scale(1.2); }
+	}
+
+	/* API Card */
 	.api-card {
 		position: relative;
 		background: linear-gradient(
 			135deg,
-			rgba(34, 211, 238, 0.05) 0%,
+			rgba(34, 211, 238, 0.04) 0%,
 			rgba(168, 85, 247, 0.05) 50%,
-			rgba(59, 130, 246, 0.05) 100%
+			rgba(59, 130, 246, 0.04) 100%
 		);
 		border: 1px solid rgba(168, 85, 247, 0.2);
 		border-radius: 2rem;
-		padding: 3rem;
+		padding: 3.5rem;
 		margin-bottom: 4rem;
 		overflow: hidden;
-		transition: all 0.4s ease;
+		transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		backdrop-filter: blur(10px);
 	}
 
 	.api-card:hover {
-		border-color: rgba(168, 85, 247, 0.4);
-		box-shadow: 0 0 60px rgba(34, 211, 238, 0.05),
-			0 0 120px rgba(168, 85, 247, 0.05);
+		border-color: rgba(168, 85, 247, 0.5);
+		box-shadow:
+			0 0 60px rgba(34, 211, 238, 0.05),
+			0 0 120px rgba(168, 85, 247, 0.07),
+			0 20px 50px rgba(0, 0, 0, 0.3);
+		transform: translateY(-4px);
 	}
 
 	.api-glow {
@@ -83,18 +262,14 @@
 		right: -20%;
 		width: 40rem;
 		height: 40rem;
-		background: radial-gradient(
-			circle,
-			rgba(168, 85, 247, 0.15) 0%,
-			transparent 70%
-		);
+		background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
 		pointer-events: none;
 		animation: glowPulse 6s ease-in-out infinite;
 	}
 
 	@keyframes glowPulse {
 		0%, 100% { opacity: 0.5; transform: scale(1); }
-		50% { opacity: 1; transform: scale(1.1); }
+		50% { opacity: 1; transform: scale(1.15); }
 	}
 
 	.api-content {
@@ -120,18 +295,18 @@
 	.api-badge i { font-size: 1.4rem; }
 
 	.api-content h3 {
-		font-size: 2.2rem;
+		font-size: 2.4rem;
 		font-weight: 700;
 		color: var(--white);
-		margin-bottom: 1rem;
+		margin-bottom: 1.2rem;
 		line-height: 1.3;
 	}
 
 	.api-content p {
-		font-size: 1.5rem !important;
+		font-size: 1.5rem;
 		color: var(--text-color);
 		line-height: 1.8;
-		margin-bottom: 2.5rem !important;
+		margin-bottom: 2.5rem;
 	}
 
 	.api-tech-grid {
@@ -144,141 +319,44 @@
 		font-size: 1.2rem;
 		font-weight: 600;
 		color: var(--white);
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.1);
 		padding: 0.6rem 1.4rem;
 		border-radius: 5rem;
 		transition: all 0.3s ease;
+		animation: techPop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		animation-delay: calc(var(--i) * 0.05s);
 	}
 
 	.api-tech:hover {
 		background: rgba(168, 85, 247, 0.15);
-		border-color: #e879f9;
-		transform: translateY(-2px);
-	}
-	
-	.about {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		background: var(--sec-bg-color);
-		position: relative;
-		overflow: hidden;
+		border-color: rgba(168, 85, 247, 0.6);
+		transform: translateY(-3px);
+		box-shadow: 0 6px 20px rgba(168, 85, 247, 0.2);
 	}
 
-	.about::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: radial-gradient(
-				ellipse 50% 50% at 20% 20%,
-				rgba(99, 102, 241, 0.08),
-				transparent
-			),
-			radial-gradient(
-				ellipse 40% 40% at 80% 80%,
-				rgba(168, 85, 247, 0.06),
-				transparent
-			);
-		pointer-events: none;
+	@keyframes techPop {
+		from { opacity: 0; transform: scale(0.8) translateY(10px); }
+		to { opacity: 1; transform: scale(1) translateY(0); }
 	}
 
-	.container {
-		max-width: 120rem;
-		width: 100%;
-		margin: 0 auto;
-	}
-
-	.heading {
-		font-size: 4.5rem;
-		font-weight: 700;
-		text-align: center;
-		margin-bottom: 6rem;
-		color: var(--white);
-	}
-
-	.heading span {
-		background: var(--gradient-primary);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-	}
-
-	.about-wrapper {
-		display: grid;
-		grid-template-columns: 1fr 1.5fr;
-		gap: 6rem;
-		align-items: center;
-	}
-
-	.about-img {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-	}
-
-	.img-container {
-		position: relative;
-		width: 30rem;
-		height: 30rem;
-	}
-
-	.img-container img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		border-radius: 2rem;
-		position: relative;
-		z-index: 2;
-	}
-
-	.img-border {
-		position: absolute;
-		top: 2rem;
-		left: 2rem;
-		width: 100%;
-		height: 100%;
-		border: 3px solid var(--primary);
-		border-radius: 2rem;
-		z-index: 1;
-		transition: all 0.4s ease;
-	}
-
-	.img-container:hover .img-border {
-		top: 1rem;
-		left: 1rem;
-	}
-
-	.img-glow {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		width: 80%;
-		height: 80%;
-		background: var(--gradient-primary);
-		filter: blur(60px);
-		opacity: 0.3;
-		z-index: 0;
-	}
-
-	.about-content {
-		position: relative;
-		z-index: 2;
-	}
-
+	/* About badge */
 	.about-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 1rem;
 		padding: 1rem 2rem;
-		background: rgba(99, 102, 241, 0.1);
-		border: 1px solid rgba(99, 102, 241, 0.3);
+		background: rgba(99, 102, 241, 0.08);
+		border: 1px solid rgba(99, 102, 241, 0.25);
 		border-radius: 5rem;
-		margin-bottom: 2rem;
+		margin-bottom: 2.5rem;
+		backdrop-filter: blur(5px);
+		transition: all 0.3s ease;
+	}
+
+	.about-badge:hover {
+		background: rgba(99, 102, 241, 0.15);
+		border-color: rgba(99, 102, 241, 0.5);
 	}
 
 	.about-badge i {
@@ -294,105 +372,26 @@
 		letter-spacing: 0.1em;
 	}
 
-	.about-content p {
-		font-size: 1.7rem;
-		line-height: 1.8;
-		color: var(--text-color);
-		margin-bottom: 4rem;
+	.about-content {
+		position: relative;
+		z-index: 2;
 	}
 
-	.about-stats {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 2rem;
-	}
-
-	.stat-item {
-		text-align: center;
-		padding: 2rem;
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px solid var(--border-color);
-		border-radius: 1.5rem;
-		transition: all 0.3s ease;
-	}
-
-	.stat-item:hover {
-		background: rgba(99, 102, 241, 0.05);
-		border-color: var(--primary);
-		transform: translateY(-5px);
-	}
-
-	.stat-number {
-		display: block;
-		font-size: 3.5rem;
-		font-weight: 700;
-		background: var(--gradient-primary);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-		margin-bottom: 0.5rem;
-	}
-
-	.stat-label {
-		font-size: 1.3rem;
-		color: var(--text-muted);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	/* Mobile responsiveness */
+	/* Mobile */
 	@media (max-width: 991px) {
-		.about {
-			padding: 8rem 4%;
-		}
-
-		.about-wrapper {
-			grid-template-columns: 1fr;
-			gap: 4rem;
-		}
-
-		.img-container {
-			width: 25rem;
-			height: 25rem;
-		}
-
-		.about-content {
-			text-align: center;
-		}
-
-		.about-stats {
-			justify-content: center;
-		}
+		.about { padding: 8rem 4%; }
+		.about-wrapper { grid-template-columns: 1fr; gap: 4rem; }
+		.img-container { width: 25rem; height: 25rem; }
+		.about-content { text-align: center; }
 	}
 
 	@media (max-width: 768px) {
-		.heading {
-			font-size: 3.5rem;
-		}
-
-		.about-content p {
-			font-size: 1.5rem;
-		}
-
-		.about-stats {
-			grid-template-columns: 1fr;
-			max-width: 30rem;
-			margin: 0 auto;
-		}
+		.heading { font-size: 3.5rem; }
 	}
 
 	@media (max-width: 520px) {
-		.heading {
-			font-size: 3rem;
-		}
-
-		.img-container {
-			width: 20rem;
-			height: 20rem;
-		}
-
-		.stat-number {
-			font-size: 2.8rem;
-		}
+		.heading { font-size: 3rem; }
+		.img-container { width: 20rem; height: 20rem; }
+		.api-card { padding: 2.5rem; }
 	}
 </style>

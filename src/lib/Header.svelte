@@ -1,6 +1,7 @@
 <script>
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
+	import Footprints from "./Footprints.svelte";
 
 	export let resumeUrl =
 		"https://drive.google.com/file/d/1hIZq9aV6i2IUEiFz1IBvanmuC_PNJzR8/view?usp=sharing";
@@ -129,6 +130,14 @@
 		<div class="mobile-backdrop" on:click={closeMenu}></div>
 	{/if}
 	<div class="mobile-drawer" class:open={menuOpen}>
+		<!-- Close Button -->
+		<button class="mobile-close" on:click={closeMenu} aria-label="Close menu">
+			<i class="bx bx-x"></i>
+		</button>
+
+		<!-- Glowing Footprint Animations -->
+		<Footprints />
+
 		<nav class="mobile-nav" aria-label="Mobile navigation">
 			<a href="#about" class="mobile-link" on:click={closeMenu}><i class="bx bx-user"></i> About</a>
 			<a href="#achievements" class="mobile-link" on:click={closeMenu}><i class="bx bx-briefcase"></i> Experience</a>
@@ -420,12 +429,39 @@
 			right: -100%;
 			width: 28rem;
 			height: 100vh;
-			background: var(--sec-bg-color);
+			background: var(--bg-color); /* fully opaque */
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
 			border-left: 1px solid var(--border-color);
 			padding: 8rem 2.5rem 3rem;
 			z-index: 999;
 			transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 			overflow-y: auto;
+			overflow-x: hidden;
+		}
+
+		.mobile-close {
+			position: absolute;
+			top: 2rem;
+			right: 2rem;
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 50%;
+			width: 3.5rem;
+			height: 3.5rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--white);
+			font-size: 2.2rem;
+			cursor: pointer;
+			z-index: 10;
+			transition: all 0.3s ease;
+		}
+
+		.mobile-close:hover {
+			background: rgba(255, 255, 255, 0.15);
+			transform: rotate(90deg);
 		}
 
 		.mobile-drawer.open { right: 0; }
@@ -435,6 +471,8 @@
 			flex-direction: column;
 			gap: 0.5rem;
 			margin-bottom: 3rem;
+			position: relative;
+			z-index: 1;
 		}
 
 		.mobile-link {
@@ -467,6 +505,8 @@
 			margin-bottom: 2rem;
 			padding-top: 2rem;
 			border-top: 1px solid var(--border-color);
+			position: relative;
+			z-index: 1;
 		}
 
 		.mobile-social .icon-btn {
@@ -492,6 +532,8 @@
 			background: var(--gradient-primary);
 			transition: all 0.3s ease;
 			text-decoration: none;
+			position: relative;
+			z-index: 1;
 		}
 
 		.mobile-resume:hover {

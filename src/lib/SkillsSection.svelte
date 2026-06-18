@@ -1,47 +1,47 @@
 <script>
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
+	import NeuralBackground from "./NeuralBackground.svelte";
 
 	export let codeforcesUrl = "https://codeforces.com/profile/GIRGIS_EMAD_";
 	export let leetcodeUrl = "https://leetcode.com/u/Hard-Work/";
 	export let neetcodeUrl = "https://neetcode.io/practice";
 
-	let cpStats = []; // Replaced by static image cards
 	let expandedImage = null;
 
 	// Graph State
 	let canvasElement;
 	let graphContainer;
 	let hoveredNode = null;
-	
-	// Graph Data aligned with the CV
+
+	// Graph Data
 	const N = [
 		// Languages
-		{id:'js',       name:'JavaScript',  ab:['JS'],         x:.15, y:.85, c:'#eab308', cat:'Language',   d:'Built REST APIs and full-stack apps with vanilla JS and Node.js.',                   d2:'Primary language for backend services and server-side logic.'},
-		{id:'ts',       name:'TypeScript',  ab:['TS'],         x:.30, y:.85, c:'#eab308', cat:'Language',   d:'Used TypeScript across NestJS and Next.js projects for type safety.',                 d2:'Enforced strict typing in DTOs, service layers, and API contracts.'},
-		{id:'go',       name:'Golang',      ab:['Go'],         x:.45, y:.85, c:'#eab308', cat:'Language',   d:'Built a full Redis clone from scratch — TCP server, RESP parser, in-memory store.',   d2:'Leveraged goroutines, channels, and sync.RWMutex for concurrency.'},
-		{id:'sql',      name:'SQL',         ab:['SQL'],        x:.60, y:.85, c:'#eab308', cat:'Language',   d:'Wrote complex queries for QC reporting, analytics, and data aggregation.',            d2:'Designed relational schemas with constraints, indexes, and migrations.'},
-		{id:'linux',    name:'Linux',       ab:['Linux'],      x:.75, y:.85, c:'#eab308', cat:'OS/Tool',    d:'Daily driver for development — scripting, server admin, and Docker hosting.',         d2:'Configured Ubuntu servers for production deployments on EC2.'},
-		{id:'git',      name:'Git/GitHub',  ab:['Git'],        x:.90, y:.85, c:'#eab308', cat:'Tool',       d:'Version control for all projects with branching, PRs, and CI/CD pipelines.',          d2:'Maintained clean commit history and collaborative workflows.'},
+		{id:'js',       name:'JavaScript',  ab:['JS'],         x:.14, y:.82, c:'#eab308', cat:'Language',   d:'Built REST APIs and full-stack apps with vanilla JS and Node.js.',                   d2:'Primary language for backend services and server-side logic.'},
+		{id:'ts',       name:'TypeScript',  ab:['TS'],         x:.28, y:.82, c:'#eab308', cat:'Language',   d:'Used TypeScript across NestJS and Next.js projects for type safety.',                 d2:'Enforced strict typing in DTOs, service layers, and API contracts.'},
+		{id:'go',       name:'Golang',      ab:['Go'],         x:.44, y:.82, c:'#eab308', cat:'Language',   d:'Built a full Redis clone from scratch — TCP server, RESP parser, in-memory store.',   d2:'Leveraged goroutines, channels, and sync.RWMutex for concurrency.'},
+		{id:'sql',      name:'SQL',         ab:['SQL'],        x:.60, y:.82, c:'#eab308', cat:'Language',   d:'Wrote complex queries for QC reporting, analytics, and data aggregation.',            d2:'Designed relational schemas with constraints, indexes, and migrations.'},
+		{id:'linux',    name:'Linux',       ab:['Linux'],      x:.76, y:.82, c:'#eab308', cat:'OS/Tool',    d:'Daily driver for development — scripting, server admin, and Docker hosting.',         d2:'Configured Ubuntu servers for production deployments on EC2.'},
+		{id:'git',      name:'Git/GitHub',  ab:['Git'],        x:.90, y:.82, c:'#eab308', cat:'Tool',       d:'Version control for all projects with branching, PRs, and CI/CD pipelines.',          d2:'Maintained clean commit history and collaborative workflows.'},
 
 		// Backend
-		{id:'node',     name:'Node.js',     ab:['Node.js'],    x:.22, y:.60, c:'#a855f7', cat:'Backend',    d:'Core runtime for all backend services — Express, NestJS, and custom servers.',        d2:'Built production APIs handling auth, RBAC, and real-time features.'},
-		{id:'express',  name:'Express.js',  ab:['Express'],    x:.10, y:.40, c:'#a855f7', cat:'Backend',    d:'Built the QC System backend with middleware chains and route handlers.',              d2:'Implemented JWT auth, error handling, and file upload pipelines.'},
-		{id:'nest',     name:'NestJS',      ab:['NestJS'],     x:.30, y:.40, c:'#a855f7', cat:'Backend',    d:'Enterprise-grade APIs with modules, guards, interceptors, and Swagger docs.',         d2:'Used decorators and dependency injection for clean architecture.'},
+		{id:'node',     name:'Node.js',     ab:['Node.js'],    x:.20, y:.58, c:'#a855f7', cat:'Backend',    d:'Core runtime for all backend services — Express, NestJS, and custom servers.',        d2:'Built production APIs handling auth, RBAC, and real-time features.'},
+		{id:'express',  name:'Express.js',  ab:['Express'],    x:.08, y:.38, c:'#a855f7', cat:'Backend',    d:'Built the QC System backend with middleware chains and route handlers.',              d2:'Implemented JWT auth, error handling, and file upload pipelines.'},
+		{id:'nest',     name:'NestJS',      ab:['NestJS'],     x:.30, y:.38, c:'#a855f7', cat:'Backend',    d:'Enterprise-grade APIs with modules, guards, interceptors, and Swagger docs.',         d2:'Used decorators and dependency injection for clean architecture.'},
 
 		// Databases & ORM
-		{id:'pg',       name:'PostgreSQL',  ab:['Postgres'],   x:.50, y:.60, c:'#3b82f6', cat:'Database',   d:'Primary database for QC System — complex joins, views, and constraints.',             d2:'Handled multi-table relations with foreign keys and indexes.'},
-		{id:'redis',    name:'Redis',       ab:['Redis'],      x:.40, y:.40, c:'#3b82f6', cat:'Database',   d:'Built RedisGo clone from scratch; used Redis for caching in production APIs.',        d2:'Implemented SET/GET with TTL, lists with BLPOP, and streams.'},
-		{id:'drizzle',  name:'Drizzle ORM', ab:['Drizzle'],    x:.30, y:.20, c:'#3b82f6', cat:'ORM',        d:'Lightweight ORM for Next.js full-stack apps with edge compatibility.',                 d2:'Preferred for serverless deployments due to small bundle size.'},
+		{id:'pg',       name:'PostgreSQL',  ab:['Postgres'],   x:.50, y:.58, c:'#3b82f6', cat:'Database',   d:'Primary database for QC System — complex joins, views, and constraints.',             d2:'Handled multi-table relations with foreign keys and indexes.'},
+		{id:'redis',    name:'Redis',       ab:['Redis'],      x:.40, y:.38, c:'#3b82f6', cat:'Database',   d:'Built RedisGo clone from scratch; used Redis for caching in production APIs.',        d2:'Implemented SET/GET with TTL, lists with BLPOP, and streams.'},
+		{id:'drizzle',  name:'Drizzle ORM', ab:['Drizzle'],    x:.30, y:.18, c:'#3b82f6', cat:'ORM',        d:'Lightweight ORM for Next.js full-stack apps with edge compatibility.',                 d2:'Preferred for serverless deployments due to small bundle size.'},
 
 		// Frontend
-		{id:'nextjs',   name:'Next.js',     ab:['Next.js'],    x:.80, y:.40, c:'#06b6d4', cat:'Frontend',   d:'Full-stack React framework for SSR, API routes, and static generation.',              d2:'Built SprintSync AI dashboard with real-time Kanban boards.'},
-		{id:'tailwind', name:'Tailwind',    ab:['Tailwind'],   x:.92, y:.60, c:'#06b6d4', cat:'Frontend',   d:'Utility-first styling for frontend UI development.',               d2:'Used for responsive layouts and dark mode implementations.'},
+		{id:'nextjs',   name:'Next.js',     ab:['Next.js'],    x:.80, y:.38, c:'#06b6d4', cat:'Frontend',   d:'Full-stack React framework for SSR, API routes, and static generation.',              d2:'Built SprintSync AI dashboard with real-time Kanban boards.'},
+		{id:'tailwind', name:'Tailwind',    ab:['Tailwind'],   x:.92, y:.58, c:'#06b6d4', cat:'Frontend',   d:'Utility-first styling for frontend UI development.',               d2:'Used for responsive layouts and dark mode implementations.'},
 
 		// DevOps & Cloud
-		{id:'docker',   name:'Docker',      ab:['Docker'],     x:.55, y:.20, c:'#f43f5e', cat:'DevOps',     d:'Containerized Node.js and Go services with multi-stage builds.',                      d2:'Created docker-compose setups for local dev with Postgres + Redis.'},
-		{id:'aws',      name:'AWS EC2',     ab:['AWS', 'EC2'], x:.70, y:.20, c:'#f43f5e', cat:'Cloud',      d:'Deployed production APIs on EC2 with Nginx reverse proxy and SSL.',                   d2:'Managed security groups, SSH access, and instance scaling.'},
-		{id:'supabase', name:'Supabase',    ab:['Supabase'],   x:.85, y:.20, c:'#f43f5e', cat:'BaaS',       d:'Backend-as-a-service for auth, real-time DB, and row-level security.',                 d2:'Used for the AASTMT Booking System with role-based access.'},
+		{id:'docker',   name:'Docker',      ab:['Docker'],     x:.55, y:.18, c:'#f43f5e', cat:'DevOps',     d:'Containerized Node.js and Go services with multi-stage builds.',                      d2:'Created docker-compose setups for local dev with Postgres + Redis.'},
+		{id:'aws',      name:'AWS EC2',     ab:['AWS'],        x:.70, y:.18, c:'#f43f5e', cat:'Cloud',      d:'Deployed production APIs on EC2 with Nginx reverse proxy and SSL.',                   d2:'Managed security groups, SSH access, and instance scaling.'},
+		{id:'supabase', name:'Supabase',    ab:['Supabase'],   x:.84, y:.18, c:'#f43f5e', cat:'BaaS',       d:'Backend-as-a-service for auth, real-time DB, and row-level security.',                 d2:'Used for the AASTMT Booking System with role-based access.'},
 	];
 
 	const L = [
@@ -51,19 +51,29 @@
 		{f:'sql', t:'pg'}, {f:'pg', t:'drizzle'},
 		{f:'nest', t:'drizzle'},
 		{f:'tailwind', t:'nextjs'},
-		{f:'pg', t:'supabase'}, {f:'node', t:'docker'}, {f:'go', t:'docker'}, 
+		{f:'pg', t:'supabase'}, {f:'node', t:'docker'}, {f:'go', t:'docker'},
 		{f:'linux', t:'docker'}, {f:'docker', t:'aws'}, {f:'git', t:'aws'}
 	];
 
 	onMount(() => {
 		let W, H, dpr, reqFrame;
 		let currentHover = null;
-		
+		let mouseX = -1, mouseY = -1;
+		let time = 0;
+
+		// Each link gets independent signal particles
+		const signals = L.map((_, i) => ({
+			t: Math.random(), // position along path 0..1
+			speed: 0.003 + Math.random() * 0.004,
+			size: 1.5 + Math.random() * 2,
+			opacity: 0.6 + Math.random() * 0.4,
+		}));
+
 		function setup() {
 			if (!canvasElement || !graphContainer) return;
 			dpr = window.devicePixelRatio || 1;
 			W = graphContainer.getBoundingClientRect().width;
-			H = Math.min(500, Math.max(350, W * 0.55));
+			H = Math.min(520, Math.max(380, W * 0.55));
 			canvasElement.style.width = W + 'px';
 			canvasElement.style.height = H + 'px';
 			canvasElement.width = W * dpr;
@@ -74,88 +84,178 @@
 		function qp(x1, y1, cx, cy, x2, y2, t) {
 			const m = 1 - t;
 			return {
-				x: m * m * x1 + 2 * m * t * cx + t * t * x2,
-				y: m * m * y1 + 2 * m * t * cy + t * t * y2
+				x: m*m*x1 + 2*m*t*cx + t*t*x2,
+				y: m*m*y1 + 2*m*t*cy + t*t*y2
 			};
+		}
+
+		function hexToRgba(hex, a) {
+			const r = parseInt(hex.slice(1,3),16);
+			const g = parseInt(hex.slice(3,5),16);
+			const b = parseInt(hex.slice(5,7),16);
+			return `rgba(${r},${g},${b},${a})`;
 		}
 
 		function draw() {
 			if (!canvasElement) return;
 			const ctx = canvasElement.getContext('2d');
-			const t = Date.now() * 0.001;
+			time += 0.016;
 			ctx.clearRect(0, 0, W, H);
+
+			// Subtle background grid
+			ctx.save();
+			ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+			ctx.lineWidth = 0.5;
+			const gridSize = 40;
+			for (let x = 0; x < W; x += gridSize) {
+				ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+			}
+			for (let y = 0; y < H; y += gridSize) {
+				ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+			}
+			ctx.restore();
 
 			L.forEach((lk, i) => {
 				const fn = N.find(n => n.id === lk.f);
 				const tn = N.find(n => n.id === lk.t);
 				if (!fn || !tn) return;
-				
+
 				const x1 = fn.x * W, y1 = fn.y * H, x2 = tn.x * W, y2 = tn.y * H;
-				const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 30;
+				const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 40;
 				const hl = currentHover === lk.f || currentHover === lk.t;
 
+				// Draw the path
 				ctx.beginPath();
 				ctx.moveTo(x1, y1);
 				ctx.quadraticCurveTo(cx, cy, x2, y2);
-				ctx.strokeStyle = hl ? fn.c + 'AA' : 'rgba(168, 85, 247, 0.15)';
-				ctx.lineWidth = hl ? 2 : 0.8;
-				ctx.stroke();
 
-				// Particles along the paths
-				const tp = ((t * 0.2 + i * 0.21) % 1);
-				const dp = qp(x1, y1, cx, cy, x2, y2, tp);
-				ctx.beginPath();
-				ctx.arc(dp.x, dp.y, hl ? 3.5 : 1.5, 0, Math.PI * 2);
-				ctx.fillStyle = hl ? fn.c : 'rgba(168, 85, 247, 0.4)';
-				ctx.fill();
 				if (hl) {
-					ctx.beginPath();
-					ctx.arc(dp.x, dp.y, 8, 0, Math.PI * 2);
-					ctx.fillStyle = fn.c + '33';
-					ctx.fill();
+					// Glowing highlighted path
+					ctx.shadowColor = fn.c;
+					ctx.shadowBlur = 12;
+					ctx.strokeStyle = fn.c + 'CC';
+					ctx.lineWidth = 2.5;
+				} else {
+					ctx.shadowBlur = 0;
+					// Gradient line
+					const grd = ctx.createLinearGradient(x1, y1, x2, y2);
+					grd.addColorStop(0, fn.c + '40');
+					grd.addColorStop(1, tn.c + '40');
+					ctx.strokeStyle = grd;
+					ctx.lineWidth = 1;
 				}
+				ctx.stroke();
+				ctx.shadowBlur = 0;
+
+				// Advance & draw signal
+				const sig = signals[i];
+				sig.t += sig.speed;
+				if (sig.t > 1) sig.t = 0;
+
+				const sp = qp(x1, y1, cx, cy, x2, y2, sig.t);
+				const baseColor = hl ? fn.c : fn.c;
+				const sigOpacity = hl ? 1 : sig.opacity * 0.7;
+				const sigSize = hl ? sig.size * 2.5 : sig.size;
+
+				// Signal glow
+				const grd2 = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sigSize * 5);
+				grd2.addColorStop(0, hexToRgba(baseColor, sigOpacity * 0.8));
+				grd2.addColorStop(1, hexToRgba(baseColor, 0));
+				ctx.beginPath();
+				ctx.arc(sp.x, sp.y, sigSize * 5, 0, Math.PI * 2);
+				ctx.fillStyle = grd2;
+				ctx.fill();
+
+				// Signal dot
+				ctx.beginPath();
+				ctx.arc(sp.x, sp.y, sigSize, 0, Math.PI * 2);
+				ctx.fillStyle = hexToRgba(baseColor, sigOpacity);
+				ctx.fill();
 			});
 
-			N.forEach(nd => {
+			// Draw nodes
+			const r = W < 600 ? 20 : 26;
+			N.forEach((nd, idx) => {
 				const x = nd.x * W, y = nd.y * H;
-				const r = W < 600 ? 18 : 24;
 				const hl = currentHover === nd.id;
 
-				if (hl) {
-					const grad = ctx.createRadialGradient(x, y, 0, x, y, r + 15);
-					grad.addColorStop(0, nd.c + '44');
-					grad.addColorStop(1, nd.c + '00');
+				// Determine mouse proximity for micro-interaction
+				const mdx = x - mouseX, mdy = y - mouseY;
+				const mouseDist = Math.sqrt(mdx*mdx + mdy*mdy);
+				const mouseBoost = Math.max(0, 1 - mouseDist / (r * 4));
+
+				// Pulsing ring
+				const pulsePhase = time * 1.5 + idx * 0.7;
+				const pulseR = r + 8 + Math.sin(pulsePhase) * 4;
+				const pulseAlpha = (0.15 + 0.1 * Math.sin(pulsePhase)) * (hl ? 2.5 : 1 + mouseBoost);
+
+				if (hl || mouseBoost > 0.1) {
 					ctx.beginPath();
-					ctx.arc(x, y, r + 15, 0, Math.PI * 2);
-					ctx.fillStyle = grad;
+					ctx.arc(x, y, pulseR, 0, Math.PI * 2);
+					ctx.strokeStyle = nd.c + Math.round(pulseAlpha * 255).toString(16).padStart(2,'0');
+					ctx.lineWidth = hl ? 2 : 1;
+					ctx.stroke();
+				}
+
+				// Outer glow for highlighted
+				if (hl) {
+					const grd = ctx.createRadialGradient(x, y, 0, x, y, r + 25);
+					grd.addColorStop(0, nd.c + '55');
+					grd.addColorStop(1, nd.c + '00');
+					ctx.beginPath();
+					ctx.arc(x, y, r + 25, 0, Math.PI * 2);
+					ctx.fillStyle = grd;
 					ctx.fill();
 				}
 
+				// Node body
+				const bodyGrd = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 0, x, y, r);
+				if (hl) {
+					bodyGrd.addColorStop(0, nd.c + 'BB');
+					bodyGrd.addColorStop(1, nd.c + '44');
+				} else {
+					bodyGrd.addColorStop(0, 'rgba(25, 30, 50, 0.95)');
+					bodyGrd.addColorStop(1, 'rgba(15, 20, 40, 0.9)');
+				}
 				ctx.beginPath();
 				ctx.arc(x, y, r, 0, Math.PI * 2);
-				ctx.fillStyle = hl ? nd.c + '22' : 'rgba(15, 23, 42, 0.8)';
+				ctx.fillStyle = bodyGrd;
 				ctx.fill();
-				
+
+				// Node border
 				ctx.beginPath();
 				ctx.arc(x, y, r, 0, Math.PI * 2);
-				ctx.strokeStyle = hl ? nd.c : 'rgba(255, 255, 255, 0.1)';
-				ctx.lineWidth = hl ? 2 : 1;
+				if (hl) {
+					ctx.shadowColor = nd.c;
+					ctx.shadowBlur = 20;
+					ctx.strokeStyle = nd.c;
+					ctx.lineWidth = 2.5;
+				} else {
+					ctx.shadowBlur = 0;
+					ctx.strokeStyle = nd.c + '60';
+					ctx.lineWidth = 1.5;
+				}
 				ctx.stroke();
+				ctx.shadowBlur = 0;
 
-				ctx.fillStyle = hl ? '#ffffff' : 'rgba(255, 255, 255, 0.8)';
+				// Node text
+				const fontSize = W < 600 ? 10 : 12;
+				ctx.fillStyle = hl ? '#ffffff' : 'rgba(230, 230, 255, 0.9)';
 				ctx.textAlign = 'center';
 				ctx.textBaseline = 'middle';
-				ctx.font = `${hl ? '600' : '400'} ${W < 600 ? 9 : 11}px "Segoe UI", sans-serif`;
+				ctx.font = `${hl ? '700' : '500'} ${fontSize}px "Inter", "Segoe UI", sans-serif`;
 
 				const lines = nd.ab;
-				const lh = W < 600 ? 10 : 13;
+				const lh = fontSize * 1.3;
 				const off = (lines.length - 1) * lh / 2;
 				lines.forEach((l, i) => ctx.fillText(l, x, y - off + i * lh));
 
+				// Category dot below
 				if (hl) {
-					ctx.fillStyle = nd.c + '99';
-					ctx.font = `400 ${W < 600 ? 7 : 9}px "Segoe UI", sans-serif`;
-					ctx.fillText('●', x, y + r + 8);
+					ctx.beginPath();
+					ctx.arc(x, y + r + 8, 3, 0, Math.PI * 2);
+					ctx.fillStyle = nd.c;
+					ctx.fill();
 				}
 			});
 
@@ -164,18 +264,17 @@
 
 		function handleMouseMove(e) {
 			const rect = canvasElement.getBoundingClientRect();
-			const mx = e.clientX - rect.left;
-			const my = e.clientY - rect.top;
-			const rNode = W < 600 ? 18 : 24;
-			
+			mouseX = e.clientX - rect.left;
+			mouseY = e.clientY - rect.top;
+			const rNode = W < 600 ? 20 : 26;
+
 			let found = null;
 			for (const nd of N) {
-				if (Math.hypot(mx - nd.x * W, my - nd.y * H) < rNode + 5) {
+				if (Math.hypot(mouseX - nd.x * W, mouseY - nd.y * H) < rNode + 8) {
 					found = nd;
 					break;
 				}
 			}
-			
 			currentHover = found ? found.id : null;
 			hoveredNode = found;
 			canvasElement.style.cursor = found ? 'pointer' : 'crosshair';
@@ -184,6 +283,8 @@
 		function handleMouseLeave() {
 			currentHover = null;
 			hoveredNode = null;
+			mouseX = -1;
+			mouseY = -1;
 		}
 
 		setup();
@@ -191,9 +292,7 @@
 
 		canvasElement.addEventListener('mousemove', handleMouseMove);
 		canvasElement.addEventListener('mouseleave', handleMouseLeave);
-		window.addEventListener('resize', () => {
-			setup();
-		});
+		window.addEventListener('resize', setup);
 
 		return () => {
 			cancelAnimationFrame(reqFrame);
@@ -207,10 +306,20 @@
 
 	$: requiresNodes = hoveredNode ? L.filter(l => l.t === hoveredNode.id).map(l => N.find(n => n.id === l.f)) : [];
 	$: unlocksNodes = hoveredNode ? L.filter(l => l.f === hoveredNode.id).map(l => N.find(n => n.id === l.t)) : [];
-
 </script>
 
 <section class="skills scroll-reveal" id="skills">
+	<!-- Neural network background -->
+	<div class="neural-bg-layer">
+		<NeuralBackground
+			nodeCount={45}
+			color1="rgba(168, 85, 247, 0.8)"
+			color2="rgba(34, 211, 238, 0.7)"
+			color3="rgba(255, 0, 85, 0.6)"
+			interactive={false}
+		/>
+	</div>
+
 	<div class="container">
 		<h2 class="heading">My <span>Skills</span></h2>
 		<p class="section-subtitle">
@@ -250,7 +359,7 @@
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
-				
+
                 <!-- LeetCode -->
 				<div class="cp-card vertical-card" style="--accent: #fbbf24">
                     <div class="cp-info-side">
@@ -291,14 +400,12 @@
 			</div>
 		</div>
 
-		<!-- No API Mention Card in this section anymore -->
-
-		<!-- ═══ Interactive Graph ═══ -->
+		<!-- ═══ Interactive Tech Stack Graph ═══ -->
 		<div class="graph-section scroll-reveal-child">
 			<div class="graph-header">
 				<div class="graph-title-area">
 					<p class="graph-overline">Software Engineer</p>
-					<h3 class="graph-title">Tech Stack Graph</h3>
+					<h3 class="graph-title">Tech Stack Network</h3>
 				</div>
 				<div class="graph-legend">
 					<span class="legend-item"><span class="dot" style="background:#eab308"></span>Languages</span>
@@ -315,7 +422,10 @@
 
 			<div class="graph-details">
 				{#if !hoveredNode}
-					<p class="graph-msg">Hover a node to explore connections</p>
+					<p class="graph-msg">
+						<i class="bx bx-mouse"></i>
+						Hover a node to explore connections and see real experience
+					</p>
 				{:else}
 					<div class="details-panel">
 						<div class="details-main">
@@ -365,6 +475,7 @@
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div class="lightbox" on:click={() => expandedImage = null}>
 		<span class="close-lightbox">&times;</span>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<img src={expandedImage} alt="Expanded view" on:click|stopPropagation />
 	</div>
 {/if}
@@ -374,27 +485,25 @@
 		background: var(--sec-bg-color);
 		position: relative;
 		overflow: hidden;
-		padding-bottom: 6rem;
+		padding-bottom: 8rem;
+	}
+
+	.neural-bg-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		opacity: 0.3;
 	}
 
 	.skills::before {
 		content: "";
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: radial-gradient(
-				ellipse 50% 40% at 10% 50%,
-				rgba(168, 85, 247, 0.08),
-				transparent
-			),
-			radial-gradient(
-				ellipse 60% 50% at 90% 30%,
-				rgba(34, 211, 238, 0.06),
-				transparent
-			);
+		inset: 0;
+		background:
+			radial-gradient(ellipse 50% 40% at 10% 50%, rgba(168, 85, 247, 0.07), transparent),
+			radial-gradient(ellipse 60% 50% at 90% 30%, rgba(34, 211, 238, 0.05), transparent);
 		pointer-events: none;
+		z-index: 1;
 	}
 
 	.container {
@@ -434,6 +543,12 @@
 		border-radius: 2rem;
 		padding: 3.5rem;
 		margin-bottom: 3rem;
+		backdrop-filter: blur(10px);
+		transition: border-color 0.4s ease;
+	}
+
+	.dsa-section:hover {
+		border-color: rgba(168, 85, 247, 0.3);
 	}
 
 	.dsa-header {
@@ -452,6 +567,7 @@
 		background: rgba(168, 85, 247, 0.15);
 		border-radius: 1.5rem;
 		flex-shrink: 0;
+		border: 1px solid rgba(168, 85, 247, 0.3);
 	}
 
 	.dsa-icon-wrap i {
@@ -476,7 +592,7 @@
 		color: var(--accent-secondary);
 	}
 
-	/* CP Stats Cards - Vertical Stacking */
+	/* CP Stats */
 	.cp-stats.vertical-layout {
 		display: flex;
 		flex-direction: column;
@@ -491,8 +607,9 @@
 		border-radius: 1.5rem;
 		overflow: hidden;
 		position: relative;
-		transition: all 0.4s ease;
+		transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 		min-height: 200px;
+		backdrop-filter: blur(8px);
 	}
 
 	.cp-card.vertical-card::before {
@@ -505,13 +622,15 @@
 		background: var(--accent);
 		opacity: 0.8;
 		z-index: 3;
+		border-radius: 0 0 0 4px;
 	}
 
 	.cp-card.vertical-card:hover {
 		border-color: var(--accent);
-		box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3),
-			0 0 30px color-mix(in srgb, var(--accent) 15%, transparent);
-		transform: translateY(-3px);
+		box-shadow:
+			0 15px 40px rgba(0, 0, 0, 0.3),
+			0 0 40px color-mix(in srgb, var(--accent) 15%, transparent);
+		transform: translateY(-4px);
 	}
 
 	.cp-info-side {
@@ -531,7 +650,7 @@
 		overflow: hidden;
 		cursor: pointer;
 		border-left: 1px solid rgba(255, 255, 255, 0.05);
-		background: rgba(0, 0, 0, 0.15); /* Soft background for contain mode letterboxing */
+		background: rgba(0, 0, 0, 0.15);
 	}
 
 	.cp-image-side img {
@@ -544,16 +663,13 @@
 	}
 
 	.cp-image-side:hover img {
-		transform: scale(1.1);
+		transform: scale(1.08);
 		opacity: 1;
 	}
 
 	.expand-overlay {
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
+		inset: 0;
 		background: rgba(15, 23, 42, 0.6);
 		display: flex;
 		align-items: center;
@@ -569,18 +685,12 @@
 		transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 	}
 
-	.cp-image-side:hover .expand-overlay {
-		opacity: 1;
-	}
-
-	.cp-image-side:hover .expand-overlay i {
-		transform: scale(1);
-	}
+	.cp-image-side:hover .expand-overlay { opacity: 1; }
+	.cp-image-side:hover .expand-overlay i { transform: scale(1); }
 
 	.cp-card-top {
 		display: flex;
 		align-items: center;
-		justify-content: flex-start;
 		gap: 1.2rem;
 		margin-bottom: 2rem;
 	}
@@ -600,9 +710,7 @@
 		transition: color 0.3s ease;
 	}
 
-	.cp-platform:hover {
-		color: var(--accent);
-	}
+	.cp-platform:hover { color: var(--accent); }
 
 	.cp-count {
 		font-size: 5.5rem;
@@ -618,7 +726,7 @@
 		color: var(--text-color);
 		opacity: 0.9;
 	}
-	
+
 	.cp-user {
 		margin-top: 1.5rem;
 		font-size: 1.4rem;
@@ -641,33 +749,42 @@
 
 	/* ═══ Graph Section ═══ */
 	.graph-section {
-		background: rgba(15, 23, 42, 0.6);
-		border: 1px solid var(--border-color);
+		background: rgba(8, 10, 20, 0.85);
+		border: 1px solid rgba(168, 85, 247, 0.2);
 		border-radius: 2rem;
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+		box-shadow:
+			0 20px 60px rgba(0, 0, 0, 0.4),
+			0 0 80px rgba(168, 85, 247, 0.05);
+		backdrop-filter: blur(20px);
+		transition: border-color 0.4s ease, box-shadow 0.4s ease;
+	}
+
+	.graph-section:hover {
+		border-color: rgba(168, 85, 247, 0.4);
+		box-shadow:
+			0 20px 60px rgba(0, 0, 0, 0.4),
+			0 0 100px rgba(168, 85, 247, 0.1);
 	}
 
 	.graph-header {
-		padding: 2rem 2.5rem;
+		padding: 2.5rem 3rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 		flex-wrap: wrap;
 		gap: 1.5rem;
+		background: rgba(255, 255, 255, 0.01);
 	}
 
-	.graph-title-area {
-		display: flex;
-		flex-direction: column;
-	}
+	.graph-title-area { display: flex; flex-direction: column; }
 
 	.graph-overline {
 		font-size: 1.1rem;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.25em;
 		color: var(--text-muted);
 		text-transform: uppercase;
 		margin: 0 0 0.4rem;
@@ -675,37 +792,43 @@
 
 	.graph-title {
 		color: var(--white);
-		font-size: 1.8rem;
-		font-weight: 600;
+		font-size: 2rem;
+		font-weight: 700;
 		margin: 0;
+		background: var(--gradient-primary);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
 	}
 
 	.graph-legend {
 		display: flex;
-		gap: 1.5rem;
+		gap: 2rem;
 		flex-wrap: wrap;
 	}
 
 	.legend-item {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.7rem;
 		font-size: 1.2rem;
 		color: var(--text-color);
 		letter-spacing: 0.05em;
 	}
 
 	.legend-item .dot {
-		width: 8px;
-		height: 8px;
+		width: 9px;
+		height: 9px;
 		border-radius: 50%;
 		display: inline-block;
+		box-shadow: 0 0 6px currentColor;
 	}
 
 	.canvas-container {
 		width: 100%;
 		position: relative;
-		background: radial-gradient(circle at center, rgba(30, 41, 59, 0.5) 0%, transparent 100%);
+		background: radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.04) 0%, transparent 70%);
+		cursor: crosshair;
 	}
 
 	canvas {
@@ -716,9 +839,9 @@
 
 	.graph-details {
 		border-top: 1px solid rgba(255, 255, 255, 0.05);
-		padding: 2rem 2.5rem;
-		min-height: 12rem;
-		background: rgba(15, 23, 42, 0.8);
+		padding: 2.5rem 3rem;
+		min-height: 13rem;
+		background: rgba(8, 10, 20, 0.6);
 	}
 
 	.graph-msg {
@@ -727,7 +850,13 @@
 		text-align: center;
 		padding: 3rem 0;
 		margin: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
 	}
+
+	.graph-msg i { font-size: 2rem; }
 
 	.details-panel {
 		display: flex;
@@ -741,10 +870,7 @@
 		to { opacity: 1; transform: translateY(0); }
 	}
 
-	.details-main {
-		flex: 1;
-		min-width: 0;
-	}
+	.details-main { flex: 1; min-width: 0; }
 
 	.details-top {
 		display: flex;
@@ -753,10 +879,7 @@
 		margin-bottom: 1rem;
 	}
 
-	.node-name {
-		font-size: 2rem;
-		font-weight: 600;
-	}
+	.node-name { font-size: 2.2rem; font-weight: 700; }
 
 	.node-cat {
 		font-size: 1.1rem;
@@ -790,10 +913,7 @@
 		gap: 1.5rem;
 	}
 
-	.relations-group {
-		display: flex;
-		flex-direction: column;
-	}
+	.relations-group { display: flex; flex-direction: column; }
 
 	.rel-title {
 		font-size: 1.1rem;
@@ -803,11 +923,7 @@
 		letter-spacing: 0.1em;
 	}
 
-	.rel-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-	}
+	.rel-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 	.rel-tag {
 		font-size: 1.1rem;
@@ -815,26 +931,23 @@
 		border-radius: 5rem;
 		border: 1px solid;
 		font-weight: 500;
+		transition: transform 0.2s ease;
 	}
 
-	.rel-empty {
-		font-size: 1.2rem;
-		color: var(--text-muted);
-	}
+	.rel-tag:hover { transform: translateY(-2px); }
 
-	/* ═══ Lightbox ═══ */
+	.rel-empty { font-size: 1.2rem; color: var(--text-muted); }
+
+	/* Lightbox */
 	.lightbox {
 		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100vw;
-		height: 100vh;
-		background: rgba(15, 23, 42, 0.95);
+		inset: 0;
+		background: rgba(5, 8, 20, 0.97);
 		z-index: 9999;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		backdrop-filter: blur(10px);
+		backdrop-filter: blur(12px);
 		cursor: zoom-out;
 		animation: lightboxFade 0.3s ease;
 	}
@@ -849,13 +962,13 @@
 		max-height: 90vh;
 		object-fit: contain;
 		border-radius: 1rem;
-		box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+		box-shadow: 0 0 80px rgba(168, 85, 247, 0.3);
 		animation: lightboxZoom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 		cursor: default;
 	}
 
 	@keyframes lightboxZoom {
-		from { transform: scale(0.9); opacity: 0; }
+		from { transform: scale(0.88); opacity: 0; }
 		to { transform: scale(1); opacity: 1; }
 	}
 
@@ -866,107 +979,37 @@
 		font-size: 5rem;
 		color: var(--white);
 		cursor: pointer;
-		opacity: 0.7;
-		transition: opacity 0.3s ease;
+		opacity: 0.6;
+		transition: opacity 0.3s ease, transform 0.3s ease;
 	}
 
-	.close-lightbox:hover {
-		opacity: 1;
-	}
+	.close-lightbox:hover { opacity: 1; transform: scale(1.1); }
 
-	/* ═══ Responsive ═══ */
+	/* Responsive */
 	@media (max-width: 991px) {
-		.skills {
-			padding: 8rem 4%;
-		}
-
-		.cp-stats.vertical-layout {
-			gap: 2rem;
-		}
+		.skills { padding: 8rem 4%; }
+		.cp-stats.vertical-layout { gap: 2rem; }
 	}
 
 	@media (max-width: 768px) {
-		.heading {
-			font-size: 3.5rem;
-		}
-
-		.cp-card.vertical-card {
-			flex-direction: column;
-		}
-
-		.cp-card.vertical-card::before {
-			width: 100%;
-			height: 4px;
-		}
-
-		.cp-image-side {
-			width: 100%;
-			height: 250px;
-			border-left: none;
-			border-top: 1px solid rgba(255, 255, 255, 0.05);
-		}
-
-		.cp-info-side {
-			width: 100%;
-			padding: 2.5rem;
-		}
-
-		.dsa-header {
-			flex-direction: column;
-		}
-
-		.api-content h3 {
-			font-size: 2.2rem;
-		}
-
-		.api-card {
-			padding: 3rem 2rem;
-		}
-		
-		.details-panel {
-			flex-direction: column;
-			gap: 2rem;
-		}
-		
-		.details-sidebar {
-			width: 100%;
-			flex-direction: row;
-			gap: 2rem;
-		}
-		
-		.relations-group {
-			flex: 1;
-		}
+		.heading { font-size: 3.5rem; }
+		.cp-card.vertical-card { flex-direction: column; }
+		.cp-card.vertical-card::before { width: 100%; height: 4px; }
+		.cp-image-side { width: 100%; height: 250px; border-left: none; border-top: 1px solid rgba(255,255,255,0.05); }
+		.cp-info-side { width: 100%; padding: 2.5rem; }
+		.dsa-header { flex-direction: column; }
+		.details-panel { flex-direction: column; gap: 2rem; }
+		.details-sidebar { width: 100%; flex-direction: row; gap: 2rem; }
+		.relations-group { flex: 1; }
+		.graph-header { padding: 2rem; }
+		.graph-details { padding: 2rem; }
 	}
 
 	@media (max-width: 520px) {
-		.heading {
-			font-size: 3rem;
-		}
-
-		.dsa-section {
-			padding: 2.5rem 2rem;
-		}
-
-		.dsa-header h3 {
-			font-size: 1.8rem;
-		}
-
-		.cp-count {
-			font-size: 3rem;
-		}
-
-		.graph-header {
-			padding: 1.5rem;
-		}
-		
-		.graph-details {
-			padding: 1.5rem;
-		}
-
-		.details-sidebar {
-			flex-direction: column;
-			gap: 1.5rem;
-		}
+		.heading { font-size: 3rem; }
+		.dsa-section { padding: 2.5rem 2rem; }
+		.dsa-header h3 { font-size: 1.8rem; }
+		.cp-count { font-size: 3rem; }
+		.details-sidebar { flex-direction: column; }
 	}
 </style>

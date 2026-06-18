@@ -1,0 +1,213 @@
+<script>
+	import { onMount } from "svelte";
+	import * as THREE from "three";
+
+	let container;
+
+	onMount(() => {
+		if (!container) return;
+
+		// Scene Setup
+		const scene = new THREE.Scene();
+		// Deep space/cyberpunk dark background fog
+		scene.fog = new THREE.FogExp2(0x0a0520, 0.0015);
+
+		// Camera Setup
+		const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
+		camera.position.z = 1000;
+
+		// Renderer Setup
+		const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+		renderer.setPixelRatio(window.devicePixelRatio);
+		renderer.setSize(window.innerWidth, window.innerHeight);
+		container.appendChild(renderer.domElement);
+
+		// Particle System Setup
+		const geometry = new THREE.BufferGeometry();
+		const particlesCount = 2000;
+		const posArray = new Float32Array(particlesCount * 3);
+		const colorsArray = new Float32Array(particlesCount * 3);
+		const scalesArray = new Float32Array(particlesCount);
+
+		// Core theme colors (Pink, Purple, Cyan)
+		const color1 = new THREE.Color(0xff0055);
+		const color2 = new THREE.Color(0x7000ff);
+		const color3 = new THREE.Color(0x00d2ff);
+
+		for(let i = 0; i < particlesCount * 3; i+=3) {
+			// Spread particles in a wide 3D space
+			posArray[i] = (Math.random() - 0.5) * 4000;
+			posArray[i+1] = (Math.random() - 0.5) * 4000;
+			posArray[i+2] = (Math.random() - 0.5) * 3000;
+
+			// Assign colors based on probability distribution
+			const randColor = Math.random();
+			let mixedColor;
+			if(randColor > 0.66) mixedColor = color1;
+			else if(randColor > 0.33) mixedColor = color2;
+			else mixedColor = color3;
+
+			colorsArray[i] = mixedColor.r;
+			colorsArray[i+1] = mixedColor.g;
+			colorsArray[i+2] = mixedColor.b;
+            
+            // Random scaling for depth variation
+            scalesArray[i/3] = Math.random() * 2;
+		}
+
+		geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+		geometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+		geometry.setAttribute('scale', new THREE.BufferAttribute(scalesArray, 1));
+
+		// Create a soft glowing dot sprite programmatically
+		const canvas = document.createElement('canvas');
+		canvas.width = 32;
+		canvas.height = 32;
+		const context = canvas.getContext('2d');
+		const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+		gradient.addColorStop(0, 'rgba(255,255,255,1)');
+		gradient.addColorStop(0.2, 'rgba(255,255,255,0.8)');
+		gradient.addColorStop(0.5, 'rgba(255,255,255,0.2)');
+		gradient.addColorStop(1, 'rgba(0,0,0,0)');
+		context.fillStyle = gradient;
+		context.fillRect(0, 0, 32, 32);
+		const texture = new THREE.CanvasTexture(canvas);
+
+		// Material for particles
+		const material = new THREE.PointsMaterial({
+			size: 20,
+			vertexColors: true,
+			map: texture,
+			transparent: true,
+			opacity: 0.9,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
+		});
+
+		const particlesMesh = new THREE.Points(geometry, material);
+		scene.add(particlesMesh);
+
+		// Interconnecting Lines (The "Plexus" effect for a few particles)
+        // We will create a wireframe sphere in the center for a tech-core look
+        const coreGeometry = new THREE.IcosahedronGeometry(400, 2);
+        const coreMaterial = new THREE.MeshBasicMaterial({
+            color: 0x7000ff,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.15,
+            blending: THREE.AdditiveBlending
+        });
+        const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+        scene.add(coreMesh);
+        
+        const coreGeometry2 = new THREE.IcosahedronGeometry(450, 1);
+        const coreMaterial2 = new THREE.MeshBasicMaterial({
+            color: 0xff0055,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.08,
+            blending: THREE.AdditiveBlending
+        });
+        const coreMesh2 = new THREE.Mesh(coreGeometry2, coreMaterial2);
+        scene.add(coreMesh2);
+
+		// Mouse Interaction State
+		let mouseX = 0;
+		let mouseY = 0;
+		let targetX = 0;
+		let targetY = 0;
+		const windowHalfX = window.innerWidth / 2;
+		const windowHalfY = window.innerHeight / 2;
+
+		const onDocumentMouseMove = (event) => {
+			mouseX = (event.clientX - windowHalfX);
+			mouseY = (event.clientY - windowHalfY);
+		};
+		document.addEventListener('mousemove', onDocumentMouseMove);
+
+		// Animation Loop
+		const clock = new THREE.Clock();
+		let reqFrame;
+
+		const animate = () => {
+			reqFrame = requestAnimationFrame(animate);
+			const elapsedTime = clock.getElapsedTime();
+
+			// Smooth mouse tracking (parallax)
+			targetX = mouseX * 0.8;
+			targetY = mouseY * 0.8;
+
+			camera.position.x += (targetX - camera.position.x) * 0.05;
+			camera.position.y += (-targetY - camera.position.y) * 0.05;
+			camera.lookAt(scene.position);
+
+			// Rotate particle field slowly
+			particlesMesh.rotation.y = elapsedTime * 0.05;
+			particlesMesh.rotation.x = elapsedTime * 0.02;
+
+            // Rotate core elements
+            coreMesh.rotation.y = elapsedTime * 0.1;
+            coreMesh.rotation.x = elapsedTime * 0.08;
+            coreMesh2.rotation.y = elapsedTime * -0.05;
+            coreMesh2.rotation.z = elapsedTime * 0.05;
+
+            // Pulsing effect on core
+            const pulse = Math.sin(elapsedTime * 2) * 0.05 + 1;
+            coreMesh.scale.set(pulse, pulse, pulse);
+
+			renderer.render(scene, camera);
+		};
+
+		animate();
+
+		// Handle Resize
+		const onWindowResize = () => {
+			camera.aspect = window.innerWidth / window.innerHeight;
+			camera.updateProjectionMatrix();
+			renderer.setSize(window.innerWidth, window.innerHeight);
+		};
+		window.addEventListener('resize', onWindowResize);
+
+		// Cleanup
+		return () => {
+			cancelAnimationFrame(reqFrame);
+			document.removeEventListener('mousemove', onDocumentMouseMove);
+			window.removeEventListener('resize', onWindowResize);
+			if (container && renderer.domElement) {
+				container.removeChild(renderer.domElement);
+			}
+			geometry.dispose();
+			material.dispose();
+            coreGeometry.dispose();
+            coreMaterial.dispose();
+            coreGeometry2.dispose();
+            coreMaterial2.dispose();
+			texture.dispose();
+			renderer.dispose();
+		};
+	});
+</script>
+
+<div class="three-container" bind:this={container}></div>
+
+<style>
+	.three-container {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+	
+	/* Massive vignette to blend the edges deeply into the background */
+	.three-container::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse at center, transparent 0%, var(--bg-color) 80%);
+		z-index: 1;
+		pointer-events: none;
+	}
+</style>
