@@ -207,65 +207,42 @@
 	.brand-logo {
 		height: 100%;
 		width: auto;
-		max-width: 15rem;
+		max-width: 25rem;
 		color: var(--white);
-		transition: transform 0.3s ease;
+		transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.1));
 	}
 
 	.brand:hover .brand-logo {
 		transform: scale(1.05);
+		filter: drop-shadow(0 0 15px rgba(255, 0, 85, 0.5));
 	}
 
-	/* Logo typing animation */
+	/* Premium Logo Reveal Animation */
 	:global(.brand-logo path),
 	:global(.brand-logo line),
 	:global(.brand-logo polyline) {
-		stroke-dasharray: 600;
-		stroke-dashoffset: 600;
+		stroke-dasharray: 800;
+		animation: drawBrand 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 	}
 
 	:global(.cursor-block) {
 		opacity: 0;
 		animation: cursorBlink 1s step-end infinite;
+		animation-delay: 2.5s;
 	}
 
-	:global(.letter-g) * {
-		animation: typeLetter 10s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-		animation-delay: 0s;
-	}
+	/* Staggered flowing effect */
+	:global(.letter-g) * { animation-delay: 0.1s; }
+	:global(.letter-a1) * { animation-delay: 0.3s; }
+	:global(.letter-r) * { animation-delay: 0.5s; }
+	:global(.letter-m) * { animation-delay: 0.7s; }
+	:global(.letter-a2) * { animation-delay: 0.9s; }
 
-	:global(.letter-a1) * {
-		animation: typeLetterWithReverse 10s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-		animation-delay: 0.5s;
-	}
-
-	:global(.letter-r) * {
-		animation: typeLetterWithReverse 10s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-		animation-delay: 1.0s;
-	}
-
-	:global(.letter-m) * {
-		animation: typeLetterWithReverse 10s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-		animation-delay: 1.5s;
-	}
-
-	:global(.letter-a2) * {
-		animation: typeLetterWithReverse 10s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-		animation-delay: 2.0s;
-	}
-
-	@keyframes typeLetter {
-		0% { stroke-dashoffset: 600; }
-		5% { stroke-dashoffset: 0; }
-		100% { stroke-dashoffset: 0; }
-	}
-
-	@keyframes typeLetterWithReverse {
-		0% { stroke-dashoffset: 600; }
-		20% { stroke-dashoffset: 0; }
-		45% { stroke-dashoffset: 0; }
-		55% { stroke-dashoffset: 600; }
-		100% { stroke-dashoffset: 600; }
+	@keyframes drawBrand {
+		0% { stroke-dashoffset: 800; opacity: 0; }
+		5% { opacity: 1; }
+		100% { stroke-dashoffset: 0; opacity: 1; }
 	}
 
 	@keyframes cursorBlink {
@@ -409,7 +386,7 @@
 		.hamburger { display: flex; }
 
 		.brand-logo {
-			max-width: 12rem;
+			max-width: 20rem;
 			height: 3.5rem;
 		}
 
@@ -546,18 +523,9 @@
 
 	@media (max-width: 520px) {
 		.header { padding: 0 4%; }
-		.brand-logo { max-width: 10rem; }
+		.brand-logo { max-width: 16rem; }
 		.mobile-drawer { width: 100%; }
 	}
 
-	@media (max-width: 768px) {
-		:global(.letter-g) *,
-		:global(.letter-a1) *,
-		:global(.letter-r) *,
-		:global(.letter-m) *,
-		:global(.letter-a2) * {
-			animation-iteration-count: 1 !important;
-			animation-fill-mode: forwards !important;
-		}
-	}
+
 </style>

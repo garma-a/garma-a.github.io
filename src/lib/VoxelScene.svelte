@@ -518,13 +518,13 @@
 		// Scene Setup
 		scene = new THREE.Scene();
 		scene.background = new THREE.Color(0x08080c); // match sec-bg-color
-		scene.fog = new THREE.FogExp2(0x08080c, 0.015);
+		scene.fog = new THREE.FogExp2(0x08080c, 0.005);
 
 		// Camera Setup
 		camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 1000);
 		if (isMobile) {
-			// Pull camera back ~33% further so scene appears ~25% smaller and doesn't overflow
-			camera.position.set(60, 53, 73);
+			// Pull camera back further so scene appears smaller on mobile and doesn't overflow
+			camera.position.set(80, 70, 95);
 			camera.lookAt(0, 25, 0);
 		} else {
 			camera.position.set(45, 40, 55);
@@ -539,10 +539,10 @@
 		container.appendChild(renderer.domElement);
 
 		// Lights
-		const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // Increased slightly
+		const ambientLight = new THREE.AmbientLight(0xffffff, 1.2); // Increased for better visibility
 		scene.add(ambientLight);
 
-		const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+		const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
 		dirLight.position.set(20, 50, 20);
 		dirLight.castShadow = true;
 		// Improve shadows
@@ -601,8 +601,8 @@
 			mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 			
 			// Optional subtle camera parallax based on mouse
-			const baseCamX = isMobile ? 60 : 45;
-			const baseCamY = isMobile ? 53 : 40;
+			const baseCamX = isMobile ? 80 : 45;
+			const baseCamY = isMobile ? 70 : 40;
 			const lookAtY = isMobile ? 25 : 30;
 			camera.position.x += (baseCamX + mouse.x * 5 - camera.position.x) * 0.05;
 			camera.position.y += (baseCamY + mouse.y * 5 - camera.position.y) * 0.05;
@@ -728,6 +728,17 @@
 		// Handle Resize (debounced)
 		const onWindowResize = () => {
 			if (!container) return;
+			
+			// Adjust camera position dynamically if resizing between mobile/desktop widths
+			const isSmallScreen = container.clientWidth < 768;
+			if (isSmallScreen) {
+				camera.position.set(80, 70, 95);
+				camera.lookAt(0, 25, 0);
+			} else {
+				camera.position.set(45, 40, 55);
+				camera.lookAt(0, 30, 0);
+			}
+
 			camera.aspect = container.clientWidth / container.clientHeight;
 			camera.updateProjectionMatrix();
 			renderer.setSize(container.clientWidth, container.clientHeight);
@@ -783,7 +794,7 @@
 		content: "";
 		position: absolute;
 		inset: 0;
-		background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.6) 100%);
+		background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.2) 100%);
 		pointer-events: none; /* Let clicks pass through to canvas */
 	}
 </style>
