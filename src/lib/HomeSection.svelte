@@ -47,7 +47,7 @@
 		<p class="motto">{motto}</p>
 
 		<div class="btn-box">
-			<a href={resumeUrl} class="btn btn-primary" target="_blank">
+			<a href={resumeUrl} class="btn btn-primary" target="_blank" download>
 				<i class="bx bx-download"></i> Resume
 			</a>
 			<a href={linkedinUrl} class="btn btn-outline" target="_blank">

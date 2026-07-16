@@ -111,7 +111,7 @@
 				</a>
 			</div>
 
-			<a href={resumeUrl} target="_blank" class="resume-btn">
+			<a href={resumeUrl} target="_blank" class="resume-btn" download>
 				<i class="bx bx-download"></i>
 				Resume
 			</a>
@@ -158,7 +158,7 @@
 			</a>
 		</div>
 
-		<a href={resumeUrl} target="_blank" class="mobile-resume" on:click={closeMenu}>
+		<a href={resumeUrl} target="_blank" class="mobile-resume" on:click={closeMenu} download>
 			<i class="bx bx-download"></i>
 			Download Resume
 		</a>

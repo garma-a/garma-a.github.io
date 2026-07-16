@@ -18,9 +18,9 @@
 			author: 'Donovan & Kernighan',
 		},
 		{
-			image: `${base}/imgs/DesignDataInensiveApplications.png`,
-			title: 'Designing Data-Intensive Applications',
-			author: 'Martin Kleppmann',
+			image: `${base}/imgs/understandDistributedSystemsCover.png`,
+			title: 'Understanding Distributed Systems',
+			author: 'Roberto Vitillo',
 		}
 	];
 </script>
