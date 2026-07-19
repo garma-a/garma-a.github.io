@@ -7,8 +7,8 @@
 	const issueLink = "https://github.com/ThePrimeagen/99/issues/59";
 	const prLink = "https://github.com/ThePrimeagen/99/pull/81";
 
-	const dashboardImg = `${base}/imgs/openSourceContribution/repositoryHomePage.png`;
-    const listImg = `${base}/imgs/openSourceContribution/my_name_on_top_10_contributors.png`;
+	const dashboardImg = `${base}/imgs/openSourceContribution/repositoryHomePage.webp`;
+    const listImg = `${base}/imgs/openSourceContribution/my_name_on_top_10_contributors.webp`;
 </script>
 
 <section class="opensource scroll-reveal" id="opensource">
@@ -110,7 +110,7 @@
 		position: relative;
 		border-radius: 2rem;
 		z-index: 1;
-		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         margin: 0 auto;
 		contain: layout style;
 	}
@@ -329,7 +329,7 @@
         border-radius: 5rem;
         font-size: 1.4rem;
         font-weight: 600;
-        transition: all 0.3s ease;
+        transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         cursor: pointer;
     }
 

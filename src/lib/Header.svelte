@@ -175,7 +175,7 @@
 		z-index: 1000;
 		padding: 0 5%;
 		background: transparent;
-		transition: all 0.4s ease;
+		transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 	}
 
 	.header.sticky {
@@ -209,7 +209,7 @@
 		width: auto;
 		max-width: 25rem;
 		color: var(--white);
-		transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 		filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.1));
 	}
 
@@ -263,7 +263,7 @@
 		color: var(--text-color);
 		padding: 0.6rem 1.4rem;
 		border-radius: 0.8rem;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 		position: relative;
 	}
@@ -310,7 +310,7 @@
 		height: 3.6rem;
 		border-radius: 0.8rem;
 		color: var(--text-muted);
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 	}
 
@@ -333,7 +333,7 @@
 		padding: 0.7rem 1.8rem;
 		border-radius: 0.8rem;
 		border: 1px solid var(--border-color);
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 		white-space: nowrap;
 	}
@@ -361,7 +361,7 @@
 		background: none;
 		color: var(--white);
 		cursor: pointer;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		font-family: inherit;
 		border: none;
 	}
@@ -433,7 +433,7 @@
 			font-size: 2.2rem;
 			cursor: pointer;
 			z-index: 10;
-			transition: all 0.3s ease;
+			transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		}
 
 		.mobile-close:hover {
@@ -461,7 +461,7 @@
 			color: var(--text-color);
 			padding: 1.2rem 1.5rem;
 			border-radius: 1rem;
-			transition: all 0.3s ease;
+			transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 			text-decoration: none;
 		}
 
@@ -507,7 +507,7 @@
 			padding: 1.2rem 2rem;
 			border-radius: 1rem;
 			background: var(--gradient-primary);
-			transition: all 0.3s ease;
+			transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 			text-decoration: none;
 			position: relative;
 			z-index: 1;

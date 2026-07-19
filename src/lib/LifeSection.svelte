@@ -151,7 +151,7 @@
 		z-index: 10;
 		opacity: 0;
 		visibility: hidden;
-		transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 		pointer-events: none;
 	}
 

@@ -847,7 +847,7 @@
 		font-size: 1.5rem;
 		font-weight: 500;
 		color: #94a3b8;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 	}
 
@@ -953,7 +953,7 @@
 		border-radius: 5rem;
 		font-size: 1.5rem;
 		font-weight: 600;
-		transition: all 0.4s ease;
+		transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 		text-decoration: none;
 		box-shadow: 0 4px 20px rgba(255, 0, 85, 0.3);
 	}
@@ -1053,7 +1053,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.06);
 		border-radius: 1rem;
 		padding: 1.5rem 2rem;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.highlights-list li:hover {
@@ -1504,7 +1504,7 @@
 		font-size: 1.5rem;
 		font-weight: 600;
 		color: #ff3377;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 	}
 

@@ -2,7 +2,7 @@
 	import { base } from "$app/paths";
 	import NeuralBackground from "./NeuralBackground.svelte";
 
-	export let aboutImage = `${base}/imgs/myImage.jpg`;
+	export let aboutImage = `${base}/imgs/myImage.webp`;
 	export let title = "Backend Software Engineer";
 	export let backendTitle = "Full API Design & Backend Architecture";
 	export let backendExpertiseText =
@@ -243,7 +243,7 @@
 		padding: 3.5rem;
 		margin-bottom: 4rem;
 		overflow: hidden;
-		transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 		backdrop-filter: blur(10px);
 	}
 
@@ -323,7 +323,7 @@
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		padding: 0.6rem 1.4rem;
 		border-radius: 5rem;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		animation: techPop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 		animation-delay: calc(var(--i) * 0.05s);
 	}
@@ -351,7 +351,7 @@
 		border-radius: 5rem;
 		margin-bottom: 2.5rem;
 		backdrop-filter: blur(5px);
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.about-badge:hover {

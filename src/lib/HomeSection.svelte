@@ -264,7 +264,7 @@
 		font-weight: 600;
 		border-radius: 5rem;
 		cursor: pointer;
-		transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+		transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), background-color 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 		text-decoration: none;
 		position: relative;
 		overflow: hidden;
@@ -340,7 +340,7 @@
 		-webkit-backdrop-filter: blur(5px);
 		animation: floatTag 4s ease-in-out infinite;
 		animation-delay: calc(var(--i) * 0.4s);
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.float-tag:hover {

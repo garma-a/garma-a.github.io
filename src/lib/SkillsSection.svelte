@@ -382,8 +382,8 @@
                     </div>
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
-                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/codeForces_solved_443_proplem.png`}>
-                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.png" alt="Codeforces Stats" loading="lazy" />
+                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/codeForces_solved_443_proplem.webp`}>
+                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.webp" alt="Codeforces Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -401,8 +401,8 @@
                     </div>
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
-                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/leetCode_Solved_131.png`}>
-                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.png" alt="LeetCode Stats" loading="lazy" />
+                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/leetCode_Solved_131.webp`}>
+                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.webp" alt="LeetCode Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -420,8 +420,8 @@
                     </div>
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
-                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/neetCode150.png`}>
-                        <img src="{base}/imgs/Problem_solving/neetCode150.png" alt="NeetCode Stats" loading="lazy" />
+                    <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/neetCode150.webp`}>
+                        <img src="{base}/imgs/Problem_solving/neetCode150.webp" alt="NeetCode Stats" loading="lazy" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -635,7 +635,7 @@
 		border-radius: 1.5rem;
 		overflow: hidden;
 		position: relative;
-		transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 		min-height: 200px;
 		backdrop-filter: blur(8px);
 	}
@@ -703,14 +703,14 @@
 		align-items: center;
 		justify-content: center;
 		opacity: 0;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.expand-overlay i {
 		font-size: 4rem;
 		color: var(--white);
 		transform: scale(0.5);
-		transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 	}
 
 	.cp-image-side:hover .expand-overlay { opacity: 1; }
@@ -766,7 +766,7 @@
 	.cp-user a {
 		text-decoration: none;
 		color: inherit;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.cp-user a:hover {

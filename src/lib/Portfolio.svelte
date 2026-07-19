@@ -22,7 +22,7 @@
 	export let githubUrl = "https://github.com/GARMA-A";
 	export let instagramUrl = "https://www.instagram.com/girgisyt/?hl=ar#";
 	export let whatsappUrl = "https://wa.me/qr/I5I632ZU54YCH1";
-	export let aboutImage = `${base}/myImage.jpg`;
+	export let aboutImage = `${base}/myImage.webp`;
 	export let aboutText =
 		"I'm a Backend Software Engineer 👨‍💻 with professional experience at Magdi Yacoub Heart Center and NTI/ITIDA in Egypt. I specialize in designing and building robust backend systems, APIs, and infrastructure using Node.js, NestJS, Go, PostgreSQL, and Docker. I'm passionate about clean architecture, system design, and solving complex problems 🔥 My goal is to engineer reliable, scalable backend solutions that make a real impact 🌟";
 

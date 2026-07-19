@@ -3,22 +3,22 @@
 
 	export let books = [
 		{
-			image: `${base}/imgs/AlexanderShvets-DiveIntoDesignPatterns(2019)BookCover.jpg`,
+			image: `${base}/imgs/AlexanderShvets-DiveIntoDesignPatterns(2019)BookCover.webp`,
 			title: 'Dive Into Design Patterns',
 			author: 'Alexander Shvets',
 		},
 		{
-			image: `${base}/imgs/unitTestsBookCover.jpeg`,
+			image: `${base}/imgs/unitTestsBookCover.webp`,
 			title: 'Unit Testing',
 			author: 'Vladimir Khorikov',
 		},
 		{
-			image: `${base}/imgs/theGoProgrammingLanguageBook_.jpg`,
+			image: `${base}/imgs/theGoProgrammingLanguageBook_.webp`,
 			title: 'The Go Programming Language',
 			author: 'Donovan & Kernighan',
 		},
 		{
-			image: `${base}/imgs/understandDistributedSystemsCover.png`,
+			image: `${base}/imgs/understandDistributedSystemsCover.webp`,
 			title: 'Understanding Distributed Systems',
 			author: 'Roberto Vitillo',
 		}
@@ -108,7 +108,7 @@
 		border: 1px solid var(--border-color);
 		border-radius: 1.2rem;
 		padding: 1.5rem;
-		transition: all 0.4s ease;
+		transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 	}
 
 	.book-card:hover {

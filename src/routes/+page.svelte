@@ -66,7 +66,7 @@
 			"name": "Girgis Emad",
 			"alternateName": ["Garma", "garma-a", "GARMA-A"],
 			"url": "https://garmaa.me",
-			"image": "https://garmaa.me/og-image.jpg",
+			"image": "https://garmaa.me/og-image.webp",
 			"jobTitle": "Backend Software Engineer",
 			"description": "Backend Software Engineer specializing in NestJS, Express.js, PostgreSQL, Docker, Go, and API Design",
 			"telephone": "+201278203355",

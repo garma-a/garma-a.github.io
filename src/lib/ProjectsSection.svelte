@@ -16,8 +16,8 @@
 				"shadcn/ui",
 				"Drizzle ORM",
 			],
-			image: `${base}/imgs/projects/hospital.jpg`,
-			logo: `${base}/imgs/magdi_yacoub_logo.png`,
+			image: `${base}/imgs/projects/hospital.webp`,
+			logo: `${base}/imgs/magdi_yacoub_logo.webp`,
 			featured: true,
 			icon: "bx-plus-medical",
 			accent: "rgba(255, 0, 85, 1)"
@@ -34,7 +34,7 @@
 				"Concurrency",
 				"System Design",
 			],
-			image: `${base}/imgs/projects/redis.jpg`,
+			image: `${base}/imgs/projects/redis.webp`,
 			logo: null,
 			featured: true,
 			icon: "bx-data",
@@ -197,7 +197,7 @@
 		border-radius: 1.5rem;
 		overflow: hidden;
 		cursor: pointer;
-		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 		display: flex;
 		flex-direction: column;
 		text-align: left;

@@ -3,7 +3,7 @@
 
 	export let experienceItems = [
 		{
-			image: `${base}/imgs/classic-dark.png`,
+			image: `${base}/imgs/classic-dark.webp`,
 			title: "Back-End AI Engineer Intern — flyRank",
 			description:
 				"Accepted into the prestigious flyRank AI internship program. flyRank is a forward-thinking AI company focused on building advanced AI solutions. As a Back-End AI Engineer intern, I will be developing robust backend architectures, working with cutting-edge AI technologies, and building scalable APIs.",
@@ -11,7 +11,7 @@
 			tags: ["flyRank", "AI Intern", "Backend", "AI Engineer"],
 		},
 		{
-			image: `${base}/imgs/magdiYacoubCertificate.png`,
+			image: `${base}/imgs/magdiYacoubCertificate.webp`,
 			title: "Software Developer — Magdi Yacoub Heart Foundation",
 			description:
 				"Completed professional training and development work at Magdi Yacoub Heart Foundation, one of Egypt's leading healthcare institutions. Contributed to building web applications for healthcare management systems.",
@@ -19,7 +19,7 @@
 			tags: ["Healthcare", "Real-World Impact", "Backend Dev"],
 		},
 		{
-			image: `${base}/imgs/ITIDA_NTI_certificate.png`,
+			image: `${base}/imgs/ITIDA_NTI_certificate.webp`,
 			title: "Full Stack Web Development — NTI & ITIDA",
 			description:
 				"Intensive full-stack web development program by the National Telecommunication Institute (NTI) and Information Technology Industry Development Agency (ITIDA). Mastered modern web technologies including React, Next.js, Node.js, NestJS, and database management.",
@@ -30,7 +30,7 @@
 
 	export let certificateItems = [
 		{
-			image: `${base}/imgs/8thPlaceAICompetion.png`,
+			image: `${base}/imgs/8thPlaceAICompetion.webp`,
 			title: "8th Place — Build with AI Hackathon (Google Developer Group)",
 			description:
 				"Placed 8th university-wide in a 6-hour Build with AI hackathon by Google Developer Group, competing against Engineering, Computing, and other colleges. Teamed up with Youssef Hesham using an AI-native workflow — Antigravity Pro, Gemini CLI, Copilot, and Claude/GPT — with MCP servers giving the AI live access to Supabase and GitHub. Split the app into parallel tasks using session management and Caveman/Brainstorm skills, enabling both teammates to ship independently with zero conflicts. Stack: Next.js, Supabase, Tailwind CSS.",
@@ -46,7 +46,7 @@
 			link: "https://github.com/garma-a/vibe_code",
 		},
 		{
-			image: `${base}/imgs/esEnglishCertificate.png`,
+			image: `${base}/imgs/esEnglishCertificate.webp`,
 			title: "C1 Advanced English Certificate — EF SET",
 			description:
 				"Achieved the C1 Advanced level in English according to the Common European Framework of Reference (CEFR). Demonstrates advanced proficiency in reading, listening, writing, and speaking.",
@@ -56,8 +56,8 @@
 		},
 		{
 			images: [
-				`${base}/imgs/arab_academy_gpa_above_3.5_certificate.jpg`,
-				`${base}/imgs/ara.jpg`,
+				`${base}/imgs/arab_academy_gpa_above_3.5_certificate.webp`,
+				`${base}/imgs/ara.webp`,
 			],
 			title: "Academic Excellence — Arab Academy for Science & Technology",
 			description:
@@ -310,7 +310,7 @@
 		border: 1px solid var(--border-color);
 		border-radius: 1.5rem;
 		overflow: hidden;
-		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
 	.journey-card::before {
@@ -326,7 +326,7 @@
 			0 0 0 4px rgba(255, 0, 85, 0.2),
 			0 0 20px rgba(255, 0, 85, 0.3);
 		z-index: 2;
-		transition: all 0.3s ease;
+		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.journey-card:hover::before {
@@ -460,7 +460,7 @@
 		overflow: hidden;
 		border: 3px solid rgba(255, 255, 255, 0.05);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
 	.stacked-image:nth-child(1) {

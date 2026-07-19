@@ -392,43 +392,43 @@ const projectsData = {
 		imageGroups: {
 			uiScreenshots: [
 				{
-					src: `${base}/imgs/Qc_project_imges/001_login_page.png`,
+					src: `${base}/imgs/Qc_project_imges/001_login_page.webp`,
 					title: "Secure Login Interface",
 					caption:
 						"Role-oriented entry point for Admin and Technician users, aligned with JWT-based protected API access.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/002_admin_dashboard.png`,
+					src: `${base}/imgs/Qc_project_imges/002_admin_dashboard.webp`,
 					title: "Admin Dashboard",
 					caption:
 						"Operations overview for active systems, giving leadership-level visibility into QC throughput and risk signals.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/003_monitor_machines_Top_Part.png`,
+					src: `${base}/imgs/Qc_project_imges/003_monitor_machines_Top_Part.webp`,
 					title: "Machine Monitoring (Top View)",
 					caption:
 						"Live machine inventory section showing device states and contextual operational metadata.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/003_monitor_machines_bottom_Part.png`,
+					src: `${base}/imgs/Qc_project_imges/003_monitor_machines_bottom_Part.webp`,
 					title: "Machine Monitoring (Detailed Grid)",
 					caption:
 						"Expanded machine table used by technicians to correlate equipment context with QC activity.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/004_QC_Managment.png`,
+					src: `${base}/imgs/Qc_project_imges/004_QC_Managment.webp`,
 					title: "QC Management Workspace",
 					caption:
 						"Main operational surface for control-lot selection, QC result entry, and test status tracking.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/005_Alerts.png`,
+					src: `${base}/imgs/Qc_project_imges/005_Alerts.webp`,
 					title: "Alerts and Escalation Inbox",
 					caption:
 						"Prioritized incident list with state transitions (unseen/seen/resolved) to support accountable closure.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/006_User_Managment.png`,
+					src: `${base}/imgs/Qc_project_imges/006_User_Managment.webp`,
 					title: "User and Role Management",
 					caption:
 						"Administrative controls for lifecycle operations, role assignment, and section-scoped permissions.",
@@ -436,43 +436,43 @@ const projectsData = {
 			],
 			swaggerScreenshots: [
 				{
-					src: `${base}/imgs/Qc_project_imges/007_swagger_overview.png`,
+					src: `${base}/imgs/Qc_project_imges/007_swagger_overview.webp`,
 					title: "Swagger Overview",
 					caption:
 						"Global API catalog generated from Nest decorators, exposing tags, schemas, and secured route contracts.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_create_machine_p1.png`,
+					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_create_machine_p1.webp`,
 					title: "Machines API - Create Endpoint",
 					caption:
 						"Request DTO contract for machine creation, including required section linkage and validation constraints.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_create_machine_p2_status_codes_returned_in_different_senarios.png`,
+					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_create_machine_p2_status_codes_returned_in_different_senarios.webp`,
 					title: "Machines API - Status Code Matrix",
 					caption:
 						"Demonstrates explicit success/error contracts (`201`, `400`, `409`) mapped by service-level exception handling.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_Get_ALL_machine_p1.png`,
+					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_Get_ALL_machine_p1.webp`,
 					title: "Machines API - List Endpoint",
 					caption:
 						"Collection endpoint contract used by monitoring dashboards to retrieve full machine inventory.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_Get_ALL_machine_p2.png`,
+					src: `${base}/imgs/Qc_project_imges/008_swagger_machine_routes_Get_ALL_machine_p2.webp`,
 					title: "Machines API - Response Schema",
 					caption:
 						"Typed response model documenting fields consumed by frontend monitoring and admin views.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/009_swagger_Login_p1.png`,
+					src: `${base}/imgs/Qc_project_imges/009_swagger_Login_p1.webp`,
 					title: "Auth API - Login Request",
 					caption:
 						"Login endpoint contract with DTO validation requirements and credential payload shape.",
 				},
 				{
-					src: `${base}/imgs/Qc_project_imges/009_swagger_Login_p2.png`,
+					src: `${base}/imgs/Qc_project_imges/009_swagger_Login_p2.webp`,
 					title: "Auth API - Login Responses",
 					caption:
 						"Documents token response and failure states (`400`, `401`) for frontend auth flow handling.",
@@ -506,13 +506,13 @@ const projectsData = {
 			"Swagger-documented API contracts and Jest-based service-level testing",
 		],
 		images: [
-			`${base}/imgs/Qc_project_imges/001_login_page.png`,
-			`${base}/imgs/Qc_project_imges/002_admin_dashboard.png`,
-			`${base}/imgs/Qc_project_imges/003_monitor_machines_Top_Part.png`,
-			`${base}/imgs/Qc_project_imges/003_monitor_machines_bottom_Part.png`,
-			`${base}/imgs/Qc_project_imges/004_QC_Managment.png`,
-			`${base}/imgs/Qc_project_imges/005_Alerts.png`,
-			`${base}/imgs/Qc_project_imges/006_User_Managment.png`,
+			`${base}/imgs/Qc_project_imges/001_login_page.webp`,
+			`${base}/imgs/Qc_project_imges/002_admin_dashboard.webp`,
+			`${base}/imgs/Qc_project_imges/003_monitor_machines_Top_Part.webp`,
+			`${base}/imgs/Qc_project_imges/003_monitor_machines_bottom_Part.webp`,
+			`${base}/imgs/Qc_project_imges/004_QC_Managment.webp`,
+			`${base}/imgs/Qc_project_imges/005_Alerts.webp`,
+			`${base}/imgs/Qc_project_imges/006_User_Managment.webp`,
 		],
 	},
 	redisgo: {
@@ -683,25 +683,25 @@ const projectsData = {
 		],
 		architectureImages: [
 			{
-				src: `${base}/imgs/RedisGo/architecture.png`,
+				src: `${base}/imgs/RedisGo/architecture.webp`,
 				title: "System Architecture",
 				caption:
 					"Layered architecture from TCP listener through RESP parser, command dispatcher, to the in-memory store with three typed data maps.",
 			},
 			{
-				src: `${base}/imgs/RedisGo/dataflow.png`,
+				src: `${base}/imgs/RedisGo/dataflow.webp`,
 				title: "Request Lifecycle",
 				caption:
 					"How a client command travels through the pipeline: TCP → buffer → RESP parse → dispatch → mutex-protected store → response.",
 			},
 			{
-				src: `${base}/imgs/RedisGo/concurrency.png`,
+				src: `${base}/imgs/RedisGo/concurrency.webp`,
 				title: "BLPOP Concurrency Model",
 				caption:
 					"Channel-based blocking pop pattern: waiter registration, direct push handoff, and timeout cleanup using Go's select statement.",
 			},
 			{
-				src: `${base}/imgs/RedisGo/resp_protocol.png`,
+				src: `${base}/imgs/RedisGo/resp_protocol.webp`,
 				title: "RESP Protocol Parsing",
 				caption:
 					"Step-by-step breakdown of how raw RESP wire bytes are tokenized into command slices through array markers, length prefixes, and payload extraction.",
