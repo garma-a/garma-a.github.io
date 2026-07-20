@@ -1,16 +1,30 @@
 <script>
 	import { base } from "$app/paths";
-	import { onMount } from "svelte";
+	import { onMount, tick } from "svelte";
 	import Header from "./Header.svelte";
 	import HomeSection from "./HomeSection.svelte";
-	import AboutSection from "./AboutSection.svelte";
-	import SkillsSection from "./SkillsSection.svelte";
-	import LifeSection from "./LifeSection.svelte";
-	import ProjectsSection from "./ProjectsSection.svelte";
-	import AchievementsSection from "./AchievementsSection.svelte";
-	import OpenSourceSection from "./OpenSourceSection.svelte";
-	import BooksSection from "./BooksSection.svelte";
 	import Footer from "./Footer.svelte";
+
+	import '@fontsource/inter/300.css';
+	import '@fontsource/inter/400.css';
+	import '@fontsource/inter/500.css';
+	import '@fontsource/inter/600.css';
+	import '@fontsource/outfit/300.css';
+	import '@fontsource/outfit/400.css';
+	import '@fontsource/outfit/500.css';
+	import '@fontsource/outfit/700.css';
+	import '@fontsource/outfit/900.css';
+	import '@fontsource/space-grotesk/300.css';
+	import '@fontsource/space-grotesk/500.css';
+	import '@fontsource/space-grotesk/700.css';
+
+	let AboutSection;
+	let LifeSection;
+	let SkillsSection;
+	let ProjectsSection;
+	let AchievementsSection;
+	let OpenSourceSection;
+	let BooksSection;
 
 	// Props for customization
 	export let name = "Girgis Emad";
@@ -26,7 +40,27 @@
 	export let aboutText =
 		"I'm a Backend Software Engineer 👨‍💻 with professional experience at Magdi Yacoub Heart Center and NTI/ITIDA in Egypt. I specialize in designing and building robust backend systems, APIs, and infrastructure using Node.js, NestJS, Go, PostgreSQL, and Docker. I'm passionate about clean architecture, system design, and solving complex problems 🔥 My goal is to engineer reliable, scalable backend solutions that make a real impact 🌟";
 
-	onMount(() => {
+	onMount(async () => {
+		const [about, life, skills, projects, achievements, openSource, books] = await Promise.all([
+			import("./AboutSection.svelte"),
+			import("./LifeSection.svelte"),
+			import("./SkillsSection.svelte"),
+			import("./ProjectsSection.svelte"),
+			import("./AchievementsSection.svelte"),
+			import("./OpenSourceSection.svelte"),
+			import("./BooksSection.svelte")
+		]);
+		
+		AboutSection = about.default;
+		LifeSection = life.default;
+		SkillsSection = skills.default;
+		ProjectsSection = projects.default;
+		AchievementsSection = achievements.default;
+		OpenSourceSection = openSource.default;
+		BooksSection = books.default;
+
+		await tick();
+
 		const revealElements =
 			document.querySelectorAll(".scroll-reveal");
 
@@ -73,12 +107,6 @@
 		href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
 		rel="stylesheet"
 	/>
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link
-		href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;500;700&display=swap"
-		rel="stylesheet"
-	/>
 </svelte:head>
 
 <Header {resumeUrl} {githubUrl} {linkedinUrl} />
@@ -94,19 +122,33 @@
 	{whatsappUrl}
 />
 
-<AboutSection {aboutImage} {aboutText} title="Backend Software Engineer" />
+{#if AboutSection}
+	<svelte:component this={AboutSection} {aboutImage} {aboutText} title="Backend Software Engineer" />
+{/if}
 
-<LifeSection />
+{#if LifeSection}
+	<svelte:component this={LifeSection} />
+{/if}
 
-<SkillsSection />
+{#if SkillsSection}
+	<svelte:component this={SkillsSection} />
+{/if}
 
-<ProjectsSection />
+{#if ProjectsSection}
+	<svelte:component this={ProjectsSection} />
+{/if}
 
-<AchievementsSection />
+{#if AchievementsSection}
+	<svelte:component this={AchievementsSection} />
+{/if}
 
-<OpenSourceSection />
+{#if OpenSourceSection}
+	<svelte:component this={OpenSourceSection} />
+{/if}
 
-<BooksSection />
+{#if BooksSection}
+	<svelte:component this={BooksSection} />
+{/if}
 
 <Footer />
 

@@ -1,6 +1,12 @@
 <script>
 	import { base } from "$app/paths";
-	import ThreeBackground from "./ThreeBackground.svelte";
+	import { onMount } from "svelte";
+
+	let ThreeBackground;
+
+	onMount(async () => {
+		ThreeBackground = (await import("./ThreeBackground.svelte")).default;
+	});
 
 	export let name = "Girgis Emad";
 	export let title = "Backend Software Engineer";
@@ -15,7 +21,9 @@
 
 <section class="home show-animate" id="home">
 	<!-- Ultra Premium 3D Background -->
-	<ThreeBackground />
+	{#if ThreeBackground}
+		<svelte:component this={ThreeBackground} />
+	{/if}
 
 	<!-- Neural grid overlay -->
 	<div class="hero-grid-overlay"></div>
