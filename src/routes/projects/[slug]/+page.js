@@ -197,6 +197,11 @@ const projectsData = {
 			"A production-oriented quality control platform that centralizes machine tracking, QC statistical validation, and role-scoped alert handling for laboratory teams.",
 		year: "2024",
 		githubUrl: "https://github.com/garma-a/QC_project",
+		liveLink: "https://qc-project-frontend.vercel.app/login",
+		localVideos: [
+			`${base}/videos/qc-project/alerts_cropped.mp4`,
+			`${base}/videos/qc-project/westgard_rule_graph.mp4`,
+		],
 		stack: [
 			"NestJS",
 			"TypeScript",
@@ -896,6 +901,118 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"Append-only stream engine with monotonic ID validation and auto-generation",
 			"Goroutine-per-connection concurrency with a single shared RWMutex-protected store",
 			"Zero external dependencies — built entirely on Go standard library",
+		],
+	},
+	pupzy: {
+		title: "Pupzy",
+		subtitle: "Rescue. Adopt. Care. Mobile-First Pet Community Platform",
+		description:
+			"An Egypt-focused mobile app covering emergency rescue reporting, pet adoption, and an animal-related classifieds marketplace. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
+		year: "2025",
+		githubUrl: "https://github.com/GARMA-A/pupzy",
+		localVideos: [
+			`${base}/videos/pupzy/final_pupzy.mp4`,
+		],
+		stack: [
+			"NestJS",
+			"GraphQL",
+			"PostgreSQL",
+			"PostGIS",
+			"Drizzle ORM",
+			"Redis",
+			"Flutter"
+		],
+		mainIdea:
+			"Create a social and emotional platform for pets that differentiates from traditional classifieds by integrating rescue/lost alerts, privacy-first adoptions, and engagement-driven marketplaces.",
+		coreFunctionality: [
+			{
+				title: "Class Table Inheritance (CTI) Pattern",
+				points: [
+					"One base 'posts' table with four extension tables: rescue, lost, adoption, product.",
+					"CTI keeps each type clean and allows type-specific CHECK constraints.",
+					"Feed queries NEVER join extension tables, minimizing join costs for feed scrolling."
+				]
+			},
+			{
+				title: "Advanced Geospatial Queries",
+				points: [
+					"PostgreSQL with PostGIS extension (SRID=4326).",
+					"Coordinates merged into the base 'posts' table for efficient proximity queries.",
+					"Geospatial operations via ST_Distance and ST_DWithin."
+				]
+			},
+			{
+				title: "Engagement-Driven Ranking",
+				points: [
+					"No manual 'bump' mechanics. Uses effective_score with time decay.",
+					"Views are buffered in Redis to handle high throughput and flushed by cron.",
+					"Different decay formulas tailored for ADOPTION (saves/upvotes) vs PRODUCT (views)."
+				]
+			},
+			{
+				title: "Privacy-First Contact Flow",
+				points: [
+					"Exact coordinates never sent for ADOPTION/PRODUCT.",
+					"Owner contact hidden until an adoption application is approved.",
+					"WhatsApp deep-links generated at query time without storing unencrypted data."
+				]
+			}
+		],
+		techStackByLayer: [
+			{
+				layer: "API layer",
+				technologies: ["NestJS", "GraphQL Code-first"],
+				rationale: "Domain-Driven Design and Clean Architecture with SOLID principles enforced in resolvers and services."
+			},
+			{
+				layer: "Persistence layer",
+				technologies: ["PostgreSQL", "PostGIS", "Drizzle ORM", "AdminJS"],
+				rationale: "Relational integrity, CTI modeling, and geospatial indexing for complex localized feeds."
+			},
+			{
+				layer: "Caching & Buffering",
+				technologies: ["Redis"],
+				rationale: "Feed caching and view deduplication. Views are buffered and synced to the DB to save write costs."
+			},
+			{
+				layer: "Frontend layer",
+				technologies: ["Flutter", "Riverpod", "GraphQL Client"],
+				rationale: "Clean Architecture on mobile, utilizing deep-links for Google Maps instead of a costly Maps SDK."
+			}
+		],
+		systemDesign: [
+			{
+				module: "Class Table Inheritance (CTI)",
+				responsibility: "Post management.",
+				notes: "Feed queries only use the base posts table. Detail screens join specific extension tables to prevent huge sparse columns."
+			},
+			{
+				module: "Redis View Tracker",
+				responsibility: "Scale view counts.",
+				notes: "Deduplicates views per-user/post/hour using Redis SET NX EX. Buffers counts and flushes to Postgres via cron every 2-3 mins."
+			}
+		],
+		dataFlow: [
+			{
+				step: "1. View Tracking",
+				description: "Flutter fires POST /view. Redis SET NX EX dedups. Redis INCR buffers. Cron flushes to DB."
+			},
+			{
+				step: "2. Secure Contact",
+				description: "Requester applies. Owner approves. Backend decrypts phone and returns wa.me/ link. Flutter opens URL."
+			}
+		],
+		engineeringChallenges: [
+			{
+				challenge: "High write throughput for post views.",
+				approach: "Buffered views in Redis and used cron jobs to apply bulk updates.",
+				outcome: "Removed write bottlenecks from PostgreSQL on popular posts."
+			},
+			{
+				challenge: "Complex feed schema with distinct fields (rescue vs market).",
+				approach: "Implemented Class Table Inheritance and denormalized market_category to the base table.",
+				outcome: "Feed queries remain single-table lookups, ensuring high performance."
+			}
 		],
 	},
 };

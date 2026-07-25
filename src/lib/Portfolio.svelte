@@ -4,6 +4,7 @@
 	import Header from "./Header.svelte";
 	import HomeSection from "./HomeSection.svelte";
 	import Footer from "./Footer.svelte";
+	import TechSlider from "./TechSlider.svelte";
 
 	import '@fontsource/inter/300.css';
 	import '@fontsource/inter/400.css';
@@ -107,6 +108,10 @@
 		href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
 		rel="stylesheet"
 	/>
+	<link 
+		rel="stylesheet" 
+		href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+	/>
 </svelte:head>
 
 <Header {resumeUrl} {githubUrl} {linkedinUrl} />
@@ -121,6 +126,8 @@
 	{instagramUrl}
 	{whatsappUrl}
 />
+
+<TechSlider />
 
 {#if AboutSection}
 	<svelte:component this={AboutSection} {aboutImage} {aboutText} title="Backend Software Engineer" />

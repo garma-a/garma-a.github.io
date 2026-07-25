@@ -40,6 +40,24 @@
 			icon: "bx-data",
 			accent: "rgba(0, 210, 255, 1)"
 		},
+		{
+			slug: "pupzy",
+			title: "Pupzy",
+			description:
+				"An Egypt-focused mobile app covering emergency rescue reporting, pet adoption, and an animal-related classifieds marketplace. Features GraphQL APIs and geospatial searching.",
+			stack: [
+				"NestJS",
+				"GraphQL",
+				"PostgreSQL",
+				"PostGIS",
+				"Flutter",
+			],
+			image: `${base}/imgs/projects/pupzy.webp`,
+			logo: null,
+			featured: true,
+			icon: "bx-mobile-alt",
+			accent: "rgba(34, 197, 94, 1)"
+		},
 	];
 
 	function handleProjectClick(slug) {

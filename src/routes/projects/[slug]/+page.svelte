@@ -176,19 +176,73 @@
 					<span class="hero-badge">{tech}</span>
 				{/each}
 			</div>
-			{#if project.githubUrl}
-				<a
-					href={project.githubUrl}
-					target="_blank"
-					rel="noreferrer"
-					class="github-btn"
-				>
-					<i class="bx bxl-github"></i>
-					View on GitHub
-				</a>
-			{/if}
+			<div class="hero-links">
+				{#if project.githubUrl}
+					<a
+						href={project.githubUrl}
+						target="_blank"
+						rel="noreferrer"
+						class="action-btn github-btn"
+					>
+						<i class="bx bxl-github"></i>
+						View on GitHub
+					</a>
+				{/if}
+				{#if project.liveLink}
+					<a
+						href={project.liveLink}
+						target="_blank"
+						rel="noreferrer"
+						class="action-btn live-btn"
+					>
+						<i class="bx bx-link-external"></i>
+						Live Demo
+					</a>
+				{/if}
+			</div>
 		</div>
 	</header>
+
+	{#if project.videoUrl}
+		<section class="project-section reveal">
+			<div class="section-inner">
+				<h2>
+					<i class="bx bx-play-circle"></i>
+					Demo Video
+				</h2>
+				<div class="video-container">
+					<iframe
+						src={project.videoUrl}
+						title={`${project.title} Demo`}
+						frameborder="0"
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+						allowfullscreen
+					></iframe>
+				</div>
+			</div>
+		</section>
+	{/if}
+
+	{#if project.localVideos && project.localVideos.length > 0}
+		<section class="project-section reveal">
+			<div class="section-inner">
+				<h2>
+					<i class="bx bx-video"></i>
+					Project Demos
+				</h2>
+				<div class="local-videos-grid">
+					{#each project.localVideos as videoUrl}
+						<div class="local-video-container">
+							<video controls>
+								<source src={videoUrl} type="video/mp4" />
+								Your browser does not support the video tag.
+							</video>
+						</div>
+					{/each}
+				</div>
+			</div>
+		</section>
+	{/if}
 
 	<section class="project-section reveal">
 		<div class="section-inner">
@@ -648,27 +702,6 @@
 		</section>
 	{/if}
 
-
-	{#if project.videoUrl}
-		<section class="project-section reveal">
-			<div class="section-inner">
-				<h2>
-					<i class="bx bx-play-circle"></i>
-					Demo Video
-				</h2>
-				<div class="video-container">
-					<iframe
-						src={project.videoUrl}
-						title={`${project.title} Demo`}
-						frameborder="0"
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-						allowfullscreen
-					></iframe>
-				</div>
-			</div>
-		</section>
-	{/if}
-
 	{#if lightboxOpen && activeImage}
 		<div
 			class="lightbox-backdrop"
@@ -943,28 +976,51 @@
 		border-radius: 5rem;
 	}
 
-	.github-btn {
+	.hero-links {
+		display: flex;
+		gap: 1.5rem;
+		justify-content: center;
+		flex-wrap: wrap;
+		margin-top: 1rem;
+	}
+
+	.action-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.8rem;
 		padding: 1.2rem 2.5rem;
-		background: linear-gradient(135deg, #ff0055, #7000ff);
 		color: #f8fafc;
 		border-radius: 5rem;
 		font-size: 1.5rem;
 		font-weight: 600;
 		transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 		text-decoration: none;
+	}
+
+	.action-btn:hover {
+		transform: translateY(-3px);
+	}
+
+	.action-btn i {
+		font-size: 2rem;
+	}
+
+	.github-btn {
+		background: linear-gradient(135deg, #ff0055, #7000ff);
 		box-shadow: 0 4px 20px rgba(255, 0, 85, 0.3);
 	}
 
 	.github-btn:hover {
-		transform: translateY(-3px);
 		box-shadow: 0 8px 30px rgba(255, 0, 85, 0.4);
 	}
 
-	.github-btn i {
-		font-size: 2rem;
+	.live-btn {
+		background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+		box-shadow: 0 4px 20px rgba(0, 210, 255, 0.3);
+	}
+
+	.live-btn:hover {
+		box-shadow: 0 8px 30px rgba(0, 210, 255, 0.4);
 	}
 
 	.project-section {
@@ -1793,5 +1849,34 @@
 		border: 1px solid rgba(34, 211, 238, 0.2);
 		color: #22d3ee;
 		font-weight: 600;
+	}
+
+	.local-videos-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+		gap: 2rem;
+		margin-top: 2rem;
+	}
+
+	.local-video-container {
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 1.2rem;
+		padding: 1rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.local-video-container video {
+		width: 100%;
+		border-radius: 0.8rem;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+	}
+
+	@media (max-width: 600px) {
+		.local-videos-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>
