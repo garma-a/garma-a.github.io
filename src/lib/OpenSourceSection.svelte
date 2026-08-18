@@ -24,7 +24,7 @@
 			<div class="card-inner">
 				<div class="images-container">
 					<div class="img-wrapper">
-						<img src={dashboardImg} alt="99 Repository Dashboard" loading="lazy" />
+						<img src={dashboardImg} alt="99 Repository Dashboard" loading="lazy" decoding="async" />
                         <div class="image-hover">
                             <a href={dashboardImg} target="_blank" class="view-link">
                                 <i class="bx bx-expand"></i> View
@@ -32,7 +32,7 @@
                         </div>
 					</div>
 					<div class="img-wrapper list-img">
-						<img src={listImg} alt="Top 10 Contributors" loading="lazy" />
+						<img src={listImg} alt="Top 10 Contributors" loading="lazy" decoding="async" />
                         <div class="image-hover">
                             <a href={listImg} target="_blank" class="view-link">
                                 <i class="bx bx-expand"></i> View

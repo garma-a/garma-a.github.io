@@ -1,4 +1,9 @@
 <script>
+	import { onMount } from "svelte";
+
+	let container;
+	let isVisible = true;
+
 	const tools = [
 		{ name: "PostgreSQL", icon: "devicon-postgresql-plain" },
 		{ name: "Redis", icon: "devicon-redis-plain" },
@@ -22,11 +27,28 @@
 		{ name: "Linux", icon: "devicon-linux-plain" },
 		{ name: "Ubuntu", icon: "devicon-ubuntu-plain" },
 	];
+
+	onMount(() => {
+		if (!container) return;
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				isVisible = entry.isIntersecting;
+			},
+			{ rootMargin: "100px 0px" }
+		);
+
+		observer.observe(container);
+
+		return () => {
+			observer.disconnect();
+		};
+	});
 </script>
 
-<div class="tech-slider-container">
+<div class="tech-slider-container" bind:this={container}>
 	<div class="tech-slider">
-		<div class="tech-slider-track">
+		<div class="tech-slider-track" class:paused={!isVisible}>
 			{#each tools as tool}
 				<div class="tech-item">
 					<i class="{tool.icon} colored"></i>
@@ -48,7 +70,7 @@
 	.tech-slider-container {
 		width: 100%;
 		overflow: hidden;
-		padding: 4rem 0;
+		padding: 3.5rem 0;
 		background: linear-gradient(
 			90deg,
 			rgba(3, 3, 5, 1) 0%,
@@ -58,6 +80,7 @@
 		border-top: 1px solid rgba(255, 255, 255, 0.05);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 		position: relative;
+		contain: layout paint;
 	}
 
 	.tech-slider-container::before,
@@ -92,18 +115,21 @@
 	.tech-slider {
 		width: 100%;
 		display: flex;
+		overflow: hidden;
 	}
 
 	.tech-slider-track {
 		display: flex;
 		align-items: center;
 		gap: 6rem;
-		/* The track width should cover both original and duplicate items */
 		width: max-content;
+		will-change: transform;
+		transform: translate3d(0, 0, 0);
 		animation: scroll 40s linear infinite;
 	}
 
-	.tech-slider-track:hover {
+	.tech-slider-track:hover,
+	.tech-slider-track.paused {
 		animation-play-state: paused;
 	}
 
@@ -111,13 +137,13 @@
 		display: flex;
 		align-items: center;
 		gap: 1.5rem;
-		background: rgba(10, 10, 15, 0.6);
+		background: rgba(14, 15, 24, 0.9);
 		padding: 1.2rem 2.5rem;
 		border-radius: 5rem;
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		backdrop-filter: blur(8px);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
 		transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+		transform: translateZ(0);
 	}
 
 	.tech-item:hover {
@@ -128,15 +154,14 @@
 
 	.tech-item i {
 		font-size: 3.5rem;
-		filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
 	}
 
-	/* Fixes for black icons on dark background */
+	/* Fixes for dark icons on dark background without expensive multi-layer drop shadows */
 	.tech-item i.devicon-github-original,
 	.tech-item i.devicon-nextjs-plain,
 	.tech-item i.devicon-amazonwebservices-plain-wordmark,
 	.tech-item i.devicon-express-original {
-		filter: invert(1) brightness(2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
+		filter: invert(1) brightness(2);
 	}
 
 	.tech-item span {
@@ -153,24 +178,34 @@
 
 	@keyframes scroll {
 		0% {
-			transform: translateX(0);
+			transform: translate3d(0, 0, 0);
 		}
 		100% {
-			/* Translate by half the track width (the exact length of one set of items) */
-			transform: translateX(calc(-50% - 3rem));
+			transform: translate3d(calc(-50% - 3rem), 0, 0);
 		}
 	}
 
 	@media (max-width: 768px) {
 		.tech-slider-track {
-			gap: 4rem;
+			gap: 3rem;
+			animation-duration: 30s;
 		}
+
+		@keyframes scroll {
+			0% {
+				transform: translate3d(0, 0, 0);
+			}
+			100% {
+				transform: translate3d(calc(-50% - 1.5rem), 0, 0);
+			}
+		}
+
 		.tech-item {
 			padding: 1rem 2rem;
 			gap: 1rem;
 		}
 		.tech-item i {
-			font-size: 2.8rem;
+			font-size: 2.6rem;
 		}
 		.tech-item span {
 			font-size: 1.3rem;

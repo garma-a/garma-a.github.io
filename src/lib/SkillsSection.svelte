@@ -383,7 +383,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/codeForces_solved_443_proplem.webp`}>
-                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.webp" alt="Codeforces Stats" loading="lazy" />
+                        <img src="{base}/imgs/Problem_solving/codeForces_solved_443_proplem.webp" alt="Codeforces Stats" loading="lazy" decoding="async" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -402,7 +402,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/leetCode_Solved_131.webp`}>
-                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.webp" alt="LeetCode Stats" loading="lazy" />
+                        <img src="{base}/imgs/Problem_solving/leetCode_Solved_131.webp" alt="LeetCode Stats" loading="lazy" decoding="async" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>
@@ -421,7 +421,7 @@
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
                     <!-- svelte-ignore a11y-no-static-element-interactions -->
                     <div class="cp-image-side" on:click={() => expandedImage = `${base}/imgs/Problem_solving/neetCode150.webp`}>
-                        <img src="{base}/imgs/Problem_solving/neetCode150.webp" alt="NeetCode Stats" loading="lazy" />
+                        <img src="{base}/imgs/Problem_solving/neetCode150.webp" alt="NeetCode Stats" loading="lazy" decoding="async" />
                         <div class="expand-overlay"><i class="bx bx-expand-alt"></i></div>
                     </div>
 				</div>

@@ -233,7 +233,7 @@
 				<div class="local-videos-grid">
 					{#each project.localVideos as videoUrl}
 						<div class="local-video-container">
-							<video controls>
+							<video controls preload="none">
 								<source src={videoUrl} type="video/mp4" />
 								Your browser does not support the video tag.
 							</video>

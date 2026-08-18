@@ -109,7 +109,7 @@
 								</div>
 								<div class="card-media">
 									<div class="card-image single-image">
-										<img src={item.image} alt={item.title} loading="lazy" />
+										<img src={item.image} alt={item.title} loading="lazy" decoding="async" />
 										<div class="image-hover">
 											<a href={item.link ?? item.image} target="_blank" rel="noopener noreferrer" class="view-link">
 												<i class="bx {item.link ? 'bx-link-external' : 'bx-expand'}"></i>
@@ -161,7 +161,7 @@
 										<div class="card-images-stack">
 											{#each item.images as img}
 												<div class="stacked-image">
-													<img src={img} alt={item.title} loading="lazy" />
+													<img src={img} alt={item.title} loading="lazy" decoding="async" />
 													<div class="image-hover">
 														<a href={img} target="_blank" rel="noopener noreferrer" class="view-link">
 															<i class="bx bx-expand"></i> View
@@ -172,7 +172,7 @@
 										</div>
 									{:else}
 										<div class="card-image single-image">
-											<img src={item.image} alt={item.title} loading="lazy" />
+											<img src={item.image} alt={item.title} loading="lazy" decoding="async" />
 											<div class="image-hover">
 												<a href={item.link ?? item.image} target="_blank" rel="noopener noreferrer" class="view-link">
 													<i class="bx {item.link ? 'bx-link-external' : 'bx-expand'}"></i>

@@ -1,6 +1,22 @@
 <script>
 	import { onMount } from "svelte";
-	import * as THREE from "three";
+	import {
+		Scene,
+		FogExp2,
+		PerspectiveCamera,
+		WebGLRenderer,
+		BufferGeometry,
+		BufferAttribute,
+		Color,
+		CanvasTexture,
+		PointsMaterial,
+		Points,
+		IcosahedronGeometry,
+		MeshBasicMaterial,
+		Mesh,
+		Clock,
+		AdditiveBlending
+	} from "three";
 
 	let container;
 
@@ -12,31 +28,31 @@
 		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		// Scene Setup
-		const scene = new THREE.Scene();
+		const scene = new Scene();
 		// Deep space/cyberpunk dark background fog
-		scene.fog = new THREE.FogExp2(0x0a0520, 0.0015);
+		scene.fog = new FogExp2(0x0a0520, 0.0015);
 
 		// Camera Setup
-		const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
+		const camera = new PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
 		camera.position.z = 1000;
 
 		// Renderer Setup
-		const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+		const renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 		renderer.setSize(window.innerWidth, window.innerHeight);
 		container.appendChild(renderer.domElement);
 
 		// Particle System Setup
-		const geometry = new THREE.BufferGeometry();
-		const particlesCount = isMobile ? 600 : 1500;
+		const geometry = new BufferGeometry();
+		const particlesCount = isMobile ? 500 : 1200;
 		const posArray = new Float32Array(particlesCount * 3);
 		const colorsArray = new Float32Array(particlesCount * 3);
 		const scalesArray = new Float32Array(particlesCount);
 
 		// Core theme colors (Pink, Purple, Cyan)
-		const color1 = new THREE.Color(0xff0055);
-		const color2 = new THREE.Color(0x7000ff);
-		const color3 = new THREE.Color(0x00d2ff);
+		const color1 = new Color(0xff0055);
+		const color2 = new Color(0x7000ff);
+		const color3 = new Color(0x00d2ff);
 
 		for(let i = 0; i < particlesCount * 3; i+=3) {
 			// Spread particles in a wide 3D space
@@ -59,9 +75,9 @@
             scalesArray[i/3] = Math.random() * 2;
 		}
 
-		geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-		geometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
-		geometry.setAttribute('scale', new THREE.BufferAttribute(scalesArray, 1));
+		geometry.setAttribute('position', new BufferAttribute(posArray, 3));
+		geometry.setAttribute('color', new BufferAttribute(colorsArray, 3));
+		geometry.setAttribute('scale', new BufferAttribute(scalesArray, 1));
 
 		// Create a soft glowing dot sprite programmatically
 		const canvas = document.createElement('canvas');
@@ -75,44 +91,43 @@
 		gradient.addColorStop(1, 'rgba(0,0,0,0)');
 		context.fillStyle = gradient;
 		context.fillRect(0, 0, 32, 32);
-		const texture = new THREE.CanvasTexture(canvas);
+		const texture = new CanvasTexture(canvas);
 
 		// Material for particles
-		const material = new THREE.PointsMaterial({
+		const material = new PointsMaterial({
 			size: 20,
 			vertexColors: true,
 			map: texture,
 			transparent: true,
 			opacity: 0.9,
-			blending: THREE.AdditiveBlending,
+			blending: AdditiveBlending,
 			depthWrite: false
 		});
 
-		const particlesMesh = new THREE.Points(geometry, material);
+		const particlesMesh = new Points(geometry, material);
 		scene.add(particlesMesh);
 
 		// Interconnecting Lines (The "Plexus" effect for a few particles)
-        // We will create a wireframe sphere in the center for a tech-core look
-        const coreGeometry = new THREE.IcosahedronGeometry(400, isMobile ? 1 : 2);
-        const coreMaterial = new THREE.MeshBasicMaterial({
+        const coreGeometry = new IcosahedronGeometry(400, isMobile ? 1 : 2);
+        const coreMaterial = new MeshBasicMaterial({
             color: 0x7000ff,
             wireframe: true,
             transparent: true,
             opacity: 0.15,
-            blending: THREE.AdditiveBlending
+            blending: AdditiveBlending
         });
-        const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+        const coreMesh = new Mesh(coreGeometry, coreMaterial);
         scene.add(coreMesh);
         
-        const coreGeometry2 = new THREE.IcosahedronGeometry(450, isMobile ? 0 : 1);
-        const coreMaterial2 = new THREE.MeshBasicMaterial({
+        const coreGeometry2 = new IcosahedronGeometry(450, isMobile ? 0 : 1);
+        const coreMaterial2 = new MeshBasicMaterial({
             color: 0xff0055,
             wireframe: true,
             transparent: true,
             opacity: 0.08,
-            blending: THREE.AdditiveBlending
+            blending: AdditiveBlending
         });
-        const coreMesh2 = new THREE.Mesh(coreGeometry2, coreMaterial2);
+        const coreMesh2 = new Mesh(coreGeometry2, coreMaterial2);
         scene.add(coreMesh2);
 
 		// Mouse Interaction State
@@ -132,7 +147,7 @@
 		}
 
 		// Animation Loop
-		const clock = new THREE.Clock();
+		const clock = new Clock();
 		let reqFrame;
 
 		// IntersectionObserver to pause off-screen animations

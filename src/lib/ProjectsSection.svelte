@@ -103,7 +103,7 @@
 						
 						<div class="card-logo-container">
 							{#if project.logo}
-								<img src={project.logo} alt="{project.title} logo" class="project-brand-logo" />
+								<img src={project.logo} alt="{project.title} logo" class="project-brand-logo" loading="lazy" decoding="async" />
 							{:else}
 								<i class="bx {project.icon} project-brand-icon" style="color: {project.accent}"></i>
 							{/if}

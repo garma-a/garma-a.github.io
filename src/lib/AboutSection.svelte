@@ -27,7 +27,7 @@
 		<div class="about-wrapper">
 			<div class="about-img scroll-reveal-child">
 				<div class="img-container">
-					<img src={aboutImage} alt="About me" />
+					<img src={aboutImage} alt="About me" loading="lazy" decoding="async" />
 					<div class="img-border"></div>
 					<div class="img-glow"></div>
 					<!-- Floating decorative dots -->

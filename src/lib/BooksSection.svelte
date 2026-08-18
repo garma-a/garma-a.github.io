@@ -33,7 +33,7 @@
 			{#each books as book, index}
 				<div class="book-card scroll-reveal-child" style="--delay: {index * 0.1}s">
 					<div class="book-cover">
-						<img src={book.image} alt={book.title} loading="lazy">
+						<img src={book.image} alt={book.title} loading="lazy" decoding="async">
 						<div class="book-overlay">
 							<i class='bx bx-book-open'></i>
 						</div>
