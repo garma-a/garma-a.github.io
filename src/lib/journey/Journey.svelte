@@ -154,7 +154,36 @@
 		history.replaceState(history.state, "", url.hash);
 	}
 
+	/* Cards come out of the depth of the road, stand still, and pass the visitor on the way on.
+	   `ahead`, `here` or `past`, and journey.css does the rest. */
+	let spans = [];
+	function survey() {
+		spans = [...root.querySelectorAll("[data-stop]")].map((element) => {
+			const top = element.getBoundingClientRect().top + scrollY;
+			return { element, top, bottom: top + element.offsetHeight, first: element.id === "home", last: element.id === "contact" };
+		});
+		placeCards();
+	}
+	function placeCards() {
+		const y = scrollY;
+		const screen = innerHeight;
+		for (const { element, top, bottom, first, last } of spans) {
+			const leaving = first ? top + screen * 0.22 : last ? Infinity : bottom - screen * 0.93;
+			const at = y < top - screen * 0.12 ? "ahead" : y > leaving ? "past" : "here";
+			if (element.dataset.at !== at) element.dataset.at = at;
+		}
+	}
+
+	// Somebody who moves with the keyboard can reach cards that are not on screen yet.
+	function onFocus(event) {
+		const stop = event.target.closest?.("[data-stop]");
+		if (!stop || flat || stop.dataset.at === "here") return;
+		stopRide();
+		scrollTo({ top: placeOf(stop), behavior: "instant" });
+	}
+
 	function onScroll() {
+		placeCards();
 		for (const { id, steps: pages } of later) {
 			if (!pages) continue;
 			const stop = document.getElementById(id);
@@ -231,13 +260,16 @@
 
 		// Text that is taller than the screen scrolls through first and then stays with its end in view.
 		const heights = new ResizeObserver((entries) => {
-			for (const { target } of entries) target.style.top = `${Math.min(0, innerHeight - target.offsetHeight)}px`;
+			for (const { target } of entries) if (target !== root) target.style.top = `${Math.min(0, innerHeight - target.offsetHeight)}px`;
+			survey();
 		});
 		root.querySelectorAll(".pane").forEach((pane) => heights.observe(pane));
+		heights.observe(root);
 
 		const interrupts = ["wheel", "touchstart", "keydown"];
 		interrupts.forEach((type) => addEventListener(type, stopRide, { passive: true }));
 		document.addEventListener("click", onLink);
+		root.addEventListener("focusin", onFocus);
 		addEventListener("scroll", onScroll, { passive: true });
 		onScroll();
 		return () => {
@@ -252,7 +284,7 @@
 	});
 </script>
 
-<div class="journey" class:flat class:ready={machine} class:film={view === "film"} bind:this={root}>
+<div class="journey" class:flat class:ready={machine} class:film={view === "film"} class:calm={$calm} bind:this={root}>
 	<div class="stage" bind:this={stage}>
 		{#if !machine && !trouble}<div class="waking" aria-hidden="true"></div>{/if}
 		{#key canvases}<canvas class="live" bind:this={canvas} aria-hidden="true"></canvas>{/key}
@@ -263,7 +295,7 @@
 
 	<section class="stop first" id="home" data-stop="home">
 		<div class="pane">
-			<Card>
+			<Card ride>
 			{#if flat}<img class="still" src={still("home")} alt="" />{/if}
 			<p class="open"><i></i>Available for opportunities</p>
 			<h1>{name}</h1>
@@ -299,7 +331,7 @@
 
 	<section class="stop" id="about" data-stop="about" aria-label={labels.about}>
 		<div class="pane">
-			<Card>
+			<Card ride>
 				{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
 				<About act={acts.about} small={folded("about", height)} bind:this={parts.about} />
 			</Card>
@@ -309,7 +341,7 @@
 	{#each skillGroups as group, i}
 		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id}>
 			<div class="pane">
-				<Card>
+				<Card ride>
 				{#if flat}<img class="still" src={still(group.id)} alt="" loading="lazy" />{/if}
 				<h2>{group.title}</h2>
 				{#if !flat}<p class="story">{group.line}</p>{/if}
@@ -340,7 +372,7 @@
 		<!-- Older links point at #projects, and Redis is the first of them. -->
 		<span id="projects"></span>
 		<div class="pane">
-			<Card world="memory">
+			<Card ride world="memory">
 				{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
 				<h2>Redis, built from scratch in Go</h2>
 				<Terminal {machine} onKey={(key) => (tagText = key)} />
@@ -360,7 +392,7 @@
 		>
 			{#if stop.alias}<span id={stop.alias}></span>{/if}
 			<div class="pane">
-				<Card world={stop.world}>
+				<Card ride world={stop.world}>
 				{#if flat}<img class="still" src={still(stop.id)} alt="" loading="lazy" />{/if}
 				{#if stop.steps}
 					<svelte:component

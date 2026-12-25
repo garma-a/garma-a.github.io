@@ -135,7 +135,8 @@ export function redis(kit, group) {
 		height: 2.7,
 		middle: 2.75,
 		dock: 4.4,
-		power: 40,
+		power: 130,
+		lamp: [2, 13, 9],
 		targets: [worker.shell],
 		click() {
 			kit.hop(worker, 3);

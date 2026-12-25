@@ -24,22 +24,23 @@ export function merge(kit, group) {
 
 	/* ── The merge lane ── */
 	const lane = new CatmullRomCurve3(
-		[[4.7, 5.2], [3.55, 3.5], [2.45, 1.7], [1.95, -0.2], [1.5, -2.2], [0.55, -4], [0, -5.6], [0, -9], [0, -15]].map(([x, z]) => new Vector3(x, 0, z))
+		[[5, 4.4], [3.4, 3.1], [2.25, 1.9], [1.95, 0.2], [1.65, -1.9], [0.6, -4], [0, -5.6], [0, -9], [0, -15]].map(([x, z]) => new Vector3(x, 0, z))
 	);
 	// How far along the lane the commit is: where it waits, where it stops for the review, and gone.
-	const PLACES = { idle: 0.13, open: 0.315, merged: 1 };
+	const PLACES = { idle: 0.225, open: 0.35, merged: 1 };
 	const JOINED = 0.55;
-	const bed = new Mesh(new TubeGeometry(lane, 60, 0.42, 6), kit.darkMetal);
-	bed.scale.y = 0.12;
-	bed.position.y = 0.005;
+	const bed = new Mesh(new TubeGeometry(lane, 60, 0.44, 8), new MeshStandardMaterial({ color: "#3a1c78", metalness: 0.4, roughness: 0.6 }));
+	const edge = new Mesh(new TubeGeometry(lane, 60, 0.5, 8), new MeshBasicMaterial({ color: "#ff4fb4" }));
+	bed.scale.y = 0.14;
+	edge.scale.y = 0.06;
 	const trace = new Mesh(new TubeGeometry(lane, 90, 0.035, 5), new MeshBasicMaterial({ color: "#5a34a0" }));
 	const path = new Mesh(new TubeGeometry(lane, 90, 0.05, 6), new MeshBasicMaterial({ color: kit.hot }));
 	trace.position.y = path.position.y = 0.075;
 	const pathLength = path.geometry.index.count;
 	// On the road itself the track takes over.
-	for (const line of [bed, trace]) line.geometry.setDrawRange(0, Math.floor((line.geometry.index.count * JOINED) / 36) * 36);
+	for (const line of [bed, edge, trace]) line.geometry.setDrawRange(0, Math.floor((line.geometry.index.count * JOINED) / 48) * 48);
 	path.geometry.setDrawRange(0, 0);
-	group.add(bed, trace, path);
+	group.add(bed, edge, trace, path);
 
 	// Every light in the road is a commit.
 	const studs = new InstancedMesh(new CylinderGeometry(0.17, 0.19, 0.05, 20), new MeshBasicMaterial(), STUDS);
@@ -55,7 +56,7 @@ export function merge(kit, group) {
 	const mine = new Mesh(new SphereGeometry(0.21, 24, 16), kit.glow);
 	const name = kit.sign("garma-a", 1.1);
 	group.add(mine, name);
-	shop.put(group, mergeSign, 2.75, 0, -2.5, -0.25);
+	shop.put(group, mergeSign, 2.55, 0, -2.9, -0.25);
 
 	/* ── 99, in foil ── */
 	const tail = new CatmullRomCurve3([new Vector3(0.5, 0.36, 0), new Vector3(0.52, 0, 0), new Vector3(0.36, -0.48, 0), new Vector3(0.02, -0.8, 0), new Vector3(-0.32, -0.88, 0)]);
@@ -64,7 +65,7 @@ export function merge(kit, group) {
 		[new TubeGeometry(tail, 26, 0.25, 16), "#fff"],
 		[ball(0.25, 16, 12), "#fff", [-0.32, -0.88, 0]],
 	]).matte;
-	const foil = new MeshStandardMaterial({ color: "#b26bff", metalness: 1, roughness: 0.2, envMapIntensity: 2.6, emissive: "#5a14b8", emissiveIntensity: 0.55 });
+	const foil = new MeshStandardMaterial({ color: "#b26bff", metalness: 1, roughness: 0.28, envMapIntensity: 1.7, emissive: "#5a14b8", emissiveIntensity: 0.35 });
 	const HIGH = 3.95;
 	const digits = [-0.74, 0.74].map((x, i) => {
 		const digit = shop.put(group, mold([[ball(0.05, 8, 6), "#cdb6ff", [0, -1.12, 0]]]), x + 0.1, HIGH, -0.9);
@@ -82,13 +83,13 @@ export function merge(kit, group) {
 		[kit.data.images[0], 2.1, 1.3, -2.85, 0.34],
 		[kit.data.images[1], 2.1, 1.12, 2.95, -0.34],
 	].map(([image, w, h, x, turn]) => {
-		const screen = kit.picture(group, image, w, h, x, 3.5, -0.9, { light: 1.25 });
+		const screen = kit.picture(group, image, w, h, x, 3.5, -0.9, { light: 1.7 });
 		screen.rotation.y = turn;
 		return screen;
 	});
 
 	/* ── The reviewer, who needs glasses ── */
-	const reviewer = kit.creature(group, "Reviewer", 3.25, 0.1, 1.4, 0, 0.4);
+	const reviewer = kit.creature(group, "Reviewer", 3.05, -0.35, 1.4, 0, 0.4);
 	reviewer.look = -0.6;
 	const glasses = shop.put(
 		reviewer.body,
@@ -169,7 +170,7 @@ export function merge(kit, group) {
 	let plea = 0;
 
 	return {
-		width: 3.45,
+		width: 3.6,
 		height: 2.1,
 		middle: 2.4,
 		eye: 2.3,

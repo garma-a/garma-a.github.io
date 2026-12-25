@@ -110,6 +110,7 @@ export function vault(kit, group) {
 		eye: 1.95,
 		dock: 2.1,
 		least: 5.4,
+		loose: 1.5,
 		get along() {
 			return -ahead;
 		},
@@ -171,7 +172,7 @@ export function vault(kit, group) {
 			const spot = current.stamp.position;
 			// It flies along with the visitor, always at the next paper.
 			ahead = MathUtils.clamp(eye - away, cards.at(-1).z, 0);
-			const rest = [1.3, 3.95 + Math.sin(clock * 1.4) * 0.08, ahead + 1];
+			const rest = [1.5, 3.5 + Math.sin(clock * 1.4) * 0.08, ahead + 0.9];
 			const hit = [goal.x + spot.x, goal.y + spot.y, goal.z + 0.2];
 			const lerp = (a, b) => a + (b - a) * press;
 			stamper.position.set(lerp(rest[0], hit[0]), lerp(rest[1], hit[1]), lerp(rest[2], hit[2]));

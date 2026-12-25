@@ -44,14 +44,10 @@ export function jars(kit, group) {
 		rim.rotation.x = Math.PI / 2;
 		rim.position.set(x, y + height + 0.1, z);
 		group.add(jar, base, rim);
-		const count = kit.sign(String(site.count), 1.7);
-		count.position.set(x, y + height - 0.12, z + RADIUS + 0.14);
-		const label = kit.sign(site.name, 1.4);
-		label.position.set(x, y + height - 0.46, z + RADIUS + 0.14);
-		label.material.opacity = 0.8;
-		// Glass is drawn after everything else, and these are in front of it.
-		count.renderOrder = label.renderOrder = 4;
-		group.add(count, label);
+		const sticker = new Mesh(new PlaneGeometry(1.36, 0.66), new MeshBasicMaterial({ map: kit.sheet(384, 186, (pen, done) => label(pen, done, site)), transparent: true }));
+		sticker.position.set(x, y + height - 0.36, z + RADIUS + 0.12);
+		sticker.renderOrder = 4;
+		group.add(sticker);
 		spots.forEach(([bx, by, bz], i) => {
 			const shade = kit.seeded(balls.length * 1.3);
 			pile.setColorAt(balls.length, kit.color.set(shade > 0.93 ? "#a24bff" : shade > 0.5 ? "#cbb0ff" : "#8f62d8"));
@@ -86,7 +82,7 @@ export function jars(kit, group) {
 	area.position.set(0, 2, 0.7);
 	group.add(area);
 
-	const HOME = { x: -2.05, z: 2.05 };
+	const HOME = { x: -1.95, z: 3 };
 	const hero = kit.creature(group, "Debugger", HOME.x, HOME.z, 1.2);
 	hero.look = 1;
 	let jump = null;
@@ -173,4 +169,25 @@ export function jars(kit, group) {
 			kit.move(hero, dt, ease);
 		},
 	};
+}
+
+/** A paper sticker, like on every jar of jam. */
+function label(pen, done, { count, name }) {
+	pen.fillStyle = "#f4eaff";
+	pen.beginPath();
+	pen.roundRect(4, 4, 376, 178, 26);
+	pen.fill();
+	pen.strokeStyle = "#a24bff";
+	pen.lineWidth = 6;
+	pen.beginPath();
+	pen.roundRect(16, 16, 352, 154, 18);
+	pen.stroke();
+	pen.textAlign = "center";
+	pen.fillStyle = "#2a1052";
+	pen.font = '600 92px "Space Grotesk", system-ui, sans-serif';
+	pen.fillText(count, 192, 100);
+	pen.fillStyle = "#6a3bb8";
+	pen.font = '600 38px "Space Grotesk", system-ui, sans-serif';
+	pen.fillText(name, 192, 146);
+	done();
 }

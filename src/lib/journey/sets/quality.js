@@ -1,4 +1,4 @@
-import { Mesh, MeshBasicMaterial, SphereGeometry, TorusGeometry } from "three";
+import { Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, TorusGeometry } from "three";
 import { beatAt, heart } from "../worlds/clinic.js";
 import { ball, brick, crossShape, cut, mold, post, ring } from "../worlds/mold.js";
 
@@ -27,11 +27,22 @@ const UNIT = 0.34;
 
 /** Quality control: a chart over the road, and a nervous lab machine next to it. */
 export function quality(kit, group) {
-	const { box, glass, metal, darkMetal } = kit;
+	const { box, metal, darkMetal } = kit;
 
 	// The chart: one line for the mean, two for the warning limits, two for the failure limits.
-	box(group, darkMetal, 4.9, 2.6, 0.12, 0, MIDDLE, -0.5);
-	const board = box(group, glass, 5.1, 2.8, 0.3, 0, MIDDLE, -0.4);
+	box(group, darkMetal, 5.1, 2.8, 0.14, 0, MIDDLE, -0.5);
+	const paper = kit.sheet(512, 272, (pen, done) => {
+		pen.fillStyle = "#1c0c3e";
+		pen.fillRect(0, 0, 512, 272);
+		pen.strokeStyle = "#34196a";
+		pen.lineWidth = 2;
+		for (let x = 16; x < 512; x += 32) pen.strokeRect(x, -4, 32, 280);
+		for (let y = 8; y < 272; y += 32) pen.strokeRect(-4, y, 520, 32);
+		done();
+	});
+	const board = new Mesh(new PlaneGeometry(4.9, 2.6), new MeshBasicMaterial({ map: paper }));
+	board.position.set(0, MIDDLE, -0.4);
+	group.add(board);
 	[0, 2, -2, 3, -3].forEach((z) => {
 		const strength = z === 0 ? 0.55 : Math.abs(z) === 3 ? 1 : 0.4;
 		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.accent : "#a98bd8" });
@@ -59,7 +70,7 @@ export function quality(kit, group) {
 		)
 	);
 
-	const dot = new SphereGeometry(0.085, 14, 10);
+	const dot = new SphereGeometry(0.1, 14, 10);
 	const history = [0.4, -0.7, 0.1, 1.1, -0.3, -1.2, 0.6, 0.9, -0.2, 0.3, -0.8, 0.2];
 	const dots = history.map((z, i) => {
 		const mesh = new Mesh(dot, new MeshBasicMaterial({ color: "#ddcdf5" }));

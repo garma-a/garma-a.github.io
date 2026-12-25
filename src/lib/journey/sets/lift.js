@@ -47,7 +47,7 @@ export function lift(kit, group) {
 			sign.position.set(1.85, y + 2.66, BACK + 0.2);
 			shop.put(group, pendant, 1.85, y + STOREY - 0.2, -0.6);
 			box(group, metal, 3.02, 2.42, 0.1, -1.05, y + 1.95, BACK + 0.16);
-			kit.picture(group, floor.image, 2.8, 2.2, -1.05, y + 1.95, BACK + 0.28, { whole: true });
+			kit.picture(group, floor.image, 2.8, 2.2, -1.05, y + 1.95, BACK + 0.28, { whole: true, light: 1 });
 			people.push(kit.creature(group, ["Doctor", "Teacher", "Robot"][i], 2, 0.1, 1.4, y));
 		} else {
 			const beside = SIDE - DOOR.half;
@@ -73,7 +73,9 @@ export function lift(kit, group) {
 				// What moves it.
 				[brick(0.3, 0.3, 12.2, 0.05), "#2b1858", [s * 1.1, -0.32, 9.2]],
 			]),
-			[brick(0.34, 0.6, 0.12, 0.05), "#2b1858", [1.42, 1.16, 4.4]],
+			[brick(0.34, 0.6, 0.12, 0.05), "#2b1858", [-1.42, 1.16, 4.4]],
+			// Arms that hold on to the rails.
+			...[-1, 1].flatMap((s) => [3.9, 14.6].map((z) => [brick(1.2, 0.12, 0.2, 0.04), "#5b32b0", [s * 1.8, -0.24, z]])),
 		])
 	);
 	const arrow = new Shape();
@@ -81,13 +83,13 @@ export function lift(kit, group) {
 	arrow.lineTo(0.11, -0.08);
 	arrow.lineTo(-0.11, -0.08);
 	const up = new Mesh(new ShapeGeometry(arrow), kit.glow);
-	up.position.set(1.42, 1.28, 4.47);
+	up.position.set(-1.42, 1.28, 4.47);
 	const down = new Mesh(new ShapeGeometry(arrow), new MeshBasicMaterial({ color: "#5b4680" }));
 	down.rotation.z = Math.PI;
-	down.position.set(1.42, 1.02, 4.47);
+	down.position.set(-1.42, 1.02, 4.47);
 	car.add(up, down);
 	const panel = new Mesh(new PlaneGeometry(1.2, 1.4), new MeshBasicMaterial({ visible: false }));
-	panel.position.set(1.42, 1.1, 4.5);
+	panel.position.set(-1.42, 1.1, 4.5);
 	car.add(panel);
 	// The rails at the corners. Their marks run past on the way up.
 	shop.plant(
@@ -96,7 +98,7 @@ export function lift(kit, group) {
 			[brick(0.16, STOREY, 0.16, 0.03), "#6d3fc6", [0, STOREY / 2, 0]],
 			...Array.from({ length: 8 }, (_, i) => [brick(0.2, 0.045, 0.2, 0), i ? "#a66bff" : "#ff5fc4", [0, i * 0.5, 0], [0, 0, 0], 1, i ? 1 : 2.2]),
 		]),
-		[-1.75, 1.75].flatMap((x) => [3.3, 15.2].flatMap((z) => floors.map((_, i) => ({ x, y: i * STOREY - (i === last ? STOREY * 0.04 : 0), z }))))
+		[-2.42, 2.42].flatMap((x) => [3.9, 14.6].flatMap((z) => floors.map((_, i) => ({ x, y: i * STOREY - (i === last ? STOREY * 0.04 : 0), z }))))
 	);
 
 	const rider = { body: { getWorldPosition: (v) => v.set(kit.ball.x, kit.ball.y + 0.35, kit.ball.z) }, height: 0.3 };
@@ -108,6 +110,7 @@ export function lift(kit, group) {
 		middle: 2.05,
 		eye: 1.95,
 		dock: 5.4,
+		lamp: [1.2, 2.7, 7],
 		targets: [panel, ...people.map((p) => p.shell)],
 		click({ object }) {
 			const person = people.findIndex((p) => p.shell === object);

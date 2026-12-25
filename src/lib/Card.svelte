@@ -7,12 +7,15 @@
 	export let world = undefined;
 	/** On project pages: where the card stands, so the scene knows which side is free. */
 	export let zone = undefined;
+	/** On the home page the journey itself decides when a card comes and goes. */
+	export let ride = false;
 
 	let card;
 	let depth;
 	let waiting = false;
 
 	onMount(() => {
+		if (ride) return;
 		// Cards further down fly in when they come up. Without this script they are simply there.
 		waiting = card.getBoundingClientRect().top > innerHeight;
 		const seen = new IntersectionObserver(

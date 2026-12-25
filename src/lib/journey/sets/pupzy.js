@@ -78,8 +78,8 @@ export function pupzy(kit, group) {
 
 	// The app itself, on a billboard in front of the town.
 	const billboard = new Group();
-	billboard.position.set(-3.35, 0, 0.1);
-	billboard.rotation.y = 0.4;
+	billboard.position.set(3.1, 0, -1.7);
+	billboard.rotation.y = -0.3;
 	group.add(billboard);
 	shop.put(billboard, mold([-1.15, 1.15].map((x) => [post(0.06, 0.07, 3.2, 10), "#8a63dd", [x, 1.6, -0.12]])));
 	kit.picture(billboard, kit.data.image, 3, 1.68, 0, 3.45, 0);

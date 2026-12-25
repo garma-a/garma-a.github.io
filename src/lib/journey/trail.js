@@ -8,7 +8,7 @@ export const TOP = STOREY * (FLOORS - 1);
 /** From one certificate to the next. */
 export const SHEET = 5.8;
 
-/* The gate that leads to every stop. See gates.js. */
+/* `gate` leads to a stop, see gates.js. `advice` is how far behind it the next highway sign stands. */
 export const trail = [
 	{ id: "home", z: 3, x: 0, gate: { kind: "square", from: 3, gap: 1.75, count: 7, labels: ["DNS", "TCP", "TLS", "HTTP"] } },
 	{ id: "about", z: -25, x: 0, gate: { kind: "square", count: 3, name: "Security" } },
@@ -21,7 +21,7 @@ export const trail = [
 	{ id: "quality", z: -206, x: -2.5, gate: { kind: "plus", trim: "plus", count: 4, name: "Hospital" } },
 	{ id: "pupzy", z: -244, x: 2.5, gate: { kind: "house", trim: "house", count: 4, name: "Pupzy" } },
 	{ id: "sahsah", z: -282, x: -2, gate: { kind: "pixel", count: 4, name: "Sahsah" } },
-	{ id: "opensource", z: -320, x: 2, gate: { kind: "arch", count: 4, name: "Open source" } },
+	{ id: "opensource", z: -320, x: 2, advice: 17, gate: { kind: "arch", count: 4, name: "Open source" } },
 	{ id: "solving", z: -358, x: -2, gate: { kind: "hexagon", count: 4, name: "Problem solving" } },
 	{ id: "experience", z: -397, x: 1, gate: { kind: "square", count: 3, name: "Experience", at: 17 } },
 	{ id: "certificates", z: -430, x: -1.5, y: TOP, long: SHEET * 11, gate: { kind: "ring", count: 3, name: "Certificates" } },

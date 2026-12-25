@@ -11,6 +11,13 @@ const pillar = (x) => [
 	[brick(0.035, 4.3, 0.035, 0), "#ff5fc4", [x - Math.sign(x) * 0.22, 2.65, 0.24], [0, 0, 0], 1, 2.2],
 ];
 
+const cap = mold([
+	[post(0.62, 0.5, 0.2, 28), "#4a22a0", [0, 0.24, 0], [0, 0, 0], [1, 1, 0.86]],
+	[post(0.5, 0.52, 0.16, 28), "#2a1258", [0, 0.09, 0], [0, 0, 0], [1, 1, 0.86]],
+	[brick(0.86, 0.045, 0.34, 0.02), "#1b0c3c", [0, 0.03, 0.5], [0.22, 0, 0]],
+	[ball(0.1, 12, 9), "#ffd98f", [0, 0.21, 0.46], [0, 0, 0], [1, 1.1, 0.5], 1.3],
+]);
+
 /** About: a checkpoint. Security stops the request, prints a badge and opens the barrier. */
 export function badge(kit, group) {
 	const { box, metal, glass, shop } = kit;
@@ -21,12 +28,9 @@ export function badge(kit, group) {
 			...pillar(-2.1),
 			...pillar(2.1),
 			[brick(4.9, 0.36, 0.6, 0.1), "#6b3fc4", [0, 5.25, 0]],
-			// The box of the guard has a roof against all the sunshine in here.
-			[brick(1.7, 0.1, 1.5, 0.04), "#ff5fa8", [-2.95, 2.62, 1.15], [0, 0, 0.1]],
-			...[[-3.6, 0.55], [-3.6, 1.75], [-2.3, 0.55]].map(([x, z]) => [post(0.04, 0.04, 2.5, 8), "#a78be0", [x, 1.25, z]]),
 			// What carries the barrier.
-			[brick(0.34, 1.05, 0.4, 0.08), "#3d2374", [-1.62, 0.52, 1.6]],
-			[ball(0.12, 14, 10), "#ffd9f3", [-1.62, 1.14, 1.6], [0, 0, 0], 1, 1.8],
+			[brick(0.34, 1.05, 0.4, 0.08), "#3d2374", [1.62, 0.52, 1.6]],
+			[ball(0.12, 14, 10), "#ffd9f3", [1.62, 1.14, 1.6], [0, 0, 0], 1, 1.8],
 		])
 	);
 	const scan = box(group, kit.glow, 3.75, 0.025, 0.025, 0, 1, 0.02);
@@ -34,11 +38,11 @@ export function badge(kit, group) {
 	const barrier = shop.put(
 		group,
 		mold([
-			...Array.from({ length: 7 }, (_, i) => [brick(0.43, 0.17, 0.08, 0.02), i % 2 ? "#f6eeff" : "#ff3d9a", [0.24 + i * 0.42, 0, 0], [0, 0, 0], 1, i % 2 ? 0.95 : 1.25]),
-			[brick(0.5, 0.24, 0.16, 0.05), "#8f63e0", [-0.22, 0, 0]],
-			[ball(0.09, 12, 9), "#ff5fc4", [3.02, 0, 0], [0, 0, 0], 1, 2.2],
+			...Array.from({ length: 7 }, (_, i) => [brick(0.43, 0.17, 0.08, 0.02), i % 2 ? "#f6eeff" : "#ff3d9a", [-0.24 - i * 0.42, 0, 0], [0, 0, 0], 1, i % 2 ? 0.95 : 1.25]),
+			[brick(0.5, 0.24, 0.16, 0.05), "#8f63e0", [0.22, 0, 0]],
+			[ball(0.09, 12, 9), "#ff5fc4", [-3.02, 0, 0], [0, 0, 0], 1, 2.2],
 		]),
-		-1.62,
+		1.62,
 		0.86,
 		1.84
 	);
@@ -73,8 +77,9 @@ export function badge(kit, group) {
 		return material;
 	});
 
-	const guard = kit.creature(group, "Security", -2.95, 1.15, 1.5);
-	guard.look = 1;
+	const guard = kit.creature(group, "Security", -2.2, 1.25, 1.5);
+	guard.look = 0.8;
+	shop.put(guard.body, cap, 0, guard.height, 0.06);
 
 	let swing = 0.5;
 	let speed = 0;
@@ -112,7 +117,7 @@ export function badge(kit, group) {
 			// Whoever goes on goes through, even in a hurry.
 			const pass = greeted > 1.7 || kit.ball.z - group.position.z < 2.9;
 			open += ((pass ? 1 : 0) - open) * ease(4);
-			barrier.rotation.z = open * 1.42 + Math.sin(open * Math.PI) * 0.08;
+			barrier.rotation.z = -open * 1.42 - Math.sin(open * Math.PI) * 0.08;
 			signals.forEach((lens, i) => lens.material.color.set(lens.userData.tint).multiplyScalar((i ? open : 1 - open) * 1.9 + 0.12));
 
 			// A pendulum that the pointer can push.

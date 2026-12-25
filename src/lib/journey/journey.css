@@ -7,6 +7,7 @@
 	color: var(--ink);
 	font-size: 17px;
 	line-height: 1.55;
+	overflow-x: clip; /* Cards that pass the visitor are wider than the screen for a moment. */
 }
 
 /* Every project has its own shapes. Cards add their trimmings in Card.svelte. */
@@ -141,9 +142,39 @@
 	align-items: flex-start;
 }
 
-/* The first words scroll away, so nothing covers the trip through the gateway. */
-.journey .first .pane {
-	position: relative;
+/* Cards come out of the depth of the road, stand still while somebody reads, and fly past the
+   visitor on the way to the next stop. Journey.svelte says where each of them is. */
+.journey:is(.ready, .film) .stop .card {
+	--far: translate3d(21vw, -7vh, -2600px) rotateY(-14deg);
+	--by: translate3d(-16vw, 4vh, 420px) rotateY(16deg);
+	transform: perspective(1300px) translate3d(0, 0, 0) rotateY(0deg);
+	transition:
+		transform 0.75s cubic-bezier(0.16, 0.84, 0.3, 1),
+		opacity 0.35s ease;
+}
+
+.journey:is(.ready, .film) .stop[data-at="ahead"] .card,
+.journey:is(.ready, .film) .stop[data-at="past"] .card {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.journey:is(.ready, .film) .stop[data-at="ahead"] .card {
+	transform: perspective(1300px) var(--far);
+	transition-duration: 0.45s, 0.25s;
+}
+
+.journey:is(.ready, .film) .stop[data-at="past"] .card {
+	transform: perspective(1300px) var(--by);
+	transition-duration: 0.55s, 0.4s;
+	transition-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6), ease-in;
+}
+
+/* Less motion: they only fade. */
+.journey.calm .stop .card,
+.journey.calm .stop[data-at] .card {
+	--far: translate3d(0, 0, 0) rotateY(0deg);
+	--by: translate3d(0, 0, 0) rotateY(0deg);
 }
 
 /* ═══ What is on the cards ═══ */
@@ -533,6 +564,11 @@
 		justify-content: flex-end;
 		align-items: center;
 		padding: 80px 14px 20px;
+	}
+
+	.journey:is(.ready, .film) .stop .card {
+		--far: translate3d(0, -46vh, -2600px) rotateY(0deg);
+		--by: translate3d(0, 24vh, 340px) rotateY(0deg);
 	}
 
 	.journey h1 {

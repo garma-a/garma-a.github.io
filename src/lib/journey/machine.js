@@ -229,9 +229,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	stops.forEach(({ id, x, y, z, long = 0 }, i) => {
 		if (only) return;
 		// The road runs straight toward every stop. Neighbours in the street are too close together for that.
-		const [before, after] = [stops[i - 1], stops[i + 1]].map((other) => (other && Math.abs(other.z - z) < 20 ? 4 : null));
+		const [before, after] = [stops[i - 1], stops[i + 1]].map((other) => other && Math.abs(other.z - z) < 20);
 		if (id === "experience") bends.push({ z: z + 17, x }, { z: lift.to + 0.002, x }, { z: lift.to, x, y: TOP }, { z: z - 5, x, y: TOP });
-		else bends.push({ z: z + (before ?? 15), x, y }, { z: z - long - (after ?? 5), x, y });
+		else bends.push({ z: z + (before ? 7 : 15), x, y }, { z: z - long - (after ? 3.4 : 5), x, y });
 	});
 	const paved = course(bends);
 	const start = 36;
@@ -315,8 +315,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		return slabs.get(name);
 	}
 
+	// The frames of the gates are lit from within, so they are never black, not even in the shade.
+	const frame = metal.clone();
+	frame.emissive.set("#5a12a6");
+	frame.emissiveIntensity = 0.34;
+
 	const base = {
-		phone, cube, roughCube, flat, metal, darkMetal, glass, glow, black, eyeWhite,
+		phone, frame, cube, roughCube, flat, metal, darkMetal, glass, glow, black, eyeWhite,
 		hot, accent, asleep, expired, ice, color, seeded, place, stand, sheet, foil,
 		eyeShape: people.eyeShape,
 		barShape: people.barShape,
@@ -466,7 +471,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			}
 			const advice = content.signs[before?.id];
 			if (advice) {
-				const at = before.z - (before.long ?? 0) - 9.5;
+				const at = before.z - (before.long ?? 0) - (before.advice ?? 9.5);
 				part(at + 1, at - 1, (group) => roadside(base, group, paved, { z: at, lines: advice }));
 			}
 			const world = worlds[id];
@@ -939,7 +944,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
-			key.position.set(brightest.x + (guide ? -1 : 2.5), FLOOR + brightest.y + (brightest === tower ? lift.height : 0) + (guide ? 9 : 6), at + (guide ? 3.6 : 6));
+			const [x, y, z] = guide ? [-1, 9, 3.6] : (brightest.set.lamp ?? [2.5, 6, 6]);
+			key.position.set(brightest.x + x, FLOOR + brightest.y + (brightest === tower ? lift.height : 0) + y, at + z);
 		}
 		if (only && !shine) {
 			// Further on, the light walks along with the visitor.

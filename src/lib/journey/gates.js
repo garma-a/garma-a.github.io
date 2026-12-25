@@ -147,6 +147,7 @@ const trimmings = {
  */
 export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count = 4, name, labels = [], trim, bare = false }) {
 	const outline = outlines[kind];
+	const metal = kit.frame;
 	const top = topOf(outline);
 	const spots = Array.from({ length: count }, (_, i) => {
 		const z = from - i * gap;
@@ -159,7 +160,7 @@ export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count =
 	front.position.set(first.x, first.y, first.z);
 	front.rotation.y = first.turn;
 	group.add(front);
-	if (!bare) front.add(new Mesh(frame(outline, 0.02, 0.42, 0.46), kit.metal));
+	if (!bare) front.add(new Mesh(frame(outline, 0.02, 0.42, 0.46), metal));
 
 	// The farthest one comes first, so the glass is drawn from back to front.
 	const place = (mesh, list) => {
@@ -172,7 +173,7 @@ export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count =
 	const solid = behind.filter((_, i) => (behind.length - i) % 3 === 2);
 	const clear = behind.filter((s) => !solid.includes(s));
 	if (clear.length) place(new InstancedMesh(frame(outline, 0.02, 0.3, 0.1), kit.glass, clear.length), clear).renderOrder = 3;
-	if (solid.length) place(new InstancedMesh(frame(outline, 0.02, 0.26, 0.3), kit.metal, solid.length), solid);
+	if (solid.length) place(new InstancedMesh(frame(outline, 0.02, 0.26, 0.3), metal, solid.length), solid);
 	// A line of light along the inside of every frame. It wakes up when the request rolls through.
 	const wires = bare ? others : spots;
 	const wire = wires.length ? place(new InstancedMesh(frame(outline, -0.03, 0.02, 0.05, 0), new MeshBasicMaterial(), wires.length), wires) : null;
