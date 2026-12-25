@@ -65,6 +65,9 @@ const SET_SPACE = 30;
 const PLATFORM = 0.18;
 const SIDE_TRACK = 5.6;
 
+// Where the camera waits before it follows a request to a project page.
+const DOOR = [0.2, 1.7, 9.5, 0, 1, -8];
+
 // Nothing further away than this can be seen through the fog.
 const SIGHT = 48;
 
@@ -84,12 +87,14 @@ const seeded = (n) => {
  * @param {HTMLElement} options.tag Label that follows the last used Redis key.
  * @param {{id: string, skills: {id: string, name: string}[]}[]} options.groups
  * @param {Record<string, object>} options.content What each larger stop shows, by stop id.
+ * @param {string} [options.only] Builds a single large stop instead of the whole journey: the opening of a project page.
  * @param {(stop: string, name: string, detail?: object) => void} options.onSet Something was clicked in a larger stop.
  * @param {(text: string) => void} options.onSay Fills the speech bubble.
  * @param {(id: string) => void} options.onPoke Called when a service is clicked in the scene.
+ * @param {() => void} options.onLost The browser took the graphics away. Build a new machine on a new canvas.
  * @param {() => void} options.onSlow Called once when even the lowest quality crawls.
  */
-export async function createMachine({ root, stage, canvas, bubble, tag, groups, content, onPoke, onSet, onSay, onSlow }) {
+export async function createMachine({ root, stage, canvas, bubble, tag, groups, content, only, onPoke, onSet, onSay, onSlow, onLost }) {
 	const phone = stage.clientWidth <= 760;
 	const renderer = await createRenderer(canvas);
 	renderer.toneMapping = ACESFilmicToneMapping;
@@ -176,11 +181,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 
 	/* ───────── The rail ───────── */
 
-	const ids = Object.keys(builders);
-	const stages = ids.map((id, i) => ({ id, side: i % 2 ? -1 : 1, z: -15 }));
+	const ids = Object.keys(builders).filter((id) => !only || id === only);
+	const stages = ids.map((id, i) => ({ id, side: i % 2 ? -1 : 1, z: only ? -28 : -15 }));
 	const [entrance, ...later] = stages;
 
-	const firstRow = entrance.z - 15;
+	const firstRow = only === "redis" ? -14 : entrance.z - 15;
 	let z = firstRow;
 	const clusters = groups.map((group) => {
 		const rows = Math.ceil(group.skills.length / 2);
@@ -202,7 +207,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		new Vector3(side * SIDE_TRACK * 0.6, 0, z - 4.2),
 		new Vector3(0, 0, z - 7.5),
 	];
-	const bends = [new Vector3(0, 0, 13), new Vector3(0, 0, 5), new Vector3(0, 0, -5), ...around(entrance)];
+	const bends = [new Vector3(0, 0, 13), new Vector3(0, 0, 5), new Vector3(0, 0, -5), ...(entrance ? around(entrance) : [])];
 	clusters.forEach((c, i) => bends.push(new Vector3(i % 2 ? -0.7 : 0.7, 0, c.center)));
 	bends.push(new Vector3(0, 0, railEnd + 5), new Vector3(0, 0, railEnd), new Vector3(0, 0, wallZ - 8));
 	later.forEach((stop, i) => bends.push(...(i < later.length - 1 ? around(stop) : around(stop).slice(0, 1))));
@@ -424,9 +429,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		kick: 0,
 		layers: new Array(LAYERS).fill(0),
 	}));
+	const hasWall = !only || only === "redis";
+	const frames = add(new Group());
 	const wall = instanced(cube, glass, cells.length);
-	const backs = instanced(cube, metal, cells.length);
-	const data = instanced(cube, new MeshBasicMaterial(), cells.length * LAYERS);
+	const backs = instanced(roughCube, metal, cells.length);
+	const data = instanced(roughCube, new MeshBasicMaterial(), cells.length * LAYERS);
 	cells.forEach((c, i) => {
 		place(wall, i, c.pos.x, c.pos.y, c.pos.z, 0.94, 0.76, 0.9);
 		place(backs, i, c.pos.x, c.pos.y, c.pos.z - 0.56, 0.96, 0.78, 0.2);
@@ -437,7 +444,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		[0.16, 4.5, -3.82, 1.81],
 		[0.16, 4.5, 3.82, 1.81],
 	]) {
-		const beamPart = add(new Mesh(new RoundedBoxGeometry(w, h, 1.4, 3, 0.05), metal));
+		const beamPart = new Mesh(new RoundedBoxGeometry(w, h, 1.4, 3, 0.05), metal);
+		frames.add(beamPart);
 		beamPart.position.set(x, y, wallZ - 0.1);
 	}
 
@@ -672,6 +680,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		close: (x, y, c) => [x + 0.2, y + 1.3, c + 5, x, y - 1.3, c],
 	};
 
+	// The same rule as in journey.css.
+	const viewNow = () => (stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95 ? tall : wide);
+
 	let shots = [];
 	let depths = [];
 	let rests = [];
@@ -679,6 +690,45 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 
 	const HEADER = 68;
 	let textEnd = 0;
+	let arrival = only ? 0 : 1;
+
+	/** The shot that fits a large stop into the part of the screen without text. */
+	function framed(stop, view, free) {
+		const height = stage.clientHeight;
+		const { width: w, height: h, middle: y, lift = 0.17 } = stop.set;
+		const half = Math.tan(MathUtils.degToRad(view.fov / 2));
+		const rise = Math.asin(Math.min(0.8, lift));
+		let look;
+		let eye;
+		if (view === wide) {
+			const d = Math.max(w / ((1 - textEnd) * 0.83 * half * camera.aspect), h / (0.78 * half), 9) + 1.4;
+			look = [-textEnd * d * half * camera.aspect, y + 0.03 * d * half, 0];
+			eye = [0.05 * d, look[1] + d * Math.sin(rise), d * Math.cos(rise)];
+		} else {
+			const across = w / (0.95 * half * camera.aspect);
+			const d = Math.max(across, Math.min(across * 1.25, h / (((free - HEADER) / height) * 0.94 * half)), 9) + 1.2;
+			eye = [0.05 * d, y + d * Math.sin(rise), d * Math.cos(rise)];
+			// Tilt down until the scene sits in the middle of the free part.
+			const up = 1 - (free + HEADER) / height;
+			look = [0, eye[1] - eye[2] * Math.tan(Math.atan2(eye[1] - y, eye[2]) + Math.atan(up * half)), 0];
+		}
+		const floorY = FLOOR + PLATFORM;
+		return [eye[0], eye[1] + floorY, eye[2] + stop.z, look[0], look[1] + floorY, stop.z];
+	}
+
+	/* A project page: the request brings the visitor to the scene, and scrolling walks around it. */
+	function measureOnly(view, { from, to, free }) {
+		const stop = stages[0];
+		const [z, y] = stop ? [stop.z, stop.set.middle + FLOOR + PLATFORM] : [wallZ, 1.8];
+		const near = view === wide ? 9.5 : 12.5;
+		const beside = stop ? [near * 0.62, y + 1.9, z + near * 0.72, 0, y, z] : [near * 0.42, y + 1.2, z + near, 0, y, z];
+		const start = stop ? framed(stop, view, free) : view.redis;
+		shots = [[from, start, true], [MathUtils.lerp(from, to, 0.12), start, true], [to, beside, true]];
+		depths = stop ? [[from, z + 4.2], [to, z - 1.2]] : [[from, railEnd], [to, railEnd]];
+		rests = [[from, MathUtils.lerp(from, to, 0.12)], [to, to]];
+		if (stop) Object.assign(stop, { from, to, floor: view === tall ? free : stage.clientHeight });
+	}
+
 	function measure() {
 		const width = stage.clientWidth;
 		const height = stage.clientHeight;
@@ -687,7 +737,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		renderer.setSize(width, height, false);
 		composer.setPixelRatio(ratio);
 		composer.setSize(width, height);
-		const view = width > 760 ? wide : tall;
+		const view = viewNow();
 		camera.aspect = width / height;
 		camera.fov = view.fov;
 		camera.updateProjectionMatrix();
@@ -699,16 +749,19 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			const to = MathUtils.clamp((stop.offsetTop + stop.offsetHeight - height) / total, 0, 1);
 			// On phones the words sit at the bottom, and the scene gets whatever is left above them.
 			const pane = stop.querySelector(".pane");
-			const free = MathUtils.clamp(pane.firstElementChild.offsetTop - 14, height * 0.32, height * 0.6);
-			pane.style.setProperty("--free", `${Math.round(free)}px`);
+			const words = pane.firstElementChild.offsetTop - 14;
+			const free = MathUtils.clamp(words, height * 0.32, height * 0.6);
+			pane.style.setProperty("--free", `${Math.round(words)}px`);
 			at[stop.dataset.stop] = { from, to, middle: (from + to) / 2, free };
 		}
+
+		// Text covers the left side of wide screens. Everything has to fit in what is left.
+		textEnd = view === wide ? Math.min(0.62, (Math.max(20, width * 0.09) + 440 + 24) / width) : 0;
+		if (only) return measureOnly(view, at[only]);
 
 		clusters.forEach((c) => (c.at = at[c.group.id].middle));
 		const wallAt = at.redis.middle;
 		const door = at.about.from;
-		// Text covers the left side of wide screens. Everything has to fit in what is left.
-		textEnd = view === wide ? Math.min(0.62, (Math.max(20, width * 0.09) + 440 + 24) / width) : 0;
 
 		shots = [
 			[0, view.start, true],
@@ -722,26 +775,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 
 		stages.forEach((stop, i) => {
 			const { from, to } = at[stop.id];
-			const { width: w, height: h, middle: y, lift = 0.17 } = stop.set;
-			const half = Math.tan(MathUtils.degToRad(view.fov / 2));
-			const rise = Math.asin(Math.min(0.8, lift));
-			let look;
-			let eye;
-			if (view === wide) {
-				const d = Math.max(w / ((1 - textEnd) * 0.88 * half * camera.aspect), h / (0.78 * half), 9) + 1.4;
-				look = [-textEnd * d * half * camera.aspect, y + 0.03 * d * half, 0];
-				eye = [0.05 * d, look[1] + d * Math.sin(rise), d * Math.cos(rise)];
-			} else {
-				const { free } = at[stop.id];
-				const across = w / (0.95 * half * camera.aspect);
-				const d = Math.max(across, Math.min(across * 1.25, h / (((free - HEADER) / height) * 0.94 * half)), 9) + 1.2;
-				eye = [0.05 * d, y + d * Math.sin(rise), d * Math.cos(rise)];
-				// Tilt down until the scene sits in the middle of the free part.
-				const up = 1 - (free + HEADER) / height;
-				look = [0, eye[1] - eye[2] * Math.tan(Math.atan2(eye[1] - y, eye[2]) + Math.atan(up * half)), 0];
-			}
-			const floorY = FLOOR + PLATFORM;
-			const shot = [eye[0], eye[1] + floorY, eye[2] + stop.z, look[0], look[1] + floorY, stop.z];
+			const shot = framed(stop, view, at[stop.id].free);
 			shots.push([from, shot, true], [to, shot, true]);
 			depths.push([from, stop.z + 4.2], [to, stop.z + 4.2]);
 			rests.push([from, to]);
@@ -823,22 +857,29 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	const composer = new EffectComposer(renderer, target);
 	composer.addPass(new RenderPass(scene, camera));
 	const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.55, 0.55, 1);
+	// The glow is blurry anyway, so phones compute it at half the size.
+	if (phone) {
+		const { setSize } = bloom;
+		bloom.setSize = (width, height) => setSize.call(bloom, width / 2, height / 2);
+	}
 	composer.addPass(bloom);
 	composer.addPass(new OutputPass());
 
-	// Every two seconds a slow device steps down one level. Only when even the last one crawls
-	// for a while does the page fall back to the recording.
+	// A slow device steps down one level at a time until the flight is smooth. The level is
+	// remembered for the next page. Only when even the last one crawls for a while does the
+	// page fall back to the recording.
 	const levels = [
 		{ sharp: phone ? 1.5 : 1.75, bloom: true },
 		{ sharp: 1, bloom: true },
 		{ sharp: 1, bloom: false },
 		{ sharp: 0.75, bloom: false, samples: 0 },
-		{ sharp: 0.55, bloom: false, samples: 0 },
+		{ sharp: 0.55, bloom: false, samples: 0, plain: true },
+		{ sharp: 0.4, bloom: false, samples: 0, plain: true },
 	];
 	const last = levels.length - 1;
 	const weak = (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 3;
-	let quality = weak ? 1 : 0;
-	let patience = 5;
+	let quality = Math.min(last - 1, Number(recall("detail") ?? (weak ? 1 : 0)));
+	let patience = 6;
 	let slowFrames = 0;
 	let countedFrames = 0;
 	let watched = 0;
@@ -847,21 +888,23 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		countedFrames++;
 		watched += seconds;
 		if (seconds > (quality === last ? 1 / 7 : 1 / 40)) slowFrames++;
-		if (watched < 2) return;
+		if (watched < (quality === last ? 2 : 0.9)) return;
 		const slow = slowFrames > countedFrames * 0.6;
 		countedFrames = slowFrames = watched = 0;
 		if (quality < last) {
 			if (!slow) return;
 			quality++;
+			remember("detail", quality);
 			applyQuality();
 			measure();
 		} else {
-			patience = slow ? patience - 1 : 5;
+			patience = slow ? patience - 1 : 6;
 			if (patience === 0) onSlow();
 		}
 	}
 	function applyQuality() {
-		const { bloom: blooming, samples } = levels[quality];
+		const { bloom: blooming, samples, plain } = levels[quality];
+		extraShells.visible = !plain;
 		bloom.enabled = blooming;
 		if (samples === undefined) return;
 		for (const buffer of [composer.renderTarget1, composer.renderTarget2]) {
@@ -970,7 +1013,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 
 		// The request.
 		const i = segment(depths, smooth);
-		const depth = MathUtils.mapLinear(smooth, depths[i][0], depths[i + 1][0], depths[i][1], depths[i + 1][1]);
+		arrival = calm ? 1 : Math.min(1, arrival + dt / 2.8);
+		const arrived = 1 - (1 - arrival) ** 3;
+		const goal = MathUtils.mapLinear(smooth, depths[i][0], depths[i + 1][0], depths[i][1], depths[i + 1][1]);
+		const depth = MathUtils.lerp(REQUEST_START, goal, arrived);
 		const spot = railAt(depth);
 		request.position.set(spot.x, 0, depth);
 		beam.uniforms.head.value = spot.u;
@@ -1018,8 +1064,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		worker.awake = worker.waiting || worker.cheer > 0;
 		if (worker.cheer > 0) hop(worker, 3.4);
 		worker.bar.material.color.copy(asleep).lerp(hot, worker.cheer > 0 ? 1 : worker.waiting ? 0.3 : 0);
-		const wallSeen = seen(wallZ);
-		data.visible = wall.visible = backs.visible = worker.body.visible = wallSeen;
+		const wallSeen = hasWall && seen(wallZ);
+		data.visible = wall.visible = backs.visible = frames.visible = worker.body.visible = wallSeen;
 		if (wallSeen) {
 			moveCreature(worker, dt, ease);
 			drawMemory(dt, ease);
@@ -1061,12 +1107,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		if (near) reached = true;
 		else if (reached) focused = null;
 		if (focused) {
-			const view = stage.clientWidth > 760 ? wide : tall;
+			const view = viewNow();
 			const { x, z: at } = focused.body.position;
 			view.close(x, focused.ground + focused.height * 0.6, at).forEach((value, k) => (focusShot[k] = value));
 		}
 		focusWeight += ((focused && near && !calm ? 1 : 0) - focusWeight) * ease(4);
-		for (let k = 0; k < 6; k++) shot[k] = MathUtils.lerp(shot[k], focusShot[k], focusWeight);
+		for (let k = 0; k < 6; k++) {
+			shot[k] = MathUtils.lerp(shot[k], focusShot[k], focusWeight);
+			if (arrived < 1) shot[k] = MathUtils.lerp(DOOR[k], shot[k], arrived);
+		}
 		const sway = calm ? 0 : 1;
 		camera.position.set(shot[0] + mouse.sx * 1.2 * sway, shot[1] - mouse.sy * 0.7 * sway, shot[2]);
 		camera.lookAt(shot[3], shot[4], shot[5]);
@@ -1143,6 +1192,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	visible.observe(root);
 	addEventListener("pointermove", onMove, { passive: true });
 	canvas.addEventListener("click", onClick);
+	const lost = () => {
+		play(false);
+		onLost?.();
+	};
+	canvas.addEventListener("webglcontextlost", lost);
 
 	return {
 		/** Wakes a service, annoys it, and moves the camera closer. */
@@ -1206,6 +1260,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		},
 		destroy() {
 			gone = true;
+			canvas.removeEventListener("webglcontextlost", lost);
 			play(false);
 			resize.disconnect();
 			visible.disconnect();
@@ -1238,6 +1293,20 @@ async function createRenderer(canvas) {
 		}
 	}
 	throw problem;
+}
+
+// Storage can be switched off, and nothing here depends on it.
+function recall(name) {
+	try {
+		return sessionStorage.getItem(name);
+	} catch {
+		return null;
+	}
+}
+function remember(name, value) {
+	try {
+		sessionStorage.setItem(name, value);
+	} catch {}
 }
 
 function disposeTree(tree) {

@@ -6,6 +6,8 @@
 
 	/** The 3D machine, once it has loaded. The terminal works without it. */
 	export let machine = null;
+	/** On its own project page the links are elsewhere. */
+	export let toy = false;
 	/** Called with the key a command touched. */
 	export let onKey = () => {};
 
@@ -139,10 +141,12 @@
 			Runs in your browser. Break whatever you like.
 		{/if}
 	</p>
-	<p class="links">
-		<a href="{base}/projects/redisgo">How I built it</a>
-		<a href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
-	</p>
+	{#if !toy}
+		<p class="links">
+			<a href="{base}/projects/redisgo">How I built it</a>
+			<a href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+		</p>
+	{/if}
 </div>
 
 <style>
@@ -297,13 +301,13 @@
 	}
 
 	/* Short laptop screens: keep the heading below the site header. */
-	@media (min-width: 761px) and (max-height: 720px) {
+	@media (min-width: 761px) and (max-height: 720px) and (min-aspect-ratio: 19/20) {
 		.log {
 			height: 96px;
 		}
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.lessons {
 			flex-wrap: nowrap;
 		}

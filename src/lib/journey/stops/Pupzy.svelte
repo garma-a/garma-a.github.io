@@ -5,6 +5,8 @@
 
 	export let act;
 	export let small = false;
+	/** On a project page there is only the toy. The page says the rest. */
+	export let toy = false;
 
 	let found = [];
 
@@ -25,9 +27,11 @@
 	const distance = (km) => (km < 1 ? `${Math.round(km * 100) * 10} m` : `${km.toFixed(1)} km`);
 </script>
 
-<h2>{projects.pupzy.title}</h2>
-<p class="story">Then comes a request nobody can ignore. Tap the map and see who comes running.</p>
-<p class="body">{projects.pupzy.text}</p>
+{#if !toy}
+	<h2>{projects.pupzy.title}</h2>
+	<p class="story">Then comes a request nobody can ignore. Tap the map and see who comes running.</p>
+	<p class="body">{projects.pupzy.text}</p>
+{/if}
 <div class="choices">
 	<button class="go" type="button" on:click={anywhere}>Report an emergency</button>
 </div>
@@ -39,4 +43,4 @@
 		Six dogs on duty. Two of them are awake.
 	{/if}
 </p>
-<Notes project={projects.pupzy} {small} />
+{#if !toy}<Notes project={projects.pupzy} {small} />{/if}

@@ -70,7 +70,7 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.entry {
 			margin-top: 12px;
 		}

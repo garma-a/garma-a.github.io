@@ -1,9 +1,9 @@
 <script>
 	/* The same flight as the live scene, filmed frame by frame. It follows the scroll in
-	   browsers that cannot draw 3D. `PER_STOP` frames lead from each stop to the next. */
+	   browsers that cannot draw 3D. */
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
-	import { FRAMES, PER_STOP } from "./film.js";
+	import { marksOf } from "./film.js";
 
 	/** The scrolling element whose `[data-stop]` children are the stops. */
 	export let root;
@@ -12,8 +12,9 @@
 
 	onMount(() => {
 		const pen = canvas.getContext("2d");
-		const frames = new Array(FRAMES);
-		let at = [];
+		const frames = [];
+		let marks = marksOf(root, canvas.clientHeight);
+		const count = marks.at(-1).frame + 1;
 		let smooth = null;
 		let drawn = -1;
 		let handle = 0;
@@ -22,10 +23,7 @@
 		function measure() {
 			canvas.width = canvas.clientWidth;
 			canvas.height = canvas.clientHeight;
-			const total = Math.max(1, root.offsetHeight - canvas.clientHeight);
-			at = [...root.querySelectorAll("[data-stop]")].map((stop, i) =>
-				i === 0 ? 0 : Math.min(total, stop.offsetTop + (stop.offsetHeight - canvas.clientHeight) / 2)
-			);
+			marks = marksOf(root, canvas.clientHeight);
 			drawn = -1;
 		}
 
@@ -33,9 +31,10 @@
 		function wanted() {
 			const y = -root.getBoundingClientRect().top;
 			let i = 0;
-			while (i < at.length - 2 && y > at[i + 1]) i++;
-			const part = Math.min(1, Math.max(0, (y - at[i]) / (at[i + 1] - at[i])));
-			return (i + part) * PER_STOP;
+			while (i < marks.length - 2 && y > marks[i + 1].y) i++;
+			const [from, to] = [marks[i], marks[i + 1]];
+			const part = Math.min(1, Math.max(0, (y - from.y) / (to.y - from.y)));
+			return from.frame + part * (to.frame - from.frame);
 		}
 
 		function draw() {
@@ -44,7 +43,7 @@
 			smooth = smooth === null ? goal : smooth + (goal - smooth) * 0.14;
 			let n = Math.round(smooth);
 			// Until everything has loaded, the nearest frame that is here will do.
-			for (let d = 0; d < FRAMES && !frames[n]; d++) {
+			for (let d = 0; d < count && !frames[n]; d++) {
 				if (frames[Math.round(smooth) - d]) n = Math.round(smooth) - d;
 				else if (frames[Math.round(smooth) + d]) n = Math.round(smooth) + d;
 			}
@@ -61,7 +60,7 @@
 		async function load() {
 			const order = [];
 			for (const step of [8, 4, 2, 1]) {
-				for (let n = 0; n < FRAMES; n += step) if (!order.includes(n)) order.push(n);
+				for (let n = 0; n < count; n += step) if (!order.includes(n)) order.push(n);
 			}
 			const next = async () => {
 				while (order.length && !gone) {

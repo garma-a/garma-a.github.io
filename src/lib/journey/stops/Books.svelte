@@ -73,7 +73,7 @@
 		text-underline-offset: 5px;
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		button {
 			padding: 7px 0;
 		}

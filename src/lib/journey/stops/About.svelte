@@ -53,7 +53,7 @@
 		color: var(--ink);
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		div:not(.choices) {
 			grid-template-columns: 104px 1fr;
 			padding: 5px 0;

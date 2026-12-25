@@ -1,0 +1,684 @@
+/* Shared by the journey on the home page and the opening of every project page. */
+.journey {
+	--hot: #ff5a1f;
+	--on-hot: #160600;
+	--ink: #eef1f4;
+	--soft: #a9b1bb;
+	--edge: rgba(255, 255, 255, 0.16);
+	--panel: rgba(12, 14, 17, 0.86);
+	position: relative;
+	background: #07080a;
+	color: var(--ink);
+	font-size: 17px;
+	line-height: 1.55;
+}
+
+.journey * {
+	font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.journey :focus-visible {
+	outline: 2px solid var(--hot);
+	outline-offset: 3px;
+}
+
+/* ═══ The 3D stage stays put while the stops scroll over it ═══ */
+.journey .stage {
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	margin-bottom: -100vh;
+	overflow: hidden;
+}
+
+.journey canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	transition: opacity 0.9s ease;
+}
+
+.journey.ready canvas {
+	opacity: 1;
+}
+
+.journey .bubble,
+.journey .tag {
+	position: absolute;
+	left: 0;
+	top: 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.journey .bubble {
+	width: max-content;
+	max-width: min(290px, 80vw);
+	padding: 10px 14px;
+	border-radius: 14px 14px 14px 3px;
+	background: var(--ink);
+	color: #0d0f12;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+.journey .tag {
+	max-width: 180px;
+	padding: 2px 9px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	border-radius: 6px;
+	background: var(--hot);
+	color: var(--on-hot);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* While the machine loads: the request is already waiting. */
+.journey .waking {
+	position: absolute;
+	left: 62%;
+	top: 46%;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #ffd9b8;
+	box-shadow: 0 0 40px 14px rgba(255, 90, 31, 0.7), 0 0 160px 60px rgba(255, 90, 31, 0.25);
+	animation: waking 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes waking {
+	to {
+		transform: scale(1.35);
+		opacity: 0.6;
+	}
+}
+
+/* ═══ Stops ═══ */
+.journey .stop {
+	position: relative;
+	/* Stops with steps get a bit of scroll for every step. */
+	height: calc(170vh + (var(--steps, 1) - 1) * 48vh);
+	min-height: 0;
+	padding: 0;
+	content-visibility: visible;
+	contain-intrinsic-size: none;
+	pointer-events: none;
+}
+
+.journey .first {
+	height: 210vh;
+}
+
+.journey .last {
+	height: 130vh;
+}
+
+.journey .pane {
+	position: sticky;
+	top: 0;
+	min-height: 100vh;
+	min-height: 100svh;
+	padding: 90px 20px 50px max(9%, 20px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+}
+
+.journey .stop:not(.first) .pane {
+	background: linear-gradient(90deg, rgba(7, 8, 10, 0.9) 20%, rgba(7, 8, 10, 0.55) 36%, transparent 54%);
+}
+
+/* The first words scroll away, so nothing covers the trip through the gateway. */
+.journey .first .pane {
+	position: relative;
+}
+
+.journey .pane > * {
+	max-width: 440px;
+	pointer-events: auto;
+}
+
+.journey h1,
+.journey .pane h2 {
+	font-weight: 500;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+	color: var(--ink);
+}
+
+.journey h1 {
+	font-size: clamp(46px, 7vw, 96px);
+}
+
+.journey .pane h2 {
+	font-size: clamp(32px, 3.6vw, 50px);
+}
+
+/* What happens to the request here, then what the stop is about. */
+.journey .pane .story {
+	margin-top: 16px;
+	color: var(--ink);
+	font-size: 18px;
+	text-wrap: pretty;
+}
+
+.journey .pane .body {
+	margin-top: 12px;
+	color: var(--soft);
+	text-wrap: pretty;
+}
+
+.journey .pane .choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+/* One of these shows at a time, and they all take the space of the tallest. */
+.journey .pane .deck {
+	display: grid;
+	width: 100%;
+}
+
+.journey .pane .deck > * {
+	grid-area: 1 / 1;
+}
+
+.journey .pane .deck > [hidden] {
+	display: block;
+	visibility: hidden;
+}
+
+.journey.flat .pane .deck {
+	display: block;
+}
+
+.journey .pane .result {
+	margin-top: 12px;
+	color: var(--soft);
+	font-size: 16px;
+}
+
+.journey .pane .result strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.journey .pane .result .fail,
+.journey .pane .result .warning {
+	color: #ff8a5c;
+}
+
+.journey .pane .notes {
+	margin-top: 16px;
+	color: var(--soft);
+	font-size: 16px;
+}
+
+.journey .pane .notes summary {
+	width: fit-content;
+	padding: 6px 0;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.journey .pane .notes ul {
+	padding-left: 18px;
+}
+
+.journey .pane .notes li {
+	padding: 3px 0;
+	line-height: 1.45;
+}
+
+.journey .pane .notes li::marker {
+	color: var(--hot);
+}
+
+.journey .pane .stack {
+	margin-top: 8px;
+	color: #7f8b98;
+	font-size: 15px;
+}
+
+.journey .pane .links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	margin-top: 12px;
+	font-size: 16px;
+}
+
+.journey .pane .links a {
+	padding: 6px 0;
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	text-decoration-color: var(--hot);
+}
+
+.journey .open {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 18px;
+	font-size: 16px;
+	color: var(--soft);
+}
+
+.journey .open i {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #4ade80;
+}
+
+.journey .role {
+	margin-top: 20px;
+	font-size: 20px;
+	line-height: 1.4;
+}
+
+.journey .motto {
+	margin-top: 6px;
+	color: var(--soft);
+}
+
+.journey .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 28px;
+}
+
+.journey .actions a,
+.journey .actions button,
+.journey .pane .choices a,
+.journey .pane .choices button,
+.journey .pane button.go,
+.journey .names button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 46px;
+	padding: 0 18px;
+	border: 1px solid var(--edge);
+	border-radius: 8px;
+	background: var(--panel);
+	color: var(--ink);
+	font-size: 16px;
+	cursor: pointer;
+	transition: border-color 0.2s ease;
+}
+
+.journey .actions a:hover,
+.journey .actions button:hover,
+.journey .pane .choices a:hover,
+.journey .pane .choices button:hover:not(:disabled),
+.journey .names button:hover {
+	border-color: rgba(255, 255, 255, 0.45);
+}
+
+.journey .pane .go.go {
+	background: var(--hot);
+	border-color: var(--hot);
+	color: var(--on-hot);
+	font-weight: 600;
+}
+
+.journey .pane .go.go:hover:not(:disabled) {
+	background: #ff7440;
+}
+
+.journey .note {
+	width: fit-content;
+	max-width: 440px;
+	margin-top: 16px;
+	padding: 10px 14px;
+	border-radius: 8px;
+	background: var(--panel);
+	color: var(--soft);
+	font-size: 15px;
+}
+
+.journey .note button {
+	padding: 4px 0;
+	border: 0;
+	border-bottom: 1px solid var(--hot);
+	background: none;
+	color: var(--ink);
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.journey .fact .says {
+	color: var(--ink);
+}
+
+.journey .names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 24px;
+}
+
+.journey .names button {
+	min-height: 44px;
+	padding: 0 14px;
+}
+
+.journey .pane .choices button:disabled,
+.journey .pane .go:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.journey .pane .choices button[aria-pressed="true"],
+.journey .names button[aria-pressed="true"] {
+	border-color: var(--ink);
+}
+
+.journey .fact {
+	margin-top: 22px;
+}
+
+.journey .fact h3 {
+	font-size: 20px;
+	font-weight: 600;
+	color: var(--ink);
+}
+
+.journey .fact p {
+	margin-top: 6px;
+	color: var(--soft);
+}
+
+/* ═══ Stop list on the right edge ═══ */
+.journey .map {
+	position: sticky;
+	bottom: 50vh;
+	z-index: 2;
+	float: right;
+	height: 0;
+	margin-right: 14px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	justify-content: center;
+}
+
+.journey .map a {
+	position: relative;
+	flex: none;
+	width: 32px;
+	height: clamp(22px, 4.4vh, 32px);
+}
+
+.journey .map a::after {
+	content: "";
+	position: absolute;
+	right: 6px;
+	top: calc(50% - 1px);
+	width: 10px;
+	height: 2px;
+	background: rgba(255, 255, 255, 0.45);
+	transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.journey .map a:hover::after,
+.journey .map a[aria-current]::after {
+	width: 20px;
+	background: var(--ink);
+}
+
+.journey .map a[aria-current]::after {
+	background: var(--hot);
+}
+
+.journey .map span {
+	position: absolute;
+	right: 36px;
+	top: 50%;
+	translate: 0 -50%;
+	padding: 2px 9px;
+	border-radius: 6px;
+	background: var(--panel);
+	color: var(--ink);
+	font-size: 14px;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.journey .map a:hover span,
+.journey .map a:focus-visible span {
+	opacity: 1;
+}
+
+/* ═══ Phones: scene on top, words at the bottom ═══ */
+@media (min-width: 761px) and (max-height: 820px) and (min-aspect-ratio: 19/20) {
+	.journey .pane {
+		padding-top: 76px;
+		padding-bottom: 20px;
+	}
+
+	.journey .stop:not(.first) .pane {
+		font-size: 16px;
+	}
+
+	.journey .pane h2 {
+		font-size: 32px;
+	}
+
+	.journey .pane .story {
+		margin-top: 10px;
+		font-size: 17px;
+	}
+
+	.journey .pane .body,
+	.journey .pane .choices,
+	.journey .pane .notes {
+		margin-top: 10px;
+	}
+
+	.journey .pane .notes,
+	.journey .pane .stack {
+		font-size: 15px;
+	}
+}
+
+/* A phone on its side. */
+@media (min-width: 761px) and (max-height: 480px) and (min-aspect-ratio: 19/20) {
+	.journey .stop:not(.first) .pane {
+		padding-top: 84px;
+		font-size: 15px;
+		line-height: 1.4;
+	}
+
+	.journey .pane h2 {
+		font-size: 25px;
+	}
+
+	.journey .pane .story {
+		font-size: 15px;
+	}
+
+	.journey .pane .choices button,
+	.journey .pane button.go,
+	.journey .names button {
+		min-height: 40px;
+		font-size: 15px;
+	}
+
+	.journey .names {
+		margin-top: 12px;
+	}
+
+	.journey .fact {
+		margin-top: 12px;
+	}
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 19/20) {
+	.journey .waking {
+		left: 48%;
+		top: 26%;
+	}
+
+	.journey {
+		font-size: 16px;
+	}
+
+	.journey .pane,
+	.journey .stop:not(.first) .pane {
+		justify-content: flex-end;
+		padding: 80px 20px 26px;
+		background: linear-gradient(transparent calc(var(--free, 45%) - 60px), rgba(7, 8, 10, 0.94) var(--free, 60%));
+	}
+
+	.journey .pane > * {
+		max-width: min(100%, 640px);
+	}
+
+	.journey .pane h2 {
+		font-size: 29px;
+	}
+
+	.journey .pane .story {
+		margin-top: 8px;
+		font-size: 16px;
+		line-height: 1.4;
+	}
+
+	.journey .pane .body,
+	.journey .pane .result {
+		margin-top: 8px;
+		font-size: 15px;
+		line-height: 1.42;
+	}
+
+	.journey .pane .choices {
+		gap: 6px;
+		margin-top: 12px;
+	}
+
+	.journey .pane .choices a,
+	.journey .pane .choices button {
+		min-height: 44px;
+		padding: 0 13px;
+		font-size: 15px;
+	}
+
+	.journey .pane .notes {
+		margin-top: 6px;
+		font-size: 15px;
+	}
+
+	.journey .pane .notes summary {
+		padding: 9px 0;
+	}
+
+	.journey .pane .links {
+		margin-top: 2px;
+		gap: 0 20px;
+	}
+
+	.journey .pane .links a {
+		padding: 9px 0;
+	}
+
+	.journey .role {
+		margin-top: 12px;
+		font-size: 18px;
+	}
+
+	.journey .open {
+		margin-bottom: 12px;
+	}
+
+	.journey .actions {
+		gap: 8px;
+		margin-top: 20px;
+	}
+
+	.journey .actions a,
+	.journey .actions button {
+		padding: 0 14px;
+	}
+
+	.journey .names {
+		flex-wrap: nowrap;
+		width: calc(100% + 40px);
+		max-width: none;
+		margin: 16px -20px 0;
+		padding: 0 20px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.journey .names button {
+		flex: none;
+	}
+
+	.journey .fact {
+		margin-top: 14px;
+		font-size: 15px;
+	}
+
+	.journey .map {
+		display: none;
+	}
+}
+
+/* ═══ No 3D: a normal page ═══ */
+.journey.flat .stage,
+.journey.flat .map {
+	display: none;
+}
+
+.journey.flat .stop {
+	height: auto;
+}
+
+.journey.flat .pane,
+.journey.flat .stop:not(.first) .pane {
+	position: static;
+	min-height: 0;
+	padding-top: 70px;
+	padding-bottom: 70px;
+	background: none;
+}
+
+.journey.flat .first .pane {
+	position: relative;
+	z-index: 1;
+	min-height: 80vh;
+	min-height: 80svh;
+}
+
+.journey .still {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 60% 50%;
+	-webkit-mask-image: linear-gradient(#000 70%, transparent);
+	mask-image: linear-gradient(#000 70%, transparent);
+}
+
+.journey.flat .pane > * {
+	max-width: 640px;
+}
+
+.journey.flat .names {
+	display: none;
+}

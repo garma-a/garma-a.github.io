@@ -4,6 +4,8 @@ import adapter from '@sveltejs/adapter-static';
 const config = {
 	kit: {
 		adapter: adapter(),
+		// The styles travel inside the page, so the text shows without another round trip.
+		inlineStyleThreshold: 40000,
 		paths: {
 			base: ''
 		},

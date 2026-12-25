@@ -6,6 +6,8 @@
 
 	export let act;
 	export let small = false;
+	/** On a project page there is only the toy. The page says the rest. */
+	export let toy = false;
 
 	const SECONDS = 15;
 	let turn = -1;
@@ -53,9 +55,11 @@
 	onDestroy(() => clearInterval(timer));
 </script>
 
-<h2>{projects.sahsah.title}</h2>
-<p class="story">Nobody gets past this one without playing a round.</p>
-<p class="body" class:playing={question}>{projects.sahsah.text}</p>
+{#if !toy}
+	<h2>{projects.sahsah.title}</h2>
+	<p class="story">Nobody gets past this one without playing a round.</p>
+	<p class="body" class:playing={question}>{projects.sahsah.text}</p>
+{/if}
 
 {#if question}
 	<div class="game">
@@ -86,7 +90,7 @@
 {:else}
 	<div class="choices"><button class="go" type="button" on:click={next}>Hit the buzzer</button></div>
 {/if}
-<Notes project={projects.sahsah} {small} />
+{#if !toy}<Notes project={projects.sahsah} {small} />{/if}
 
 <style>
 	.game {
@@ -111,7 +115,7 @@
 		text-decoration: line-through;
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.playing {
 			display: none;
 		}

@@ -110,7 +110,7 @@
 		text-underline-offset: 4px;
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.receipt {
 			margin-top: 14px;
 			padding: 10px 0;

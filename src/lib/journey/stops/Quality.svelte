@@ -5,6 +5,8 @@
 
 	export let act;
 	export let small = false;
+	/** On a project page there is only the toy. The page says the rest. */
+	export let toy = false;
 
 	// The same limits as the real service: qc-results.service.ts in the project.
 	const MEAN = 100;
@@ -32,9 +34,11 @@
 	}
 </script>
 
-<h2>{projects.quality.title}</h2>
-<p class="story">Before it goes any further, your request gets a blood test.</p>
-<p class="body">{projects.quality.text}</p>
+{#if !toy}
+	<h2>{projects.quality.title}</h2>
+	<p class="story">Before it goes any further, your request gets a blood test.</p>
+	<p class="body">{projects.quality.text}</p>
+{/if}
 
 <div class="lab">
 	<label for="lab-value">Lab result <output>{value} mg/dL</output></label>
@@ -52,7 +56,7 @@
 		{:else}Nobody gets woken up.{/if}
 	{/if}
 </p>
-<Notes project={projects.quality} {small} />
+{#if !toy}<Notes project={projects.quality} {small} />{/if}
 
 <style>
 	.lab {

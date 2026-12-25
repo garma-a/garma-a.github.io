@@ -35,7 +35,7 @@
 	{#each floors as floor, i}
 		<div class="floor" hidden={!flat && i !== step}>
 			<h3>{floor.title}</h3>
-			<p class="role">{floor.role}{floor.year === "Next" ? "" : `, ${floor.year}`}</p>
+			<p class="post">{floor.role}{floor.year === "Next" ? "" : `, ${floor.year}`}</p>
 			<p class="body">{floor.text}</p>
 			{#if floor.tags.length}<p class="stack">{floor.tags.join(", ")}</p>{/if}
 			<p class="links">
@@ -62,7 +62,7 @@
 		line-height: 1.25;
 	}
 
-	.role {
+	.post {
 		margin-top: 4px;
 		color: var(--ink);
 	}
@@ -71,7 +71,7 @@
 		color: #5b6672;
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.floor {
 			margin-top: 12px;
 		}

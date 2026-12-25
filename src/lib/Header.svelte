@@ -1,5 +1,6 @@
 <script>
 	import { base } from "$app/paths";
+	import { page } from "$app/stores";
 	import { onMount } from "svelte";
 	import Icon from "./Icon.svelte";
 	import Footprints from "./Footprints.svelte";
@@ -10,6 +11,9 @@
 	export let linkedinUrl =
 		"https://www.linkedin.com/in/girgis-emad-garma-96943a258/";
 	export let email = "girgisemad74@gmail.com";
+
+	// Away from the front page the links lead back to it.
+	$: home = $page.url.pathname.replace(/\/$/, "") === base ? "" : `${base}/`;
 
 	let isSticky = false;
 	let menuOpen = false;
@@ -91,11 +95,11 @@
 
 		<!-- Desktop Nav (center) -->
 		<nav class="nav-desktop" aria-label="Main navigation">
-			<a href="#about" class="nav-link">About</a>
-			<a href="#achievements" class="nav-link">Experience</a>
-			<a href="#projects" class="nav-link">Projects</a>
-			<a href="#skills" class="nav-link">Skills</a>
-			<a href="#contact" class="nav-link">Contact</a>
+			<a href="{home}#about" class="nav-link">About</a>
+			<a href="{home}#achievements" class="nav-link">Experience</a>
+			<a href="{home}#projects" class="nav-link">Projects</a>
+			<a href="{home}#skills" class="nav-link">Skills</a>
+			<a href="{home}#contact" class="nav-link">Contact</a>
 		</nav>
 
 		<!-- Right actions -->
@@ -140,11 +144,11 @@
 		<Footprints />
 
 		<nav class="mobile-nav" aria-label="Mobile navigation">
-			<a href="#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
-			<a href="#achievements" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
-			<a href="#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
-			<a href="#skills" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Skills</a>
-			<a href="#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
+			<a href="{home}#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
+			<a href="{home}#achievements" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
+			<a href="{home}#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
+			<a href="{home}#skills" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Skills</a>
+			<a href="{home}#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
 		</nav>
 
 		<div class="mobile-social">
@@ -380,7 +384,7 @@
 		display: none;
 	}
 
-	@media (max-width: 768px) {
+	@media (max-width: 940px) {
 		.nav-desktop { display: none; }
 		.social-icons { display: none; }
 		.resume-btn { display: none; }
