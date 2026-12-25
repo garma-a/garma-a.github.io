@@ -33,7 +33,7 @@
 	<p class="body">{projects.pupzy.text}</p>
 {/if}
 <div class="choices">
-	<button class="go" type="button" on:click={anywhere}>Report an emergency</button>
+	<button class="btn go" type="button" on:click={anywhere}>Report an emergency</button>
 </div>
 <p class="result" aria-live="polite">
 	{#if found.length}

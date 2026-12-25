@@ -25,9 +25,9 @@
 <p class="story">Your request takes the elevator. Garma's motto designed it, so it has one direction.</p>
 <div class="choices floors" role="group" aria-label="Floors">
 	{#each floors as floor, i}
-		<button type="button" aria-pressed={i === step} on:click={() => go(i)}>{floor.year}</button>
+		<button class="btn" type="button" aria-pressed={i === step} on:click={() => go(i)}>{floor.year}</button>
 	{/each}
-	<button type="button" class="down" aria-label="Go down" on:click={down}>
+	<button type="button" class="btn down" aria-label="Go down" on:click={down}>
 		<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 3h10L6 10z" fill="currentColor" /></svg>
 	</button>
 </div>
@@ -40,9 +40,9 @@
 			{#if floor.tags.length}<p class="stack">{floor.tags.join(", ")}</p>{/if}
 			<p class="links">
 				{#if floor.image}
-					<a href="{base}{floor.image}" target="_blank" rel="noopener">See the document</a>
+					<a class="link" href="{base}{floor.image}" target="_blank" rel="noopener">See the document</a>
 				{:else}
-					<a href="#contact">Put me on that floor</a>
+					<a class="link" href="#contact">Put me on that floor</a>
 				{/if}
 			</p>
 		</div>
@@ -55,20 +55,13 @@
 		margin-top: 20px;
 	}
 
-	h3 {
-		color: var(--ink);
-		font-size: 24px;
-		font-weight: 500;
-		line-height: 1.25;
-	}
-
 	.post {
 		margin-top: 4px;
 		color: var(--ink);
 	}
 
 	.down {
-		color: #5b6672;
+		color: var(--faint);
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
@@ -76,8 +69,19 @@
 			margin-top: 12px;
 		}
 
-		h3 {
-			font-size: 20px;
+		/* All floors in one row, like the buttons in an elevator. */
+		.floors {
+			flex-wrap: nowrap;
+			width: 100%;
+		}
+
+		.floors .btn {
+			flex: 1 1 0;
+			padding: 0;
+		}
+
+		.floors .down {
+			flex: 0 0 44px;
 		}
 	}
 </style>

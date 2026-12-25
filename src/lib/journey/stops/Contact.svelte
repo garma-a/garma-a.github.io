@@ -50,15 +50,15 @@
 	Your request made it{took ? ` in ${took}` : ""}. The engineer is a little busy, but the answer is yes: available for work.
 </p>
 <div class="choices">
-	<a class="go" href="mailto:{contact.email}">Send an email</a>
-	<a href={resumeUrl} target="_blank" download>Resume</a>
-	<button type="button" on:click={annoy}>Disturb the engineer</button>
+	<a class="btn go" href="mailto:{contact.email}">Send an email</a>
+	<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
+	<button class="btn" type="button" on:click={annoy}>Disturb the engineer</button>
 </div>
 <p class="links">
-	<a href="mailto:{contact.email}">{contact.email}</a>
-	<a href={contact.phone[1]}>{contact.phone[0]}</a>
-	<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-	<a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+	<a class="link" href="mailto:{contact.email}">{contact.email}</a>
+	<a class="link" href={contact.phone[1]}>{contact.phone[0]}</a>
+	<a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+	<a class="link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 </p>
 <div class="receipt">
 	<p>What your request did</p>
@@ -67,7 +67,7 @@
 	</ul>
 </div>
 {#if says}<p class="result" aria-live="polite">“{says}”</p>{/if}
-<footer>© 2026 Girgis Emad. <a href="#home">Send another request</a></footer>
+<footer>© 2026 Girgis Emad. <a class="link" href="#home">Send another request</a></footer>
 
 <style>
 	.receipt {
@@ -101,13 +101,6 @@
 		margin-top: 18px;
 		color: var(--soft);
 		font-size: 15px;
-	}
-
-	footer a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-decoration-color: var(--hot);
-		text-underline-offset: 4px;
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {

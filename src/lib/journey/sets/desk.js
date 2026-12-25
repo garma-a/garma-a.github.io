@@ -24,14 +24,14 @@ export function desk(kit, group) {
 		return { face, texture };
 	};
 	const code = screen(2.05, 1.25, -0.85, 2.6, -1.5, 0.22, (pen, done) => {
-		pen.fillStyle = "#0b0e12";
+		pen.fillStyle = "#150b2a";
 		pen.fillRect(0, 0, 768, 480);
 		for (let row = 0; row < 15; row++) {
 			let x = 34 + [0, 1, 2, 2, 1, 1, 2, 3, 2, 1, 0, 0, 1, 1, 0][row] * 38;
 			for (let word = 0; word < 2 + seeded(row * 3) * 4; word++) {
 				const w = 34 + seeded(row * 7 + word) * 120;
 				if (x + w > 730) break;
-				pen.fillStyle = ["#96a4b4", "#5b6672", "#dfe6ec", "#ff5a1f"][Math.floor(seeded(row + word * 5) * 3.3)];
+				pen.fillStyle = ["#c3a8f0", "#7a5fa8", "#efe6ff", "#a24bff"][Math.floor(seeded(row + word * 5) * 3.3)];
 				pen.fillRect(x, 28 + row * 30, w, 12);
 				x += w + 14;
 			}
@@ -39,13 +39,13 @@ export function desk(kit, group) {
 		done();
 	});
 	const reply = (text, small) => (pen, done) => {
-		pen.fillStyle = "#0b0e12";
+		pen.fillStyle = "#150b2a";
 		pen.fillRect(0, 0, 768, 470);
 		pen.textAlign = "center";
-		pen.fillStyle = "#ff5a1f";
+		pen.fillStyle = "#a24bff";
 		pen.font = '600 150px "Space Grotesk", system-ui, sans-serif';
 		pen.fillText(text, 384, 255);
-		pen.fillStyle = "#a9b1bb";
+		pen.fillStyle = "#c3b3df";
 		pen.font = '500 40px "Space Grotesk", system-ui, sans-serif';
 		pen.fillText(small, 384, 340);
 		done();
@@ -62,7 +62,7 @@ export function desk(kit, group) {
 
 	box(group, darkMetal, 1.25, 0.06, 0.42, 0.25, 1.45, -0.62);
 	box(group, kit.glow, 1.25, 0.012, 0.02, 0.25, 1.43, -0.4);
-	const mug = new Mesh(new CylinderGeometry(0.13, 0.11, 0.26, 20), new MeshStandardMaterial({ color: "#dfe6ec", roughness: 0.4 }));
+	const mug = new Mesh(new CylinderGeometry(0.13, 0.11, 0.26, 20), new MeshStandardMaterial({ color: "#efe6ff", roughness: 0.4 }));
 	mug.position.set(1.35, 1.56, -0.6);
 	const ear = new Mesh(new TorusGeometry(0.075, 0.022, 8, 20), mug.material);
 	ear.position.set(1.5, 1.56, -0.6);
@@ -72,8 +72,8 @@ export function desk(kit, group) {
 	const seat = new Group();
 	seat.position.set(0.25, 0, 0.75);
 	group.add(seat);
-	const cloth = new MeshStandardMaterial({ color: "#39434e", metalness: 0.3, roughness: 0.6 });
-	const skin = new MeshStandardMaterial({ color: "#c9d3dc", metalness: 0.35, roughness: 0.42 });
+	const cloth = new MeshStandardMaterial({ color: "#6a3fc0", metalness: 0.3, roughness: 0.6 });
+	const skin = new MeshStandardMaterial({ color: "#e9d8ff", metalness: 0.35, roughness: 0.42 });
 	box(seat, darkMetal, 0.95, 0.14, 0.9, 0, 0.92, 0);
 	box(seat, darkMetal, 0.9, 1.15, 0.12, 0, 1.6, 0.5);
 	box(seat, metal, 0.12, 0.75, 0.12, 0, 0.5, 0);

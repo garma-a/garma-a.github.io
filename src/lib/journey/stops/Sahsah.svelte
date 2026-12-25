@@ -68,6 +68,7 @@
 			{#each question.options as option, i}
 				<button
 					type="button"
+					class="btn"
 					disabled={chosen !== null}
 					class:right={chosen !== null && i === question.answer}
 					class:wrong={chosen === i && i !== question.answer}
@@ -84,11 +85,11 @@
 			{/if}
 		</p>
 		{#if chosen !== null}
-			<button class="go" type="button" on:click={next}>{over ? "Play again" : "Next question"}</button>
+			<button class="btn go next" type="button" on:click={next}>{over ? "Play again" : "Next question"}</button>
 		{/if}
 	</div>
 {:else}
-	<div class="choices"><button class="go" type="button" on:click={next}>Hit the buzzer</button></div>
+	<div class="choices"><button class="btn go" type="button" on:click={next}>Hit the buzzer</button></div>
 {/if}
 {#if !toy}<Notes project={projects.sahsah} {small} />{/if}
 
@@ -104,15 +105,19 @@
 		font-weight: 500;
 	}
 
+	.next {
+		margin-top: 14px;
+	}
+
 	.right:disabled {
-		border-color: #4ade80;
-		color: var(--ink);
+		background: #17603a;
+		box-shadow: inset 0 0 0 1.5px #4ade80, 0 var(--deep) 0 #0a3a20;
 		opacity: 1;
 	}
 
 	.wrong:disabled {
-		border-color: var(--hot);
 		text-decoration: line-through;
+		text-decoration-color: var(--second);
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {

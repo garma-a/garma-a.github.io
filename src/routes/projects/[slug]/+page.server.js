@@ -1,3 +1,9 @@
+import { error } from "@sveltejs/kit";
+import hljs from "highlight.js/lib/core";
+import go from "highlight.js/lib/languages/go";
+import sql from "highlight.js/lib/languages/sql";
+import typescript from "highlight.js/lib/languages/typescript";
+
 import { base } from "$app/paths";
 
 const qcProjectCodeSnippets = [
@@ -198,9 +204,21 @@ const projectsData = {
 		year: "2024",
 		githubUrl: "https://github.com/garma-a/QC_project",
 		liveLink: "https://qc-project-frontend.vercel.app/login",
-		localVideos: [
-			`${base}/videos/qc-project/alerts_cropped.mp4`,
-			`${base}/videos/qc-project/westgard_rule_graph.mp4`,
+		videos: [
+			{
+				src: `${base}/videos/qc-project/alerts_cropped.mp4`,
+				poster: `${base}/videos/qc-project/alerts_cropped.webp`,
+				title: "An alert, from open to resolved",
+				caption:
+					"Alerts are filtered by section and machine, marked as seen, resolved, and linked to the exact graph that caused them.",
+			},
+			{
+				src: `${base}/videos/qc-project/westgard_rule_graph.mp4`,
+				poster: `${base}/videos/qc-project/westgard_rule_graph.webp`,
+				title: "Westgard rules on a live chart",
+				caption:
+					"Every point shows its value and Z-score, and whatever breaks a rule is marked as a reject.",
+			},
 		],
 		stack: [
 			"NestJS",
@@ -510,15 +528,6 @@ const projectsData = {
 			"Modular NestJS + Drizzle architecture with explicit DTO and schema boundaries",
 			"Swagger-documented API contracts and Jest-based service-level testing",
 		],
-		images: [
-			`${base}/imgs/Qc_project_imges/001_login_page.webp`,
-			`${base}/imgs/Qc_project_imges/002_admin_dashboard.webp`,
-			`${base}/imgs/Qc_project_imges/003_monitor_machines_Top_Part.webp`,
-			`${base}/imgs/Qc_project_imges/003_monitor_machines_bottom_Part.webp`,
-			`${base}/imgs/Qc_project_imges/004_QC_Managment.webp`,
-			`${base}/imgs/Qc_project_imges/005_Alerts.webp`,
-			`${base}/imgs/Qc_project_imges/006_User_Managment.webp`,
-		],
 	},
 	redisgo: {
 		title: "RedisGo",
@@ -712,26 +721,31 @@ const projectsData = {
 					"Step-by-step breakdown of how raw RESP wire bytes are tokenized into command slices through array markers, length prefixes, and payload extraction.",
 			},
 		],
-		demoGifs: [
+		videos: [
 			{
-				title: "String Commands",
-				description: "PING connectivity check, SET/GET key-value storage, and SET with EX expiry demonstrating lazy TTL enforcement.",
-				src: `${base}/imgs/RedisGo/demo-strings.gif`,
-				commands: ["PING", "SET", "GET", "SET...EX", "TYPE"],
+				src: `${base}/videos/redisgo/strings.mp4`,
+				poster: `${base}/videos/redisgo/strings.webp`,
+				title: "String commands",
+				caption:
+					"A PING to say hello, SET and GET, and a key with EX that expires while you watch.",
 			},
 			{
-				title: "List Operations",
-				description: "RPUSH/LPUSH for list building, LRANGE for range queries with negative indices, LLEN for length, and LPOP for head removal.",
-				src: `${base}/imgs/RedisGo/demo-lists.gif`,
-				commands: ["RPUSH", "LPUSH", "LRANGE", "LLEN", "LPOP"],
+				src: `${base}/videos/redisgo/lists.mp4`,
+				poster: `${base}/videos/redisgo/lists.webp`,
+				title: "List operations",
+				caption:
+					"RPUSH and LPUSH build a list, LRANGE reads it from both ends, LLEN counts it and LPOP takes the first one away.",
 			},
 			{
-				title: "Stream Engine",
-				description: "XADD with explicit and auto-generated IDs, XRANGE with inclusive bounds and infinity shortcuts, and TYPE introspection.",
-				src: `${base}/imgs/RedisGo/demo-streams.gif`,
-				commands: ["XADD", "XRANGE", "TYPE"],
+				src: `${base}/videos/redisgo/streams.mp4`,
+				poster: `${base}/videos/redisgo/streams.webp`,
+				title: "The stream engine",
+				caption:
+					"XADD with IDs of its own and automatic ones, then XRANGE from the first event to the last.",
 			},
 		],
+		/** Short recordings without sound, so they play by themselves and start over. */
+		loops: true,
 		codeSnippets: [
 			{
 				title: "RESP Protocol Parser",
@@ -910,9 +924,56 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"An Egypt-focused mobile app covering emergency rescue reporting, pet adoption, and an animal-related classifieds marketplace. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
 		year: "2025",
 		githubUrl: "https://github.com/GARMA-A/pupzy",
-		localVideos: [
-			`${base}/videos/pupzy/final_pupzy.mp4`,
+		videos: [
+			{
+				src: `${base}/videos/pupzy/tour.mp4`,
+				poster: `${base}/imgs/pupzy/home.webp`,
+				title: "A walk through the app",
+				caption:
+					"Rescue calls, adoption, the marketplace, and the switch from English to Arabic.",
+			},
 		],
+		portrait: true,
+		imageGroups: {
+			uiScreenshots: [
+				{
+					src: `${base}/imgs/pupzy/home.webp`,
+					title: "Home feed",
+					caption:
+						"Favorites, urgent cases and pets to adopt, all sorted by how far away they are.",
+				},
+				{
+					src: `${base}/imgs/pupzy/rescue.webp`,
+					title: "Rescue calls",
+					caption:
+						"The closest emergencies come first. Hard photos stay blurred until somebody taps to see them.",
+				},
+				{
+					src: `${base}/imgs/pupzy/lost-and-found.webp`,
+					title: "Lost and found",
+					caption:
+						"How far away, how long ago, what happened, and one button to say \"I can help\".",
+				},
+				{
+					src: `${base}/imgs/pupzy/adopt.webp`,
+					title: "Adoption",
+					caption:
+						"Every pet introduces itself: its character, its needs, and whether it is vaccinated.",
+				},
+				{
+					src: `${base}/imgs/pupzy/marketplace.webp`,
+					title: "Marketplace",
+					caption:
+						"Food, carriers and collars, priced in Egyptian pounds, without a middleman.",
+				},
+				{
+					src: `${base}/imgs/pupzy/arabic.webp`,
+					title: "The same app in Arabic",
+					caption:
+						"The whole layout turns around for people who read from right to left.",
+				},
+			],
+		},
 		stack: [
 			"NestJS",
 			"GraphQL",
@@ -1277,21 +1338,16 @@ if (this.closed && this.reason === "unmonitored" && this.fresh(now)) {
 	},
 };
 
-/** @type {import('./$types').PageLoad} */
+// Every page is made once, when the site is built. So the code gets its colours here, and nobody
+// has to download or run anything for them.
+for (const [name, language] of Object.entries({ typescript, go, sql })) hljs.registerLanguage(name, language);
+const inColour = ({ code, language, ...sample }) => ({ ...sample, code: hljs.highlight(code, { language }).value });
+
+/** @type {import('./$types').PageServerLoad} */
 export function load({ params }) {
 	const project = projectsData[params.slug];
-
-	if (!project) {
-		return {
-			status: 404,
-			error: "Project not found",
-		};
-	}
-
-	return {
-		project,
-		slug: params.slug,
-	};
+	if (!project) error(404, "Not found");
+	return { project: { ...project, codeSnippets: project.codeSnippets?.map(inColour) }, slug: params.slug };
 }
 
 /** @type {import('./$types').EntryGenerator} */

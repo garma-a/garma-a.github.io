@@ -1,4 +1,23 @@
-import { Mesh, MeshBasicMaterial, SphereGeometry, TorusGeometry, Vector3 } from "three";
+import { Mesh, MeshBasicMaterial, SphereGeometry, TorusGeometry } from "three";
+import { beatAt, heart } from "../worlds/clinic.js";
+import { ball, brick, crossShape, cut, mold, post, ring } from "../worlds/mold.js";
+
+const cap = mold([
+	[brick(1.02, 0.3, 0.8, 0.08), "#f6efff", [0, 0.12, 0.02]],
+	[cut(crossShape(0.12), 0.03, 0, 2), "#ff2e86", [0, 0.13, 0.43], [0, 0, 0], 1, 1.8],
+]);
+const stethoscope = mold([
+	[ring(0.34, 0.035, Math.PI, 20), "#f6efff", [0, 0.1, 0], [0, 0, Math.PI]],
+	[post(0.03, 0.03, 0.26, 8), "#f6efff", [0, -0.36, 0]],
+	[post(0.1, 0.1, 0.06, 18), "#ff2e86", [0, -0.5, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
+]);
+const sample = mold([
+	[post(0.13, 0.13, 0.34, 14), "#ff2e86", [0, 0.2, 0], [0, 0, 0], 1, 1.1],
+	[ball(0.13, 14, 8), "#ff2e86", [0, 0.04, 0], [0, 0, 0], 1, 1.1],
+	[post(0.16, 0.16, 0.1, 16), "#f6efff", [0, 0.74, 0]],
+	[ring(0.135, 0.012, Math.PI * 2, 18), "#f6efff", [0, 0.6, 0], [Math.PI / 2, 0, 0]],
+	[ring(0.135, 0.012, Math.PI * 2, 18), "#f6efff", [0, 0.38, 0], [Math.PI / 2, 0, 0]],
+]);
 
 const SHOWN = 12;
 const STEP = 0.4;
@@ -12,7 +31,7 @@ export function quality(kit, group) {
 	const board = box(group, glass, 5.5, 3.3, 0.3, 0.85, 2.15, -1.2);
 	const lines = [0, 2, -2, 3, -3].map((z) => {
 		const strength = z === 0 ? 0.55 : Math.abs(z) === 3 ? 1 : 0.4;
-		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.accent : "#8fa0b2" });
+		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.accent : "#a98bd8" });
 		material.color.multiplyScalar(strength);
 		return box(group, material, 4.9, 0.02, 0.02, 0.85, 2.15 + z * 0.4, -1.02);
 	});
@@ -30,7 +49,7 @@ export function quality(kit, group) {
 	const dot = new SphereGeometry(0.085, 14, 10);
 	const history = [0.4, -0.7, 0.1, 1.1, -0.3, -1.2, 0.6, 0.9, -0.2, 0.3, -0.8, 0.2];
 	const dots = history.map((z, i) => {
-		const mesh = new Mesh(dot, new MeshBasicMaterial({ color: "#c9d6e2" }));
+		const mesh = new Mesh(dot, new MeshBasicMaterial({ color: "#ddcdf5" }));
 		mesh.position.set(slot(i), 2.15 + z * 0.4, -0.98);
 		group.add(mesh);
 		return { mesh, z, pop: 0 };
@@ -40,6 +59,10 @@ export function quality(kit, group) {
 	}
 
 	const bot = kit.creature(group, "LabBot", -2.35, 0.7, 1.7);
+	kit.shop.put(bot.body, cap, 0, 1.7, 0);
+	kit.shop.put(bot.body, stethoscope, 0, 0.72, 0.7);
+	const blood = [-0.34, 0, 0.34].map((x) => kit.shop.put(group, sample, -2.35 + x, 0.16, 1.75));
+	const organ = kit.shop.put(group, heart, 3.1, 3.5, -0.7, -0.25, 0.42);
 	const tray = box(group, metal, 1.1, 0.1, 0.7, -2.35, 0.1, 1.75);
 	const siren = new Mesh(new TorusGeometry(1, 0.025, 8, 48), new MeshBasicMaterial({ color: kit.hot, transparent: true }));
 	siren.rotation.x = Math.PI / 2;
@@ -49,6 +72,7 @@ export function quality(kit, group) {
 	shot.rotation.y = -0.32;
 
 	let alarm = 0;
+	let rush = 0;
 	let wave = 0;
 
 	const lines_ = {
@@ -68,7 +92,7 @@ export function quality(kit, group) {
 			first.z = Math.max(-3.7, Math.min(3.7, z));
 			first.pop = 1;
 			first.mesh.position.x = slot(SHOWN);
-			first.mesh.material.color.set(status === "PASS" ? "#e6eef6" : kit.accent).multiplyScalar(status === "FAIL" ? 3 : 1);
+			first.mesh.material.color.set(status === "PASS" ? "#efe3ff" : kit.accent).multiplyScalar(status === "FAIL" ? 3 : 1);
 			dots.push(first);
 			bot.fear = status === "FAIL" ? 2.6 : status === "WARNING" ? 1.2 : 0;
 			alarm = status === "FAIL" ? 2.6 : 0;
@@ -92,6 +116,9 @@ export function quality(kit, group) {
 			bot.awake = kit.near();
 			bot.bar.material.color.copy(kit.asleep).lerp(kit.hot, alarm > 0 ? (Math.sin(clock * 22) + 1) / 2 : 0.18);
 			tray.position.y = 0.1 + bot.up * 0.4;
+			blood.forEach((b, i) => (b.position.y = 0.16 + bot.up * (0.5 + i * 0.08)));
+			rush += dt * (alarm > 0 ? 2.4 : 1);
+			organ.scale.setScalar(0.42 * (1 + beatAt(rush) * 0.1));
 			kit.move(bot, dt, ease);
 		},
 	};

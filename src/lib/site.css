@@ -1,4 +1,4 @@
-/* The base look of every page. */
+/* The base look of every page: one purple light in the dark. */
 * {
 	margin: 0;
 	padding: 0;
@@ -9,102 +9,174 @@
 	text-decoration: none;
 }
 
-h1, h2, h3, h4, h5, h6 {
-	font-family: "Space Grotesk", sans-serif;
-}
-
 :root {
-	--bg-color: #07080a;
-	--sec-bg-color: #0a0c0f;
-	--card-bg: rgba(255, 255, 255, 0.015);
-	--text-color: #94a3b8;
-	--text-muted: #475569;
-	--white: #ffffff;
-	--primary: #ff5a1f;
-	--primary-light: #ff7440;
-	--primary-dark: #d9430d;
-	--accent: #96a4b4;
-	--accent-secondary: #96a4b4;
-	--gradient-primary: linear-gradient(135deg, #ff5a1f 0%, #ff7440 100%);
-	--gradient-text: linear-gradient(135deg, #ffffff 0%, #96a4b4 100%);
-	--gradient-card: linear-gradient(
-		135deg,
-		rgba(255, 255, 255, 0.03) 0%,
-		rgba(255, 255, 255, 0.005) 100%
-	);
-	--border-color: rgba(255, 255, 255, 0.06);
-	--glass-border: 1px solid var(--border-color);
-	--shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.5);
-	--shadow-md: 0 8px 32px rgba(0, 0, 0, 0.6);
-	--shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.7);
-	--shadow-glow: 0 0 40px rgba(150, 164, 180, 0.2);
+	--night: #0d0718;
+	--ink: #f3eefc;
+	--soft: #bdb0d6;
+	--faint: #9385b0;
+	--hot: #a855ff;
+	--second: #ff4fb4;
+	--edge: rgba(196, 160, 255, 0.22);
+	/* The front, the thickness and the light of a button. */
+	--front: linear-gradient(180deg, #a03dff, #7a1ff0);
+	--under: #4a0fa3;
+	--round: 14px;
 }
 
 html {
 	font-size: 62.5%;
-	overflow-x: hidden;
-	background: var(--bg-color);
+	overflow-x: clip;
+	background: var(--night);
+	color-scheme: dark;
+	scrollbar-color: #7a2fd6 var(--night);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
-	background-color: var(--bg-color);
-	color: var(--text-color);
-	line-height: 1.7;
-	font-weight: 400;
+	background: var(--night);
+	color: var(--soft);
+	line-height: 1.6;
 }
 
-body::before {
-	content: "";
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: radial-gradient(
-			ellipse 80% 50% at 50% -20%,
-			rgba(255, 90, 31, 0.15),
-			transparent
-		),
-		radial-gradient(
-			ellipse 60% 40% at 100% 50%,
-			rgba(150, 164, 180, 0.1),
-			transparent
-		),
-		radial-gradient(
-			ellipse 60% 40% at 0% 80%,
-			rgba(150, 164, 180, 0.08),
-			transparent
-		);
-	pointer-events: none;
-	z-index: -1;
-}
-
-section {
-	min-height: 100vh;
-	padding: 10rem 9% 6rem;
-	position: relative;
-	content-visibility: auto;
-	contain-intrinsic-size: 100vh;
+:focus-visible {
+	outline: 2px solid #d9b8ff;
+	outline-offset: 3px;
 }
 
 ::selection {
-	background: var(--primary);
-	color: var(--white);
+	background: #8b2bff;
+	color: #fff;
 }
 
-::-webkit-scrollbar {
-	width: 8px;
+/* ═══ Buttons: keys that stand up a little, rise under the pointer and sink under a finger ═══ */
+.btn {
+	--deep: 4px;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 46px;
+	padding: 0 18px;
+	border-radius: var(--round);
+	background: #2c1a50;
+	box-shadow:
+		inset 0 0 0 1px var(--edge),
+		0 var(--deep) 0 #170b2e;
+	color: var(--ink);
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.2;
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	transition:
+		transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4),
+		box-shadow 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
 }
 
-::-webkit-scrollbar-track {
-	background: var(--bg-color);
+/* A light under the surface that follows the pointer. */
+.btn::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgba(226, 194, 255, 0.5), transparent 75%);
+	opacity: 0;
+	transition: opacity 0.25s ease;
+	pointer-events: none;
 }
 
-::-webkit-scrollbar-thumb {
-	background: var(--primary);
-	border-radius: 4px;
+/* A ring that leaves when the button is pressed. press.js plays it. */
+.btn::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: 0 0 0 2px #cf9bff;
+	opacity: 0;
+	pointer-events: none;
 }
 
-::-webkit-scrollbar-thumb:hover {
-	background: var(--primary-light);
+.btn.go {
+	background: var(--front);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.35),
+		0 var(--deep) 0 var(--under),
+		0 10px 26px -6px rgba(160, 60, 255, 0.65);
+	color: #fff;
+	font-weight: 600;
+}
+
+.btn[aria-pressed="true"],
+.btn[aria-current="true"] {
+	--deep: 2px;
+	background: #54249e;
+	box-shadow:
+		inset 0 0 0 1.5px #cf9bff,
+		0 var(--deep) 0 #2a0f58;
+	transform: translateY(2px);
+}
+
+@media (hover: hover) {
+	.btn:not(:disabled):hover {
+		--deep: 6px;
+		transform: translateY(-2px);
+	}
+
+	.btn:not(:disabled):hover::before {
+		opacity: 1;
+	}
+}
+
+.btn:not(:disabled):active {
+	--deep: 1px;
+	transform: translateY(3px);
+	transition-duration: 0.05s;
+}
+
+.btn:not(:disabled):active::before {
+	opacity: 1;
+}
+
+.btn.small {
+	min-height: 40px;
+	padding: 0 15px;
+	font-size: 15px;
+}
+
+.btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+/* Text links: the line under them fills up with light. */
+.link {
+	padding: 6px 0;
+	background: linear-gradient(90deg, var(--second), var(--hot)) 0 calc(100% - 4px) / 100% 2px no-repeat;
+	color: var(--ink);
+	transition: background-size 0.3s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+	.link:hover {
+		color: #dcbcff;
+		animation: underline 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
+	}
+}
+
+@keyframes underline {
+	from {
+		background-size: 0 2px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn,
+	.link {
+		transition: none;
+		animation: none !important;
+	}
 }

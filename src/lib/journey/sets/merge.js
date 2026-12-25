@@ -16,14 +16,14 @@ export function merge(kit, group) {
 		main.getPoint(0.8),
 	]);
 	group.add(new Mesh(new TubeGeometry(main, 60, 0.05, 8), metal));
-	const path = new Mesh(new TubeGeometry(branch, 80, 0.035, 8), new MeshBasicMaterial({ color: "#5b6672" }));
+	const path = new Mesh(new TubeGeometry(branch, 80, 0.035, 8), new MeshBasicMaterial({ color: "#7a5fa8" }));
 	path.geometry.setDrawRange(0, 0);
 	const pathLength = path.geometry.index.count;
 	group.add(path);
 
 	const ball = new SphereGeometry(0.14, 20, 14);
 	const commits = Array.from({ length: COMMITS }, (_, i) => {
-		const mesh = new Mesh(ball, new MeshBasicMaterial({ color: "#8d99a6" }));
+		const mesh = new Mesh(ball, new MeshBasicMaterial({ color: "#8f7bb8" }));
 		mesh.position.copy(main.getPoint(0.04 + (i / (COMMITS - 1)) * 0.92));
 		group.add(mesh);
 		return { mesh, kick: 0 };
@@ -94,7 +94,7 @@ export function merge(kit, group) {
 			commits.forEach((c, i) => {
 				if (party > 0 && Math.abs((6 - party) * 9 - Math.abs(i - 7)) < 0.6) c.kick = 1;
 				c.kick *= Math.exp(-dt * 1.6);
-				c.mesh.material.color.set("#8d99a6").lerp(kit.hot, stage === "merged" ? Math.max(c.kick, i >= 7 ? 0.45 : 0.1) : 0);
+				c.mesh.material.color.set("#8f7bb8").lerp(kit.hot, stage === "merged" ? Math.max(c.kick, i >= 7 ? 0.45 : 0.1) : 0);
 				c.mesh.scale.setScalar(1 + c.kick * 0.7);
 			});
 			reviewer.awake = kit.near() && stage !== "idle";

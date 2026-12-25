@@ -43,7 +43,7 @@
 <div class="lab">
 	<label for="lab-value">Lab result <output>{value} mg/dL</output></label>
 	<input id="lab-value" type="range" min="84" max="116" bind:value />
-	<button class="go" type="button" on:click={test}>Test it</button>
+	<button class="btn go" type="button" on:click={test}>Test it</button>
 </div>
 <p class="result" aria-live="polite">
 	{#if !result}

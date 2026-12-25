@@ -25,13 +25,13 @@
 	{#each solved as site}
 		<li>
 			<strong>{site.count}</strong>
-			<span><a href={site.link} target="_blank" rel="noopener noreferrer">{site.name}</a> <span class="where">{site.note}</span></span>
-			<a class="proof" href="{base}{site.image}" target="_blank" rel="noopener">Screenshot</a>
+			<span><a class="link" href={site.link} target="_blank" rel="noopener noreferrer">{site.name}</a> <span class="where">{site.note}</span></span>
+			<a class="link proof" href="{base}{site.image}" target="_blank" rel="noopener">Screenshot</a>
 		</li>
 	{/each}
 </ul>
 <div class="choices">
-	<button class="go" type="button" on:click={() => squash()}>Squash a bug</button>
+	<button class="btn go" type="button" on:click={() => squash()}>Squash a bug</button>
 </div>
 <p class="result" aria-live="polite">
 	{#if $trip.bugs}
@@ -65,17 +65,8 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-decoration-color: var(--hot);
-		text-underline-offset: 4px;
-	}
-
 	.proof {
-		color: var(--soft);
 		font-size: 15px;
-		text-decoration-color: var(--edge);
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {

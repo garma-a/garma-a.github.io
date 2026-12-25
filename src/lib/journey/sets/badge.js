@@ -88,11 +88,11 @@ export function badge(kit, group) {
 const font = (pen, size, weight = 500) => (pen.font = `${weight} ${size}px "Space Grotesk", system-ui, sans-serif`);
 
 function panel(pen) {
-	pen.fillStyle = "#101419";
+	pen.fillStyle = "#1a0f33";
 	pen.fillRect(0, 0, 640, 896);
-	pen.fillStyle = "#ff5a1f";
+	pen.fillStyle = "#a24bff";
 	pen.fillRect(0, 0, 640, 18);
-	pen.fillStyle = "#07080a";
+	pen.fillStyle = "#0d0718";
 	pen.beginPath();
 	pen.roundRect(270, 42, 100, 22, 11);
 	pen.fill();
@@ -109,26 +109,26 @@ function front(kit, pen, done) {
 		const scale = 544 / photo.width;
 		pen.drawImage(photo, 48, 86, 544, photo.height * scale);
 		pen.restore();
-		pen.fillStyle = "#eef1f4";
+		pen.fillStyle = "#f6f0ff";
 		font(pen, 62, 600);
 		pen.fillText("Girgis Emad", 46, 648);
-		pen.fillStyle = "#a9b1bb";
+		pen.fillStyle = "#c3b3df";
 		font(pen, 31);
 		pen.fillText("Backend Software Engineer", 48, 696);
-		pen.fillStyle = "#ff5a1f";
+		pen.fillStyle = "#a24bff";
 		pen.beginPath();
 		pen.roundRect(48, 736, 214, 58, 10);
 		pen.fill();
-		pen.fillStyle = "#160600";
+		pen.fillStyle = "#ffffff";
 		font(pen, 29, 600);
 		pen.fillText("Access: root", 68, 775);
-		pen.fillStyle = "#dfe6ec";
+		pen.fillStyle = "#efe6ff";
 		for (let x = 330, i = 0; x < 588; i++) {
 			const w = 2 + Math.floor(kit.seeded(i * 3.3) * 7);
 			pen.fillRect(x, 730, w, 92);
 			x += w + 3 + Math.floor(kit.seeded(i * 1.7) * 6);
 		}
-		pen.fillStyle = "#7b8692";
+		pen.fillStyle = "#9d8abf";
 		font(pen, 23);
 		pen.fillText("Also answers to Garma", 48, 848);
 		done();
@@ -138,7 +138,7 @@ function front(kit, pen, done) {
 
 function back(kit, pen, done) {
 	panel(pen);
-	pen.fillStyle = "#eef1f4";
+	pen.fillStyle = "#f6f0ff";
 	font(pen, 44, 600);
 	pen.fillText("If found, return to", 48, 156);
 	pen.fillText("the nearest terminal", 48, 208);
@@ -151,10 +151,10 @@ function back(kit, pen, done) {
 	];
 	rows.forEach(([key, value], i) => {
 		const y = 306 + i * 104;
-		pen.fillStyle = "#7b8692";
+		pen.fillStyle = "#9d8abf";
 		font(pen, 26);
 		pen.fillText(key, 48, y);
-		pen.fillStyle = "#eef1f4";
+		pen.fillStyle = "#f6f0ff";
 		font(pen, 36);
 		pen.fillText(value, 48, y + 42);
 	});

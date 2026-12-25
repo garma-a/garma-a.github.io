@@ -23,7 +23,7 @@
 <ul>
 	{#each books as book, i}
 		<li>
-			<button type="button" aria-pressed={i === open} on:click={() => pull(i)}>
+			<button class="btn" type="button" aria-pressed={i === open} on:click={() => pull(i)}>
 				<strong>{book.title}</strong>
 				<span>{book.author}</span>
 			</button>
@@ -38,6 +38,8 @@
 
 <style>
 	ul {
+		display: grid;
+		gap: 12px;
 		width: 100%;
 		margin-top: 18px;
 		list-style: none;
@@ -46,11 +48,8 @@
 	button {
 		display: block;
 		width: 100%;
-		padding: 11px 0;
-		border-top: 1px solid var(--edge);
-		background: none;
+		padding: 11px 18px;
 		text-align: left;
-		cursor: pointer;
 	}
 
 	strong {
@@ -66,16 +65,22 @@
 		font-size: 15px;
 	}
 
-	button:hover strong,
-	button[aria-pressed="true"] strong {
-		text-decoration: underline;
-		text-decoration-color: var(--hot);
-		text-underline-offset: 5px;
-	}
-
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
+		ul {
+			gap: 9px;
+			margin-top: 12px;
+		}
+
 		button {
-			padding: 7px 0;
+			padding: 7px 14px;
+		}
+
+		strong {
+			font-size: 16px;
+		}
+
+		span {
+			font-size: 14px;
 		}
 	}
 </style>

@@ -28,16 +28,16 @@
 			<p class="by">{entry.by}{entry.year ? `, ${entry.year}` : ""}</p>
 			<p class="body">{entry.text}</p>
 			<p class="links">
-				<a href="{base}{entry.image}" target="_blank" rel="noopener">Open the certificate</a>
-				{#if entry.link}<a href={entry.link[1]} target="_blank" rel="noopener noreferrer">{entry.link[0]}</a>{/if}
+				<a class="link" href="{base}{entry.image}" target="_blank" rel="noopener">Open the certificate</a>
+				{#if entry.link}<a class="link" href={entry.link[1]} target="_blank" rel="noopener noreferrer">{entry.link[0]}</a>{/if}
 			</p>
 		</div>
 	{/each}
 </div>
 {#if !flat}
 	<div class="choices turn">
-		<button type="button" disabled={step === 0} on:click={() => go(step - 1)}>Previous</button>
-		<button type="button" disabled={step === last} on:click={() => go(step + 1)}>Next</button>
+		<button class="btn" type="button" disabled={step === 0} on:click={() => go(step - 1)}>Previous</button>
+		<button class="btn" type="button" disabled={step === last} on:click={() => go(step + 1)}>Next</button>
 		<span aria-live="polite">{step + 1} of {certificates.length}</span>
 	</div>
 {/if}
@@ -46,13 +46,6 @@
 	.entry {
 		width: 100%;
 		margin-top: 22px;
-	}
-
-	h3 {
-		color: var(--ink);
-		font-size: 24px;
-		font-weight: 500;
-		line-height: 1.25;
 	}
 
 	.by {
@@ -73,10 +66,6 @@
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.entry {
 			margin-top: 12px;
-		}
-
-		h3 {
-			font-size: 20px;
 		}
 	}
 </style>

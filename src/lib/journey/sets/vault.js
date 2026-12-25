@@ -15,7 +15,7 @@ export function vault(kit, group) {
 	group.add(column, halo);
 
 	const mark = kit.sheet(512, 176, (pen, done) => {
-		pen.strokeStyle = pen.fillStyle = "#ff5a1f";
+		pen.strokeStyle = pen.fillStyle = "#a24bff";
 		pen.lineWidth = 12;
 		pen.beginPath();
 		pen.roundRect(12, 12, 488, 152, 22);
@@ -32,7 +32,9 @@ export function vault(kit, group) {
 		const card = new Group();
 		const slab = box(card, darkMetal, 1, 1, 0.06, 0, 0, -0.05);
 		const edge = box(card, glass, 1, 1, 0.14, 0, 0, -0.03);
+		// In front of the glass. Behind it, white paper turns purple.
 		const paper = new Mesh(new PlaneGeometry(1, 1), null);
+		paper.position.z = 0.045;
 		const material = kit.foil(null);
 		paper.material = material;
 		paper.visible = false;
@@ -46,11 +48,11 @@ export function vault(kit, group) {
 			slab.scale.set(w + 0.1, h + 0.1, 1);
 			edge.scale.set(w + 0.2, h + 0.2, 1);
 			paper.scale.set(w, h, 1);
-			stamp.position.set(w / 2 - 0.55, -h / 2 + 0.3, 0.02);
+			stamp.position.set(w / 2 - 0.55, -h / 2 + 0.3, 0.06);
 		};
 		size(2.2, 1.6);
 		kit.lazy(() =>
-			kit.texture(entry.image, (texture) => {
+			kit.texture(entry.image, kit.phone ? 512 : 1024, (texture) => {
 				const { width, height } = texture.image;
 				const fit = Math.min(2.5 / width, 1.95 / height);
 				size(width * fit, height * fit);
@@ -59,7 +61,7 @@ export function vault(kit, group) {
 			})
 		);
 		group.add(card);
-		return { card, material, stamp, squash: 0 };
+		return { card, paper, material, stamp, squash: 0 };
 	});
 
 	// The stamp. Its foot points into the scene, so its face can look at the visitor.
@@ -69,7 +71,7 @@ export function vault(kit, group) {
 	const neck = new Mesh(new CylinderGeometry(0.13, 0.2, 0.7, 24), metal);
 	neck.rotation.x = Math.PI / 2;
 	neck.position.z = 0.42;
-	const knob = new Mesh(new SphereGeometry(0.36, 28, 20), new MeshStandardMaterial({ color: "#7d8a98", metalness: 0.7, roughness: 0.35 }));
+	const knob = new Mesh(new SphereGeometry(0.36, 28, 20), new MeshStandardMaterial({ color: "#9a7be0", metalness: 0.7, roughness: 0.35 }));
 	knob.position.z = 0.88;
 	stamper.add(neck, knob);
 	const eyes = [-1, 1].map((side) => {
@@ -125,7 +127,8 @@ export function vault(kit, group) {
 			// Wait for the card, wind up, slam, and go back to hovering.
 			const current = cards[index];
 			if (kit.near() && !current.stamp.visible) {
-				wait -= dt;
+				// Nothing to approve on an empty page. Unless the picture takes forever.
+				wait -= current.paper.visible ? dt : dt * 0.12;
 				if (wait <= 0 && slam < 0) slam = 0;
 			}
 			let press = 0;

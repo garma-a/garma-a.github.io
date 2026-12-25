@@ -48,7 +48,7 @@ export function jars(kit, group) {
 		group.add(count, label);
 		spots.forEach(([bx, by, bz], i) => {
 			const shade = kit.seeded(balls.length * 1.3);
-			pile.setColorAt(balls.length, kit.color.set(shade > 0.93 ? "#ff5a1f" : shade > 0.5 ? "#aebccb" : "#6d7a88"));
+			pile.setColorAt(balls.length, kit.color.set(shade > 0.93 ? "#a24bff" : shade > 0.5 ? "#cbb0ff" : "#8f62d8"));
 			balls.push({ x: bx, y: by, z: bz, delay: i * 0.0055 + j * 0.25 });
 		});
 	});
@@ -58,7 +58,7 @@ export function jars(kit, group) {
 	const shell = new SphereGeometry(0.17, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
 	const bugs = Array.from({ length: 4 }, (_, i) => {
 		const bug = new Group();
-		const back = new Mesh(shell, new MeshStandardMaterial({ color: "#14171b", metalness: 0.6, roughness: 0.25 }));
+		const back = new Mesh(shell, new MeshStandardMaterial({ color: "#23133f", metalness: 0.6, roughness: 0.25 }));
 		back.scale.set(1.25, 0.85, 1);
 		bug.add(back);
 		for (const side of [-1, 1]) {

@@ -54,7 +54,7 @@ export function lift(kit, group) {
 	arrow.lineTo(-0.13, -0.09);
 	const up = new Mesh(new ShapeGeometry(arrow), kit.glow);
 	up.position.set(-0.18, 2.42, 0.87);
-	const down = new Mesh(new ShapeGeometry(arrow), new MeshBasicMaterial({ color: "#39414a" }));
+	const down = new Mesh(new ShapeGeometry(arrow), new MeshBasicMaterial({ color: "#453463" }));
 	down.rotation.z = Math.PI;
 	down.position.set(0.18, 2.42, 0.87);
 	cabin.add(up, down);

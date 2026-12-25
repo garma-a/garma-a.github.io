@@ -33,13 +33,13 @@
 <p class="body">{openSource.text}</p>
 <div class="choices">
 	{#if stage === "idle"}
-		<button class="go" type="button" on:click={open}>Open a pull request</button>
+		<button class="btn go" type="button" on:click={open}>Open a pull request</button>
 	{:else if stage === "review"}
-		<button class="go" type="button" disabled>Waiting for review</button>
+		<button class="btn go" type="button" disabled>Waiting for review</button>
 	{:else if stage === "approved"}
-		<button class="go" type="button" on:click={merge}>Merge it</button>
+		<button class="btn go" type="button" on:click={merge}>Merge it</button>
 	{:else}
-		<button type="button" on:click={open}>Do it again</button>
+		<button class="btn" type="button" on:click={open}>Do it again</button>
 	{/if}
 </div>
 <p class="result" aria-live="polite">

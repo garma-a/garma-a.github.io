@@ -3,6 +3,7 @@
 	import { afterNavigate } from "$app/navigation";
 	import { base } from "$app/paths";
 	import { onMount, tick } from "svelte";
+	import Card from "../Card.svelte";
 	import { calm, calmDown, playFull, readMotion } from "../motion.js";
 	import { certificates, floors } from "./content.js";
 	import Film from "./Film.svelte";
@@ -40,8 +41,8 @@
 	// flat: a normal page, for phones that cannot, or when the visitor also wants less motion.
 	let trouble = null;
 	let small = false;
-	/** Not much height: the longer notes start folded. */
-	let folded = false;
+	/** The height of the window. Where a card would not fit, its longer notes start folded. */
+	let height = 900;
 	$: view = !trouble ? "live" : small || $calm ? "flat" : "film";
 	$: flat = view === "flat";
 	$: machine?.setCalm($calm);
@@ -54,9 +55,9 @@
 	/* The stops after Redis, in the order the request meets them. `steps` are pages inside a
 	   stop that turn while the visitor scrolls through it. */
 	const later = [
-		{ id: "quality", label: "Quality control", part: Quality },
-		{ id: "pupzy", label: "Pupzy", part: Pupzy },
-		{ id: "sahsah", label: "Sahsah", part: Sahsah },
+		{ id: "quality", label: "Quality control", part: Quality, world: "clinic" },
+		{ id: "pupzy", label: "Pupzy", part: Pupzy, world: "park" },
+		{ id: "sahsah", label: "Sahsah", part: Sahsah, world: "arcade" },
 		{ id: "opensource", label: "Open source", part: OpenSource },
 		{ id: "solving", label: "Problem solving", part: Solving },
 		{ id: "experience", label: "Experience", part: Experience, steps: floors.length, alias: "achievements" },
@@ -65,6 +66,8 @@
 		{ id: "contact", label: "Contact", part: Contact },
 	];
 	const about = { id: "about", label: "About", part: About };
+	// The cards with the most text need the most room.
+	const folded = (id, height) => height < (small ? 1000 : id === "quality" ? 1000 : id === "pupzy" || id === "sahsah" ? 850 : 800);
 	const stops = [
 		{ id: "home", label: "You" },
 		about,
@@ -193,7 +196,7 @@
 	let stopMachine;
 	onMount(() => {
 		small = matchMedia("(max-width: 760px), (max-aspect-ratio: 19/20)").matches;
-		folded = innerHeight < (small ? 1000 : 800);
+		height = innerHeight;
 		readMotion();
 		choseFull = !$calm && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -261,6 +264,7 @@
 
 	<section class="stop first" id="home" data-stop="home">
 		<div class="pane">
+			<Card>
 			{#if flat}<img class="still" src={still("home")} alt="" />{/if}
 			<p class="open"><i></i>Available for opportunities</p>
 			<h1>{name}</h1>
@@ -268,12 +272,12 @@
 			<p class="motto">{motto.charAt(0) + motto.slice(1).toLowerCase()}.</p>
 			<div class="actions">
 				{#if $calm && !(trouble && small)}
-					<button class="go" type="button" on:click={playEverything}>Play the full ride</button>
+					<button class="btn go" type="button" on:click={playEverything}>Play the full ride</button>
 				{:else}
-					<a class="go" href="#about">Send a request</a>
+					<a class="btn go" href="#about">Send a request</a>
 				{/if}
-				<a href={resumeUrl} target="_blank" download>Resume</a>
-				<a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+				<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
+				<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 			</div>
 			{#if $calm && !(trouble && small)}
 				<p class="note">
@@ -288,27 +292,31 @@
 				<p class="note">Live 3D was too slow on this device, so you are seeing a recorded version.</p>
 			{/if}
 			{#if choseFull && !$calm}
-				<p class="note"><button type="button" on:click={calmDown}>Switch back to less motion</button></p>
+				<p class="note"><button class="link" type="button" on:click={calmDown}>Switch back to less motion</button></p>
 			{/if}
+			</Card>
 		</div>
 	</section>
 
 	<section class="stop" id="about" data-stop="about" aria-label={labels.about}>
 		<div class="pane">
-			{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
-			<About act={acts.about} small={folded} bind:this={parts.about} />
+			<Card>
+				{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
+				<About act={acts.about} small={folded("about", height)} bind:this={parts.about} />
+			</Card>
 		</div>
 	</section>
 
 	{#each skillGroups as group, i}
 		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id}>
 			<div class="pane">
+				<Card>
 				{#if flat}<img class="still" src={still(group.id)} alt="" loading="lazy" />{/if}
 				<h2>{group.title}</h2>
 				{#if !flat}<p class="story">{group.line}</p>{/if}
 				<div class="names" role="group" aria-label="{group.title}: pick one to read about it">
 					{#each group.skills as skill}
-						<button type="button" aria-pressed={picked[group.id] === skill.id} on:click={() => poke(skill.id)}>
+						<button class="btn" type="button" aria-pressed={picked[group.id] === skill.id} on:click={() => poke(skill.id)}>
 							{skill.name}
 						</button>
 					{/each}
@@ -324,6 +332,7 @@
 						</div>
 					{/each}
 				</div>
+				</Card>
 			</div>
 		</section>
 	{/each}
@@ -332,9 +341,11 @@
 		<!-- Older links point at #projects, and Redis is the first of them. -->
 		<span id="projects"></span>
 		<div class="pane">
-			{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
-			<h2>Redis, built from scratch in Go</h2>
-			<Terminal {machine} onKey={(key) => (tagText = key)} />
+			<Card world="memory">
+				{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
+				<h2>Redis, built from scratch in Go</h2>
+				<Terminal {machine} onKey={(key) => (tagText = key)} />
+			</Card>
 		</div>
 	</section>
 
@@ -350,6 +361,7 @@
 		>
 			{#if stop.alias}<span id={stop.alias}></span>{/if}
 			<div class="pane">
+				<Card world={stop.world}>
 				{#if flat}<img class="still" src={still(stop.id)} alt="" loading="lazy" />{/if}
 				{#if stop.steps}
 					<svelte:component
@@ -365,8 +377,9 @@
 				{:else if stop.id === "solving" || stop.id === "books"}
 					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
 				{:else}
-					<svelte:component this={stop.part} act={acts[stop.id]} small={folded} bind:this={parts[stop.id]} />
+					<svelte:component this={stop.part} act={acts[stop.id]} small={folded(stop.id, height)} bind:this={parts[stop.id]} />
 				{/if}
+				</Card>
 			</div>
 		</section>
 	{/each}
