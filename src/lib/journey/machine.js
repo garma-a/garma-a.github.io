@@ -890,10 +890,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		const board = new Group();
 		const depth = first ? stop.z - 8.4 : stop.z + SET_SPACE - 15.5;
 		const side = first ? -1 : -stages[i - 1].side || -1;
-		board.position.set(side * (phone ? 1.5 : first ? 2.4 : 2.9), FLOOR, i === 1 ? wallZ - 15.5 : depth);
+		board.position.set(side * (phone ? 1 : first ? 2.4 : 2.9), FLOOR, i === 1 ? wallZ - 15.5 : depth);
 		board.rotation.order = "YXZ";
 		board.rotation.y = -side * 0.22;
-		board.scale.setScalar(phone ? 1 : 1.35);
+		board.scale.setScalar(phone ? 0.86 : 1.35);
 		const face = new Mesh(new PlaneGeometry(3.2, 1.2), new MeshBasicMaterial({ map: texture }));
 		// Phones see less of the roadside, so there the signs hang higher and closer to the rail.
 		const up = phone ? 3.3 : 2.05;
@@ -927,9 +927,12 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		inside: [0, 1.4, -1.4, 0.2, 0.3, -10],
 		cluster: (x, c) => [x + 0.2, 4.4, c + 11.4, x, -2.1, c],
 		redis: [0, 3.6, wallZ + 18, 0, -3.1, wallZ],
+		// Before the card is there.
+		wholeCluster: (x, c) => [x + 0.2, 3.7, c + 10.8, x, 0.2, c],
+		wholeRedis: [0, 3.4, wallZ + 15.5, 0, 0.8, wallZ],
 		close: (x, y, c) => [x + 0.2, y + 1.3, c + 5, x, y - 1.3, c],
-		leave: (side, z) => [side * 5.6, 4.4, z + 6, side * 2.6, 0.2, z - 4],
-		follow: (side, z, ahead) => [side * 2.2, 4.6, z - 4 * ahead, side * 0.2, 0.7, z - 16 * ahead],
+		leave: (side, z) => [side * 6.8, 4.4, z + 5, side * 3.2, 0.2, z - 5],
+		follow: (side, z, ahead) => [side * 3.4, 4.6, z - 5 * ahead, side * 0.2, 0.7, z - 16 * ahead],
 	};
 
 	// The same rule as in journey.css.
@@ -978,7 +981,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		shots = [[from, start, true], [MathUtils.lerp(from, to, 0.5), start, true]];
 		depths = stop ? [[from, z + 4.2], [to, z + 2.6]] : [[from, railEnd], [to, railEnd]];
 		rests = [[from, to]];
-		if (stop) Object.assign(stop, { from, to, floor: view === tall ? free : stage.clientHeight });
+		if (stop) Object.assign(stop, { from, rest: from, to, floor: view === tall ? free : stage.clientHeight });
 
 		const height = stage.clientHeight;
 		const top = root.getBoundingClientRect().top;
@@ -1051,19 +1054,21 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			const to = MathUtils.clamp((stop.offsetTop + stop.offsetHeight - height) / total, 0, 1);
 			// On phones the words sit at the bottom, and the scene gets whatever is left above them.
 			const pane = stop.querySelector(".pane");
-			const words = pane.firstElementChild.offsetTop - 14;
-			const free = MathUtils.clamp(words, height * 0.32, height * 0.6);
-			pane.style.setProperty("--free", `${Math.round(words)}px`);
-			at[stop.dataset.stop] = { from, to, middle: (from + to) / 2, free };
+			const free = MathUtils.clamp(pane.firstElementChild.offsetTop - 14, height * 0.32, height * 0.6);
+			// Before that, there is a stretch where the scene has the screen for itself.
+			const alone = view === tall ? parseFloat(getComputedStyle(stop).marginTop) || 0 : 0;
+			const early = Math.max(0, from - (alone * 0.94) / total);
+			at[stop.dataset.stop] = { from, to, early, middle: (from + to) / 2, free, whole: Math.min(free + alone, height * 0.8) };
 		}
 
 		// Text covers the left side of wide screens. Everything has to fit in what is left.
 		textEnd = view === wide ? Math.min(0.62, (Math.max(20, width * 0.06) + CARD + 26) / width) : 0;
 		if (only) return measureOnly(view, at[only]);
 
+		const alone = (id) => at[id].early < at[id].from;
 		clusters.forEach((c) => (c.at = at[c.group.id].middle));
 		const wallAt = at.redis.middle;
-		const door = at.about.from;
+		const door = at.about.early;
 
 		shots = [
 			[0, view.start, true],
@@ -1073,19 +1078,31 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			[wallAt, view.redis],
 		];
 		depths = [[0, REQUEST_START], ...clusters.map((c) => [c.at, c.center]), [wallAt, railEnd]];
+		for (const c of clusters) {
+			const { early } = at[c.group.id];
+			if (!alone(c.group.id)) continue;
+			shots.push([early, view.wholeCluster(railAt(c.center).x, c.center)]);
+			depths.push([early, c.center + 1.4]);
+		}
+		if (alone("redis")) {
+			shots.push([at.redis.early, view.wholeRedis]);
+			depths.push([at.redis.early, railEnd + 1.5]);
+		}
 		rests = [[0, 0], ...clusters.map((c) => [c.at, c.at]), [wallAt, wallAt]];
 
 		stages.forEach((stop, i) => {
-			const { from, to } = at[stop.id];
-			const shot = framed(stop, view, at[stop.id].free);
+			const { from, to, early, free, whole } = at[stop.id];
+			const shot = framed(stop, view, free);
+			if (alone(stop.id)) shots.push([early, framed(stop, view, whole), true]);
 			shots.push([from, shot, true], [to, shot, true]);
-			depths.push([from, stop.z + 4.2], [to, stop.z + 4.2]);
+			depths.push([early, stop.z + 4.2], [to, stop.z + 4.2]);
 			rests.push([from, to]);
-			stop.from = from;
+			stop.from = early;
+			stop.rest = from;
 			stop.to = to;
-			stop.floor = view === tall ? at[stop.id].free : height;
+			stop.floor = view === tall ? free : height;
 			// On the way out the camera leaves with the request, on the outside of the platform.
-			const next = i === 0 ? clusters[0].at : i < stages.length - 1 ? at[stages[i + 1].id].from : null;
+			const next = i === 0 ? at[clusters[0].group.id][view === tall ? "early" : "middle"] : i < stages.length - 1 ? at[stages[i + 1].id].early : null;
 			if (next !== null) {
 				const side = stop.side;
 				const ahead = i === 0 ? 0.62 : 1;
@@ -1095,7 +1112,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 				);
 			}
 		});
-		const beyond = at[later[0].id].from;
+		const beyond = at[later[0].id].early;
 		shots.push([MathUtils.lerp(wallAt, beyond, 0.45), [0.4, 6.6, wallZ + 4.5, 0, 1.4, wallZ - 13]]);
 		for (const list of [shots, depths, rests]) list.sort((a, b) => a[0] - b[0]);
 	}
@@ -1293,7 +1310,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		// Never over the text, which covers the left side of wide screens.
 		const wall = half + textEnd * width;
 		const left = MathUtils.clamp(((v1.x + 1) / 2) * width, wall, Math.max(wall, width - half - 18));
-		const lowest = stages.find((s) => s.weight > 0.5)?.floor ?? stage.clientHeight;
+		// The card of a phone moves up from below, and the words stay above it.
+		const here = stages.find((s) => s.weight > 0.5);
+		const lowest = here ? here.floor + Math.max(0, here.rest - smooth) * total : stage.clientHeight;
 		const top = Math.max(Math.min(((1 - v1.y) / 2) * stage.clientHeight, lowest), HEADER + 12 + element.offsetHeight);
 		element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;
 		element.style.opacity = 1;

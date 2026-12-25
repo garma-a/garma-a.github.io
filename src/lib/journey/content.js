@@ -14,6 +14,7 @@ export const profile = {
 export const projects = {
 	quality: {
 		title: "Magdi Yacoub quality control",
+		short: "Quality control for hospital lab machines.",
 		text: "A quality control system for hospital lab machines. Every result is compared with its control lot, judged on the server, and sent to the right technicians when something drifts.",
 		points: [
 			"Scores each result by z-score: above 2 is a warning, above 3 is a failure",
@@ -30,6 +31,7 @@ export const projects = {
 	},
 	pupzy: {
 		title: "Pupzy",
+		short: "Rescue, adoption and a marketplace for Egypt's pets.",
 		text: "A mobile app for Egypt's pets: emergency rescue reports, adoption, and a marketplace. Reports find whoever is close enough to help.",
 		points: [
 			"PostGIS searches by distance, so the nearest reports come first",
@@ -43,6 +45,7 @@ export const projects = {
 	},
 	sahsah: {
 		title: "Sahsah (صحصح)",
+		short: "A live Egyptian trivia game for two teams.",
 		text: "A live Egyptian trivia game for two teams. Players join a room with a six-digit code, and the server keeps every screen in sync.",
 		points: [
 			"The server runs the timer, the score and the answers, so nobody can cheat",
@@ -92,6 +95,7 @@ export const quiz = [
 
 export const openSource = {
 	title: "99, by ThePrimeagen",
+	short: "A Neovim plugin that keeps AI on a leash.",
 	text: "99 is a Neovim plugin that keeps AI on a leash. You select one function, and the model can only edit inside it, so several prompts can run without touching anything else. Garma found a problem, wrote it up, and got the fix merged.",
 	points: ["About 4.5K stars on GitHub", "Written in Lua", "Garma appears among the top 10 contributors"],
 	links: [

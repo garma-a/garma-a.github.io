@@ -377,7 +377,7 @@
 				{:else if stop.id === "solving" || stop.id === "books"}
 					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
 				{:else}
-					<svelte:component this={stop.part} act={acts[stop.id]} small={folded(stop.id, height)} bind:this={parts[stop.id]} />
+					<svelte:component this={stop.part} act={acts[stop.id]} small={folded(stop.id, height)} brief={small && !flat} bind:this={parts[stop.id]} />
 				{/if}
 				</Card>
 			</div>

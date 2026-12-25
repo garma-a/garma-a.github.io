@@ -132,7 +132,7 @@
 		/>
 		<button class="btn go" type="submit">Run</button>
 	</form>
-	<p class="wire" class:raw={wire && !blocked}>
+	<p class="wire" class:raw={wire && !blocked} class:idle={!wire && !blocked}>
 		{#if blocked}
 			The worker is blocked, so you are typing as a second client now.
 		{:else if wire}
@@ -327,6 +327,10 @@
 
 		.wire {
 			margin-top: 10px;
+		}
+
+		.wire.idle {
+			display: none;
 		}
 	}
 </style>

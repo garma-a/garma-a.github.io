@@ -5,6 +5,8 @@
 
 	export let act;
 	export let small = false;
+	/** On phones one sentence has to do. The rest is in the notes. */
+	export let brief = false;
 	/** On a project page there is only the toy. The page says the rest. */
 	export let toy = false;
 
@@ -29,8 +31,9 @@
 
 {#if !toy}
 	<h2>{projects.pupzy.title}</h2>
+	{#if brief}<p class="story">{projects.pupzy.short}</p>{/if}
 	<p class="story">Then comes a request nobody can ignore. Tap the map and see who comes running.</p>
-	<p class="body">{projects.pupzy.text}</p>
+	{#if !brief}<p class="body">{projects.pupzy.text}</p>{/if}
 {/if}
 <div class="choices">
 	<button class="btn go" type="button" on:click={anywhere}>Report an emergency</button>
@@ -43,4 +46,4 @@
 		Six dogs on duty. Two of them are awake.
 	{/if}
 </p>
-{#if !toy}<Notes project={projects.pupzy} {small} />{/if}
+{#if !toy}<Notes project={projects.pupzy} {small} {brief} />{/if}

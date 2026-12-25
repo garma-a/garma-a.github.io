@@ -5,6 +5,8 @@
 
 	export let act;
 	export let small = false;
+	/** On phones one sentence has to do. The rest is in the notes. */
+	export let brief = false;
 	/** On a project page there is only the toy. The page says the rest. */
 	export let toy = false;
 
@@ -36,8 +38,9 @@
 
 {#if !toy}
 	<h2>{projects.quality.title}</h2>
+	{#if brief}<p class="story">{projects.quality.short}</p>{/if}
 	<p class="story">Before it goes any further, your request gets a blood test.</p>
-	<p class="body">{projects.quality.text}</p>
+	{#if !brief}<p class="body">{projects.quality.text}</p>{/if}
 {/if}
 
 <div class="lab">
@@ -56,7 +59,7 @@
 		{:else}Nobody gets woken up.{/if}
 	{/if}
 </p>
-{#if !toy}<Notes project={projects.quality} {small} />{/if}
+{#if !toy}<Notes project={projects.quality} {small} {brief} />{/if}
 
 <style>
 	.lab {

@@ -6,6 +6,8 @@
 
 	export let act;
 	export let small = false;
+	/** On phones one sentence has to do. The rest is in the notes. */
+	export let brief = false;
 
 	let stage = "idle";
 	let timer;
@@ -29,8 +31,9 @@
 </script>
 
 <h2>{openSource.title}</h2>
+{#if brief}<p class="story">{openSource.short}</p>{/if}
 <p class="story">Here your request turns into a commit, and has to get past a reviewer.</p>
-<p class="body">{openSource.text}</p>
+{#if !brief}<p class="body">{openSource.text}</p>{/if}
 <div class="choices">
 	{#if stage === "idle"}
 		<button class="btn go" type="button" on:click={open}>Open a pull request</button>
@@ -48,4 +51,4 @@
 	{:else if stage === "approved"}Approved, with zero comments. This never happens.
 	{:else}Merged into the main line. That is worth 99 balloons.{/if}
 </p>
-<Notes project={openSource} {small} />
+<Notes project={openSource} {small} {brief} />

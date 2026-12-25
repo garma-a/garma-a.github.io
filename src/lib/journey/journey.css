@@ -513,12 +513,16 @@
 		top: 26%;
 	}
 
+	/* Before every card the scene has the screen for itself for a moment. machine.js
+	   reads the margin and shows the whole stop there, before the card moves in. */
 	.journey .stop {
-		height: calc(148vh + (var(--steps, 1) - 1) * 30vh);
+		height: calc(140vh + (var(--steps, 1) - 1) * 30vh);
+		margin-top: 40vh;
 	}
 
 	.journey .first {
-		height: 170vh;
+		height: 160vh;
+		margin-top: 0;
 	}
 
 	.journey .last {
@@ -620,6 +624,37 @@
 	}
 }
 
+/* Phones while the bars of the browser are visible. */
+@media (max-width: 760px) and (max-height: 700px) {
+	.journey .pane {
+		padding-bottom: 16px;
+	}
+
+	.journey h2 {
+		font-size: 24px;
+	}
+
+	.journey .story {
+		margin-top: 6px;
+		font-size: 15px;
+		line-height: 1.4;
+	}
+
+	.journey .choices,
+	.journey .names,
+	.journey .actions {
+		margin-top: 11px;
+	}
+
+	.journey .notes {
+		margin-top: 2px;
+	}
+
+	.journey .links {
+		margin-top: 4px;
+	}
+}
+
 /* ═══ No 3D: a normal page ═══ */
 .journey.flat .stage,
 .journey.flat .map {
@@ -632,6 +667,7 @@
 
 .journey.flat .stop {
 	height: auto;
+	margin-top: 0;
 }
 
 .journey.flat .pane {

@@ -4,10 +4,12 @@
 
 	export let project;
 	export let small = false;
+	export let brief = false;
 </script>
 
 <details class="notes" open={!small}>
-	<summary>How it works</summary>
+	<summary>{brief ? "What it does" : "How it works"}</summary>
+	{#if brief}<p class="body">{project.text}</p>{/if}
 	<ul class="marks">
 		{#each project.points as point}<li>{point}</li>{/each}
 	</ul>

@@ -6,6 +6,8 @@
 
 	export let act;
 	export let small = false;
+	/** On phones one sentence has to do. The rest is in the notes. */
+	export let brief = false;
 	/** On a project page there is only the toy. The page says the rest. */
 	export let toy = false;
 
@@ -57,8 +59,9 @@
 
 {#if !toy}
 	<h2>{projects.sahsah.title}</h2>
+	{#if brief}<p class="story">{projects.sahsah.short}</p>{/if}
 	<p class="story">Nobody gets past this one without playing a round.</p>
-	<p class="body" class:playing={question}>{projects.sahsah.text}</p>
+	{#if !brief}<p class="body">{projects.sahsah.text}</p>{/if}
 {/if}
 
 {#if question}
@@ -91,7 +94,7 @@
 {:else}
 	<div class="choices"><button class="btn go" type="button" on:click={next}>Hit the buzzer</button></div>
 {/if}
-{#if !toy}<Notes project={projects.sahsah} {small} />{/if}
+{#if !toy}<Notes project={projects.sahsah} {small} {brief} />{/if}
 
 <style>
 	.game {
@@ -118,11 +121,5 @@
 	.wrong:disabled {
 		text-decoration: line-through;
 		text-decoration-color: var(--second);
-	}
-
-	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		.playing {
-			display: none;
-		}
 	}
 </style>
