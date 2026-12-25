@@ -31,7 +31,7 @@
 	overflow: hidden;
 }
 
-.journey canvas {
+.journey .live {
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -39,7 +39,7 @@
 	transition: opacity 0.9s ease;
 }
 
-.journey.ready canvas {
+.journey.ready .live {
 	opacity: 1;
 }
 
@@ -652,7 +652,7 @@
 .journey.flat .stop:not(.first) .pane {
 	position: static;
 	min-height: 0;
-	padding-top: 70px;
+	padding-top: 90px;
 	padding-bottom: 70px;
 	background: none;
 }
@@ -665,14 +665,20 @@
 }
 
 .journey .still {
-	position: absolute;
-	inset: 0;
+	display: block;
 	width: 100%;
-	height: 100%;
+	max-width: 640px;
+	aspect-ratio: 16 / 9;
+	margin-bottom: 18px;
+	border-radius: 12px;
 	object-fit: cover;
-	object-position: 60% 50%;
-	-webkit-mask-image: linear-gradient(#000 70%, transparent);
-	mask-image: linear-gradient(#000 70%, transparent);
+	object-position: 72% 50%;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 19/20) {
+	.journey .still {
+		aspect-ratio: 4 / 3;
+	}
 }
 
 .journey.flat .pane > * {

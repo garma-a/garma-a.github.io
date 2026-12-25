@@ -26,3 +26,11 @@ export function marksOf(root, height) {
 	}
 	return marks;
 }
+
+/** The frame that shows each stop, for pages without any motion. */
+export const STILLS = Object.fromEntries(
+	["home", "about", "languages", "backend", "data", "frontend", "shipping", "redis", "quality", "pupzy", "sahsah", "opensource", "solving"]
+		.map((id, i) => [id, i * PER_STOP])
+		.concat([["experience", 182], ["certificates", 208], ["books", 266], ["contact", 280]])
+);
+export const frameName = (n) => `/imgs/journey/film/${String(n).padStart(3, "0")}.webp`;

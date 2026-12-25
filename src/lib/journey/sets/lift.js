@@ -68,8 +68,13 @@ export function lift(kit, group) {
 		height: 1.95,
 		middle: 1.75,
 		rise: 0,
-		targets: [walls],
-		click: () => kit.tell("up"),
+		targets: [walls, rider.shell, ...people.map((p) => p.shell)],
+		click({ object }) {
+			const person = people.findIndex((p) => p.shell === object);
+			if (person < 0) return kit.tell("up");
+			kit.hop(people[person], 3);
+			kit.say(["Your uptime looks healthy.", "120 hours. I counted every one.", "I read your code. We can still be friends."][person], people[person]);
+		},
 		act(action, { index }) {
 			if (action === "down") {
 				shake = 1;

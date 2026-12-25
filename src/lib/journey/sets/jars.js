@@ -1,4 +1,4 @@
-import { CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry } from "three";
+import { CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry } from "three";
 
 const BALL = 0.115;
 const RADIUS = 0.86;
@@ -73,6 +73,10 @@ export function jars(kit, group) {
 		group.add(bug);
 		return { bug, hit, angle: i * 1.7, flat: 0, x: -2 + i * 1.5, z: 1.4 };
 	});
+	const area = new Mesh(new PlaneGeometry(7.2, 3.6), new MeshBasicMaterial({ visible: false }));
+	area.position.set(0.8, 1.6, 0.9);
+	group.add(area);
+
 	const hero = kit.creature(group, "Debugger", -2.6, 0.9, 1.15);
 	let jump = null;
 	let rested = 0;
@@ -84,10 +88,13 @@ export function jars(kit, group) {
 		width: 3.8,
 		height: 2.35,
 		middle: 2.1,
-		get targets() {
-			return bugs.map((b) => b.hit);
+		targets: [...bugs.map((b) => b.hit), area],
+		// Bugs are small and fingers are not, so a tap anywhere near them gets the closest one.
+		click({ object, point }) {
+			const away = (b) => (b.flat > 0 ? 99 : Math.abs(b.x - point.x));
+			const nearest = bugs.reduce((best, b) => (away(b) < away(best) ? b : best));
+			kit.tell("squash", { bug: object.userData.bug ?? bugs.indexOf(nearest) });
 		},
-		click: (hit) => kit.tell("squash", { bug: hit.object.userData.bug }),
 		act(action, { bug }) {
 			const free = bugs.findIndex((b) => b.flat === 0);
 			const n = bug ?? free;

@@ -53,7 +53,7 @@ export function sahsah(kit, group) {
 		width: 3.4,
 		height: 2,
 		middle: 1.5,
-		targets: [dome],
+		targets: [dome, you.shell, rival.shell],
 		click: () => kit.tell("buzz"),
 		act(action, { value, score }) {
 			if (action === "clock") return void (left = value);

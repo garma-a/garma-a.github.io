@@ -657,6 +657,70 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		stop.set = builders[stop.id](stop.kit, group);
 	}
 
+	/* ───────── The road between the large stops ───────── */
+
+	// Low lamps along the rail that light up when the request comes by.
+	const posts = [];
+	for (let at = 0; at < samples.length; at += Math.max(1, Math.round((2.6 / railLength) * samples.length))) {
+		const { x, z: depth } = samples[at];
+		if (depth > 2 || (depth < firstRow + 3 && depth > wallZ - 3)) continue;
+		for (const side of [-1, 1]) {
+			const spotX = x + side * 1.1;
+			if (Math.abs(spotX) < 4.4 && stages.some((stop) => Math.abs(stop.z - depth) < 3.2)) continue;
+			posts.push({ x: spotX, z: depth, lit: 0 });
+		}
+	}
+	const poles = instanced(new BoxGeometry(1, 1, 1), darkMetal, posts.length);
+	const lamps = instanced(new BoxGeometry(1, 1, 1), new MeshBasicMaterial(), posts.length);
+	posts.forEach((p, i) => {
+		place(poles, i, p.x, FLOOR + 0.2, p.z, 0.05, 0.4, 0.05);
+		place(lamps, i, p.x, FLOOR + 0.42, p.z, 0.09, 0.05, 0.09);
+	});
+
+	// Road signs with bad advice. They stand up when the request leaves a stop and bow before the next one.
+	const roadSigns = (only ? [] : stages).flatMap((stop, i) => {
+		const lines = content.signs[stop.id === "about" ? "about" : stages[i - 1]?.id === "about" ? "redis" : stages[i - 1]?.id];
+		if (!lines) return [];
+		// The first sign stands behind the badge, every other one in front of its stop.
+		const first = i === 0;
+		const next = first ? null : stop;
+		const past = first ? stop : i > 1 ? stages[i - 1] : null;
+		const texture = sheet(768, 288, (pen, done) => {
+			pen.fillStyle = "#0e1216";
+			pen.fillRect(0, 0, 768, 288);
+			pen.strokeStyle = ACCENT;
+			pen.lineWidth = 10;
+			pen.beginPath();
+			pen.roundRect(16, 16, 736, 256, 26);
+			pen.stroke();
+			pen.textAlign = "center";
+			lines.forEach((line, n) => {
+				let size = n ? 60 : 76;
+				do pen.font = `${n ? 500 : 600} ${(size -= 2)}px "Space Grotesk", system-ui, sans-serif`;
+				while (pen.measureText(line).width > 650);
+				pen.fillStyle = n ? "#a9b1bb" : "#eef1f4";
+				pen.fillText(line, 384, n ? 216 : 130);
+			});
+			done();
+		});
+		const board = new Group();
+		const depth = first ? stop.z - 8.4 : stop.z + SET_SPACE - 15.5;
+		const side = first ? -1 : -stages[i - 1].side || -1;
+		board.position.set(side * (phone ? 1.5 : first ? 2.4 : 2.9), FLOOR, i === 1 ? wallZ - 15.5 : depth);
+		board.rotation.order = "YXZ";
+		board.rotation.y = -side * 0.22;
+		board.scale.setScalar(phone ? 1 : 1.35);
+		const face = new Mesh(new PlaneGeometry(3.2, 1.2), new MeshBasicMaterial({ map: texture }));
+		// Phones see less of the roadside, so there the signs hang higher and closer to the rail.
+		const up = phone ? 3.3 : 2.05;
+		face.position.set(0, up, 0.07);
+		board.add(face);
+		base.box(board, metal, 3.34, 1.34, 0.1, 0, up, 0);
+		for (const x of [-1.1, 1.1]) base.box(board, darkMetal, 0.09, up - 0.55, 0.09, x, (up - 0.55) / 2, -0.02);
+		add(board);
+		return [{ board, next, past }];
+	});
+
 	/* ───────── Camera ───────── */
 
 	// Each shot is [camera x, y, z, look at x, y, z]. The text sits on the left on wide
@@ -669,6 +733,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		cluster: (x, c) => [x + 0.5, 4, c + 10.6, x - 2.7, 0.85, c],
 		redis: [-2.8, 3.3, wallZ + 13.6, -3.2, 1.75, wallZ],
 		close: (x, y, c) => [x + 0.3, y + 1.3, c + 6.4, x - 2.1, y + 0.1, c],
+		leave: (side, z) => [side * 7, 3.1, z + 5, side * 4.4, 0.5, z - 6],
+		follow: (side, z, ahead) => [side * 4.4, 3.5, z - 6 * ahead, side, 0.9, z - 19 * ahead],
 	};
 	const tall = {
 		fov: 54,
@@ -678,6 +744,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		cluster: (x, c) => [x + 0.2, 4.4, c + 11.4, x, -2.1, c],
 		redis: [0, 3.6, wallZ + 18, 0, -3.1, wallZ],
 		close: (x, y, c) => [x + 0.2, y + 1.3, c + 5, x, y - 1.3, c],
+		leave: (side, z) => [side * 5.6, 4.4, z + 6, side * 2.6, 0.2, z - 4],
+		follow: (side, z, ahead) => [side * 2.2, 4.6, z - 4 * ahead, side * 0.2, 0.7, z - 16 * ahead],
 	};
 
 	// The same rule as in journey.css.
@@ -788,8 +856,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 				const side = stop.side;
 				const ahead = i === 0 ? 0.62 : 1;
 				shots.push(
-					[MathUtils.lerp(to, next, 0.34), [side * 7, 3.1, stop.z + 5, side * 4.4, 0.5, stop.z - 6]],
-					[MathUtils.lerp(to, next, 0.66), [side * 4.4, 3.5, stop.z - 6 * ahead, side, 0.9, stop.z - 19 * ahead]]
+					[MathUtils.lerp(to, next, 0.34), view.leave(side, stop.z)],
+					[MathUtils.lerp(to, next, 0.66), view.follow(side, stop.z, ahead)]
 				);
 			}
 		});
@@ -882,31 +950,44 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	let patience = 6;
 	let slowFrames = 0;
 	let countedFrames = 0;
-	let watched = 0;
+	let watched = -1.5; // The first moments are busy with loading and say nothing about the device.
+	let strikes = 0;
+	let tried = [];
 	function watchSpeed(seconds) {
 		if (seconds > 1 || patience === 0) return;
-		countedFrames++;
 		watched += seconds;
+		if (watched < seconds) return;
+		countedFrames++;
 		if (seconds > (quality === last ? 1 / 7 : 1 / 40)) slowFrames++;
 		if (watched < (quality === last ? 2 : 0.9)) return;
 		const slow = slowFrames > countedFrames * 0.6;
+		const pace = watched / countedFrames;
 		countedFrames = slowFrames = watched = 0;
-		if (quality < last) {
-			if (!slow) return;
-			quality++;
-			remember("detail", quality);
-			applyQuality();
-			measure();
-		} else {
+		if (quality === last) {
 			patience = slow ? patience - 1 : 6;
 			if (patience === 0) onSlow();
+			return;
 		}
+		if (!slow) return void (strikes = 0);
+		// One bad second can be anything. Two in a row, or a really bad one, cost a level.
+		if (++strikes < 2 && pace < 1 / 15) return;
+		strikes = 0;
+		tried.push({ quality, pace });
+		const before = tried.at(-3);
+		if (before && pace < 1 / 26 && pace > before.pace * 0.88) {
+			// Two levels down and not a bit faster: the browser itself is limited to 30 frames
+			// a second, as phones do to save power. Then it may as well look good.
+			quality = before.quality;
+			patience = 0;
+		} else quality++;
+		remember("detail", quality);
+		applyQuality();
+		measure();
 	}
 	function applyQuality() {
-		const { bloom: blooming, samples, plain } = levels[quality];
+		const { bloom: blooming, samples = phone ? 2 : 4, plain } = levels[quality];
 		extraShells.visible = !plain;
 		bloom.enabled = blooming;
-		if (samples === undefined) return;
 		for (const buffer of [composer.renderTarget1, composer.renderTarget2]) {
 			if (buffer.samples === samples) continue;
 			buffer.samples = samples;
@@ -1037,7 +1118,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			c.awake = awake;
 			// Whoever stands between the camera and the poked service ducks out of the way.
 			c.hiding =
-				focused && near && c !== focused && c.body.position.z > focused.body.position.z && Math.abs(c.body.position.x - focused.body.position.x) < 1.2;
+				(Math.abs(camera.position.z - 2.4 - c.body.position.z) < 2.4 && Math.abs(camera.position.x - c.body.position.x) < 1.8) ||
+				(focused && near && c !== focused && c.body.position.z > focused.body.position.z && Math.abs(c.body.position.x - focused.body.position.x) < 1.2);
 			const warm = warmth(c.body.position.x, c.body.position.z);
 			c.lit += ((awake ? Math.max(warm, 0.16) : warm) - c.lit) * ease(7);
 			c.bar.material.color.copy(asleep).lerp(hot, Math.min(1, c.lit * 1.4));
@@ -1048,6 +1130,18 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			extraBars.setColorAt(n, color.copy(asleep).lerp(hot, Math.min(1, b.lit * 1.4)));
 		});
 		extraBars.instanceColor.needsUpdate = true;
+		posts.forEach((p, n) => {
+			const wanted = Math.abs(p.z - depth) > 14 ? 0 : Math.max(warmth(p.x, p.z) * 1.5, depth < p.z ? 0.3 : 0.05);
+			p.lit += (wanted - p.lit) * ease(8);
+			lamps.setColorAt(n, color.copy(asleep).lerp(hot, Math.min(1, p.lit)));
+		});
+		lamps.instanceColor.needsUpdate = true;
+		for (const { board, next, past } of roadSigns) {
+			const early = past !== null && smooth < past.to;
+			const bow = early ? 1 : MathUtils.clamp(Math.max((next?.weight ?? 0) * 2 - 0.9, (past?.weight ?? 0) * 2 - 0.8), 0, 1);
+			board.visible = seen(board.position.z) && (!past || board.rotation.x > -1.5);
+			board.rotation.x += (-1.52 * bow * bow - board.rotation.x) * ease(9);
+		}
 
 		// Redis.
 		for (const trip of [...trips]) {
@@ -1084,7 +1178,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			stop.set.update(dt, ease, clock);
 			if (!brightest || stop.weight > brightest.weight) brightest = stop;
 		}
-		key.intensity = (brightest?.weight ?? 0) * (brightest?.set.power ?? 42);
+		key.intensity = (brightest?.weight ?? 0) ** 2 * (brightest?.set.power ?? 42);
 		if (brightest) key.position.set(2.5, 5.5 + (brightest.set.rise ?? 0), brightest.z + 6);
 
 		// The camera, which leans in when somebody pokes a service.

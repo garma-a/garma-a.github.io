@@ -9,7 +9,7 @@ export function quality(kit, group) {
 
 	// The chart: one line for the mean, two for the warning limits, two for the failure limits.
 	box(group, darkMetal, 5.3, 3.1, 0.12, 0.85, 2.15, -1.3);
-	box(group, glass, 5.5, 3.3, 0.3, 0.85, 2.15, -1.2);
+	const board = box(group, glass, 5.5, 3.3, 0.3, 0.85, 2.15, -1.2);
 	const lines = [0, 2, -2, 3, -3].map((z) => {
 		const strength = z === 0 ? 0.55 : Math.abs(z) === 3 ? 1 : 0.4;
 		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.accent : "#8fa0b2" });
@@ -61,7 +61,7 @@ export function quality(kit, group) {
 		width: 3.7,
 		height: 2,
 		middle: 1.75,
-		targets: [bot.shell],
+		targets: [bot.shell, board],
 		click: () => kit.tell("poke"),
 		act(action, { z, status }) {
 			const first = dots.shift();

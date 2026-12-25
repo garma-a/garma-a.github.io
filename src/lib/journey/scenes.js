@@ -1,9 +1,10 @@
 import { base } from "$app/paths";
-import { books, certificates, dogs, floors, openSource, projects, solved } from "./content.js";
+import { books, certificates, dogs, floors, openSource, projects, signs, solved } from "./content.js";
 
 const asset = (entry) => ({ ...entry, image: entry.image && `${base}${entry.image}` });
 /** What each large stop shows in 3D. */
 export const content = {
+	signs,
 	about: { photo: `${base}/myImage.webp` },
 	quality: asset(projects.quality),
 	pupzy: { ...asset(projects.pupzy), dogs },

@@ -1172,6 +1172,7 @@
 	}
 
 	.snippet-file {
+		overflow-wrap: anywhere;
 		margin: 0.7rem 0 0;
 		font-family: monospace;
 		font-size: 1.5rem;

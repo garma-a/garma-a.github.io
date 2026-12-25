@@ -18,11 +18,24 @@ A beautiful, customizable Svelte component library for creating professional por
 
 ### Individual Components
 - **Header** - Navigation header with mobile menu
-- **Journey** - Hero, skills and Redis as a scroll-driven 3D journey (falls back to a plain page without WebGL or with reduced motion)
-- **AboutSection** - About section with image and description
-- **EducationSection** - Timeline for education and experience
-- **SkillsSection** - Skills display with progress bars
-- **Footer** - Footer with copyright and back-to-top button
+- **Journey** - Every section as one scroll-driven 3D story. See [Where things are](#where-things-are).
+
+## Where things are
+
+| What | File |
+|------|------|
+| All the texts, links, certificates, books, quiz questions and road signs | `src/lib/journey/content.js` |
+| Skills and what they say when poked | `src/lib/journey/skills.js` |
+| The text and buttons of one stop | `src/lib/journey/stops/` |
+| The 3D scene of one stop | `src/lib/journey/sets/` |
+| Camera, rail, light, quality levels | `src/lib/journey/machine.js` |
+| The Redis engine and its terminal | `src/lib/journey/redis.js`, `Terminal.svelte` |
+| Project pages | `src/routes/projects/[slug]/`, opened by `src/lib/journey/Opening.svelte` |
+
+A stop works without its 3D scene: the component holds the logic and only tells the scene what to play.
+
+Slow devices lose sharpness and glow one level at a time. Browsers without WebGL get a recording of the same flight
+(`Film.svelte`), and phones without WebGL a plain page. Visitors who ask for less motion get a camera that cuts instead of flying.
 
 ## Installation
 
@@ -56,30 +69,7 @@ npm install portfolio-lib
   resumeUrl="https://your-resume-url.com"
   linkedinUrl="https://linkedin.com/in/your-profile"
   githubUrl="https://github.com/your-username"
-  aboutText="Your personal description here..."
 />
-```
-
-### Individual Components
-
-```svelte
-<script>
-  import { Header, Journey, AboutSection, EducationSection, SkillsSection, Footer } from 'portfolio-lib';
-</script>
-
-<Header />
-<Journey 
-  name="John Doe" 
-  title="Software Developer" 
-  motto="Code. Create. Innovate." 
-/>
-<AboutSection 
-  aboutText="I'm a passionate developer..." 
-  aboutImage="/path/to/your/image.jpg"
-/>
-<EducationSection />
-<SkillsSection />
-<Footer />
 ```
 
 ## Customization Props
@@ -89,68 +79,11 @@ npm install portfolio-lib
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | `'Girgis Emad'` | Your name displayed in the hero section |
-| `title` | `string` | `'Full stack developer!'` | Your professional title |
+| `title` | `string` | `'Backend Software Engineer'` | Your professional title |
 | `motto` | `string` | `'THE ONLY WAY IS UP'` | Your personal motto or tagline |
 | `resumeUrl` | `string` | `'#'` | Link to your resume |
 | `linkedinUrl` | `string` | `'#'` | Link to your LinkedIn profile |
 | `githubUrl` | `string` | `'#'` | Link to your GitHub profile |
-| `instagramUrl` | `string` | `'#'` | Link to your Instagram profile |
-| `whatsappUrl` | `string` | `'#'` | Link to your WhatsApp |
-| `aboutImage` | `string` | `'/imgs/me.jpeg'` | Path to your profile image |
-| `aboutText` | `string` | Default bio text | Your personal description |
-
-### EducationSection Component
-
-```svelte
-<script>
-  import { EducationSection } from 'portfolio-lib';
-  
-  const customEducation = [
-    {
-      year: '2020 - 2024',
-      title: 'Computer Science Degree',
-      description: 'Bachelor of Science in Computer Science...'
-    }
-  ];
-  
-  const customExperience = [
-    {
-      year: '2023 - Present',
-      title: 'Software Engineer',
-      description: 'Working on web applications...'
-    }
-  ];
-</script>
-
-<EducationSection 
-  educationData={customEducation}
-  experienceData={customExperience}
-/>
-```
-
-### SkillsSection Component
-
-```svelte
-<script>
-  import { SkillsSection } from 'portfolio-lib';
-  
-  const customCodingSkills = [
-    { name: 'JavaScript', percentage: 90 },
-    { name: 'Python', percentage: 85 },
-    { name: 'React', percentage: 80 }
-  ];
-  
-  const customProfessionalSkills = [
-    { name: 'Project Management', percentage: 75 },
-    { name: 'Team Leadership', percentage: 70 }
-  ];
-</script>
-
-<SkillsSection 
-  codingSkills={customCodingSkills}
-  professionalSkills={customProfessionalSkills}
-/>
-```
 
 ## Styling
 
@@ -158,17 +91,17 @@ The library uses CSS custom properties (CSS variables) for theming. You can over
 
 ```css
 :root {
-  --bg-color: #09031B;
-  --sec-bg-color: #344162;
-  --text-color: #aa78cd;
-  --white: #fdfdfd;
-  --sub-color: #e4d4f9;
+  --bg-color: #07080a;
+  --text-color: #94a3b8;
+  --white: #ffffff;
+  --primary: #ff5a1f;
 }
 ```
 
 ## Dependencies
 
-- **External**: Boxicons for icons, Google Fonts for typography
+- **3D**: three.js, loaded after the text
+- **External**: none. Fonts and icons ship with the site
 - **Peer Dependencies**: Svelte ^5.0.0
 
 ## Development

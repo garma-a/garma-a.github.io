@@ -299,3 +299,17 @@ export const contact = {
 	phone: ["+20 127 820 3355", "tel:+201278203355"],
 	github: "https://github.com/GARMA-A",
 };
+
+/** Road signs between the stops, by the stop the request has just left. Two lines at most. */
+export const signs = {
+	about: ["Localhost: 0 km", "Production: good luck"],
+	redis: ["Lab ahead", "Breathe normally"],
+	quality: ["Slow down", "Dogs at work"],
+	pupzy: ["Quiz zone", "No phones, no Googling"],
+	sahsah: ["Code review", "Expect delays"],
+	opensource: ["Caution", "Bugs crossing"],
+	solving: ["Elevator: up only", "Stairs: legacy"],
+	experience: ["Customs", "Have your papers ready"],
+	certificates: ["Quiet, please", "Garbage collector asleep"],
+	books: ["Last commit before", "the weekend"],
+};

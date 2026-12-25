@@ -3,7 +3,7 @@
 	   browsers that cannot draw 3D. */
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
-	import { marksOf } from "./film.js";
+	import { frameName, marksOf } from "./film.js";
 
 	/** The scrolling element whose `[data-stop]` children are the stops. */
 	export let root;
@@ -66,7 +66,7 @@
 				while (order.length && !gone) {
 					const n = order.shift();
 					const image = new Image();
-					image.src = `${base}/imgs/journey/film/${String(n).padStart(3, "0")}.webp`;
+					image.src = `${base}${frameName(n)}`;
 					await image.decode().then(
 						() => (frames[n] = image),
 						() => {}

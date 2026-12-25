@@ -1,4 +1,4 @@
-import { CatmullRomCurve3, InstancedMesh, Mesh, MeshBasicMaterial, ShapeGeometry, Shape, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { CatmullRomCurve3, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, ShapeGeometry, Shape, SphereGeometry, TubeGeometry, Vector3 } from "three";
 
 const COMMITS = 9;
 const STARS = 45;
@@ -54,6 +54,10 @@ export function merge(kit, group) {
 	stars.visible = false;
 	group.add(stars);
 
+	const area = new Mesh(new PlaneGeometry(7.4, 2.2), new MeshBasicMaterial({ visible: false }));
+	area.position.set(0, 1.9, 0.2);
+	group.add(area);
+
 	let stage = "idle";
 	let along = 0;
 	let party = 0;
@@ -62,8 +66,9 @@ export function merge(kit, group) {
 		width: 3.7,
 		height: 2.3,
 		middle: 2.35,
-		targets: [reviewer.shell],
-		click: () => kit.say(stage === "merged" ? "Already merged. Go touch some grass." : "I only wake up for pull requests.", reviewer),
+		targets: [reviewer.shell, area],
+		// Taps move the pull request along. Afterwards the reviewer has had enough.
+		click: () => (stage === "merged" ? kit.say("Already merged. Go touch some grass.", reviewer) : kit.tell("next")),
 		act(action) {
 			if (action === "open") {
 				stage = "open";

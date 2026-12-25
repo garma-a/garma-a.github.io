@@ -6,6 +6,7 @@
 	import { calm, calmDown, playFull, readMotion } from "../motion.js";
 	import { certificates, floors } from "./content.js";
 	import Film from "./Film.svelte";
+	import { frameName, STILLS } from "./film.js";
 	import { content } from "./scenes.js";
 	import { skillGroups } from "./skills.js";
 	import { keepMachine } from "./start.js";
@@ -167,6 +168,8 @@
 		if (stop && !flat) scrollTo({ top: placeOf(stop), behavior: "instant" });
 	});
 
+	const still = (id) => `${base}${frameName(STILLS[id])}`;
+
 	let choseFull = false;
 	async function playEverything() {
 		choseFull = true;
@@ -250,15 +253,15 @@
 <div class="journey" class:flat class:ready={machine} class:film={view === "film"} bind:this={root}>
 	<div class="stage" bind:this={stage}>
 		{#if !machine && !trouble}<div class="waking" aria-hidden="true"></div>{/if}
-		{#key canvases}<canvas bind:this={canvas} aria-hidden="true"></canvas>{/key}
+		{#key canvases}<canvas class="live" bind:this={canvas} aria-hidden="true"></canvas>{/key}
 		{#if view === "film"}<Film {root} />{/if}
 		<div class="bubble" bind:this={bubble} aria-live="polite">{quip}</div>
 		<div class="tag" bind:this={tag} aria-hidden="true">{tagText}</div>
 	</div>
 
 	<section class="stop first" id="home" data-stop="home">
-		{#if flat}<img class="still" src="{base}/imgs/journey/gateway.webp" alt="" />{/if}
 		<div class="pane">
+			{#if flat}<img class="still" src={still("home")} alt="" />{/if}
 			<p class="open"><i></i>Available for opportunities</p>
 			<h1>{name}</h1>
 			<p class="role">{title}. Can do full stack with Next.js.</p>
@@ -291,12 +294,16 @@
 	</section>
 
 	<section class="stop" id="about" data-stop="about" aria-label={labels.about}>
-		<div class="pane"><About act={acts.about} small={folded} bind:this={parts.about} /></div>
+		<div class="pane">
+			{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
+			<About act={acts.about} small={folded} bind:this={parts.about} />
+		</div>
 	</section>
 
 	{#each skillGroups as group, i}
 		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id}>
 			<div class="pane">
+				{#if flat}<img class="still" src={still(group.id)} alt="" loading="lazy" />{/if}
 				<h2>{group.title}</h2>
 				{#if !flat}<p class="story">{group.line}</p>{/if}
 				<div class="names" role="group" aria-label="{group.title}: pick one to read about it">
@@ -325,6 +332,7 @@
 		<!-- Older links point at #projects, and Redis is the first of them. -->
 		<span id="projects"></span>
 		<div class="pane">
+			{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
 			<h2>Redis, built from scratch in Go</h2>
 			<Terminal {machine} onKey={(key) => (tagText = key)} />
 		</div>
@@ -342,6 +350,7 @@
 		>
 			{#if stop.alias}<span id={stop.alias}></span>{/if}
 			<div class="pane">
+				{#if flat}<img class="still" src={still(stop.id)} alt="" loading="lazy" />{/if}
 				{#if stop.steps}
 					<svelte:component
 						this={stop.part}

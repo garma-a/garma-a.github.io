@@ -20,7 +20,11 @@
 		note({ merged: true });
 		act("merge");
 	}
-	export function on() {}
+	export function on(name) {
+		if (name !== "next") return;
+		if (stage === "idle") open();
+		else if (stage === "approved") merge();
+	}
 	onDestroy(() => clearTimeout(timer));
 </script>
 

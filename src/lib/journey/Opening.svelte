@@ -2,9 +2,11 @@
 	/* The top of a project page: the request flies in through the gateway and stops at the
 	   project's own toy. Scrolling on walks around it. */
 	import "./journey.css";
+	import { base } from "$app/paths";
 	import { onMount } from "svelte";
 	import Icon from "../Icon.svelte";
 	import { calm, readMotion } from "../motion.js";
+	import { frameName, STILLS } from "./film.js";
 	import { content } from "./scenes.js";
 	import { keepMachine } from "./start.js";
 	import Pupzy from "./stops/Pupzy.svelte";
@@ -64,13 +66,14 @@
 <div class="journey opening" class:flat class:ready={machine} bind:this={root}>
 	<div class="stage" bind:this={stage}>
 		{#if !machine && !flat}<div class="waking" aria-hidden="true"></div>{/if}
-		{#key canvases}<canvas bind:this={canvas} aria-hidden="true"></canvas>{/key}
+		{#key canvases}<canvas class="live" bind:this={canvas} aria-hidden="true"></canvas>{/key}
 		<div class="bubble" bind:this={bubble} aria-live="polite">{quip}</div>
 		<div class="tag" bind:this={tag} aria-hidden="true">{tagText}</div>
 	</div>
 
 	<section class="stop first" data-stop={scene}>
 		<div class="pane">
+			{#if flat}<img class="still" src="{base}{frameName(STILLS[scene])}" alt="" />{/if}
 			<a class="back" href={back}><Icon name="arrow-back" />Back to the trip</a>
 			<h1>{project.title}</h1>
 			<p class="story">{project.subtitle}, {project.year}</p>
