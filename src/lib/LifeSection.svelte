@@ -8,6 +8,7 @@
 	let isTyping = false;
 	let timeoutId;
 	let interacted = false;
+	let drawable = true;
 
 	const messages = [
 		"Don't disturb me! I have a deadline!",
@@ -55,11 +56,12 @@
 	}
 </script>
 
+{#if drawable}
 <section class="life scroll-reveal" id="lifestyle">
 	<div class="life-wrapper">
 		<div class="scene-container">
 			<!-- Core 3D Voxel Scene -->
-			<VoxelScene on:push={handlePush} />
+			<VoxelScene on:push={handlePush} on:unavailable={() => (drawable = false)} />
 
 			<!-- HTML Overlay for Speech Bubble -->
 			<div class="speech-overlay" class:visible={showSpeechBubble}>
@@ -80,6 +82,7 @@
 		<h2 class="heading">What I'm Doing <span>Most of the Time</span></h2>
 	</div>
 </section>
+{/if}
 
 <style>
 	.life {

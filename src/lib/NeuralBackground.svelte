@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from "svelte";
+	import { calm } from "./motion.js";
 
 	export let color1 = "rgba(255, 90, 31, 0.8)";
 	export let color2 = "rgba(150, 164, 180, 0.8)";
@@ -23,6 +24,7 @@
 		let isVisible = true;
 		let animating = true;
 		let observer = null;
+		let resting = false;
 
 		// Build nodes with potentially reduced count on mobile
 		const nodes = Array.from({ length: actualNodeCount }, () => ({
@@ -183,6 +185,11 @@
 				ctx.fill();
 			});
 
+			// Calm mode: this one frame stays.
+			if (resting) {
+				animating = false;
+				return;
+			}
 			raf = requestAnimationFrame(draw);
 		}
 
@@ -203,20 +210,21 @@
 			clearTimeout(resizeTimer);
 			resizeTimer = setTimeout(() => {
 				setup();
+				if (resting) draw();
 			}, 150);
 		}
 
 		setup();
 		draw();
 
-		// Respect prefers-reduced-motion: draw one static frame, then stop
-		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReducedMotion) {
-			cancelAnimationFrame(raf);
-			return () => {
-				if (observer) observer.disconnect();
-			};
-		}
+		// Rest while the visitor wants less motion, move again when they press play
+		const stopListening = calm.subscribe((value) => {
+			resting = value;
+			if (!resting && !animating) {
+				animating = true;
+				draw();
+			}
+		});
 
 		// Set up IntersectionObserver to pause off-screen instances
 		if (container) {
@@ -237,6 +245,7 @@
 		window.addEventListener("resize", onResize);
 
 		return () => {
+			stopListening();
 			cancelAnimationFrame(raf);
 			clearTimeout(resizeTimer);
 			if (observer) observer.disconnect();

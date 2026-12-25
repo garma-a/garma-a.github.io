@@ -74,10 +74,11 @@ const seeded = (n) => {
  * @param {HTMLElement} options.tag Label that follows the last used Redis key.
  * @param {{id: string, skills: {id: string, name: string}[]}[]} options.groups
  * @param {(id: string) => void} options.onPoke Called when a service is clicked in the scene.
+ * @param {() => void} options.onSlow Called once when even the lowest quality crawls.
  */
-export async function createMachine({ root, stage, canvas, bubble, tag, groups, onPoke }) {
+export async function createMachine({ root, stage, canvas, bubble, tag, groups, onPoke, onSlow }) {
 	const phone = stage.clientWidth <= 760;
-	const renderer = new WebGLRenderer({ canvas, powerPreference: "high-performance" });
+	const renderer = createRenderer(canvas);
 	renderer.toneMapping = ACESFilmicToneMapping;
 	// The service names are painted into textures, so their font has to be there first.
 	await document.fonts?.load('600 64px "Space Grotesk"').catch(() => {});
@@ -553,21 +554,27 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	composer.addPass(bloom);
 	composer.addPass(new OutputPass());
 
-	// 0 is full quality. Slow devices step down once or twice and stay there.
+	// 0 is full quality. Every two seconds a slow device steps down, and at 3 the recording takes over.
 	let quality = 0;
 	let slowFrames = 0;
 	let countedFrames = 0;
+	let watched = 0;
 	function watchSpeed(seconds) {
-		if (quality === 2 || seconds > 0.25) return;
+		if (quality === 3 || seconds > 1) return;
 		countedFrames++;
-		if (seconds > 1 / 40) slowFrames++;
-		if (countedFrames < 60) return;
-		if (slowFrames > 35) {
+		watched += seconds;
+		if (seconds > (quality === 2 ? 1 / 12 : 1 / 40)) slowFrames++;
+		if (watched < 2) return;
+		const slow = slowFrames > countedFrames * 0.6;
+		if (slow && quality === 2) {
+			quality++;
+			onSlow();
+		} else if (slow) {
 			quality++;
 			bloom.enabled = quality < 2;
 			measure();
 		}
-		countedFrames = slowFrames = 0;
+		countedFrames = slowFrames = watched = 0;
 	}
 
 	const progress = () => MathUtils.clamp(-root.getBoundingClientRect().top / total, 0, 1);
@@ -592,6 +599,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	let reached = false;
 	let focusWeight = 0;
 	const focusShot = new Array(6).fill(0);
+
+	// Calm mode: the camera holds one shot per stop and cuts to the next through black.
+	let calm = false;
+	let hold = 0;
+	let veil = 0;
+	function holdShot(dt) {
+		const nearest = [0, ...clusters.map((c) => c.at), 1].reduce((a, b) =>
+			Math.abs(b - smooth) < Math.abs(a - smooth) ? b : a
+		);
+		if (nearest === hold) veil = Math.max(0, veil - dt / 0.35);
+		else if (veil < 1) veil = Math.min(1, veil + dt / 0.18);
+		else hold = nearest;
+	}
+
 	let running = false;
 	let handle = 0;
 	let last = 0;
@@ -696,7 +717,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		if (data.visible) drawMemory(dt, ease);
 
 		// The camera, which leans in when somebody pokes a service.
-		frameShot(smooth);
+		if (calm) holdShot(dt);
+		else veil = Math.max(0, veil - dt / 0.35);
+		renderer.toneMappingExposure = 1 - veil;
+		frameShot(calm ? hold : smooth);
 		if (near) reached = true;
 		else if (reached) speaker = focused = null;
 		if (focused) {
@@ -704,9 +728,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			const { x, z: at } = focused.body.position;
 			view.close(x, focused.ground + focused.height * 0.6, at).forEach((value, k) => (focusShot[k] = value));
 		}
-		focusWeight += ((focused && near ? 1 : 0) - focusWeight) * ease(4);
+		focusWeight += ((focused && near && !calm ? 1 : 0) - focusWeight) * ease(4);
 		for (let k = 0; k < 6; k++) shot[k] = MathUtils.lerp(shot[k], focusShot[k], focusWeight);
-		camera.position.set(shot[0] + mouse.sx * 1.2, shot[1] - mouse.sy * 0.7, shot[2]);
+		const sway = calm ? 0 : 1;
+		camera.position.set(shot[0] + mouse.sx * 1.2 * sway, shot[1] - mouse.sy * 0.7 * sway, shot[2]);
 		camera.lookAt(shot[3], shot[4], shot[5]);
 		camera.updateMatrixWorld();
 
@@ -777,6 +802,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			service.mood = 1.6;
 			hop(service, 3.6);
 		},
+		/** Calm: the camera cuts between stops instead of flying. */
+		setCalm(value) {
+			calm = value;
+		},
 		/** Shows memory without any animation. */
 		load(snapshot) {
 			memory = snapshot;
@@ -826,6 +855,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			renderer.dispose();
 		},
 	};
+}
+
+// Some Linux setups with two graphics cards refuse the fast one, so ask again without a wish.
+function createRenderer(canvas) {
+	try {
+		return new WebGLRenderer({ canvas, powerPreference: "high-performance" });
+	} catch {
+		return new WebGLRenderer({ canvas });
+	}
 }
 
 function disposeTree(tree) {

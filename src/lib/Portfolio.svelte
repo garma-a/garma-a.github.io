@@ -280,8 +280,19 @@
 		transform: translateY(0);
 	}
 
-	/* Reduce motion for accessibility and mobile performance */
-	@media (prefers-reduced-motion: reduce), (max-width: 768px) {
+	/* Less motion for visitors who asked for it (see motion.js) and on small screens */
+	:global(html.calm .scroll-reveal),
+	:global(html.calm .scroll-reveal-child) {
+		transition: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	:global(html.calm .orb) {
+		animation: none !important;
+	}
+
+	@media (max-width: 768px) {
 		:global(.scroll-reveal),
 		:global(.scroll-reveal-child) {
 			transition: none !important;

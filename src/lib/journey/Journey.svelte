@@ -3,7 +3,9 @@
 	import "@fontsource/space-grotesk/500.css";
 	import "@fontsource/space-grotesk/600.css";
 	import { base } from "$app/paths";
-	import { onMount } from "svelte";
+	import { onMount, tick } from "svelte";
+	import { calm, calmDown, playFull, readMotion } from "../motion.js";
+	import Film from "./Film.svelte";
 	import Terminal from "./Terminal.svelte";
 	import { skillGroups } from "./skills.js";
 
@@ -20,8 +22,13 @@
 	let tag;
 	let machine = null;
 
-	// Without 3D (no WebGL, or reduced motion) the same content reads as a normal page.
-	let flat = false;
+	// live: the 3D scene. film: the same flight, recorded, for desktops that cannot draw it.
+	// flat: a normal page, for phones that cannot, or when the visitor also wants less motion.
+	let trouble = null;
+	let small = false;
+	$: view = !trouble ? "live" : small || $calm ? "flat" : "film";
+	$: flat = view === "flat";
+	$: machine?.setCalm($calm);
 	let quip = "";
 	let tagText = "";
 	let picked = Object.fromEntries(skillGroups.map((g) => [g.id, g.skills[0].id]));
@@ -65,6 +72,10 @@
 		const from = scrollY;
 		const rest = Math.max(0, (stop.offsetHeight - innerHeight) / 2);
 		const to = stop.getBoundingClientRect().top + from + (id === "home" ? 0 : rest);
+		if ($calm) {
+			scrollTo({ top: to, behavior: "instant" });
+			return;
+		}
 		const time = Math.min(6500, Math.max(1200, (Math.abs(to - from) / innerHeight) * 1700));
 		let start;
 		const step = (now) => {
@@ -77,25 +88,43 @@
 		ride = requestAnimationFrame(step);
 	}
 
+	let choseFull = false;
+	async function playEverything() {
+		choseFull = true;
+		playFull();
+		await tick();
+		rideTo("skills");
+	}
+
+	// Too slow to enjoy live, so the recording takes over. Phones have none and stay live.
+	function giveUp() {
+		if (small) return;
+		trouble = "slow";
+		// The scene is in the middle of drawing when it reports this.
+		setTimeout(() => {
+			machine?.destroy();
+			machine = null;
+		});
+	}
+
 	onMount(() => {
 		let gone = false;
-		const still = matchMedia("(prefers-reduced-motion: reduce)");
-		flat = still.matches;
+		small = innerWidth <= 760;
+		readMotion();
+		choseFull = !$calm && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-		if (!flat) {
-			import("./machine.js")
-				.then(({ createMachine }) =>
-					createMachine({ root, stage, canvas, bubble, tag, groups: skillGroups, onPoke: pokeInScene })
-				)
-				.then((ready) => {
-					if (gone) ready.destroy();
-					else machine = ready;
-				})
-				.catch((error) => {
-					console.warn("The 3D journey could not start, showing the plain page.", error);
-					flat = true;
-				});
-		}
+		import("./machine.js")
+			.then(({ createMachine }) =>
+				createMachine({ root, stage, canvas, bubble, tag, groups: skillGroups, onPoke: pokeInScene, onSlow: giveUp })
+			)
+			.then((ready) => {
+				if (gone) ready.destroy();
+				else machine = ready;
+			})
+			.catch((error) => {
+				console.warn("The live 3D journey could not start.", error);
+				trouble = "broken";
+			});
 
 		const seen = new IntersectionObserver(
 			(entries) => {
@@ -117,9 +146,10 @@
 	});
 </script>
 
-<div class="journey" class:flat class:ready={machine} bind:this={root}>
+<div class="journey" class:flat class:ready={machine} class:film={view === "film"} bind:this={root}>
 	<div class="stage" bind:this={stage}>
 		<canvas bind:this={canvas} aria-hidden="true"></canvas>
+		{#if view === "film"}<Film {root} />{/if}
 		<div class="bubble" bind:this={bubble} aria-live="polite">{quip}</div>
 		<div class="tag" bind:this={tag} aria-hidden="true">{tagText}</div>
 	</div>
@@ -132,10 +162,29 @@
 			<p class="role">{title}. Can do full stack with Next.js.</p>
 			<p class="motto">{motto.charAt(0) + motto.slice(1).toLowerCase()}.</p>
 			<div class="actions">
-				<a class="go" href="#skills" on:click={(e) => follow(e, "skills")}>Send a request</a>
+				{#if $calm && !(trouble && small)}
+					<button class="go" type="button" on:click={playEverything}>Play the full ride</button>
+				{:else}
+					<a class="go" href="#skills" on:click={(e) => follow(e, "skills")}>Send a request</a>
+				{/if}
 				<a href={resumeUrl} target="_blank" download>Resume</a>
 				<a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 			</div>
+			{#if $calm && !(trouble && small)}
+				<p class="note">
+					Your system asks for less motion, so this is the calm version. Play the full ride to fly along with the request.
+				</p>
+			{:else if trouble === "broken"}
+				<p class="note">
+					This browser can't draw 3D right now, so you are seeing a {small ? "still" : "recorded"} version. Turn on graphics acceleration in the
+					browser settings to play with the live one.
+				</p>
+			{:else if trouble === "slow"}
+				<p class="note">Live 3D was too slow on this device, so you are seeing a recorded version.</p>
+			{/if}
+			{#if choseFull && !$calm}
+				<p class="note"><button type="button" on:click={calmDown}>Switch back to less motion</button></p>
+			{/if}
 		</div>
 	</section>
 
@@ -156,6 +205,7 @@
 						<h3>{skill.name}</h3>
 						<p>{skill.d}</p>
 						<p>{skill.d2}</p>
+						{#if view === "film"}<p class="says">{skill.name} says: “{skill.quip}”</p>{/if}
 					</div>
 				{/each}
 			</div>
@@ -360,6 +410,7 @@
 	}
 
 	.actions a,
+	.actions button,
 	.names button {
 		display: inline-flex;
 		align-items: center;
@@ -375,6 +426,7 @@
 	}
 
 	.actions a:hover,
+	.actions button:hover,
 	.names button:hover {
 		border-color: rgba(255, 255, 255, 0.45);
 	}
@@ -388,6 +440,31 @@
 
 	.actions .go:hover {
 		background: #ff7440;
+	}
+
+	.note {
+		width: fit-content;
+		max-width: 440px;
+		margin-top: 16px;
+		padding: 10px 14px;
+		border-radius: 8px;
+		background: var(--panel);
+		color: var(--soft);
+		font-size: 15px;
+	}
+
+	.note button {
+		padding: 4px 0;
+		border: 0;
+		border-bottom: 1px solid var(--hot);
+		background: none;
+		color: var(--ink);
+		font-size: 15px;
+		cursor: pointer;
+	}
+
+	.fact .says {
+		color: var(--ink);
 	}
 
 	.names {
@@ -529,7 +606,8 @@
 			margin-top: 20px;
 		}
 
-		.actions a {
+		.actions a,
+		.actions button {
 			padding: 0 14px;
 		}
 

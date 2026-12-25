@@ -532,7 +532,12 @@
 		}
 
 		// Renderer Setup
-		renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // false for blocky look
+		try {
+			renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // false for blocky look
+		} catch {
+			dispatch('unavailable'); // No 3D in this browser
+			return;
+		}
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 		renderer.setSize(container.clientWidth, container.clientHeight);
 		renderer.shadowMap.enabled = !isMobile;
