@@ -815,11 +815,11 @@
 		height: 100%;
 		background: linear-gradient(
 			90deg,
-			#22d3ee,
-			#ff3377 45%,
+			#96a4b4,
+			#ff7440 45%,
 			#ff9f1a
 		);
-		box-shadow: 0 0 16px rgba(255, 0, 85, 0.55);
+		box-shadow: 0 0 16px rgba(255, 90, 31, 0.55);
 		transition: width 0.1s linear;
 	}
 
@@ -839,7 +839,7 @@
 		left: -8rem;
 		width: 28rem;
 		height: 28rem;
-		background: rgba(255, 0, 85, 0.4);
+		background: rgba(255, 90, 31, 0.4);
 	}
 
 	.orb-b {
@@ -847,7 +847,7 @@
 		right: -10rem;
 		width: 34rem;
 		height: 34rem;
-		background: rgba(34, 211, 238, 0.32);
+		background: rgba(150, 164, 180, 0.32);
 		animation-delay: 1.8s;
 	}
 
@@ -914,7 +914,7 @@
 		height: 50rem;
 		background: radial-gradient(
 			circle,
-			rgba(255, 0, 85, 0.1) 0%,
+			rgba(255, 90, 31, 0.1) 0%,
 			transparent 70%
 		);
 		pointer-events: none;
@@ -934,8 +934,8 @@
 		gap: 0.6rem;
 		font-size: 1.3rem;
 		font-weight: 600;
-		color: #ff3377;
-		background: rgba(255, 0, 85, 0.1);
+		color: #ff7440;
+		background: rgba(255, 90, 31, 0.1);
 		padding: 0.5rem 1.4rem;
 		border-radius: 5rem;
 		margin-bottom: 2rem;
@@ -1006,21 +1006,21 @@
 	}
 
 	.github-btn {
-		background: linear-gradient(135deg, #ff0055, #7000ff);
-		box-shadow: 0 4px 20px rgba(255, 0, 85, 0.3);
+		background: linear-gradient(135deg, #ff5a1f, #ff7440);
+		box-shadow: 0 4px 20px rgba(255, 90, 31, 0.3);
 	}
 
 	.github-btn:hover {
-		box-shadow: 0 8px 30px rgba(255, 0, 85, 0.4);
+		box-shadow: 0 8px 30px rgba(255, 90, 31, 0.4);
 	}
 
 	.live-btn {
-		background: linear-gradient(135deg, #00d2ff, #3a7bd5);
-		box-shadow: 0 4px 20px rgba(0, 210, 255, 0.3);
+		background: linear-gradient(135deg, #4a5563, #2f3843);
+		box-shadow: 0 4px 20px rgba(150, 164, 180, 0.3);
 	}
 
 	.live-btn:hover {
-		box-shadow: 0 8px 30px rgba(0, 210, 255, 0.4);
+		box-shadow: 0 8px 30px rgba(150, 164, 180, 0.4);
 	}
 
 	.project-section {
@@ -1063,7 +1063,7 @@
 
 	.section-inner h2 i {
 		font-size: 2.8rem;
-		color: #ff3377;
+		color: #ff7440;
 	}
 
 	.description-text {
@@ -1078,8 +1078,8 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		background: linear-gradient(
 			135deg,
-			rgba(34, 211, 238, 0.08),
-			rgba(255, 0, 85, 0.06)
+			rgba(150, 164, 180, 0.08),
+			rgba(255, 90, 31, 0.06)
 		);
 	}
 
@@ -1113,13 +1113,13 @@
 	}
 
 	.highlights-list li:hover {
-		border-color: rgba(255, 0, 85, 0.2);
-		background: rgba(255, 0, 85, 0.03);
+		border-color: rgba(255, 90, 31, 0.2);
+		background: rgba(255, 90, 31, 0.03);
 	}
 
 	.highlights-list li i {
 		font-size: 2rem;
-		color: #22d3ee;
+		color: #96a4b4;
 		flex-shrink: 0;
 		margin-top: 0.2rem;
 	}
@@ -1155,8 +1155,8 @@
 	.challenge-card:hover,
 	.impact-card:hover {
 		transform: translateY(-3px);
-		border-color: rgba(34, 211, 238, 0.35);
-		background: rgba(34, 211, 238, 0.06);
+		border-color: rgba(150, 164, 180, 0.35);
+		background: rgba(150, 164, 180, 0.06);
 	}
 
 	.functional-card h3,
@@ -1289,13 +1289,13 @@
 	}
 
 	.gallery-item:focus-within {
-		border-color: rgba(34, 211, 238, 0.65);
-		box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28);
+		border-color: rgba(150, 164, 180, 0.65);
+		box-shadow: 0 0 0 3px rgba(150, 164, 180, 0.28);
 	}
 
 	.gallery-item:hover {
 		transform: translateY(-4px);
-		border-color: rgba(255, 0, 85, 0.5);
+		border-color: rgba(255, 90, 31, 0.5);
 		box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
 	}
 
@@ -1379,7 +1379,7 @@
 
 	.snippet-card:hover {
 		transform: translateY(-2px);
-		border-color: rgba(255, 0, 85, 0.35);
+		border-color: rgba(255, 90, 31, 0.35);
 		box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 	}
 
@@ -1517,7 +1517,7 @@
 
 	.lightbox-control:hover {
 		transform: scale(1.06);
-		background: rgba(255, 0, 85, 0.32);
+		background: rgba(255, 90, 31, 0.32);
 		border-color: rgba(255, 255, 255, 0.55);
 	}
 
@@ -1559,7 +1559,7 @@
 		gap: 0.8rem;
 		font-size: 1.5rem;
 		font-weight: 600;
-		color: #ff3377;
+		color: #ff7440;
 		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 	}
@@ -1780,9 +1780,9 @@
 
 	.demo-gif-card:hover {
 		transform: translateY(-3px);
-		border-color: rgba(34, 211, 238, 0.4);
+		border-color: rgba(150, 164, 180, 0.4);
 		box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32),
-			0 0 24px rgba(34, 211, 238, 0.06);
+			0 0 24px rgba(150, 164, 180, 0.06);
 	}
 
 	.demo-gif-card header {
@@ -1802,7 +1802,7 @@
 
 	.demo-gif-card header h3 i {
 		font-size: 2rem;
-		color: #22d3ee;
+		color: #96a4b4;
 	}
 
 	.demo-description {
@@ -1845,9 +1845,9 @@
 		font-size: 1.15rem;
 		padding: 0.35rem 0.9rem;
 		border-radius: 0.6rem;
-		background: rgba(34, 211, 238, 0.1);
-		border: 1px solid rgba(34, 211, 238, 0.2);
-		color: #22d3ee;
+		background: rgba(150, 164, 180, 0.1);
+		border: 1px solid rgba(150, 164, 180, 0.2);
+		color: #96a4b4;
 		font-weight: 600;
 	}
 

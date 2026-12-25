@@ -2,9 +2,8 @@
 	import { base } from "$app/paths";
 	import { onMount, tick } from "svelte";
 	import Header from "./Header.svelte";
-	import HomeSection from "./HomeSection.svelte";
+	import Journey from "./journey/Journey.svelte";
 	import Footer from "./Footer.svelte";
-	import TechSlider from "./TechSlider.svelte";
 
 	let AboutSection;
 	let LifeSection;
@@ -103,45 +102,34 @@
 
 <Header {resumeUrl} {githubUrl} {linkedinUrl} />
 
-<HomeSection
-	{name}
-	{title}
-	{motto}
-	{resumeUrl}
-	{linkedinUrl}
-	{githubUrl}
-	{instagramUrl}
-	{whatsappUrl}
-/>
-
-<TechSlider />
-
-{#if AboutSection}
-	<svelte:component this={AboutSection} {aboutImage} {aboutText} title="Backend Software Engineer" />
-{/if}
-
-{#if LifeSection}
-	<svelte:component this={LifeSection} />
-{/if}
-
-{#if SkillsSection}
-	<svelte:component this={SkillsSection} />
-{/if}
+<Journey {name} {title} {motto} {resumeUrl} {linkedinUrl} />
 
 {#if ProjectsSection}
 	<svelte:component this={ProjectsSection} />
-{/if}
-
-{#if AchievementsSection}
-	<svelte:component this={AchievementsSection} />
 {/if}
 
 {#if OpenSourceSection}
 	<svelte:component this={OpenSourceSection} />
 {/if}
 
+{#if AchievementsSection}
+	<svelte:component this={AchievementsSection} />
+{/if}
+
+{#if AboutSection}
+	<svelte:component this={AboutSection} {aboutImage} {aboutText} title="Backend Software Engineer" />
+{/if}
+
+{#if SkillsSection}
+	<svelte:component this={SkillsSection} />
+{/if}
+
 {#if BooksSection}
 	<svelte:component this={BooksSection} />
+{/if}
+
+{#if LifeSection}
+	<svelte:component this={LifeSection} />
 {/if}
 
 <Footer />
@@ -159,32 +147,23 @@
 	}
 
 	:global(h1, h2, h3, h4, h5, h6) {
-		font-family: "Outfit", "Space Grotesk", sans-serif;
+		font-family: "Space Grotesk", "Outfit", sans-serif;
 	}
 
 	:global(:root) {
-		--bg-color: #030305;
-		--sec-bg-color: #08080c;
+		--bg-color: #07080a;
+		--sec-bg-color: #0a0c0f;
 		--card-bg: rgba(255, 255, 255, 0.015);
 		--text-color: #94a3b8;
 		--text-muted: #475569;
 		--white: #ffffff;
-		--primary: #ff0055;
-		--primary-light: #ff3377;
-		--primary-dark: #cc0044;
-		--accent: #7000ff;
-		--accent-secondary: #00d2ff;
-		--gradient-primary: linear-gradient(
-			135deg,
-			#ff0055 0%,
-			#7000ff 50%,
-			#00d2ff 100%
-		);
-		--gradient-text: linear-gradient(
-			135deg,
-			#ff0055 0%,
-			#00d2ff 100%
-		);
+		--primary: #ff5a1f;
+		--primary-light: #ff7440;
+		--primary-dark: #d9430d;
+		--accent: #96a4b4;
+		--accent-secondary: #96a4b4;
+		--gradient-primary: linear-gradient(135deg, #ff5a1f 0%, #ff7440 100%);
+		--gradient-text: linear-gradient(135deg, #ffffff 0%, #96a4b4 100%);
 		--gradient-card: linear-gradient(
 			135deg,
 			rgba(255, 255, 255, 0.03) 0%,
@@ -195,7 +174,14 @@
 		--shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.5);
 		--shadow-md: 0 8px 32px rgba(0, 0, 0, 0.6);
 		--shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.7);
-		--shadow-glow: 0 0 40px rgba(112, 0, 255, 0.2);
+		--shadow-glow: 0 0 40px rgba(150, 164, 180, 0.2);
+	}
+
+	/* Orange belongs to the request and the main buttons, so headings stay white. */
+	:global(h2.heading.heading span) {
+		font-family: inherit;
+		background: none;
+		-webkit-text-fill-color: var(--white);
 	}
 
 	:global(html) {
@@ -220,17 +206,17 @@
 		height: 100%;
 		background: radial-gradient(
 				ellipse 80% 50% at 50% -20%,
-				rgba(255, 0, 85, 0.15),
+				rgba(255, 90, 31, 0.15),
 				transparent
 			),
 			radial-gradient(
 				ellipse 60% 40% at 100% 50%,
-				rgba(112, 0, 255, 0.1),
+				rgba(150, 164, 180, 0.1),
 				transparent
 			),
 			radial-gradient(
 				ellipse 60% 40% at 0% 80%,
-				rgba(168, 85, 247, 0.08),
+				rgba(150, 164, 180, 0.08),
 				transparent
 			);
 		pointer-events: none;

@@ -170,7 +170,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(99, 102, 241, 0.1);
+		background: rgba(150, 164, 180, 0.1);
 		border: 1px solid var(--primary);
 		border-radius: 50%;
 		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -185,7 +185,7 @@
 	.scroll-top:hover {
 		background: var(--primary);
 		transform: translateY(-5px);
-		box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+		box-shadow: 0 10px 30px rgba(150, 164, 180, 0.3);
 	}
 
 	.scroll-top:hover i {

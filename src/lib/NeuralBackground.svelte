@@ -1,9 +1,9 @@
 <script>
 	import { onMount } from "svelte";
 
-	export let color1 = "rgba(255, 0, 85, 0.8)";
-	export let color2 = "rgba(112, 0, 255, 0.8)";
-	export let color3 = "rgba(168, 85, 247, 0.8)";
+	export let color1 = "rgba(255, 90, 31, 0.8)";
+	export let color2 = "rgba(150, 164, 180, 0.8)";
+	export let color3 = "rgba(150, 164, 180, 0.8)";
 	export let nodeCount = 70;
 	export let interactive = true;
 	export let className = "";

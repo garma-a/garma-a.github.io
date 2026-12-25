@@ -65,8 +65,8 @@
 		width: 100%;
 		height: 100%;
 		background: 
-			radial-gradient(ellipse 50% 40% at 20% 30%, rgba(99, 102, 241, 0.08), transparent),
-			radial-gradient(ellipse 60% 50% at 80% 70%, rgba(168, 85, 247, 0.06), transparent);
+			radial-gradient(ellipse 50% 40% at 20% 30%, rgba(150, 164, 180, 0.08), transparent),
+			radial-gradient(ellipse 60% 50% at 80% 70%, rgba(150, 164, 180, 0.06), transparent);
 		pointer-events: none;
 	}
 
@@ -112,8 +112,8 @@
 	}
 
 	.book-card:hover {
-		background: rgba(99, 102, 241, 0.05);
-		border-color: rgba(99, 102, 241, 0.3);
+		background: rgba(150, 164, 180, 0.05);
+		border-color: rgba(150, 164, 180, 0.3);
 		transform: translateY(-3px);
 		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 	}
@@ -141,7 +141,7 @@
 	.book-overlay {
 		position: absolute;
 		inset: 0;
-		background: rgba(99, 102, 241, 0.6);
+		background: rgba(150, 164, 180, 0.6);
 		display: flex;
 		align-items: center;
 		justify-content: center;

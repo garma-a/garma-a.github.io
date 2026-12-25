@@ -107,8 +107,8 @@
 		width: 100%;
 		height: 100%;
 		background: 
-			radial-gradient(ellipse 60% 40% at 80% 20%, rgba(34, 211, 238, 0.06), transparent),
-			radial-gradient(ellipse 50% 50% at 20% 80%, rgba(99, 102, 241, 0.08), transparent);
+			radial-gradient(ellipse 60% 40% at 80% 20%, rgba(150, 164, 180, 0.06), transparent),
+			radial-gradient(ellipse 50% 50% at 20% 80%, rgba(150, 164, 180, 0.08), transparent);
 		pointer-events: none;
 	}
 
@@ -157,7 +157,7 @@
 	.column-header i {
 		font-size: 3rem;
 		color: var(--primary-light);
-		background: rgba(99, 102, 241, 0.1);
+		background: rgba(150, 164, 180, 0.1);
 		padding: 1rem;
 		border-radius: 1rem;
 	}
@@ -197,13 +197,13 @@
 		height: 1.2rem;
 		background: var(--primary);
 		border-radius: 50%;
-		box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+		box-shadow: 0 0 0 4px rgba(150, 164, 180, 0.2);
 		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
 	.timeline-item:hover .timeline-dot {
 		transform: scale(1.3);
-		box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.2);
+		box-shadow: 0 0 0 8px rgba(150, 164, 180, 0.2);
 	}
 
 	.timeline-content {
@@ -215,8 +215,8 @@
 	}
 
 	.timeline-content:hover {
-		background: rgba(99, 102, 241, 0.05);
-		border-color: rgba(99, 102, 241, 0.3);
+		background: rgba(150, 164, 180, 0.05);
+		border-color: rgba(150, 164, 180, 0.3);
 		transform: translateX(10px);
 		box-shadow: var(--shadow-md);
 	}
@@ -228,7 +228,7 @@
 		font-size: 1.3rem;
 		font-weight: 500;
 		color: var(--primary-light);
-		background: rgba(99, 102, 241, 0.1);
+		background: rgba(150, 164, 180, 0.1);
 		padding: 0.5rem 1.2rem;
 		border-radius: 5rem;
 		margin-bottom: 1.5rem;

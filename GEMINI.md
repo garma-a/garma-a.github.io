@@ -21,7 +21,7 @@ The library is lightweight, framework-agnostic (within the Svelte ecosystem), re
 
 ### Main Components
 - **`Portfolio`**: A complete, all-in-one portfolio layout that incorporates all sub-sections.
-- **Individual Sections**: `Header`, `HomeSection`, `AboutSection`, `EducationSection`, `SkillsSection`, `ProjectsSection`, `BooksSection`, `AchievementsSection`, and `Footer`.
+- **Individual Sections**: `Header`, `Journey`, `AboutSection`, `EducationSection`, `SkillsSection`, `ProjectsSection`, `BooksSection`, `AchievementsSection`, and `Footer`.
 
 ## Building and Running
 

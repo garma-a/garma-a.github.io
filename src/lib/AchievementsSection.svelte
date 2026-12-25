@@ -208,12 +208,12 @@
 		height: 100%;
 		background: radial-gradient(
 				ellipse 50% 40% at 80% 20%,
-				rgba(99, 102, 241, 0.08),
+				rgba(150, 164, 180, 0.08),
 				transparent
 			),
 			radial-gradient(
 				ellipse 60% 50% at 20% 80%,
-				rgba(34, 211, 238, 0.06),
+				rgba(150, 164, 180, 0.06),
 				transparent
 			);
 		pointer-events: none;
@@ -267,7 +267,7 @@
 	.category-header i {
 		font-size: 3rem;
 		color: var(--primary-light);
-		background: rgba(99, 102, 241, 0.1);
+		background: rgba(150, 164, 180, 0.1);
 		padding: 1rem;
 		border-radius: 1rem;
 	}
@@ -323,8 +323,8 @@
 		background: var(--primary);
 		border-radius: 50%;
 		box-shadow:
-			0 0 0 4px rgba(255, 0, 85, 0.2),
-			0 0 20px rgba(255, 0, 85, 0.3);
+			0 0 0 4px rgba(255, 90, 31, 0.2),
+			0 0 20px rgba(255, 90, 31, 0.3);
 		z-index: 2;
 		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 	}
@@ -332,16 +332,16 @@
 	.journey-card:hover::before {
 		transform: scale(1.4);
 		box-shadow:
-			0 0 0 6px rgba(255, 0, 85, 0.3),
-			0 0 30px rgba(255, 0, 85, 0.4);
+			0 0 0 6px rgba(255, 90, 31, 0.3),
+			0 0 30px rgba(255, 90, 31, 0.4);
 	}
 
 	.journey-card:hover {
-		border-color: rgba(255, 0, 85, 0.3);
+		border-color: rgba(255, 90, 31, 0.3);
 		transform: translateX(8px);
 		box-shadow:
 			0 10px 40px rgba(0, 0, 0, 0.3),
-			0 0 60px rgba(255, 0, 85, 0.08);
+			0 0 60px rgba(255, 90, 31, 0.08);
 	}
 
 	.card-accent {
@@ -371,7 +371,7 @@
 		font-size: 1.3rem;
 		font-weight: 600;
 		color: var(--primary-light);
-		background: rgba(255, 0, 85, 0.1);
+		background: rgba(255, 90, 31, 0.1);
 		padding: 0.5rem 1.4rem;
 		border-radius: 5rem;
 		margin-bottom: 1.5rem;
@@ -408,10 +408,10 @@
 		font-size: 1.1rem;
 		font-weight: 600;
 		color: var(--accent-secondary);
-		background: rgba(168, 85, 247, 0.12);
+		background: rgba(150, 164, 180, 0.12);
 		padding: 0.4rem 1.2rem;
 		border-radius: 5rem;
-		border: 1px solid rgba(168, 85, 247, 0.2);
+		border: 1px solid rgba(150, 164, 180, 0.2);
 		letter-spacing: 0.02em;
 	}
 
@@ -479,12 +479,12 @@
 
 	.card-images-stack:hover .stacked-image:nth-child(1) {
 		transform: translateY(-10px) translateX(-5px) rotate(-6deg) scale(1.05);
-		border-color: rgba(255, 0, 85, 0.3);
+		border-color: rgba(255, 90, 31, 0.3);
 	}
 
 	.card-images-stack:hover .stacked-image:nth-child(2) {
 		transform: translateY(10px) translateX(5px) rotate(6deg) scale(1.05);
-		border-color: rgba(99, 102, 241, 0.3);
+		border-color: rgba(150, 164, 180, 0.3);
 	}
 
 	/* Hover Effect */

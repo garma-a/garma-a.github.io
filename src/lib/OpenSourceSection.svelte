@@ -130,12 +130,12 @@
 		inset: -2px;
 		background: linear-gradient(
 			90deg,
-			#ff0055,
-			#a855f7,
-			#7000ff,
-			#00d2ff,
-			#ff0055,
-			#a855f7
+			#ff5a1f,
+			#96a4b4,
+			#96a4b4,
+			#96a4b4,
+			#ff5a1f,
+			#96a4b4
 		);
 		background-size: 500%;
 		border-radius: 2.2rem;
@@ -149,12 +149,12 @@
 		inset: -2px;
 		background: linear-gradient(
 			90deg,
-			#ff0055,
-			#a855f7,
-			#7000ff,
-			#00d2ff,
-			#ff0055,
-			#a855f7
+			#ff5a1f,
+			#96a4b4,
+			#96a4b4,
+			#96a4b4,
+			#ff5a1f,
+			#96a4b4
 		);
 		background-size: 500%;
 		border-radius: 2.2rem;
@@ -340,12 +340,12 @@
     .primary-btn {
         background: var(--gradient-primary);
         color: var(--white);
-        box-shadow: 0 4px 15px rgba(255, 0, 85, 0.3);
+        box-shadow: 0 4px 15px rgba(255, 90, 31, 0.3);
     }
 
     .primary-btn:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(255, 0, 85, 0.4);
+        box-shadow: 0 8px 25px rgba(255, 90, 31, 0.4);
     }
 
     .secondary-btn {

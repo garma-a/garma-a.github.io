@@ -15,9 +15,9 @@
 	<div class="neural-bg">
 		<NeuralBackground
 			nodeCount={55}
-			color1="rgba(99, 102, 241, 0.7)"
-			color2="rgba(168, 85, 247, 0.7)"
-			color3="rgba(34, 211, 238, 0.6)"
+			color1="rgba(150, 164, 180, 0.7)"
+			color2="rgba(150, 164, 180, 0.7)"
+			color3="rgba(150, 164, 180, 0.6)"
 			interactive={false}
 		/>
 	</div>
@@ -86,8 +86,8 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(ellipse 50% 50% at 20% 20%, rgba(99, 102, 241, 0.08), transparent),
-			radial-gradient(ellipse 40% 40% at 80% 80%, rgba(168, 85, 247, 0.06), transparent);
+			radial-gradient(ellipse 50% 50% at 20% 20%, rgba(150, 164, 180, 0.08), transparent),
+			radial-gradient(ellipse 40% 40% at 80% 80%, rgba(150, 164, 180, 0.06), transparent);
 		pointer-events: none;
 		z-index: 1;
 	}
@@ -160,12 +160,12 @@
 		border-radius: 2rem;
 		z-index: 1;
 		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-		box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
+		box-shadow: 0 0 20px rgba(255, 90, 31, 0.2);
 	}
 
 	.img-container:hover .img-border {
 		transform: translate(0.8rem, 0.8rem);
-		box-shadow: 0 0 40px rgba(255, 0, 85, 0.4);
+		box-shadow: 0 0 40px rgba(255, 90, 31, 0.4);
 	}
 
 	.img-glow {
@@ -217,8 +217,8 @@
 	.dot-3 {
 		width: 8px;
 		height: 8px;
-		background: rgba(34, 211, 238, 1);
-		box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+		background: rgba(150, 164, 180, 1);
+		box-shadow: 0 0 8px rgba(150, 164, 180, 0.8);
 		top: 40%;
 		right: -10px;
 		animation-delay: -3s;
@@ -234,11 +234,11 @@
 		position: relative;
 		background: linear-gradient(
 			135deg,
-			rgba(34, 211, 238, 0.04) 0%,
-			rgba(168, 85, 247, 0.05) 50%,
+			rgba(150, 164, 180, 0.04) 0%,
+			rgba(150, 164, 180, 0.05) 50%,
 			rgba(59, 130, 246, 0.04) 100%
 		);
-		border: 1px solid rgba(168, 85, 247, 0.2);
+		border: 1px solid rgba(150, 164, 180, 0.2);
 		border-radius: 2rem;
 		padding: 3.5rem;
 		margin-bottom: 4rem;
@@ -248,10 +248,10 @@
 	}
 
 	.api-card:hover {
-		border-color: rgba(168, 85, 247, 0.5);
+		border-color: rgba(150, 164, 180, 0.5);
 		box-shadow:
-			0 0 60px rgba(34, 211, 238, 0.05),
-			0 0 120px rgba(168, 85, 247, 0.07),
+			0 0 60px rgba(150, 164, 180, 0.05),
+			0 0 120px rgba(150, 164, 180, 0.07),
 			0 20px 50px rgba(0, 0, 0, 0.3);
 		transform: translateY(-4px);
 	}
@@ -262,7 +262,7 @@
 		right: -20%;
 		width: 40rem;
 		height: 40rem;
-		background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+		background: radial-gradient(circle, rgba(150, 164, 180, 0.12) 0%, transparent 70%);
 		pointer-events: none;
 		animation: glowPulse 6s ease-in-out infinite;
 	}
@@ -284,7 +284,7 @@
 		font-size: 1.2rem;
 		font-weight: 700;
 		color: #e879f9;
-		background: rgba(168, 85, 247, 0.15);
+		background: rgba(150, 164, 180, 0.15);
 		padding: 0.5rem 1.4rem;
 		border-radius: 5rem;
 		margin-bottom: 1.5rem;
@@ -329,10 +329,10 @@
 	}
 
 	.api-tech:hover {
-		background: rgba(168, 85, 247, 0.15);
-		border-color: rgba(168, 85, 247, 0.6);
+		background: rgba(150, 164, 180, 0.15);
+		border-color: rgba(150, 164, 180, 0.6);
 		transform: translateY(-3px);
-		box-shadow: 0 6px 20px rgba(168, 85, 247, 0.2);
+		box-shadow: 0 6px 20px rgba(150, 164, 180, 0.2);
 	}
 
 	@keyframes techPop {
@@ -346,8 +346,8 @@
 		align-items: center;
 		gap: 1rem;
 		padding: 1rem 2rem;
-		background: rgba(99, 102, 241, 0.08);
-		border: 1px solid rgba(99, 102, 241, 0.25);
+		background: rgba(150, 164, 180, 0.08);
+		border: 1px solid rgba(150, 164, 180, 0.25);
 		border-radius: 5rem;
 		margin-bottom: 2.5rem;
 		backdrop-filter: blur(5px);
@@ -355,8 +355,8 @@
 	}
 
 	.about-badge:hover {
-		background: rgba(99, 102, 241, 0.15);
-		border-color: rgba(99, 102, 241, 0.5);
+		background: rgba(150, 164, 180, 0.15);
+		border-color: rgba(150, 164, 180, 0.5);
 	}
 
 	.about-badge i {

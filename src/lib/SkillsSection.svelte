@@ -2,6 +2,7 @@
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
 	import NeuralBackground from "./NeuralBackground.svelte";
+	import { skills } from "./journey/skills.js";
 
 	export let codeforcesUrl = "https://codeforces.com/profile/GIRGIS_EMAD_";
 	export let leetcodeUrl = "https://leetcode.com/u/Hard-Work/";
@@ -15,34 +16,7 @@
 	let hoveredNode = null;
 
 	// Graph Data
-	const N = [
-		// Languages
-		{id:'js',       name:'JavaScript',  ab:['JS'],         x:.14, y:.82, c:'#eab308', cat:'Language',   d:'Built REST APIs and full-stack apps with vanilla JS and Node.js.',                   d2:'Primary language for backend services and server-side logic.'},
-		{id:'ts',       name:'TypeScript',  ab:['TS'],         x:.28, y:.82, c:'#eab308', cat:'Language',   d:'Used TypeScript across NestJS and Next.js projects for type safety.',                 d2:'Enforced strict typing in DTOs, service layers, and API contracts.'},
-		{id:'go',       name:'Golang',      ab:['Go'],         x:.44, y:.82, c:'#eab308', cat:'Language',   d:'Built a full Redis clone from scratch — TCP server, RESP parser, in-memory store.',   d2:'Leveraged goroutines, channels, and sync.RWMutex for concurrency.'},
-		{id:'sql',      name:'SQL',         ab:['SQL'],        x:.60, y:.82, c:'#eab308', cat:'Language',   d:'Wrote complex queries for QC reporting, analytics, and data aggregation.',            d2:'Designed relational schemas with constraints, indexes, and migrations.'},
-		{id:'linux',    name:'Linux',       ab:['Linux'],      x:.76, y:.82, c:'#eab308', cat:'OS/Tool',    d:'Daily driver for development — scripting, server admin, and Docker hosting.',         d2:'Configured Ubuntu servers for production deployments on EC2.'},
-		{id:'git',      name:'Git/GitHub',  ab:['Git'],        x:.90, y:.82, c:'#eab308', cat:'Tool',       d:'Version control for all projects with branching, PRs, and CI/CD pipelines.',          d2:'Maintained clean commit history and collaborative workflows.'},
-
-		// Backend
-		{id:'node',     name:'Node.js',     ab:['Node.js'],    x:.20, y:.58, c:'#a855f7', cat:'Backend',    d:'Core runtime for all backend services — Express, NestJS, and custom servers.',        d2:'Built production APIs handling auth, RBAC, and real-time features.'},
-		{id:'express',  name:'Express.js',  ab:['Express'],    x:.08, y:.38, c:'#a855f7', cat:'Backend',    d:'Built the QC System backend with middleware chains and route handlers.',              d2:'Implemented JWT auth, error handling, and file upload pipelines.'},
-		{id:'nest',     name:'NestJS',      ab:['NestJS'],     x:.30, y:.38, c:'#a855f7', cat:'Backend',    d:'Enterprise-grade APIs with modules, guards, interceptors, and Swagger docs.',         d2:'Used decorators and dependency injection for clean architecture.'},
-
-		// Databases & ORM
-		{id:'pg',       name:'PostgreSQL',  ab:['Postgres'],   x:.50, y:.58, c:'#3b82f6', cat:'Database',   d:'Primary database for QC System — complex joins, views, and constraints.',             d2:'Handled multi-table relations with foreign keys and indexes.'},
-		{id:'redis',    name:'Redis',       ab:['Redis'],      x:.40, y:.38, c:'#3b82f6', cat:'Database',   d:'Built RedisGo clone from scratch; used Redis for caching in production APIs.',        d2:'Implemented SET/GET with TTL, lists with BLPOP, and streams.'},
-		{id:'drizzle',  name:'Drizzle ORM', ab:['Drizzle'],    x:.30, y:.18, c:'#3b82f6', cat:'ORM',        d:'Lightweight ORM for Next.js full-stack apps with edge compatibility.',                 d2:'Preferred for serverless deployments due to small bundle size.'},
-
-		// Frontend
-		{id:'nextjs',   name:'Next.js',     ab:['Next.js'],    x:.80, y:.38, c:'#06b6d4', cat:'Frontend',   d:'Full-stack React framework for SSR, API routes, and static generation.',              d2:'Built SprintSync AI dashboard with real-time Kanban boards.'},
-		{id:'tailwind', name:'Tailwind',    ab:['Tailwind'],   x:.92, y:.58, c:'#06b6d4', cat:'Frontend',   d:'Utility-first styling for frontend UI development.',               d2:'Used for responsive layouts and dark mode implementations.'},
-
-		// DevOps & Cloud
-		{id:'docker',   name:'Docker',      ab:['Docker'],     x:.55, y:.18, c:'#f43f5e', cat:'DevOps',     d:'Containerized Node.js and Go services with multi-stage builds.',                      d2:'Created docker-compose setups for local dev with Postgres + Redis.'},
-		{id:'aws',      name:'AWS EC2',     ab:['AWS'],        x:.70, y:.18, c:'#f43f5e', cat:'Cloud',      d:'Deployed production APIs on EC2 with Nginx reverse proxy and SSL.',                   d2:'Managed security groups, SSH access, and instance scaling.'},
-		{id:'supabase', name:'Supabase',    ab:['Supabase'],   x:.84, y:.18, c:'#f43f5e', cat:'BaaS',       d:'Backend-as-a-service for auth, real-time DB, and row-level security.',                 d2:'Used for the AASTMT Booking System with role-based access.'},
-	];
+	const N = skills;
 
 	const L = [
 		{f:'js', t:'node'}, {f:'ts', t:'node'}, {f:'ts', t:'nextjs'},
@@ -336,20 +310,20 @@
 	$: unlocksNodes = hoveredNode ? L.filter(l => l.f === hoveredNode.id).map(l => N.find(n => n.id === l.t)) : [];
 </script>
 
-<section class="skills scroll-reveal" id="skills">
+<section class="skills scroll-reveal" id="problem-solving">
 	<!-- Neural network background -->
 	<div class="neural-bg-layer">
 		<NeuralBackground
 			nodeCount={45}
-			color1="rgba(168, 85, 247, 0.8)"
-			color2="rgba(34, 211, 238, 0.7)"
-			color3="rgba(255, 0, 85, 0.6)"
+			color1="rgba(150, 164, 180, 0.8)"
+			color2="rgba(150, 164, 180, 0.7)"
+			color3="rgba(255, 90, 31, 0.6)"
 			interactive={false}
 		/>
 	</div>
 
 	<div class="container">
-		<h2 class="heading">My <span>Skills</span></h2>
+		<h2 class="heading">Problem <span>Solving</span></h2>
 		<p class="section-subtitle">
 			Deep problem-solving ability meets backend engineering expertise
 		</p>
@@ -370,7 +344,7 @@
 
 			<div class="cp-stats vertical-layout">
 				<!-- Codeforces -->
-				<div class="cp-card vertical-card" style="--accent: #22d3ee">
+				<div class="cp-card vertical-card" style="--accent: #96a4b4">
                     <div class="cp-info-side">
                         <div class="cp-card-top">
                             <i class="bx bx-code"></i>
@@ -408,10 +382,10 @@
 				</div>
 
                 <!-- NeetCode 150 -->
-				<div class="cp-card vertical-card" style="--accent: #a855f7">
+				<div class="cp-card vertical-card" style="--accent: #96a4b4">
                     <div class="cp-info-side">
                         <div class="cp-card-top">
-                            <i class="bx bx-brain" style="color: #a855f7"></i>
+                            <i class="bx bx-brain" style="color: #96a4b4"></i>
                             <a href={neetcodeUrl} target="_blank" class="cp-platform">NeetCode 150</a>
                         </div>
                         <div class="cp-count">106</div>
@@ -528,8 +502,8 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(ellipse 50% 40% at 10% 50%, rgba(168, 85, 247, 0.07), transparent),
-			radial-gradient(ellipse 60% 50% at 90% 30%, rgba(34, 211, 238, 0.05), transparent);
+			radial-gradient(ellipse 50% 40% at 10% 50%, rgba(150, 164, 180, 0.07), transparent),
+			radial-gradient(ellipse 60% 50% at 90% 30%, rgba(150, 164, 180, 0.05), transparent);
 		pointer-events: none;
 		z-index: 1;
 	}
@@ -576,7 +550,7 @@
 	}
 
 	.dsa-section:hover {
-		border-color: rgba(168, 85, 247, 0.3);
+		border-color: rgba(150, 164, 180, 0.3);
 	}
 
 	.dsa-header {
@@ -592,10 +566,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(168, 85, 247, 0.15);
+		background: rgba(150, 164, 180, 0.15);
 		border-radius: 1.5rem;
 		flex-shrink: 0;
-		border: 1px solid rgba(168, 85, 247, 0.3);
+		border: 1px solid rgba(150, 164, 180, 0.3);
 	}
 
 	.dsa-icon-wrap i {
@@ -778,23 +752,23 @@
 	/* ═══ Graph Section ═══ */
 	.graph-section {
 		background: rgba(8, 10, 20, 0.85);
-		border: 1px solid rgba(168, 85, 247, 0.2);
+		border: 1px solid rgba(150, 164, 180, 0.2);
 		border-radius: 2rem;
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
 		box-shadow:
 			0 20px 60px rgba(0, 0, 0, 0.4),
-			0 0 80px rgba(168, 85, 247, 0.05);
+			0 0 80px rgba(150, 164, 180, 0.05);
 		backdrop-filter: blur(20px);
 		transition: border-color 0.4s ease, box-shadow 0.4s ease;
 	}
 
 	.graph-section:hover {
-		border-color: rgba(168, 85, 247, 0.4);
+		border-color: rgba(150, 164, 180, 0.4);
 		box-shadow:
 			0 20px 60px rgba(0, 0, 0, 0.4),
-			0 0 100px rgba(168, 85, 247, 0.1);
+			0 0 100px rgba(150, 164, 180, 0.1);
 	}
 
 	.graph-header {
@@ -855,7 +829,7 @@
 	.canvas-container {
 		width: 100%;
 		position: relative;
-		background: radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.04) 0%, transparent 70%);
+		background: radial-gradient(ellipse at 50% 50%, rgba(150, 164, 180, 0.04) 0%, transparent 70%);
 		cursor: crosshair;
 	}
 
@@ -990,7 +964,7 @@
 		max-height: 90vh;
 		object-fit: contain;
 		border-radius: 1rem;
-		box-shadow: 0 0 80px rgba(168, 85, 247, 0.3);
+		box-shadow: 0 0 80px rgba(150, 164, 180, 0.3);
 		animation: lightboxZoom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 		cursor: default;
 	}

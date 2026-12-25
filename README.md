@@ -18,7 +18,7 @@ A beautiful, customizable Svelte component library for creating professional por
 
 ### Individual Components
 - **Header** - Navigation header with mobile menu
-- **HomeSection** - Hero section with introduction
+- **Journey** - Hero, skills and Redis as a scroll-driven 3D journey (falls back to a plain page without WebGL or with reduced motion)
 - **AboutSection** - About section with image and description
 - **EducationSection** - Timeline for education and experience
 - **SkillsSection** - Skills display with progress bars
@@ -64,11 +64,11 @@ npm install portfolio-lib
 
 ```svelte
 <script>
-  import { Header, HomeSection, AboutSection, EducationSection, SkillsSection, Footer } from 'portfolio-lib';
+  import { Header, Journey, AboutSection, EducationSection, SkillsSection, Footer } from 'portfolio-lib';
 </script>
 
 <Header />
-<HomeSection 
+<Journey 
   name="John Doe" 
   title="Software Developer" 
   motto="Code. Create. Innovate." 

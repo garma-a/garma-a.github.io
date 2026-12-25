@@ -69,9 +69,9 @@
 	<div class="projects-neural-bg">
 		<NeuralBackground
 			nodeCount={40}
-			color1="rgba(255, 0, 85, 0.7)"
-			color2="rgba(112, 0, 255, 0.7)"
-			color3="rgba(168, 85, 247, 0.6)"
+			color1="rgba(255, 90, 31, 0.7)"
+			color2="rgba(150, 164, 180, 0.7)"
+			color3="rgba(150, 164, 180, 0.6)"
 			interactive={false}
 		/>
 	</div>
@@ -160,12 +160,12 @@
 		height: 100%;
 		background: radial-gradient(
 				ellipse 50% 40% at 70% 20%,
-				rgba(255, 0, 85, 0.06),
+				rgba(255, 90, 31, 0.06),
 				transparent
 			),
 			radial-gradient(
 				ellipse 60% 50% at 30% 80%,
-				rgba(112, 0, 255, 0.06),
+				rgba(150, 164, 180, 0.06),
 				transparent
 			);
 		pointer-events: none;
@@ -343,7 +343,7 @@
 
 	.project-card:hover .view-project {
 		transform: scale(1.05) translateY(-5px);
-		box-shadow: 0 15px 30px rgba(255, 0, 85, 0.4);
+		box-shadow: 0 15px 30px rgba(255, 90, 31, 0.4);
 	}
 
 	/* Info area */

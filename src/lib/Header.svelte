@@ -37,8 +37,8 @@
 			<svg class="brand-logo" viewBox="0 0 750 160" xmlns="http://www.w3.org/2000/svg">
 				<defs>
 					<linearGradient id="terminalGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-						<stop offset="0%" style="stop-color:#ff0055;stop-opacity:1" />
-						<stop offset="100%" style="stop-color:#7000ff;stop-opacity:1" />
+						<stop offset="0%" style="stop-color:#ff5a1f;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#ff5a1f;stop-opacity:1" />
 					</linearGradient>
 				</defs>
 
@@ -47,7 +47,7 @@
 						stroke="url(#terminalGradient)" stroke-width="14" stroke-linecap="square" />
 					<polyline points="30,40 50,60 30,80" fill="none" stroke="currentColor" stroke-width="8"
 						stroke-linecap="square" />
-					<rect x="60" y="70" width="16" height="8" fill="#ff0055" class="cursor-block" />
+					<rect x="60" y="70" width="16" height="8" fill="#ff5a1f" class="cursor-block" />
 				</g>
 
 				<g class="letter-a1" transform="translate(160, 10)">
@@ -215,7 +215,7 @@
 
 	.brand:hover .brand-logo {
 		transform: scale(1.05);
-		filter: drop-shadow(0 0 15px rgba(255, 0, 85, 0.5));
+		filter: drop-shadow(0 0 15px rgba(255, 90, 31, 0.5));
 	}
 
 	/* Premium Logo Reveal Animation */
@@ -340,8 +340,8 @@
 
 	.resume-btn:hover {
 		border-color: var(--primary);
-		background: rgba(255, 0, 85, 0.1);
-		box-shadow: 0 0 20px rgba(255, 0, 85, 0.15);
+		background: rgba(255, 90, 31, 0.1);
+		box-shadow: 0 0 20px rgba(255, 90, 31, 0.15);
 	}
 
 	.resume-btn i {
@@ -515,7 +515,7 @@
 
 		.mobile-resume:hover {
 			transform: translateY(-2px);
-			box-shadow: 0 8px 25px rgba(255, 0, 85, 0.3);
+			box-shadow: 0 8px 25px rgba(255, 90, 31, 0.3);
 		}
 
 		.mobile-resume i { font-size: 1.8rem; }
