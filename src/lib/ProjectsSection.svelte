@@ -58,6 +58,25 @@
 			icon: "bx-mobile-alt",
 			accent: "rgba(34, 197, 94, 1)"
 		},
+		{
+			slug: "sahsah",
+			title: "Sahsah (صحصح)",
+			description:
+				"A real-time Egyptian trivia game for two teams, live in public beta. Players join a room by code while the server keeps every screen in sync, protects the answers and safely handles retries.",
+			stack: [
+				"NestJS",
+				"Next.js",
+				"PostgreSQL",
+				"WebSockets",
+				"Cloudflare",
+				"TypeScript",
+			],
+			image: `${base}/imgs/projects/sahsah.webp`,
+			logo: null,
+			featured: true,
+			icon: "bx-joystick",
+			accent: "rgba(255, 209, 63, 1)"
+		},
 	];
 
 	function handleProjectClick(slug) {
