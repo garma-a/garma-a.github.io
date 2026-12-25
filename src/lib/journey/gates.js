@@ -1,4 +1,4 @@
-import { Color, ExtrudeGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Path, Shape } from "three";
+import { Color, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Path, Shape } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { RISE } from "./road.js";
 import { ball, brick, crossShape, cut, mold, post, ring } from "./worlds/mold.js";
@@ -155,7 +155,10 @@ export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count =
 	});
 	const [first, ...others] = spots;
 
-	const front = kit.shop.put(group, { matte: null, glow: null }, first.x, first.y, first.z, first.turn);
+	const front = new Group();
+	front.position.set(first.x, first.y, first.z);
+	front.rotation.y = first.turn;
+	group.add(front);
 	if (!bare) front.add(new Mesh(frame(outline, 0.02, 0.42, 0.46), kit.metal));
 
 	// The farthest one comes first, so the glass is drawn from back to front.
@@ -194,8 +197,9 @@ export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count =
 	});
 
 	const color = new Color();
-	return (clock, dt, { ball: depth }) => {
+	return (clock, dt) => {
 		if (!wire) return;
+		const depth = kit.ball.z;
 		wires.forEach((s, i) => {
 			const near = Math.exp(-(((s.z - depth) / 3.4) ** 2));
 			s.lit += (Math.max(near, depth < s.z ? 0.34 : 0.16) - s.lit) * (1 - Math.exp(-dt * 7));

@@ -3,7 +3,8 @@ import { brick, mold } from "../worlds/mold.js";
 
 const COLS = 7;
 const ROWS = 6;
-const LAYERS = 5;// The way through: three cells wide, three cells high.
+const LAYERS = 5;
+// The way through: three cells wide, three cells high.
 const inDoor = (col, row) => row < 3 && col > 1 && col < 5;
 
 /** Redis: a wall of memory with a door in it. Every command sends a light from the request to its cell, or back. */
@@ -57,6 +58,7 @@ export function redis(kit, group) {
 		return mote;
 	});
 	const label = new Group();
+	const aboveCell = new Vector3(0, 0.46, 0.5);
 	group.add(label);
 	const trips = [];
 	let memory = [];
@@ -157,7 +159,7 @@ export function redis(kit, group) {
 				trip.mote.position.y += Math.sin(t * Math.PI) * 0.7;
 				if (trip.t === 1) finish(trip);
 			}
-			if (tagged) label.position.copy(tagged.pos).add(tagLift);
+			if (tagged) label.position.copy(tagged.pos).add(aboveCell);
 			if (worker.waiting && worker.up === 0 && (clock + 1) % 1.6 < dt) kit.hop(worker, 1.5);
 			worker.cheer = Math.max(0, (worker.cheer ?? 0) - dt);
 			worker.awake = worker.waiting || worker.cheer > 0 || worker.mood > 0;

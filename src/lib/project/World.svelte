@@ -48,7 +48,6 @@
 				canvas,
 				bubble,
 				tag,
-				groups: [],
 				content,
 				only: scene,
 				onPoke() {},

@@ -110,7 +110,7 @@ export function asphalt(accent) {
 				if (abs(side) < 0.5) {
 					// Behind the request the track still glows. In front of it, small lights show the way.
 					float dash = smoothstep(0.62, 0.72, fract(way * 0.4 - time * 0.55)) * 0.16;
-					light = tail(head, 3.4) * 1.7 + tail(pulse, 1.5) * 0.8 + (way < head ? 0.14 : 0.03 + dash);
+					light = tail(head, 2.6) * 1.05 + tail(pulse, 1.5) * 0.6 + (way < head ? 0.14 : 0.03 + dash);
 				} else {
 					float run = pow(0.5 + 0.5 * sin(way * 0.42 - time * 2.6), 14.0);
 					light = 0.3 + exp(-abs(way - head) / 4.5) * 0.75 + run * 0.55;

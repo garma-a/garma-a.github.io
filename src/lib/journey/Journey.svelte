@@ -207,7 +207,6 @@
 				canvas,
 				bubble,
 				tag,
-				groups: skillGroups,
 				content,
 				onPoke: pokeInScene,
 				onSet: (stop, event, detail = {}) => parts[stop]?.on(event, detail),
