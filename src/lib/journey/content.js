@@ -161,7 +161,7 @@ export const floors = [
 		title: "This floor is empty",
 		role: "It has good light and a coffee machine",
 		text: "The elevator only goes up, so the next floor has to be somewhere. It could be yours.",
-		tags: [],
+		tags: ["Window seat", "Fresh coffee", "One very patient plant"],
 		image: null,
 	},
 ];

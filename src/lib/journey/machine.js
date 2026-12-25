@@ -169,7 +169,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 					vec3 d = normalize(way);
 					float up = max(d.y, 0.0);
 					vec3 air = mix(horizon, top, smoothstep(0.0, 0.42, up));
-					air += horizon * 0.8 * (exp(-up * 9.0) - exp(-up * 45.0));
+					air += horizon * 0.85 * smoothstep(-0.05, 0.13, d.y) * exp(-up * 6.5);
 					vec2 grid = vec2(atan(d.x, d.z) * 34.0, d.y * 46.0);
 					vec2 cell = floor(grid);
 					float star = step(0.93, dice(cell)) * smoothstep(0.09, 0.0, length(fract(grid) - 0.5 - (vec2(dice(cell + 7.0), dice(cell + 19.0)) - 0.5) * 0.7));
@@ -612,27 +612,46 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 	// Work for the graphics card that can wait. Every piece gets a frame of its own, so scrolling never stops for it.
 	const chores = [];
 	let rested = 0;
+
+	// Pictures wait here until it is their turn. Whatever is closest to the visitor always goes first,
+	// so a jump to the end of the page does not have to wait for everything in between.
+	const wishes = [];
+	let fetching = 0;
 	let decoding = Promise.resolve(); // One picture after the other. A phone has more to do than this.
+	const urgent = (list) => {
+		const ways = list.map((entry) => entry.far());
+		return list.splice(ways.indexOf(Math.min(...ways)), 1)[0];
+	};
 
 	/**
 	 * Decodes a picture off the main thread, `across` pixels wide, and hands over a texture that is
 	 * already on the graphics card. Its first line is the top one, so it has to be turned over to be
 	 * shown. The option to do that while decoding is one that older browsers ignore without a word.
+	 * `far` tells how far away from the visitor the picture hangs.
 	 */
-	function loadTexture(url, across, ready) {
-		const file = fetch(url, { priority: "low" }).then((answer) => answer.blob());
-		file.catch(() => {});
+	function loadTexture(url, across, ready, far = () => 0) {
+		wishes.push({ url, across, ready, far });
+		fetchNext();
+	}
+	async function fetchNext() {
+		if (gone || fetching === 3 || !wishes.length) return;
+		fetching++;
+		const { url, across, ready, far } = urgent(wishes);
+		const file = await fetch(url, { priority: "low" }).then((answer) => (answer.ok ? answer.blob() : null)).catch(() => null);
+		fetching--;
+		fetchNext();
 		decoding = decoding.then(async () => {
+			if (gone || !file) return; // The frame stays dark. The page text has the same information.
 			let image;
 			try {
-				image = await createImageBitmap(await file, { resizeWidth: Math.max(256, Math.round(across)), resizeQuality: "medium", premultiplyAlpha: "none" });
+				image = await createImageBitmap(file, { resizeWidth: Math.max(256, Math.round(across)), resizeQuality: "medium", premultiplyAlpha: "none" });
 			} catch {
 				image = new Image();
 				image.src = url;
 				try {
 					await image.decode();
 				} catch {
-					return; // The frame stays dark. The page text has the same information.
+					return;
 				}
 			}
 			if (gone) return;
@@ -641,10 +660,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 			texture.colorSpace = SRGBColorSpace;
 			texture.anisotropy = 4;
 			texture.needsUpdate = true;
-			chores.push(() => {
+			const run = () => {
 				renderer.initTexture(texture);
 				ready(texture);
-			});
+			};
+			chores.push({ far, run });
 		});
 	}
 
@@ -701,7 +721,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		creature,
 		move: moveCreature,
 		say,
-		texture: loadTexture,
 		shake: (amount) => (trembling = amount),
 		/** A rounded block. Long or thin ones get their own geometry, so their corners stay small. */
 		box(parent, material, w, h, d, x, y, z) {
@@ -728,14 +747,17 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 		stop.weight = 0;
 		stop.waiting = [];
 		const lazy = (job) => stop.waiting.push(job);
+		const texture = (url, across, ready, rank = () => 0) => loadTexture(url, across, ready, () => Math.abs(stop.z - camera.position.z) + rank());
 		stop.kit = {
 			...base,
 			data: content[stop.id],
 			lazy,
+			/** `rank` puts the pictures of one stop in order. The lowest one loads first. */
+			texture,
 			near: () => stop.weight > 0.55,
 			tell: (name, detail) => onSet(stop.id, name, detail),
-			/** A framed picture that only downloads once the visitor gets close. */
-			picture(parent, url, w, h, x, y, z, whole = false) {
+			/** A framed picture that only downloads once the visitor gets close. `whole` shows all of it, `light` is for dark ones. */
+			picture(parent, url, w, h, x, y, z, { whole = false, light = 0.86 } = {}) {
 				const material = new MeshBasicMaterial({ color: "#1d1233", map: pixel });
 				const mesh = new Mesh(flat, material);
 				mesh.scale.set(w, h, 1);
@@ -748,7 +770,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 				}
 				parent.add(mesh);
 				lazy(() =>
-					loadTexture(url, w * (phone ? 170 : 330), (texture) => {
+					texture(url, w * (phone ? 170 : 330), (texture) => {
 						const { width, height } = texture.image;
 						const wanted = w / h;
 						const actual = width / height;
@@ -764,7 +786,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 							texture.repeat.y = -actual / wanted;
 							texture.offset.y = actual / wanted;
 						}
-						material.color.setScalar(0.86);
+						material.color.setScalar(light);
 						material.map = texture;
 					})
 				);
@@ -1558,7 +1580,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, groups, 
 
 		if (chores.length && ++rested > 3) {
 			rested = 0;
-			chores.shift()();
+			urgent(chores).run();
 		}
 		composer.render(dt);
 	}

@@ -46,6 +46,6 @@
 	{#if stage === "idle"}Garma's own pull request went through the same way.
 	{:else if stage === "review"}One reviewer is reading every line. Slowly.
 	{:else if stage === "approved"}Approved, with zero comments. This never happens.
-	{:else}Merged into the main line. Every star is about a hundred people.{/if}
+	{:else}Merged into the main line. That is worth 99 balloons.{/if}
 </p>
 <Notes project={openSource} {small} />

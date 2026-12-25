@@ -33,7 +33,7 @@ export const dome = (r) => new SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.
 export const brick = (w, h, d, r = Math.min(w, h, d) * 0.18) => (r < 0.012 ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, r));
 export const post = (top, bottom, h, sides = 16, open = false) => new CylinderGeometry(top, bottom, h, sides, 1, open);
 export const cone = (r, h, sides = 16) => new ConeGeometry(r, h, sides);
-export const ring = (r, tube, arc = Math.PI * 2, sides = 28) => new TorusGeometry(r, tube, 8, sides, arc);
+export const ring = (r, tube, arc = Math.PI * 2, sides = 28, around = 8) => new TorusGeometry(r, tube, around, sides, arc);
 export const pill = (r, length, sides = 12) => new CapsuleGeometry(r, length, Math.round(sides * 0.4), sides);
 export const lathe = (points, sides = 22) => new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), sides);
 export function cut(shape, depth, bevel = 0.05, steps = 10) {

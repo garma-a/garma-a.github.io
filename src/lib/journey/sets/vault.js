@@ -28,7 +28,8 @@ export function vault(kit, group) {
 	const ink = new MeshBasicMaterial({ map: mark, transparent: true, depthWrite: false });
 	ink.color.multiplyScalar(1.25);
 
-	const cards = kit.data.certificates.map((entry) => {
+	let index = 0;
+	const cards = kit.data.certificates.map((entry, i) => {
 		const card = new Group();
 		const slab = box(card, darkMetal, 1, 1, 0.06, 0, 0, -0.05);
 		const edge = box(card, glass, 1, 1, 0.14, 0, 0, -0.03);
@@ -52,13 +53,18 @@ export function vault(kit, group) {
 		};
 		size(2.2, 1.6);
 		kit.lazy(() =>
-			kit.texture(entry.image, kit.phone ? 512 : 1024, (texture) => {
-				const { width, height } = texture.image;
-				const fit = Math.min(2.5 / width, 1.95 / height);
-				size(width * fit, height * fit);
-				material.uniforms.map.value = texture;
-				paper.visible = true;
-			})
+			kit.texture(
+				entry.image,
+				kit.phone ? 512 : 1024,
+				(texture) => {
+					const { width, height } = texture.image;
+					const fit = Math.min(2.5 / width, 1.95 / height);
+					size(width * fit, height * fit);
+					material.uniforms.map.value = texture;
+					paper.visible = true;
+				},
+				() => Math.abs(i - index) * 0.1
+			)
 		);
 		group.add(card);
 		return { card, paper, material, stamp, squash: 0 };
@@ -85,7 +91,6 @@ export function vault(kit, group) {
 	group.add(stamper);
 
 	const lines = ["APPROVED. I didn't even read it.", "NEXT!", "APPROVED. My arm hurts.", "Very official. APPROVED.", "I love my job.", "APPROVED. Loudly."];
-	let index = 0;
 	let at = 0;
 	let wait = 0.8;
 	let slam = -1;

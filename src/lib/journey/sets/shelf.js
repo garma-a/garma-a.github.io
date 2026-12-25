@@ -1,11 +1,33 @@
-import { Group, Mesh, PlaneGeometry } from "three";
+import { Group, MeshStandardMaterial } from "three";
+import { ball, brick, cone, mold, post } from "../worlds/mold.js";
+
+const COVERS = ["#8f5fff", "#c79bff", "#5d35b8", "#ff7fc6", "#7a46dc", "#e2ccff", "#a66bf0"];
 
 /** Books: a cache with two shelves. Pull a known book for a hit, or a blank one for a miss. */
 export function shelf(kit, group) {
-	const { box, metal, darkMetal, glass, seeded } = kit;
-	for (const y of [0.12, 2.12, 4.1]) box(group, metal, 6.3, 0.14, 1.3, 0.3, y, -0.7);
-	for (const x of [-2.85, 3.45]) box(group, metal, 0.14, 4.1, 1.3, x, 2.1, -0.7);
-	box(group, darkMetal, 6.2, 4, 0.08, 0.3, 2.1, -1.35);
+	const { box, metal, shop, seeded } = kit;
+	shop.put(
+		group,
+		mold([
+			...[0.12, 2.12, 4.1].map((y) => [brick(6.4, 0.16, 1.36, 0.06), "#a77be8", [0.3, y, -0.7]]),
+			...[-2.85, 3.45].map((x) => [brick(0.16, 4.1, 1.36, 0.06), "#a77be8", [x, 2.1, -0.7]]),
+			[brick(6.2, 4, 0.08, 0.02), "#5a2f96", [0.3, 2.1, -1.35]],
+			// A line of light under every board.
+			...[1.98, 3.97].map((y) => [brick(5.9, 0.035, 0.035, 0), "#e58bff", [0.3, y, -0.12], [0, 0, 0], 1, 1.9]),
+			// On top: a globe and a plant, like in every library.
+			[post(0.2, 0.24, 0.07, 20), "#d9bfff", [-2.1, 4.22, -0.7]],
+			[post(0.03, 0.03, 0.2, 8), "#d9bfff", [-2.1, 4.34, -0.7]],
+			[ball(0.3, 20, 14), "#7f4be8", [-2.1, 4.68, -0.7]],
+			...[[0.2, 0.14], [-0.17, -0.05], [0.05, -0.2], [-0.08, 0.2]].map(([x, y]) => [ball(0.13, 10, 8), "#ff8fd0", [-2.1 + x * 0.85, 4.68 + y * 0.85, -0.52], [0, 0, 0], [1, 0.8, 0.6]]),
+			[post(0.22, 0.16, 0.34, 16), "#ff8fd0", [2.7, 4.35, -0.7]],
+			...Array.from({ length: 11 }, (_, i) => {
+				const lean = 0.12 + (i % 4) * 0.2;
+				const [x, z] = [Math.cos(i * 2.4) * lean, Math.sin(i * 2.4) * lean];
+				return [cone(0.07, 0.62 - lean * 0.2, 6), ["#5fd3a0", "#8ff0c4", "#3fae84"][i % 3], [2.7 + x * 0.42, 4.72, -0.7 + z * 0.42], [z, 0, -x], [1, 1, 0.55]];
+			}),
+		])
+	);
+	const covers = COVERS.map((color) => new MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.08 }));
 
 	const real = { 3: 0, 9: 1, 17: 2, 23: 3 };
 	const all = [];
@@ -20,7 +42,7 @@ export function shelf(kit, group) {
 		book.position.set(x + thick / 2, y, -0.65);
 		x += thick + 0.045;
 		if (x > 3.4) continue;
-		const body = box(book, known === undefined ? glass : metal, thick, tall, 1.12, 0, 0, 0);
+		const body = box(book, known === undefined ? covers[Math.floor(seeded(i * 6.1) * covers.length)] : metal, thick, tall, 1.12, 0, 0, 0);
 		if (known !== undefined) {
 			const entry = kit.data.books[known];
 			const spine = kit.sign(entry.title, 1.5);

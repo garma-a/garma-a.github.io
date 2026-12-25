@@ -51,8 +51,16 @@
 {#if complained}<p class="result" aria-live="polite">The down button was never connected.</p>{/if}
 
 <style>
+	/* The last line of every floor stays in the same place, however long the story is. */
 	.floor {
+		display: flex;
+		flex-direction: column;
 		margin-top: 20px;
+	}
+
+	.floor .links {
+		margin-top: auto;
+		padding-top: 14px;
 	}
 
 	.post {
