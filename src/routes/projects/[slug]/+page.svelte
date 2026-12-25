@@ -1,5 +1,9 @@
 <script>
 	import { onMount } from "svelte";
+	import Header from "$lib/Header.svelte";
+	import Icon from "$lib/Icon.svelte";
+	import Opening from "$lib/journey/Opening.svelte";
+	import "highlight.js/styles/atom-one-dark.min.css";
 	import { base } from "$app/paths";
 
 	export let data;
@@ -7,32 +11,50 @@
 	$: project = data.project;
 	$: activeImage = activeImages[activeImageIndex];
 
-	let scrollProgress = 0;
+	let travelled = 0;
+	let article;
 	let lightboxOpen = false;
 	let activeImages = [];
 	let activeImageIndex = 0;
 	let revealObserver;
 
-	const runHighlight = () => {
-		if (window.hljs) {
-			window.hljs.highlightAll();
-		}
+	// The scene that belongs to each project, in the order of the trip.
+	const scenes = { redisgo: "redis", "qc-project": "quality", pupzy: "pupzy", sahsah: "sahsah" };
+	const names = { redisgo: "RedisGo", "qc-project": "Quality control", pupzy: "Pupzy", sahsah: "Sahsah" };
+	const order = Object.keys(scenes);
+	$: next = order[(order.indexOf(data.slug) + 1) % order.length];
+
+	// Colours for the code samples. Not needed to read the page, so they arrive later.
+	const highlight = async () => {
+		const [{ default: hljs }, ...languages] = await Promise.all([
+			import("highlight.js/lib/core"),
+			import("highlight.js/lib/languages/typescript"),
+			import("highlight.js/lib/languages/go"),
+			import("highlight.js/lib/languages/sql"),
+		]);
+		["typescript", "go", "sql"].forEach((name, i) => hljs.registerLanguage(name, languages[i].default));
+		document.querySelectorAll(".snippet-card pre code:not([data-highlighted])").forEach((block) => hljs.highlightElement(block));
 	};
 
+	/* Pictures lean toward the pointer, like cards on a table. */
+	const tilt = (node) => {
+		const move = (event) => {
+			if (event.pointerType !== "mouse") return;
+			const box = node.getBoundingClientRect();
+			const x = (event.clientX - box.left) / box.width - 0.5;
+			const y = (event.clientY - box.top) / box.height - 0.5;
+			node.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 9}deg) translateZ(8px)`;
+		};
+		const rest = () => (node.style.transform = "");
+		node.addEventListener("pointermove", move);
+		node.addEventListener("pointerleave", rest);
+	};
+
+	// How far the request got between the opening and the end of the page.
 	const updateScrollProgress = () => {
-		const scrollableHeight =
-			document.documentElement.scrollHeight -
-			window.innerHeight;
-
-		if (scrollableHeight <= 0) {
-			scrollProgress = 0;
-			return;
-		}
-
-		scrollProgress = Math.min(
-			100,
-			Math.max(0, (window.scrollY / scrollableHeight) * 100),
-		);
+		const top = article.offsetTop - innerHeight * 0.4;
+		const room = document.documentElement.scrollHeight - innerHeight - top;
+		travelled = Math.min(1, Math.max(0, (scrollY - top) / Math.max(1, room)));
 	};
 
 	const openLightbox = (images, index) => {
@@ -78,8 +100,7 @@
 	};
 
 	onMount(() => {
-		runHighlight();
-		const timer = window.setTimeout(runHighlight, 140);
+		highlight().catch(() => {});
 
 		revealObserver = new IntersectionObserver(
 			(entries) => {
@@ -109,7 +130,6 @@
 		window.addEventListener("keydown", handleGlobalKeydown);
 
 		return () => {
-			window.clearTimeout(timer);
 			revealObserver?.disconnect();
 			window.removeEventListener(
 				"scroll",
@@ -131,83 +151,27 @@
 <svelte:head>
 	<title>{project.title} | Girgis Emad - Backend Software Engineer</title>
 	<meta name="description" content={project.description} />
-	<link
-		href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
-		rel="stylesheet"
-	/>
-	<link
-		href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-		rel="stylesheet"
-	/>
-	<link
-		rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css"
-	/>
-	<script
-		src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"
-	></script>
 </svelte:head>
 
+<Header resumeUrl={`${base}/Backend_CV.pdf`} />
+
 <div class="project-page">
-	<div class="reading-progress" aria-hidden="true">
-		<span style={`width: ${scrollProgress}%;`}></span>
+	<div class="track" class:on={travelled > 0.001} aria-hidden="true">
+		<span style:transform="scaleY({travelled})"></span>
+		<i style:transform="translateY({travelled * 100}vh)"></i>
 	</div>
-	<div class="ambient-orb orb-a" aria-hidden="true"></div>
-	<div class="ambient-orb orb-b" aria-hidden="true"></div>
-	<div class="ambient-orb orb-c" aria-hidden="true"></div>
 
-	<nav class="project-nav">
-		<a href={`${base}/#projects`} class="back-btn">
-			<i class="bx bx-arrow-back"></i>
-			Back to Portfolio
-		</a>
-	</nav>
+	{#key data.slug}
+		<Opening {project} scene={scenes[data.slug]} back={`${base}/#${scenes[data.slug]}`} />
+	{/key}
 
-	<header class="project-hero">
-		<div class="hero-content">
-			<span class="project-year">
-				<i class="bx bx-calendar"></i>
-				{project.year}
-			</span>
-			<h1>{project.title}</h1>
-			<p class="project-subtitle">{project.subtitle}</p>
-			<div class="hero-stack">
-				{#each project.stack as tech}
-					<span class="hero-badge">{tech}</span>
-				{/each}
-			</div>
-			<div class="hero-links">
-				{#if project.githubUrl}
-					<a
-						href={project.githubUrl}
-						target="_blank"
-						rel="noreferrer"
-						class="action-btn github-btn"
-					>
-						<i class="bx bxl-github"></i>
-						View on GitHub
-					</a>
-				{/if}
-				{#if project.liveLink}
-					<a
-						href={project.liveLink}
-						target="_blank"
-						rel="noreferrer"
-						class="action-btn live-btn"
-					>
-						<i class="bx bx-link-external"></i>
-						Live Demo
-					</a>
-				{/if}
-			</div>
-		</div>
-	</header>
+	<div class="article" bind:this={article}>
 
 	{#if project.videoUrl}
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-play-circle"></i>
+					<i><Icon name="play-circle" /></i>
 					Demo Video
 				</h2>
 				<div class="video-container">
@@ -227,7 +191,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-video"></i>
+					<i><Icon name="video" /></i>
 					Project Demos
 				</h2>
 				<div class="local-videos-grid">
@@ -247,7 +211,7 @@
 	<section class="project-section reveal">
 		<div class="section-inner">
 			<h2>
-				<i class="bx bx-info-circle"></i>
+				<i><Icon name="info-circle" /></i>
 				About This Project
 			</h2>
 			<p class="description-text">{project.description}</p>
@@ -258,7 +222,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-bulb"></i>
+					<i><Icon name="bulb" /></i>
 					Main Idea
 				</h2>
 				<div class="main-idea-card">
@@ -272,7 +236,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-image"></i>
+					<i><Icon name="image" /></i>
 					UI Product Walkthrough
 				</h2>
 				<p class="gallery-helper">
@@ -281,7 +245,7 @@
 				</p>
 				<div class="gallery-grid">
 					{#each project.imageGroups.uiScreenshots as image, index}
-						<figure class="gallery-item">
+						<figure class="gallery-item" use:tilt>
 							<button
 								type="button"
 								class="gallery-trigger"
@@ -305,10 +269,7 @@
 									<span
 										class="expand-hint"
 									>
-										<i
-											class="bx bx-search-alt-2"
-
-										></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click
 										to
 										expand
@@ -334,7 +295,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-book-open"></i>
+					<i><Icon name="book-open" /></i>
 					Swagger/API Walkthrough
 				</h2>
 				<p class="gallery-helper">
@@ -343,7 +304,7 @@
 				</p>
 				<div class="gallery-grid">
 					{#each project.imageGroups.swaggerScreenshots as image, index}
-						<figure class="gallery-item">
+						<figure class="gallery-item" use:tilt>
 							<button
 								type="button"
 								class="gallery-trigger"
@@ -367,10 +328,7 @@
 									<span
 										class="expand-hint"
 									>
-										<i
-											class="bx bx-search-alt-2"
-
-										></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click
 										to
 										expand
@@ -396,7 +354,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-sitemap"></i>
+					<i><Icon name="sitemap" /></i>
 					Architecture Visuals
 				</h2>
 				<p class="gallery-helper">
@@ -404,7 +362,7 @@
 				</p>
 				<div class="gallery-grid">
 					{#each project.architectureImages as image, index}
-						<figure class="gallery-item">
+						<figure class="gallery-item" use:tilt>
 							<button
 								type="button"
 								class="gallery-trigger"
@@ -422,7 +380,7 @@
 										loading="lazy"
 									/>
 									<span class="expand-hint">
-										<i class="bx bx-search-alt-2"></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click to expand
 									</span>
 								</div>
@@ -442,7 +400,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-terminal"></i>
+					<i><Icon name="terminal" /></i>
 					Live Terminal Demos
 				</h2>
 				<p class="gallery-helper">
@@ -453,7 +411,7 @@
 						<article class="demo-gif-card">
 							<header>
 								<h3>
-									<i class="bx bx-terminal"></i>
+									<i><Icon name="terminal" /></i>
 									{demo.title}
 								</h3>
 								<p class="demo-description">{demo.description}</p>
@@ -484,15 +442,13 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-check-shield"></i>
+					<i><Icon name="check-shield" /></i>
 					Key Features
 				</h2>
 				<ul class="highlights-list">
 					{#each project.highlights as highlight}
 						<li>
-							<i
-								class="bx bx-check-circle"
-							></i>
+							<i><Icon name="check-circle" /></i>
 							{highlight}
 						</li>
 					{/each}
@@ -505,7 +461,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-grid-alt"></i>
+					<i><Icon name="grid-alt" /></i>
 					Core Functionality
 				</h2>
 				<div class="functional-grid">
@@ -534,7 +490,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-chip"></i>
+					<i><Icon name="chip" /></i>
 					Technology Stack by Layer
 				</h2>
 				<div class="layer-grid">
@@ -566,7 +522,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-sitemap"></i>
+					<i><Icon name="sitemap" /></i>
 					System Design
 				</h2>
 				<div class="system-grid">
@@ -592,7 +548,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-transfer-alt"></i>
+					<i><Icon name="transfer-alt" /></i>
 					Flow of Data
 				</h2>
 				<ol class="flow-list">
@@ -613,7 +569,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-wrench"></i>
+					<i><Icon name="wrench" /></i>
 					Engineering Challenges and Solutions
 				</h2>
 				<div class="challenge-grid">
@@ -645,7 +601,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-code-alt"></i>
+					<i><Icon name="code-alt" /></i>
 					Code Snippets from Repository
 				</h2>
 				<div class="snippet-grid">
@@ -681,7 +637,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-line-chart"></i>
+					<i><Icon name="line-chart" /></i>
 					Impact
 				</h2>
 				<div class="impact-grid">
@@ -720,7 +676,7 @@
 				on:click={closeLightbox}
 				aria-label="Close expanded image"
 			>
-				<i class="bx bx-x"></i>
+				<i><Icon name="x" /></i>
 			</button>
 
 			{#if activeImages.length > 1}
@@ -730,7 +686,7 @@
 					on:click={showPrevImage}
 					aria-label="Show previous image"
 				>
-					<i class="bx bx-chevron-left"></i>
+					<i><Icon name="chevron-left" /></i>
 				</button>
 			{/if}
 
@@ -758,39 +714,24 @@
 					on:click={showNextImage}
 					aria-label="Show next image"
 				>
-					<i class="bx bx-chevron-right"></i>
+					<i><Icon name="chevron-right" /></i>
 				</button>
 			{/if}
 		</div>
 	{/if}
 
 	<footer class="project-footer reveal">
-		<a href={`${base}/#projects`} class="back-link">
-			<i class="bx bx-left-arrow-alt"></i>
-			Back to all projects
+		<p>Next door</p>
+		<a href={`${base}/projects/${next}`} class="next">{names[next]}</a>
+		<a href={`${base}/#${scenes[data.slug]}`} class="back-link">
+			<i><Icon name="left-arrow-alt" /></i>
+			Back to the trip
 		</a>
 	</footer>
+	</div>
 </div>
 
 <style>
-	:global(body) {
-		margin: 0;
-		padding: 0;
-		background-color: #0a0a0f;
-		color: #f8fafc;
-		font-family: "Poppins", sans-serif;
-		line-height: 1.6;
-		overflow-x: hidden;
-	}
-
-	:global(*) {
-		box-sizing: border-box;
-	}
-
-	:global(html) {
-		font-size: 62.5%;
-	}
-
 	:global(body.lightbox-open) {
 		overflow: hidden;
 	}
@@ -800,250 +741,84 @@
 		position: relative;
 	}
 
-	.reading-progress {
+	/* The request keeps travelling next to the text. */
+	.track {
 		position: fixed;
+		z-index: 5;
 		top: 0;
-		left: 0;
-		width: 100%;
-		height: 3px;
-		z-index: 250;
-		background: rgba(255, 255, 255, 0.08);
+		bottom: 0;
+		left: 2.2%;
+		width: 3px;
+		background: rgba(255, 255, 255, 0.07);
+		opacity: 0;
+		transition: opacity 0.4s ease;
 	}
 
-	.reading-progress span {
-		display: block;
-		height: 100%;
-		background: linear-gradient(
-			90deg,
-			#22d3ee,
-			#ff3377 45%,
-			#ff9f1a
-		);
-		box-shadow: 0 0 16px rgba(255, 0, 85, 0.55);
-		transition: width 0.1s linear;
+	.track.on {
+		opacity: 1;
 	}
 
-	.ambient-orb {
-		position: fixed;
-		border-radius: 50%;
-		filter: blur(80px);
-		pointer-events: none;
-		opacity: 0.24;
-		z-index: 0;
-		mix-blend-mode: screen;
-		animation: orbDrift 16s ease-in-out infinite alternate;
-	}
-
-	.orb-a {
-		top: 14rem;
-		left: -8rem;
-		width: 28rem;
-		height: 28rem;
-		background: rgba(255, 0, 85, 0.4);
-	}
-
-	.orb-b {
-		top: 48vh;
-		right: -10rem;
-		width: 34rem;
-		height: 34rem;
-		background: rgba(34, 211, 238, 0.32);
-		animation-delay: 1.8s;
-	}
-
-	.orb-c {
-		bottom: -12rem;
-		left: 32vw;
-		width: 32rem;
-		height: 32rem;
-		background: rgba(255, 173, 51, 0.25);
-		animation-delay: 3.4s;
-	}
-
-	.project-nav {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		padding: 2rem 5%;
-		background: rgba(10, 10, 15, 0.9);
-		backdrop-filter: blur(20px);
-		z-index: 100;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-		animation: navSlideDown 0.7s ease-out;
-	}
-
-	.back-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.8rem;
-		font-size: 1.5rem;
-		font-weight: 500;
-		color: #94a3b8;
-		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-		text-decoration: none;
-	}
-
-	.back-btn:hover {
-		color: #f8fafc;
-	}
-
-	.back-btn i {
-		font-size: 2rem;
-	}
-
-	.project-hero {
-		padding: 14rem 5% 8rem;
-		position: relative;
-		overflow: hidden;
-		background: linear-gradient(
-			135deg,
-			#0a0a0f 0%,
-			#12121a 50%,
-			#0a0a0f 100%
-		);
-		z-index: 1;
-	}
-
-	.project-hero::before {
-		content: "";
+	.track span {
 		position: absolute;
-		top: -30%;
-		right: -10%;
-		width: 50rem;
-		height: 50rem;
-		background: radial-gradient(
-			circle,
-			rgba(255, 0, 85, 0.1) 0%,
-			transparent 70%
-		);
-		pointer-events: none;
+		inset: 0;
+		background: linear-gradient(transparent 60%, #ff5a1f);
+		transform-origin: top;
 	}
 
-	.hero-content {
-		max-width: 90rem;
-		margin: 0 auto;
-		position: relative;
-		z-index: 2;
-		animation: heroRise 0.85s ease-out;
+	.track i {
+		position: absolute;
+		left: -5px;
+		top: -6px;
+		width: 13px;
+		height: 13px;
+		border-radius: 50%;
+		background: #ffd9b8;
+		box-shadow: 0 0 22px 6px rgba(255, 90, 31, 0.75);
 	}
 
-	.project-year {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 1.3rem;
-		font-weight: 600;
-		color: #ff3377;
-		background: rgba(255, 0, 85, 0.1);
-		padding: 0.5rem 1.4rem;
-		border-radius: 5rem;
-		margin-bottom: 2rem;
+	@media (max-width: 760px) {
+		.track {
+			left: 5px;
+		}
+
+		.track i {
+			width: 9px;
+			height: 9px;
+			left: -3px;
+		}
 	}
 
-	.project-year i {
-		font-size: 1.4rem;
-	}
-
-	.hero-content h1 {
-		font-size: 5rem;
-		font-weight: 800;
-		color: #f8fafc;
-		margin-bottom: 1rem;
-		line-height: 1.2;
-	}
-
-	.project-subtitle {
-		font-size: 2rem;
-		color: #94a3b8;
-		margin-bottom: 3rem;
-	}
-
-	.hero-stack {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem;
-		margin-bottom: 3rem;
-	}
-
-	.hero-badge {
-		font-size: 1.3rem;
-		font-weight: 600;
-		color: #f8fafc;
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		padding: 0.6rem 1.6rem;
-		border-radius: 5rem;
-	}
-
-	.hero-links {
-		display: flex;
-		gap: 1.5rem;
-		justify-content: center;
-		flex-wrap: wrap;
-		margin-top: 1rem;
-	}
-
-	.action-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.8rem;
-		padding: 1.2rem 2.5rem;
-		color: #f8fafc;
-		border-radius: 5rem;
-		font-size: 1.5rem;
-		font-weight: 600;
-		transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-		text-decoration: none;
-	}
-
-	.action-btn:hover {
-		transform: translateY(-3px);
-	}
-
-	.action-btn i {
-		font-size: 2rem;
-	}
-
-	.github-btn {
-		background: linear-gradient(135deg, #ff0055, #7000ff);
-		box-shadow: 0 4px 20px rgba(255, 0, 85, 0.3);
-	}
-
-	.github-btn:hover {
-		box-shadow: 0 8px 30px rgba(255, 0, 85, 0.4);
-	}
-
-	.live-btn {
-		background: linear-gradient(135deg, #00d2ff, #3a7bd5);
-		box-shadow: 0 4px 20px rgba(0, 210, 255, 0.3);
-	}
-
-	.live-btn:hover {
-		box-shadow: 0 8px 30px rgba(0, 210, 255, 0.4);
+	@media (prefers-reduced-motion: reduce) {
+		.reveal {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
 	}
 
 	.project-section {
-		padding: 6rem 5%;
-		position: relative;
+		min-height: 0;
+		padding: clamp(5rem, 8vw, 9rem) 5%;
 		z-index: 1;
+		contain-intrinsic-size: auto 80rem;
 	}
 
 	.reveal {
 		opacity: 0;
-		transform: translateY(26px) scale(0.992);
+		transform: perspective(1400px) rotateX(9deg) translateY(50px);
+		transform-origin: 50% 100%;
 		transition:
-			opacity 0.75s ease,
-			transform 0.75s ease;
+			opacity 0.7s ease,
+			transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
 	}
 
 	.reveal.is-visible {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: none;
 	}
 
 	.project-section.alt-bg {
-		background: #12121a;
+		background: #0b0d10;
 	}
 
 	.section-inner {
@@ -1055,15 +830,17 @@
 		display: flex;
 		align-items: center;
 		gap: 1.2rem;
-		font-size: 2.4rem;
-		font-weight: 700;
-		color: #f8fafc;
+		font-size: clamp(2.6rem, 3vw, 3.6rem);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: #eef1f4;
 		margin-bottom: 3rem;
 	}
 
 	.section-inner h2 i {
 		font-size: 2.8rem;
-		color: #ff3377;
+		color: #ff7440;
 	}
 
 	.description-text {
@@ -1078,8 +855,8 @@
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		background: linear-gradient(
 			135deg,
-			rgba(34, 211, 238, 0.08),
-			rgba(255, 0, 85, 0.06)
+			rgba(150, 164, 180, 0.08),
+			rgba(255, 90, 31, 0.06)
 		);
 	}
 
@@ -1113,13 +890,13 @@
 	}
 
 	.highlights-list li:hover {
-		border-color: rgba(255, 0, 85, 0.2);
-		background: rgba(255, 0, 85, 0.03);
+		border-color: rgba(255, 90, 31, 0.2);
+		background: rgba(255, 90, 31, 0.03);
 	}
 
 	.highlights-list li i {
 		font-size: 2rem;
-		color: #22d3ee;
+		color: #96a4b4;
 		flex-shrink: 0;
 		margin-top: 0.2rem;
 	}
@@ -1155,8 +932,8 @@
 	.challenge-card:hover,
 	.impact-card:hover {
 		transform: translateY(-3px);
-		border-color: rgba(34, 211, 238, 0.35);
-		background: rgba(34, 211, 238, 0.06);
+		border-color: rgba(150, 164, 180, 0.35);
+		background: rgba(150, 164, 180, 0.06);
 	}
 
 	.functional-card h3,
@@ -1187,8 +964,8 @@
 	.system-purpose,
 	.system-note,
 	.challenge-card p {
-		font-size: 1.45rem;
-		line-height: 1.7;
+		font-size: 1.6rem;
+		line-height: 1.6;
 		color: #a9b9cb;
 	}
 
@@ -1202,7 +979,7 @@
 	.layer-badges span {
 		padding: 0.5rem 1.1rem;
 		border-radius: 999px;
-		font-size: 1.2rem;
+		font-size: 1.5rem;
 		font-weight: 600;
 		background: rgba(255, 255, 255, 0.07);
 		border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1258,7 +1035,7 @@
 
 	.gallery-helper {
 		margin: -1.2rem 0 2rem;
-		font-size: 1.4rem;
+		font-size: 1.5rem;
 		color: #9eb4cb;
 	}
 
@@ -1289,13 +1066,13 @@
 	}
 
 	.gallery-item:focus-within {
-		border-color: rgba(34, 211, 238, 0.65);
-		box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28);
+		border-color: rgba(150, 164, 180, 0.65);
+		box-shadow: 0 0 0 3px rgba(150, 164, 180, 0.28);
 	}
 
 	.gallery-item:hover {
 		transform: translateY(-4px);
-		border-color: rgba(255, 0, 85, 0.5);
+		border-color: rgba(255, 90, 31, 0.5);
 		box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
 	}
 
@@ -1326,7 +1103,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.45rem 0.75rem;
-		font-size: 1.2rem;
+		font-size: 1.5rem;
 		font-weight: 600;
 		color: #e5f3ff;
 		border-radius: 999px;
@@ -1379,7 +1156,7 @@
 
 	.snippet-card:hover {
 		transform: translateY(-2px);
-		border-color: rgba(255, 0, 85, 0.35);
+		border-color: rgba(255, 90, 31, 0.35);
 		box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 	}
 
@@ -1395,16 +1172,17 @@
 	}
 
 	.snippet-file {
+		overflow-wrap: anywhere;
 		margin: 0.7rem 0 0;
 		font-family: monospace;
-		font-size: 1.25rem;
+		font-size: 1.5rem;
 		color: #84a9c8;
 	}
 
 	.snippet-insight {
 		margin: 0;
 		padding: 1.2rem 1.6rem;
-		font-size: 1.4rem;
+		font-size: 1.5rem;
 		line-height: 1.75;
 		color: #c9d7e6;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -1415,7 +1193,7 @@
 		margin: 0;
 		padding: 1.8rem;
 		overflow-x: auto;
-		font-size: 1.3rem;
+		font-size: 1.5rem;
 		font-family: "Fira Code", Consolas, Monaco, "Andale Mono",
 			"Ubuntu Mono", monospace;
 	}
@@ -1484,7 +1262,7 @@
 
 	.lightbox-content p {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: 1.5rem;
 		line-height: 1.65;
 		color: #b4c7db;
 	}
@@ -1492,7 +1270,7 @@
 	.lightbox-counter {
 		display: inline-block;
 		margin-top: 0.9rem;
-		font-size: 1.25rem;
+		font-size: 1.5rem;
 		color: #89a4bf;
 	}
 
@@ -1517,7 +1295,7 @@
 
 	.lightbox-control:hover {
 		transform: scale(1.06);
-		background: rgba(255, 0, 85, 0.32);
+		background: rgba(255, 90, 31, 0.32);
 		border-color: rgba(255, 255, 255, 0.55);
 	}
 
@@ -1547,6 +1325,34 @@
 		transform: translateY(-50%) scale(1.06);
 	}
 
+	.article {
+		position: relative;
+		overflow-x: clip;
+		background: #07080a;
+	}
+
+	.project-footer p {
+		color: #a9b1bb;
+		font-size: 1.7rem;
+	}
+
+	.next {
+		display: block;
+		width: fit-content;
+		margin: 0.4rem auto 3rem;
+		color: #eef1f4;
+		font-size: clamp(4rem, 8vw, 9rem);
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		transition: transform 0.4s ease, color 0.3s ease;
+	}
+
+	.next:hover {
+		color: #ff5a1f;
+		transform: perspective(900px) rotateY(-12deg) translateX(14px);
+	}
+
 	.project-footer {
 		padding: 4rem 5%;
 		text-align: center;
@@ -1559,7 +1365,7 @@
 		gap: 0.8rem;
 		font-size: 1.5rem;
 		font-weight: 600;
-		color: #ff3377;
+		color: #ff7440;
 		transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 		text-decoration: none;
 	}
@@ -1570,37 +1376,6 @@
 
 	.back-link i {
 		font-size: 2rem;
-	}
-
-	@keyframes heroRise {
-		from {
-			opacity: 0;
-			transform: translateY(24px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes navSlideDown {
-		from {
-			opacity: 0;
-			transform: translateY(-18px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes orbDrift {
-		from {
-			transform: translate3d(0, 0, 0) scale(0.98);
-		}
-		to {
-			transform: translate3d(22px, -16px, 0) scale(1.04);
-		}
 	}
 
 	@keyframes fadeIn {
@@ -1623,41 +1398,7 @@
 		}
 	}
 
-	@media (max-width: 920px) {
-		.ambient-orb {
-			display: none;
-		}
-
-		.hero-content h1 {
-			font-size: 4rem;
-		}
-
-		.project-subtitle {
-			font-size: 1.75rem;
-		}
-
-		.section-inner h2 {
-			font-size: 2.15rem;
-		}
-
-		.section-inner h2 i {
-			font-size: 2.4rem;
-		}
-	}
-
 	@media (max-width: 768px) {
-		.project-hero {
-			padding: 12rem 5% 5.5rem;
-		}
-
-		.hero-content h1 {
-			font-size: 3.2rem;
-		}
-
-		.project-subtitle {
-			font-size: 1.55rem;
-		}
-
 		.description-text,
 		.main-idea-card p {
 			font-size: 1.55rem;
@@ -1712,40 +1453,14 @@
 		}
 
 		.snippet-card pre {
-			font-size: 1.2rem;
+			font-size: 1.5rem;
 			padding: 1.4rem;
 		}
 	}
 
 	@media (max-width: 520px) {
-		.reading-progress {
-			height: 2px;
-		}
-
-		.hero-content h1 {
-			font-size: 2.7rem;
-		}
-
-		.hero-stack {
-			gap: 0.7rem;
-		}
-
-		.hero-badge {
-			font-size: 1.15rem;
-			padding: 0.45rem 1rem;
-		}
-
-		.github-btn {
-			padding: 1rem 1.8rem;
-			font-size: 1.3rem;
-		}
-
-		.section-inner h2 {
-			font-size: 1.9rem;
-		}
-
 		.gallery-helper {
-			font-size: 1.3rem;
+			font-size: 1.5rem;
 		}
 
 		.lightbox-content figcaption {
@@ -1753,11 +1468,11 @@
 		}
 
 		.lightbox-content h3 {
-			font-size: 1.45rem;
+			font-size: 1.5rem;
 		}
 
 		.lightbox-content p {
-			font-size: 1.25rem;
+			font-size: 1.5rem;
 		}
 	}
 
@@ -1780,9 +1495,9 @@
 
 	.demo-gif-card:hover {
 		transform: translateY(-3px);
-		border-color: rgba(34, 211, 238, 0.4);
+		border-color: rgba(150, 164, 180, 0.4);
 		box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32),
-			0 0 24px rgba(34, 211, 238, 0.06);
+			0 0 24px rgba(150, 164, 180, 0.06);
 	}
 
 	.demo-gif-card header {
@@ -1802,13 +1517,13 @@
 
 	.demo-gif-card header h3 i {
 		font-size: 2rem;
-		color: #22d3ee;
+		color: #96a4b4;
 	}
 
 	.demo-description {
 		margin: 0;
-		font-size: 1.4rem;
-		line-height: 1.7;
+		font-size: 1.6rem;
+		line-height: 1.6;
 		color: #a9b9cb;
 	}
 
@@ -1834,7 +1549,7 @@
 	}
 
 	.commands-label {
-		font-size: 1.2rem;
+		font-size: 1.5rem;
 		font-weight: 600;
 		color: #6b7b8d;
 		margin-right: 0.4rem;
@@ -1842,12 +1557,12 @@
 
 	.demo-commands code {
 		font-family: "Fira Code", Consolas, monospace;
-		font-size: 1.15rem;
+		font-size: 1.5rem;
 		padding: 0.35rem 0.9rem;
 		border-radius: 0.6rem;
-		background: rgba(34, 211, 238, 0.1);
-		border: 1px solid rgba(34, 211, 238, 0.2);
-		color: #22d3ee;
+		background: rgba(150, 164, 180, 0.1);
+		border: 1px solid rgba(150, 164, 180, 0.2);
+		color: #96a4b4;
 		font-weight: 600;
 	}
 

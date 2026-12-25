@@ -1,6 +1,8 @@
 <script>
 	import { base } from "$app/paths";
+	import { page } from "$app/stores";
 	import { onMount } from "svelte";
+	import Icon from "./Icon.svelte";
 	import Footprints from "./Footprints.svelte";
 
 	export let resumeUrl =
@@ -9,6 +11,9 @@
 	export let linkedinUrl =
 		"https://www.linkedin.com/in/girgis-emad-garma-96943a258/";
 	export let email = "girgisemad74@gmail.com";
+
+	// Away from the front page the links lead back to it.
+	$: home = $page.url.pathname.replace(/\/$/, "") === base ? "" : `${base}/`;
 
 	let isSticky = false;
 	let menuOpen = false;
@@ -90,36 +95,36 @@
 
 		<!-- Desktop Nav (center) -->
 		<nav class="nav-desktop" aria-label="Main navigation">
-			<a href="#about" class="nav-link">About</a>
-			<a href="#achievements" class="nav-link">Experience</a>
-			<a href="#projects" class="nav-link">Projects</a>
-			<a href="#skills" class="nav-link">Skills</a>
-			<a href="#contact" class="nav-link">Contact</a>
+			<a href="{home}#about" class="nav-link">About</a>
+			<a href="{home}#achievements" class="nav-link">Experience</a>
+			<a href="{home}#projects" class="nav-link">Projects</a>
+			<a href="{home}#skills" class="nav-link">Skills</a>
+			<a href="{home}#contact" class="nav-link">Contact</a>
 		</nav>
 
 		<!-- Right actions -->
 		<div class="header-actions">
 			<div class="social-icons">
 				<a href={githubUrl} target="_blank" aria-label="GitHub" class="icon-btn">
-					<i class="bx bxl-github"></i>
+					<i><Icon name="github" /></i>
 				</a>
 				<a href={linkedinUrl} target="_blank" aria-label="LinkedIn" class="icon-btn">
-					<i class="bx bxl-linkedin-square"></i>
+					<i><Icon name="linkedin-square" /></i>
 				</a>
 				<a href="mailto:{email}" aria-label="Email" class="icon-btn">
-					<i class="bx bx-envelope"></i>
+					<i><Icon name="envelope" /></i>
 				</a>
 			</div>
 
 			<a href={resumeUrl} target="_blank" class="resume-btn" download>
-				<i class="bx bx-download"></i>
+				<i><Icon name="download" /></i>
 				Resume
 			</a>
 
 
 
 			<button class="hamburger" on:click={toggleMenu} aria-label="Toggle menu" aria-expanded={menuOpen}>
-				<i class="bx {menuOpen ? 'bx-x' : 'bx-menu'}"></i>
+				<i><Icon name={menuOpen ? "x" : "menu"} /></i>
 			</button>
 		</div>
 	</div>
@@ -132,34 +137,34 @@
 	<div class="mobile-drawer" class:open={menuOpen}>
 		<!-- Close Button -->
 		<button class="mobile-close" on:click={closeMenu} aria-label="Close menu">
-			<i class="bx bx-x"></i>
+			<i><Icon name="x" /></i>
 		</button>
 
 		<!-- Glowing Footprint Animations -->
 		<Footprints />
 
 		<nav class="mobile-nav" aria-label="Mobile navigation">
-			<a href="#about" class="mobile-link" on:click={closeMenu}><i class="bx bx-user"></i> About</a>
-			<a href="#achievements" class="mobile-link" on:click={closeMenu}><i class="bx bx-briefcase"></i> Experience</a>
-			<a href="#projects" class="mobile-link" on:click={closeMenu}><i class="bx bx-folder-open"></i> Projects</a>
-			<a href="#skills" class="mobile-link" on:click={closeMenu}><i class="bx bx-code-alt"></i> Skills</a>
-			<a href="#contact" class="mobile-link" on:click={closeMenu}><i class="bx bx-chat"></i> Contact</a>
+			<a href="{home}#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
+			<a href="{home}#achievements" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
+			<a href="{home}#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
+			<a href="{home}#skills" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Skills</a>
+			<a href="{home}#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
 		</nav>
 
 		<div class="mobile-social">
 			<a href={githubUrl} target="_blank" aria-label="GitHub" class="icon-btn">
-				<i class="bx bxl-github"></i>
+				<i><Icon name="github" /></i>
 			</a>
 			<a href={linkedinUrl} target="_blank" aria-label="LinkedIn" class="icon-btn">
-				<i class="bx bxl-linkedin-square"></i>
+				<i><Icon name="linkedin-square" /></i>
 			</a>
 			<a href="mailto:{email}" aria-label="Email" class="icon-btn">
-				<i class="bx bx-envelope"></i>
+				<i><Icon name="envelope" /></i>
 			</a>
 		</div>
 
 		<a href={resumeUrl} target="_blank" class="mobile-resume" on:click={closeMenu} download>
-			<i class="bx bx-download"></i>
+			<i><Icon name="download" /></i>
 			Download Resume
 		</a>
 	</div>
@@ -215,7 +220,7 @@
 
 	.brand:hover .brand-logo {
 		transform: scale(1.05);
-		filter: drop-shadow(0 0 15px rgba(255, 0, 85, 0.5));
+		filter: drop-shadow(0 0 15px rgba(255, 90, 31, 0.5));
 	}
 
 	/* Premium Logo Reveal Animation */
@@ -340,8 +345,8 @@
 
 	.resume-btn:hover {
 		border-color: var(--primary);
-		background: rgba(255, 0, 85, 0.1);
-		box-shadow: 0 0 20px rgba(255, 0, 85, 0.15);
+		background: rgba(255, 90, 31, 0.1);
+		box-shadow: 0 0 20px rgba(255, 90, 31, 0.15);
 	}
 
 	.resume-btn i {
@@ -379,7 +384,7 @@
 		display: none;
 	}
 
-	@media (max-width: 768px) {
+	@media (max-width: 940px) {
 		.nav-desktop { display: none; }
 		.social-icons { display: none; }
 		.resume-btn { display: none; }
@@ -515,7 +520,7 @@
 
 		.mobile-resume:hover {
 			transform: translateY(-2px);
-			box-shadow: 0 8px 25px rgba(255, 0, 85, 0.3);
+			box-shadow: 0 8px 25px rgba(255, 90, 31, 0.3);
 		}
 
 		.mobile-resume i { font-size: 1.8rem; }
