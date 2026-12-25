@@ -2,6 +2,7 @@
 	import { onDestroy, tick } from "svelte";
 	import { base } from "$app/paths";
 	import { createRedis } from "./redis.js";
+	import { count } from "./trip.js";
 
 	/** The 3D machine, once it has loaded. The terminal works without it. */
 	export let machine = null;
@@ -53,6 +54,7 @@
 	function run(command) {
 		const result = redis.run(command);
 		if (!result) return;
+		count("commands");
 		wire = result.wire;
 		write({ command, reply: result.reply.text, error: result.reply.error });
 		if (result.key) onKey(result.key);

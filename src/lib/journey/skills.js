@@ -24,6 +24,16 @@ export const skills = [
 	{ id: "git", name: "Git/GitHub", group: "shipping", ab: ["Git"], x: 0.9, y: 0.82, c: "#eab308", cat: "Tool", d: "Version control for all projects with branching, PRs, and CI/CD pipelines.", d2: "Maintained clean commit history and collaborative workflows.", quip: "I saw that. It's in the history forever." },
 ];
 
+const links = [
+	["js", "node"], ["ts", "node"], ["ts", "nextjs"], ["node", "express"], ["node", "nest"], ["ts", "nest"],
+	["node", "redis"], ["go", "redis"], ["sql", "pg"], ["pg", "drizzle"], ["nest", "drizzle"], ["tailwind", "nextjs"],
+	["pg", "supabase"], ["node", "docker"], ["go", "docker"], ["linux", "docker"], ["docker", "aws"], ["git", "aws"],
+];
+const named = Object.fromEntries(skills.map((s) => [s.id, s.name]));
+for (const skill of skills) {
+	skill.with = links.filter((l) => l.includes(skill.id)).map(([a, b]) => named[a === skill.id ? b : a]);
+}
+
 export const skillGroups = [
 	{ id: "languages", title: "The languages", line: "These four were asleep until your request rolled in. Poke one and see how it feels about that." },
 	{ id: "backend", title: "The backend crew", line: "They answer every request, day and night. They would like you to know that." },

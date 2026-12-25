@@ -1,0 +1,47 @@
+<script>
+	import { onDestroy } from "svelte";
+	import { openSource } from "../content.js";
+	import { note } from "../trip.js";
+	import Notes from "./Notes.svelte";
+
+	export let act;
+	export let small = false;
+
+	let stage = "idle";
+	let timer;
+
+	function open() {
+		stage = "review";
+		act("open");
+		timer = setTimeout(() => (stage = "approved"), 2600);
+	}
+	function merge() {
+		stage = "merged";
+		note({ merged: true });
+		act("merge");
+	}
+	export function on() {}
+	onDestroy(() => clearTimeout(timer));
+</script>
+
+<h2>{openSource.title}</h2>
+<p class="story">Here your request turns into a commit, and has to get past a reviewer.</p>
+<p class="body">{openSource.text}</p>
+<div class="choices">
+	{#if stage === "idle"}
+		<button class="go" type="button" on:click={open}>Open a pull request</button>
+	{:else if stage === "review"}
+		<button class="go" type="button" disabled>Waiting for review</button>
+	{:else if stage === "approved"}
+		<button class="go" type="button" on:click={merge}>Merge it</button>
+	{:else}
+		<button type="button" on:click={open}>Do it again</button>
+	{/if}
+</div>
+<p class="result" aria-live="polite">
+	{#if stage === "idle"}Garma's own pull request went through the same way.
+	{:else if stage === "review"}One reviewer is reading every line. Slowly.
+	{:else if stage === "approved"}Approved, with zero comments. This never happens.
+	{:else}Merged into the main line. Every star is about a hundred people.{/if}
+</p>
+<Notes project={openSource} {small} />

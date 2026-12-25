@@ -1,6 +1,7 @@
 <script>
 	import { base } from "$app/paths";
 	import { onMount } from "svelte";
+	import Icon from "./Icon.svelte";
 	import Footprints from "./Footprints.svelte";
 
 	export let resumeUrl =
@@ -37,8 +38,8 @@
 			<svg class="brand-logo" viewBox="0 0 750 160" xmlns="http://www.w3.org/2000/svg">
 				<defs>
 					<linearGradient id="terminalGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-						<stop offset="0%" style="stop-color:#ff5a1f;stop-opacity:1" />
-						<stop offset="100%" style="stop-color:#ff5a1f;stop-opacity:1" />
+						<stop offset="0%" style="stop-color:#ff0055;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#7000ff;stop-opacity:1" />
 					</linearGradient>
 				</defs>
 
@@ -47,7 +48,7 @@
 						stroke="url(#terminalGradient)" stroke-width="14" stroke-linecap="square" />
 					<polyline points="30,40 50,60 30,80" fill="none" stroke="currentColor" stroke-width="8"
 						stroke-linecap="square" />
-					<rect x="60" y="70" width="16" height="8" fill="#ff5a1f" class="cursor-block" />
+					<rect x="60" y="70" width="16" height="8" fill="#ff0055" class="cursor-block" />
 				</g>
 
 				<g class="letter-a1" transform="translate(160, 10)">
@@ -101,25 +102,25 @@
 		<div class="header-actions">
 			<div class="social-icons">
 				<a href={githubUrl} target="_blank" aria-label="GitHub" class="icon-btn">
-					<i class="bx bxl-github"></i>
+					<i><Icon name="github" /></i>
 				</a>
 				<a href={linkedinUrl} target="_blank" aria-label="LinkedIn" class="icon-btn">
-					<i class="bx bxl-linkedin-square"></i>
+					<i><Icon name="linkedin-square" /></i>
 				</a>
 				<a href="mailto:{email}" aria-label="Email" class="icon-btn">
-					<i class="bx bx-envelope"></i>
+					<i><Icon name="envelope" /></i>
 				</a>
 			</div>
 
 			<a href={resumeUrl} target="_blank" class="resume-btn" download>
-				<i class="bx bx-download"></i>
+				<i><Icon name="download" /></i>
 				Resume
 			</a>
 
 
 
 			<button class="hamburger" on:click={toggleMenu} aria-label="Toggle menu" aria-expanded={menuOpen}>
-				<i class="bx {menuOpen ? 'bx-x' : 'bx-menu'}"></i>
+				<i><Icon name={menuOpen ? "x" : "menu"} /></i>
 			</button>
 		</div>
 	</div>
@@ -132,34 +133,34 @@
 	<div class="mobile-drawer" class:open={menuOpen}>
 		<!-- Close Button -->
 		<button class="mobile-close" on:click={closeMenu} aria-label="Close menu">
-			<i class="bx bx-x"></i>
+			<i><Icon name="x" /></i>
 		</button>
 
 		<!-- Glowing Footprint Animations -->
 		<Footprints />
 
 		<nav class="mobile-nav" aria-label="Mobile navigation">
-			<a href="#about" class="mobile-link" on:click={closeMenu}><i class="bx bx-user"></i> About</a>
-			<a href="#achievements" class="mobile-link" on:click={closeMenu}><i class="bx bx-briefcase"></i> Experience</a>
-			<a href="#projects" class="mobile-link" on:click={closeMenu}><i class="bx bx-folder-open"></i> Projects</a>
-			<a href="#skills" class="mobile-link" on:click={closeMenu}><i class="bx bx-code-alt"></i> Skills</a>
-			<a href="#contact" class="mobile-link" on:click={closeMenu}><i class="bx bx-chat"></i> Contact</a>
+			<a href="#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
+			<a href="#achievements" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
+			<a href="#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
+			<a href="#skills" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Skills</a>
+			<a href="#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
 		</nav>
 
 		<div class="mobile-social">
 			<a href={githubUrl} target="_blank" aria-label="GitHub" class="icon-btn">
-				<i class="bx bxl-github"></i>
+				<i><Icon name="github" /></i>
 			</a>
 			<a href={linkedinUrl} target="_blank" aria-label="LinkedIn" class="icon-btn">
-				<i class="bx bxl-linkedin-square"></i>
+				<i><Icon name="linkedin-square" /></i>
 			</a>
 			<a href="mailto:{email}" aria-label="Email" class="icon-btn">
-				<i class="bx bx-envelope"></i>
+				<i><Icon name="envelope" /></i>
 			</a>
 		</div>
 
 		<a href={resumeUrl} target="_blank" class="mobile-resume" on:click={closeMenu} download>
-			<i class="bx bx-download"></i>
+			<i><Icon name="download" /></i>
 			Download Resume
 		</a>
 	</div>

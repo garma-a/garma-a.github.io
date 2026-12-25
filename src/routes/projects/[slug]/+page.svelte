@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from "svelte";
+	import Icon from "$lib/Icon.svelte";
 	import { base } from "$app/paths";
 
 	export let data;
@@ -158,7 +159,7 @@
 
 	<nav class="project-nav">
 		<a href={`${base}/#projects`} class="back-btn">
-			<i class="bx bx-arrow-back"></i>
+			<i><Icon name="arrow-back" /></i>
 			Back to Portfolio
 		</a>
 	</nav>
@@ -166,7 +167,7 @@
 	<header class="project-hero">
 		<div class="hero-content">
 			<span class="project-year">
-				<i class="bx bx-calendar"></i>
+				<i><Icon name="calendar" /></i>
 				{project.year}
 			</span>
 			<h1>{project.title}</h1>
@@ -184,7 +185,7 @@
 						rel="noreferrer"
 						class="action-btn github-btn"
 					>
-						<i class="bx bxl-github"></i>
+						<i><Icon name="github" /></i>
 						View on GitHub
 					</a>
 				{/if}
@@ -195,7 +196,7 @@
 						rel="noreferrer"
 						class="action-btn live-btn"
 					>
-						<i class="bx bx-link-external"></i>
+						<i><Icon name="link-external" /></i>
 						Live Demo
 					</a>
 				{/if}
@@ -207,7 +208,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-play-circle"></i>
+					<i><Icon name="play-circle" /></i>
 					Demo Video
 				</h2>
 				<div class="video-container">
@@ -227,7 +228,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-video"></i>
+					<i><Icon name="video" /></i>
 					Project Demos
 				</h2>
 				<div class="local-videos-grid">
@@ -247,7 +248,7 @@
 	<section class="project-section reveal">
 		<div class="section-inner">
 			<h2>
-				<i class="bx bx-info-circle"></i>
+				<i><Icon name="info-circle" /></i>
 				About This Project
 			</h2>
 			<p class="description-text">{project.description}</p>
@@ -258,7 +259,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-bulb"></i>
+					<i><Icon name="bulb" /></i>
 					Main Idea
 				</h2>
 				<div class="main-idea-card">
@@ -272,7 +273,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-image"></i>
+					<i><Icon name="image" /></i>
 					UI Product Walkthrough
 				</h2>
 				<p class="gallery-helper">
@@ -305,10 +306,7 @@
 									<span
 										class="expand-hint"
 									>
-										<i
-											class="bx bx-search-alt-2"
-
-										></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click
 										to
 										expand
@@ -334,7 +332,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-book-open"></i>
+					<i><Icon name="book-open" /></i>
 					Swagger/API Walkthrough
 				</h2>
 				<p class="gallery-helper">
@@ -367,10 +365,7 @@
 									<span
 										class="expand-hint"
 									>
-										<i
-											class="bx bx-search-alt-2"
-
-										></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click
 										to
 										expand
@@ -396,7 +391,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-sitemap"></i>
+					<i><Icon name="sitemap" /></i>
 					Architecture Visuals
 				</h2>
 				<p class="gallery-helper">
@@ -422,7 +417,7 @@
 										loading="lazy"
 									/>
 									<span class="expand-hint">
-										<i class="bx bx-search-alt-2"></i>
+										<i><Icon name="search-alt-2" /></i>
 										Click to expand
 									</span>
 								</div>
@@ -442,7 +437,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-terminal"></i>
+					<i><Icon name="terminal" /></i>
 					Live Terminal Demos
 				</h2>
 				<p class="gallery-helper">
@@ -453,7 +448,7 @@
 						<article class="demo-gif-card">
 							<header>
 								<h3>
-									<i class="bx bx-terminal"></i>
+									<i><Icon name="terminal" /></i>
 									{demo.title}
 								</h3>
 								<p class="demo-description">{demo.description}</p>
@@ -484,15 +479,13 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-check-shield"></i>
+					<i><Icon name="check-shield" /></i>
 					Key Features
 				</h2>
 				<ul class="highlights-list">
 					{#each project.highlights as highlight}
 						<li>
-							<i
-								class="bx bx-check-circle"
-							></i>
+							<i><Icon name="check-circle" /></i>
 							{highlight}
 						</li>
 					{/each}
@@ -505,7 +498,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-grid-alt"></i>
+					<i><Icon name="grid-alt" /></i>
 					Core Functionality
 				</h2>
 				<div class="functional-grid">
@@ -534,7 +527,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-chip"></i>
+					<i><Icon name="chip" /></i>
 					Technology Stack by Layer
 				</h2>
 				<div class="layer-grid">
@@ -566,7 +559,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-sitemap"></i>
+					<i><Icon name="sitemap" /></i>
 					System Design
 				</h2>
 				<div class="system-grid">
@@ -592,7 +585,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-transfer-alt"></i>
+					<i><Icon name="transfer-alt" /></i>
 					Flow of Data
 				</h2>
 				<ol class="flow-list">
@@ -613,7 +606,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-wrench"></i>
+					<i><Icon name="wrench" /></i>
 					Engineering Challenges and Solutions
 				</h2>
 				<div class="challenge-grid">
@@ -645,7 +638,7 @@
 		<section class="project-section reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-code-alt"></i>
+					<i><Icon name="code-alt" /></i>
 					Code Snippets from Repository
 				</h2>
 				<div class="snippet-grid">
@@ -681,7 +674,7 @@
 		<section class="project-section alt-bg reveal">
 			<div class="section-inner">
 				<h2>
-					<i class="bx bx-line-chart"></i>
+					<i><Icon name="line-chart" /></i>
 					Impact
 				</h2>
 				<div class="impact-grid">
@@ -720,7 +713,7 @@
 				on:click={closeLightbox}
 				aria-label="Close expanded image"
 			>
-				<i class="bx bx-x"></i>
+				<i><Icon name="x" /></i>
 			</button>
 
 			{#if activeImages.length > 1}
@@ -730,7 +723,7 @@
 					on:click={showPrevImage}
 					aria-label="Show previous image"
 				>
-					<i class="bx bx-chevron-left"></i>
+					<i><Icon name="chevron-left" /></i>
 				</button>
 			{/if}
 
@@ -758,7 +751,7 @@
 					on:click={showNextImage}
 					aria-label="Show next image"
 				>
-					<i class="bx bx-chevron-right"></i>
+					<i><Icon name="chevron-right" /></i>
 				</button>
 			{/if}
 		</div>
@@ -766,7 +759,7 @@
 
 	<footer class="project-footer reveal">
 		<a href={`${base}/#projects`} class="back-link">
-			<i class="bx bx-left-arrow-alt"></i>
+			<i><Icon name="left-arrow-alt" /></i>
 			Back to all projects
 		</a>
 	</footer>
