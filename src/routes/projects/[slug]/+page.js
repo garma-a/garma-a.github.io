@@ -1015,6 +1015,266 @@ func (lst *list) isSendToWaiter(value string) bool {
 			}
 		],
 	},
+	sahsah: {
+		title: "Sahsah (صحصح)",
+		subtitle: "Real-Time Egyptian Trivia Game for Two Teams",
+		description:
+			"A live party trivia game in Egyptian Arabic, English and Franco. A host runs a 36-question board for two teams while everyone else follows on their own screen by entering a six-digit room code. I built the web platform: the Next.js website, the NestJS game server, the PostgreSQL design and the staff dashboard. A teammate leads the companion Flutter app, which is still in development.",
+		year: "2026",
+		githubUrl: "https://github.com/garma-a/Sahsah",
+		liveLink: "https://sa7sa7.cc",
+		stack: [
+			"NestJS",
+			"Next.js",
+			"TypeScript",
+			"PostgreSQL",
+			"Drizzle ORM",
+			"WebSockets",
+			"Cloudflare Workers",
+			"Cloudflare R2",
+			"Railway",
+			"AdminJS",
+		],
+		mainIdea:
+			"Bring the feel of a TV game show to a living room or a café: pick six categories, split into two teams, and let the server keep every screen in sync, protect the answers and never lose a game in progress.",
+		highlights: [
+			"Live in public beta at sa7sa7.cc",
+			"Server-authoritative gameplay with real-time updates on every player's screen",
+			"Retry-safe game commands that never charge or score twice",
+			"Token balance owned by an append-only PostgreSQL ledger",
+			"Private question media served through signed links that expire in five minutes",
+			"Interface in Egyptian Arabic, English and Franco, with right-to-left support",
+		],
+		coreFunctionality: [
+			{
+				title: "Rooms and live play",
+				points: [
+					"Players join with a six-digit code, no account needed, up to six people per game including the host.",
+					"The host picks six categories, opens questions, runs the timer and awards the points.",
+					"Refreshing or losing the connection restores the same seat, and the host can continue from another device.",
+				],
+			},
+			{
+				title: "Many kinds of questions",
+				points: [
+					"Text, image and audio questions, plus blur and zoom hints, clue cards, memory rounds and charades.",
+					"Charades cards open privately on the actor's phone through a QR code.",
+					"Staff can define new question formats from the dashboard as data, without a new release.",
+				],
+			},
+			{
+				title: "Tokens and shop",
+				points: [
+					"One token starts one complete game, and tokens never expire.",
+					"Supports bundles, gifts, promo codes and free campaigns.",
+					"Paymob checkout is integrated and tested in the sandbox ahead of launch.",
+				],
+			},
+			{
+				title: "Staff dashboard",
+				points: [
+					"AdminJS dashboard for categories, question packs, players, promotions and support messages.",
+					"Editor, Admin and Super Admin roles with separate permissions.",
+					"Every staff change is recorded in an audit log in the same transaction.",
+				],
+			},
+		],
+		imageGroups: {
+			uiScreenshots: [
+				{
+					src: `${base}/imgs/Sahsah/001_home.webp`,
+					title: "Home Page",
+					caption:
+						"Start a game or join one with a code. The beta notice shows the grand opening date.",
+				},
+				{
+					src: `${base}/imgs/Sahsah/002_home_arabic.webp`,
+					title: "Home Page in Arabic",
+					caption:
+						"The default Egyptian Arabic experience, with the whole layout mirrored for right-to-left reading.",
+				},
+				{
+					src: `${base}/imgs/Sahsah/003_how_to_play.webp`,
+					title: "How to Play",
+					caption:
+						"The rules in short cards: taking turns, question values and how teams judge answers.",
+				},
+				{
+					src: `${base}/imgs/Sahsah/004_join_room.webp`,
+					title: "Join a Room",
+					caption:
+						"Guests type the six-digit code from the host's screen to take a seat.",
+				},
+				{
+					src: `${base}/imgs/Sahsah/005_tokens.webp`,
+					title: "Token Shop",
+					caption: "One token pays for one full game.",
+				},
+			],
+		},
+		techStackByLayer: [
+			{
+				layer: "Game server",
+				technologies: ["NestJS", "TypeScript", "REST", "WebSockets (ws)"],
+				rationale:
+					"Players change the game through REST commands, and WebSockets push the resulting view. Actions stay easy to retry and updates stay instant.",
+			},
+			{
+				layer: "Website",
+				technologies: ["Next.js", "React", "Tailwind CSS", "shadcn/ui", "Zustand"],
+				rationale:
+					"Server components by default, with client components only where the game needs interaction.",
+			},
+			{
+				layer: "Data",
+				technologies: ["PostgreSQL", "Drizzle ORM", "SQL triggers"],
+				rationale:
+					"Typed schemas for everyday queries, with database triggers guarding the rules that must never break, such as token balances.",
+			},
+			{
+				layer: "Hosting and media",
+				technologies: ["Cloudflare Workers", "Cloudflare R2", "Railway"],
+				rationale:
+					"The website runs at the edge, the API sits beside its database, and media goes straight from R2 to players without passing through the API.",
+			},
+			{
+				layer: "Quality and delivery",
+				technologies: ["Node test runner", "GitHub Actions", "OpenAPI", "ADRs"],
+				rationale:
+					"Tests run against disposable PostgreSQL databases, contracts are written down first, and major decisions are kept as architecture decision records.",
+			},
+		],
+		systemDesign: [
+			{
+				module: "Host command pipeline",
+				responsibility:
+					"One path for every host action: locking, permission checks, version checks, the change itself and a receipt.",
+				notes:
+					"A retried request gets its original receipt back, so a slow network cannot apply the same action twice.",
+			},
+			{
+				module: "Real-time gateway",
+				responsibility:
+					"Pushes the current view of the game to each player after a change is committed.",
+				notes:
+					"Hosts and viewers receive different views, so answers and audio links never reach a viewer's device early.",
+			},
+			{
+				module: "Admission control",
+				responsibility:
+					"Protects running games when the server is under pressure.",
+				notes:
+					"New rooms, joins and game starts pause at 85% of capacity, while games already running continue.",
+			},
+			{
+				module: "Token ledger",
+				responsibility:
+					"Records every token earned or spent as a permanent entry.",
+				notes:
+					"A PostgreSQL trigger updates the balance from the ledger. Direct balance edits are rejected.",
+			},
+		],
+		dataFlow: [
+			{
+				step: "1. Open a room",
+				description:
+					"The host creates a room and shares its six-digit code. Guests join and choose a team.",
+			},
+			{
+				step: "2. Start the game",
+				description:
+					"One token is spent and the chosen questions are copied into the game, so later edits never change a game in progress.",
+			},
+			{
+				step: "3. Send a command",
+				description:
+					"The host opens a question or awards points. The server checks the host and the game version, then saves the change in one transaction.",
+			},
+			{
+				step: "4. Update every screen",
+				description:
+					"An outbox entry saved with the change triggers a fresh view, which is pushed to each connected player.",
+			},
+			{
+				step: "5. Finish",
+				description:
+					"The game ends after all 36 questions are resolved, and the room can stay together for another round.",
+			},
+		],
+		engineeringChallenges: [
+			{
+				challenge: "Keeping a game correct when phones lose signal.",
+				approach:
+					"Gave each action its own key and stored a receipt in the same transaction as its effect.",
+				outcome:
+					"A retry recovers the original result instead of scoring or charging again.",
+			},
+			{
+				challenge: "Stopping players from finding answers in the browser.",
+				approach:
+					"Built separate host and viewer views on the server, and kept question media in a private bucket behind short-lived signed links.",
+				outcome:
+					"A viewer's device only receives what that player is allowed to see at that moment.",
+			},
+			{
+				challenge: "Handling a rush of new players without hurting current games.",
+				approach:
+					"Measured CPU, memory and application load, and required sustained pressure before pausing new entries.",
+				outcome:
+					"Newcomers are asked to wait briefly while active games keep playing.",
+			},
+		],
+		codeSnippets: [
+			{
+				title: "Token balance owned by the ledger",
+				file: "docs/database/postgresql-guards.sql",
+				language: "sql",
+				insight:
+					"The balance can only move when a ledger row is inserted. Any direct update from application code is rejected by the database.",
+				code: `CREATE FUNCTION sahsah_internal.guard_bank_write()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $$
+BEGIN
+  IF TG_OP = 'INSERT' AND NEW.token_balance <> 0 THEN
+    RAISE EXCEPTION 'new accounts must start with zero tokens; insert a sourced ledger credit'
+      USING ERRCODE = '23514';
+  END IF;
+  IF TG_OP = 'UPDATE' AND
+     ROW(NEW.token_balance, NEW.token_balance_updated_at) IS DISTINCT FROM
+     ROW(OLD.token_balance, OLD.token_balance_updated_at) AND pg_trigger_depth() < 2 THEN
+    RAISE EXCEPTION 'token balance is owned by the ledger projection'
+      USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;`,
+			},
+			{
+				title: "Pausing new games under sustained load",
+				file: "web_app/backend/src/gameplay/platform/admission.ts",
+				language: "typescript",
+				insight:
+					"One busy second is not an overload. Admission closes only after three high samples in a row, and reopens after 30 healthy seconds.",
+				code: `const load = Math.max(sample.api, sample.database, sample.application ?? 0);
+if (load >= 0.85) {
+  this.healthySince = 0;
+  if (++this.overSamples >= OVERLOAD_SAMPLES) {
+    this.closed = true;
+    this.reason = "overloaded";
+  }
+  return;
+}
+this.overSamples = 0;
+if (this.closed && this.reason === "unmonitored" && this.fresh(now)) {
+  // Monitoring is back and the load is not high: nothing to wait out.
+  this.closed = false;
+} else if (load <= 0.75 && this.fresh(now)) {
+  if (!this.healthySince) this.healthySince = now;
+  if (now - this.healthySince >= 30000) this.closed = false;
+} else this.healthySince = 0;`,
+			},
+		],
+	},
 };
 
 /** @type {import('./$types').PageLoad} */
