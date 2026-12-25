@@ -34,15 +34,15 @@ export function timeline(keys) {
  * and how to move the picture there. Moving the picture instead of turning the camera keeps every
  * wall upright and the road in the middle of what can be seen.
  *
- * @param {{ width: number, height: number, middle: number, eye?: number }} thing Half its width, half its height and where its middle is above the road.
+ * @param {{ width: number, height: number, middle: number, eye?: number, least?: number }} thing Half its width, half its height, where its middle is above the road, and how close anybody may come on wide screens.
  * @param {{ left: number, right: number, top: number, bottom: number }} free In parts of the screen, from 0 to 1.
  * @param {{ fov: number, aspect: number, tall: boolean }} lens
  */
-export function framing({ width, height, middle, eye = 2 }, { left, right, top, bottom }, { fov, aspect, tall }) {
+export function framing({ width, height, middle, eye = 2, least = 9.5 }, { left, right, top, bottom }, { fov, aspect, tall }) {
 	const half = Math.tan(MathUtils.degToRad(fov / 2));
 	const across = width / ((right - left) * 0.95 * half * aspect);
 	const up = height / ((bottom - top) * 0.94 * half);
 	// On phones a tall card leaves little room. There the width decides, and the edges may touch the card.
-	const away = tall ? Math.max(across, Math.min(across * 1.18, up)) : Math.max(across, up, 9.5);
+	const away = tall ? Math.max(across, Math.min(across * 1.18, up)) : Math.max(across, up, least);
 	return { away, eye, x: left + right - 1, y: 1 - top - bottom - (middle - eye) / (away * half) };
 }

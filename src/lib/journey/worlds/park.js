@@ -255,7 +255,7 @@ export const park = {
 		shop.plant(group, bush, low);
 		shop.plant(group, tuft, grass);
 		shop.plant(group, lampPost, lamps);
-		shop.plant(group, pawPrint, prints.map((p) => ({ ...p, y: 0.03, s: 0.8 })));
+		shop.plant(group, pawPrint, prints.map((p) => ({ ...p, y: 0.075, s: 0.8 })));
 
 		// Fireflies.
 		const lights = shop.plant(group, mold([[ball(0.035, 6, 5), "#ffc4f0", [0, 0, 0], [0, 0, 0], 1, 3]]), Array.from({ length: dense ? 60 : 24 }, (_, i) => ({

@@ -373,6 +373,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			/** `rank` puts the pictures of one stop in order. The lowest one loads first. */
 			texture,
 			near: () => stop.weight > 0.55,
+			/** How far in front of the set the camera comes to rest. */
+			away: () => stop.rest?.away ?? 6,
 			tell: (name, detail) => onSet(stop.id, name, detail),
 			/** A framed picture that only downloads once the visitor gets close. `whole` shows all of it, `light` is for dark ones. */
 			picture(parent, url, w, h, x, y, z, { whole = false, light = 0.86 } = {}) {

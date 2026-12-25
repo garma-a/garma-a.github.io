@@ -96,6 +96,17 @@ export function desk(kit, group) {
 		])
 	);
 
+	// The finish line, painted across the road.
+	shop.put(
+		group,
+		mold(
+			Array.from({ length: 27 }, (_, i) => {
+				const [column, row] = [i % 9, Math.floor(i / 9)];
+				return [brick(0.26, 0.012, 0.26, 0), (column + row) % 2 ? "#f3e9ff" : "#2a1250", [(column - 4) * 0.26, 0.008, 4 + row * 0.26], [0, 0, 0], 1, (column + row) % 2 ? 0.9 : 0];
+			})
+		)
+	);
+
 	const screen = (x, turn, draw) => {
 		const holder = new Group();
 		holder.position.set(x, 2.55, -1.55);
@@ -258,9 +269,11 @@ export function desk(kit, group) {
 	let answered = false;
 
 	return {
-		width: 3.75,
-		height: 2.55,
+		width: 3.5,
+		height: 2.3,
 		middle: 2.45,
+		eye: 2.2,
+		dock: 2.5,
 		power: 70,
 		targets: [hit],
 		click: () => kit.tell("annoy"),
