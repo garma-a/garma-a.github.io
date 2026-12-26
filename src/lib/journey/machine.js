@@ -675,18 +675,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		element.style.opacity = 1;
 	}
 
-	// Calm mode: the camera holds one shot per stop and cuts to the next through black.
+	// Calm mode cuts directly to the closest stop.
 	let calm = false;
-	let hold = 0;
 	let veil = 0;
 	let leap = null;
-	function holdShot(dt) {
+	function holdShot() {
 		const gap = ([from, to]) => Math.max(from - smooth, smooth - to, 0);
-		let nearest = 0;
-		rests.forEach((rest, i) => gap(rest) < gap(rests[nearest]) && (nearest = i));
-		if (nearest === hold) veil = Math.max(0, veil - (missing().way < 30 ? 0 : dt / 0.35));
-		else if (veil < 1) veil = Math.min(1, veil + dt / 0.18);
-		else hold = nearest;
+		let nearest = rests[0];
+		for (const rest of rests) if (gap(rest) < gap(nearest)) nearest = rest;
+		return MathUtils.clamp(smooth, ...nearest);
 	}
 
 	// How the camera looks at things: how high it rides, where the middle of the picture is on
@@ -747,13 +744,18 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		clock += dt;
 		const ease = (speed) => 1 - Math.exp(-dt * speed);
 
-		const from = smooth;
-		smooth += (wanted - smooth) * ease(phone ? 9 : 7);
-		speed += (Math.min(1, (Math.abs(smooth - from) * total) / stage.clientHeight / dt / 1.6) - speed) * ease(6);
+		if (calm) {
+			smooth = wanted;
+			speed = 0;
+		} else {
+			const from = smooth;
+			smooth += (wanted - smooth) * ease(phone ? 9 : 7);
+			const screensPerSecond = (Math.abs(smooth - from) * total) / (stage.clientHeight * dt);
+			speed += (Math.min(1, screensPerSecond / 1.6) - speed) * ease(6);
+		}
 		mouse.sx += (mouse.x - mouse.sx) * ease(3);
 		mouse.sy += (mouse.y - mouse.sy) * ease(3);
-		if (calm) holdShot(dt);
-		const t = calm ? MathUtils.clamp(smooth, ...rests[hold]) : smooth;
+		const t = calm ? holdShot() : smooth;
 		host = only ? null : hostOf(t);
 		if (lift) {
 			lift.height = liftHeight(t);
@@ -983,6 +985,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		/** Calm: the camera cuts between stops instead of riding. */
 		setCalm(value) {
 			calm = value;
+			if (calm) {
+				leap = null;
+				veil = 0;
+			}
 		},
 		/** Redis: shows memory without any animation. */
 		load: (snapshot) => call("redis", "load", snapshot),
