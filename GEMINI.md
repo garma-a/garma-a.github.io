@@ -52,6 +52,6 @@ The project utilizes `npm` for package management and SvelteKit scripts.
 ## Development Conventions
 
 1. **Component Design:** Components should be highly customizable via props (e.g., passing custom text, URLs, or data arrays for education/skills).
-2. **Styling:** Avoid hardcoding colors or styles where possible. Instead, utilize CSS custom properties defined in the `:root` pseudo-class (e.g., `--bg-color`, `--text-color`, `--sub-color`) to allow users of the library to easily override the theme.
+2. **Styling:** Avoid hardcoding colors or styles where possible. Instead, utilize CSS custom properties defined in the `:root` pseudo-class (e.g., `--night`, `--ink`, `--soft`, `--hot` in `src/lib/site.css`) to allow users of the library to easily override the theme.
 3. **Icons & Fonts:** Icons are inline SVGs in `Icon.svelte`, and Space Grotesk comes from `@fontsource`. Pages load nothing from other servers.
 4. **Types:** Ensure that proper JSDoc or TypeScript definitions are maintained to provide good IDE support for library consumers.

@@ -28,14 +28,22 @@ A beautiful, customizable Svelte component library for creating professional por
 | Skills and what they say when poked | `src/lib/journey/skills.js` |
 | The text and buttons of one stop | `src/lib/journey/stops/` |
 | The 3D scene of one stop | `src/lib/journey/sets/` |
-| Camera, rail, light, quality levels | `src/lib/journey/machine.js` |
+| The road itself, how the camera rides on it, and in which order everything comes | `src/lib/journey/road.js`, `ride.js`, `trail.js` |
+| The gates over the road and the signs next to it | `src/lib/journey/gates.js`, `roadside.js` |
+| The characters along the road and what they do (what they say is in `content.js`) | `src/lib/journey/wayside/` |
+| Building the scene piece by piece, and every frame | `src/lib/journey/machine.js`, `start.js` |
+| Colors of the air, light, glow, quality levels | `src/lib/journey/air.js`, `screen.js` |
 | The Redis engine and its terminal | `src/lib/journey/redis.js`, `Terminal.svelte` |
-| Project pages | `src/routes/projects/[slug]/`, opened by `src/lib/journey/Opening.svelte` |
+| Project pages: facts | `src/routes/projects/[slug]/+page.server.js` |
+| Project pages: titles, layout, galleries | `src/lib/project/` |
+| Project pages: the 3D worlds and the camera in them | `src/lib/journey/worlds/`, `flight.js` |
+| Cards, buttons, logo | `src/lib/Card.svelte`, `site.css` and `press.js`, `Logo.svelte` |
+| Pictures for shared links, one per page, 1200 x 630 | `static/imgs/share/` |
 
 A stop works without its 3D scene: the component holds the logic and only tells the scene what to play.
 
-Slow devices lose sharpness and glow one level at a time. Browsers without WebGL get a recording of the same flight
-(`Film.svelte`), and phones without WebGL a plain page. Visitors who ask for less motion get a camera that cuts instead of flying.
+Slow devices lose sharpness and glow one level at a time. Browsers without WebGL get a recording of the same ride
+(`Film.svelte`, which has to be filmed again when the road changes), and phones without WebGL a plain page. Visitors who ask for less motion get a camera that cuts instead of flying.
 
 ## Installation
 
@@ -91,10 +99,10 @@ The library uses CSS custom properties (CSS variables) for theming. You can over
 
 ```css
 :root {
-  --bg-color: #07080a;
-  --text-color: #94a3b8;
-  --white: #ffffff;
-  --primary: #ff5a1f;
+  --night: #0d0718;
+  --ink: #f3eefc;
+  --soft: #bdb0d6;
+  --hot: #a855ff;
 }
 ```
 

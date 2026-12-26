@@ -4,7 +4,7 @@
 	let description =
 		"Portfolio of Garma (Girgis Emad), a Backend Software Engineer from Egypt specializing in NestJS, Express.js, PostgreSQL, Docker, Go, CI/CD, and API Design. Hire a skilled backend engineer for your next project.";
 	let url = "https://garmaa.me";
-	let imageUrl = "https://garmaa.me/fullLogo.svg";
+	let imageUrl = "https://garmaa.me/imgs/share/home.jpg";
 
 	// SEO Keywords
 	let keywords =
@@ -37,6 +37,8 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:image" content={imageUrl} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="Garma - Backend Software Engineer" />
 	<meta property="og:site_name" content="Garma Portfolio" />
 	<meta property="og:locale" content="en_US" />

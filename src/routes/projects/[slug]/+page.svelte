@@ -24,6 +24,10 @@
 	let part = 0; // The part of the system that explains itself.
 	$: if (data.slug) part = 0;
 
+	// For links that somebody shares. static/imgs/share has one picture per project.
+	const site = "https://garmaa.me";
+	$: headline = `${project.title} | Girgis Emad - Backend Software Engineer`;
+
 	/* The rooms of this project. Cards stand left and right in turns, so there is always
 	   something to see next to them. Galleries take the whole width. */
 	$: rooms = [
@@ -52,8 +56,19 @@
 </script>
 
 <svelte:head>
-	<title>{project.title} | Girgis Emad - Backend Software Engineer</title>
+	<title>{headline}</title>
 	<meta name="description" content={project.description} />
+	<link rel="canonical" href="{site}/projects/{data.slug}" />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="Garma Portfolio" />
+	<meta property="og:url" content="{site}/projects/{data.slug}" />
+	<meta property="og:title" content={headline} />
+	<meta property="og:description" content={project.description} />
+	<meta property="og:image" content="{site}/imgs/share/{data.slug}.jpg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content={project.title} />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <Header resumeUrl={`${base}/Backend_CV.pdf`} />
