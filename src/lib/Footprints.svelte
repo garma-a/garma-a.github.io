@@ -119,17 +119,17 @@
     .shoe {
         position: absolute;
         width: 35px; height: 80px;
-        background: var(--primary);
+        background: #8a2bff;
         border-radius: 40% 40% 20% 20%;
         transform: translate(-17px, -40px); /* Center on leg origin */
-        box-shadow: 0 0 25px var(--primary);
+        box-shadow: 0 0 25px #8a2bff;
         animation: shoeGlow 2.4s infinite linear;
     }
 
     /* Right shoe uses secondary color */
     .leg.right .shoe {
-        background: var(--accent-secondary);
-        box-shadow: 0 0 25px var(--accent-secondary);
+        background: #ff2a86;
+        box-shadow: 0 0 25px #ff2a86;
         animation: shoeGlowRight 2.4s infinite linear;
         animation-delay: -1.2s;
     }
@@ -156,7 +156,7 @@
     .calf {
         position: absolute;
         width: 50px; height: 250px;
-        background: linear-gradient(to top, var(--primary) 0%, transparent 100%);
+        background: linear-gradient(to top, #8a2bff 0%, transparent 100%);
         border-radius: 25px;
         transform-origin: bottom center;
         /* Rotate X 90deg makes it stand perpendicular to the floor, pointing into the distance */
@@ -167,7 +167,7 @@
 
     /* Right calf uses secondary color */
     .leg.right .calf {
-        background: linear-gradient(to top, var(--accent-secondary) 0%, transparent 100%);
+        background: linear-gradient(to top, #ff2a86 0%, transparent 100%);
         opacity: 0.4;
     }
 </style>

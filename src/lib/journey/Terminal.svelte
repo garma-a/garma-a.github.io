@@ -105,7 +105,7 @@
 
 	<div class="tries">
 		{#each lesson.tries as command}
-			<button type="button" on:click={() => tryOut(command)}>{command}</button>
+			<button class="btn" type="button" on:click={() => tryOut(command)}>{command}</button>
 		{/each}
 	</div>
 
@@ -130,9 +130,9 @@
 			spellcheck="false"
 			maxlength="120"
 		/>
-		<button type="submit">Run</button>
+		<button class="btn go" type="submit">Run</button>
 	</form>
-	<p class="wire" class:raw={wire && !blocked}>
+	<p class="wire" class:raw={wire && !blocked} class:idle={!wire && !blocked}>
 		{#if blocked}
 			The worker is blocked, so you are typing as a second client now.
 		{:else if wire}
@@ -143,8 +143,8 @@
 	</p>
 	{#if !toy}
 		<p class="links">
-			<a href="{base}/projects/redisgo">How I built it</a>
-			<a href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+			<a class="btn small" href="{base}/projects/redisgo">Full story</a>
+			<a class="link" href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
 		</p>
 	{/if}
 </div>
@@ -152,7 +152,7 @@
 <style>
 	.terminal {
 		width: 100%;
-		margin-top: 20px;
+		margin-top: 16px;
 	}
 
 	.lessons,
@@ -162,15 +162,25 @@
 		gap: 8px;
 	}
 
+	/* One long switch with four positions. */
+	.lessons {
+		flex-wrap: nowrap;
+		gap: 4px;
+		padding: 4px;
+		border-radius: calc(var(--round) + 4px);
+		background: rgba(0, 0, 0, 0.32);
+	}
+
 	.lessons button {
+		flex: 1;
 		min-height: 40px;
-		padding: 0 4px;
-		margin-right: 12px;
+		border-radius: var(--round);
 		background: none;
 		color: var(--soft);
 		font-size: 16px;
-		border-bottom: 2px solid transparent;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		transition: background-color 0.25s ease, color 0.2s ease;
 	}
 
 	.lessons button:hover {
@@ -178,8 +188,9 @@
 	}
 
 	.lessons button[aria-pressed="true"] {
-		color: var(--ink);
-		border-color: var(--hot);
+		background: #54249e;
+		box-shadow: inset 0 0 0 1.5px #cf9bff;
+		color: #fff;
 	}
 
 	.line {
@@ -188,30 +199,21 @@
 		color: var(--soft);
 	}
 
-	.tries button {
+	.tries .btn {
 		min-height: 40px;
-		padding: 0 12px;
-		border: 1px solid var(--edge);
-		border-radius: 8px;
-		background: var(--panel);
-		color: var(--ink);
+		padding: 0 13px;
 		font-size: 15px;
-		cursor: pointer;
-	}
-
-	.tries button:hover {
-		border-color: rgba(255, 255, 255, 0.45);
 	}
 
 	.log {
-		height: 148px;
-		margin-top: 12px;
+		height: 140px;
+		margin-top: 16px;
 		padding: 10px 14px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		border: 1px solid var(--edge);
-		border-radius: 8px;
-		background: var(--panel);
+		border-radius: 12px;
+		background: #0b0517;
+		box-shadow: inset 0 0 0 1px var(--edge);
 		font-size: 15px;
 		line-height: 1.5;
 	}
@@ -228,7 +230,7 @@
 
 	.command::before {
 		content: "> ";
-		color: var(--hot);
+		color: #c98bff;
 	}
 
 	.reply {
@@ -237,7 +239,7 @@
 	}
 
 	.reply.error {
-		color: #ffb199;
+		color: #ff9fd6;
 	}
 
 	.reply.note {
@@ -246,8 +248,8 @@
 
 	form {
 		display: flex;
-		gap: 8px;
-		margin-top: 8px;
+		gap: 10px;
+		margin-top: 12px;
 	}
 
 	input {
@@ -255,26 +257,21 @@
 		min-width: 0;
 		height: 46px;
 		padding: 0 14px;
-		border: 1px solid var(--edge);
-		border-radius: 8px;
-		background: var(--panel);
+		border-radius: var(--round);
+		background: #0b0517;
+		box-shadow: inset 0 0 0 1px var(--edge);
 		color: var(--ink);
 		font-size: 16px;
+		transition: box-shadow 0.2s ease;
 	}
 
-	form button {
-		height: 46px;
-		padding: 0 20px;
-		border-radius: 8px;
-		background: var(--hot);
-		color: var(--on-hot);
-		font-size: 16px;
-		font-weight: 600;
-		cursor: pointer;
+	input:focus {
+		box-shadow: inset 0 0 0 1.5px #cf9bff, 0 0 22px -4px rgba(168, 85, 255, 0.8);
+		outline: none;
 	}
 
 	.wire {
-		margin-top: 8px;
+		margin-top: 12px;
 		font-size: 14px;
 		color: var(--soft);
 	}
@@ -285,65 +282,55 @@
 		text-overflow: ellipsis;
 	}
 
-	.links {
-		display: flex;
-		gap: 20px;
-		margin-top: 10px;
-		font-size: 16px;
-	}
-
-	.links a {
-		padding: 6px 0;
-		color: var(--ink);
-		text-decoration: underline;
-		text-underline-offset: 4px;
-		text-decoration-color: var(--hot);
-	}
-
 	/* Short laptop screens: keep the heading below the site header. */
 	@media (min-width: 761px) and (max-height: 720px) and (min-aspect-ratio: 19/20) {
 		.log {
-			height: 96px;
+			height: 88px;
 		}
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		.lessons {
-			flex-wrap: nowrap;
+		.terminal {
+			margin-top: 12px;
 		}
 
 		.lessons button {
-			margin-right: 8px;
+			min-height: 38px;
+			font-size: 15px;
 		}
 
 		.line {
-			margin: 8px 0 10px;
+			margin: 9px 0 10px;
 			font-size: 15px;
 			line-height: 1.4;
 		}
 
 		.tries {
 			flex-wrap: nowrap;
+			margin: 0 -18px;
+			padding: 3px 18px 8px;
 			overflow-x: auto;
-			margin: 0 -20px;
-			padding: 0 20px;
+			overscroll-behavior-x: contain;
 			scrollbar-width: none;
 		}
 
-		.tries button {
+		.tries .btn {
 			flex: none;
 		}
 
 		.log {
-			height: 86px;
-			margin-top: 10px;
+			height: 82px;
+			margin-top: 6px;
 			padding: 8px 12px;
 			font-size: 14px;
 		}
 
-		.links {
-			margin-top: 4px;
-			font-size: 15px;
+		.wire {
+			margin-top: 10px;
+		}
+
+		.wire.idle {
+			display: none;
 		}
 	}
 </style>

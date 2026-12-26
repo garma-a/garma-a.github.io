@@ -8,6 +8,10 @@
 	export let linkedinUrl;
 	/** True while this stop is on screen. */
 	export let here = false;
+	/** On small screens the engineer needs the room, so the receipt starts folded. */
+	export let small = false;
+	/** Without the live scene nobody hears the engineer, so the card has to say it. */
+	export let live = true;
 
 	let annoyed = 0;
 	let says = "";
@@ -50,42 +54,31 @@
 	Your request made it{took ? ` in ${took}` : ""}. The engineer is a little busy, but the answer is yes: available for work.
 </p>
 <div class="choices">
-	<a class="go" href="mailto:{contact.email}">Send an email</a>
-	<a href={resumeUrl} target="_blank" download>Resume</a>
-	<button type="button" on:click={annoy}>Disturb the engineer</button>
+	<a class="btn go" href="mailto:{contact.email}">Send an email</a>
+	<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
+	<button class="btn" type="button" on:click={annoy}>Disturb the engineer</button>
 </div>
 <p class="links">
-	<a href="mailto:{contact.email}">{contact.email}</a>
-	<a href={contact.phone[1]}>{contact.phone[0]}</a>
-	<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-	<a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+	<a class="link" href="mailto:{contact.email}">{contact.email}</a>
+	<a class="link" href={contact.phone[1]}>{contact.phone[0]}</a>
+	<a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+	<a class="link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 </p>
-<div class="receipt">
-	<p>What your request did</p>
+<details class="notes" open={!small}>
+	<summary>What your request did</summary>
 	<ul>
 		{#each receipt as line}<li>{line}</li>{/each}
 	</ul>
-</div>
-{#if says}<p class="result" aria-live="polite">“{says}”</p>{/if}
-<footer>© 2026 Girgis Emad. <a href="#home">Send another request</a></footer>
+</details>
+{#if says && !live}<p class="result" aria-live="polite">“{says}”</p>{/if}
+<footer>© 2026 Girgis Emad. <a class="link" href="#home">Send another request</a></footer>
 
 <style>
-	.receipt {
-		width: 100%;
-		margin-top: 20px;
-		padding: 14px 16px;
-		border-top: 2px dashed var(--edge);
-		border-bottom: 2px dashed var(--edge);
-		color: var(--soft);
-		font-size: 16px;
-	}
-
-	.receipt p {
-		color: var(--ink);
-	}
-
+	/* A receipt, torn off at both ends. */
 	ul {
-		margin-top: 6px;
+		margin-top: 2px;
+		padding: 12px 16px;
+		border-block: 2px dashed var(--edge);
 		list-style: none;
 		columns: 2;
 		column-gap: 20px;
@@ -98,22 +91,19 @@
 	}
 
 	footer {
-		margin-top: 18px;
+		margin-top: 14px;
 		color: var(--soft);
 		font-size: 15px;
 	}
 
-	footer a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-decoration-color: var(--hot);
-		text-underline-offset: 4px;
-	}
-
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		.receipt {
-			margin-top: 14px;
-			padding: 10px 0;
+		ul {
+			padding: 8px 0;
+			font-size: 14px;
+		}
+
+		footer {
+			margin-top: 6px;
 			font-size: 14px;
 		}
 	}

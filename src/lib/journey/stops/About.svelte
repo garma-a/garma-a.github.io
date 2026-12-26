@@ -26,7 +26,7 @@
 	</dl>
 </details>
 <div class="choices">
-	<button type="button" on:click={flip}>{flipped ? "Turn it back" : "Check the back"}</button>
+	<button class="btn" type="button" on:click={flip}>{flipped ? "Turn it back" : "Check the back"}</button>
 </div>
 
 <style>

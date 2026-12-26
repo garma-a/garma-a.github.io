@@ -1,0 +1,278 @@
+import {
+	BoxGeometry,
+	BufferAttribute,
+	BufferGeometry,
+	CapsuleGeometry,
+	Color,
+	ConeGeometry,
+	CylinderGeometry,
+	Euler,
+	ExtrudeGeometry,
+	Group,
+	InstancedMesh,
+	LatheGeometry,
+	Matrix3,
+	Matrix4,
+	Mesh,
+	MeshBasicMaterial,
+	MeshStandardMaterial,
+	Object3D,
+	Quaternion,
+	Shape,
+	SphereGeometry,
+	TorusGeometry,
+	Vector2,
+	Vector3,
+} from "three";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { gentle } from "../air.js";
+
+/* Props are cast from many small shapes into one geometry with painted corners, so a whole
+   doghouse costs one draw call, and forty trees cost the same as one. */
+
+// The same few balls and posts are used again and again. Nobody changes them, so everybody shares them.
+const known = new Map();
+const shared = (kind, make) => (...sizes) => {
+	const name = `${kind} ${sizes}`;
+	if (!known.has(name)) known.set(name, make(...sizes));
+	return known.get(name);
+};
+/** Forgets the shared shapes, once everything is cast. */
+export const tidy = () => known.clear();
+
+export const ball = shared("ball", (r, w = 16, h = 12) => new SphereGeometry(r, w, h));
+export const dome = shared("dome", (r) => new SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2));
+export const post = shared("post", (top, bottom, h, sides = 16, open = false) => new CylinderGeometry(top, bottom, h, sides, 1, open));
+export const cone = shared("cone", (r, h, sides = 16) => new ConeGeometry(r, h, sides));
+export const ring = shared("ring", (r, tube, arc = Math.PI * 2, sides = 28, around = 8) => new TorusGeometry(r, tube, around, sides, arc));
+export const pill = shared("pill", (r, length, sides = 12) => new CapsuleGeometry(r, length, Math.round(sides * 0.4), sides));
+export const brick = (w, h, d, r = Math.min(w, h, d) * 0.18) => (r < 0.012 ? new BoxGeometry(w, h, d) : roundBox(w, h, d, r, r > 0.05 ? 2 : 1));
+
+/* A box with round edges. Where its corners are is worked out once, and every other box only
+   stretches them. There are thousands of these, and the one that comes with three.js takes far longer. */
+const blanks = new Map();
+function blank(steps) {
+	if (blanks.has(steps)) return blanks.get(steps);
+	const cells = steps * 2 + 1;
+	const { index, attributes } = new BoxGeometry(1, 1, 1, cells, cells, cells);
+	const sides = attributes.position.array.map(Math.sign);
+	const normals = attributes.position.array.map((value) => value - (Math.sign(value) * 0.5) / cells);
+	for (let i = 0; i < normals.length; i += 3) {
+		const size = Math.hypot(normals[i], normals[i + 1], normals[i + 2]);
+		for (let k = i; k < i + 3; k++) normals[k] /= size;
+	}
+	blanks.set(steps, { sides, normals: new BufferAttribute(normals, 3), index });
+	return blanks.get(steps);
+}
+export function roundBox(w, h, d, radius, steps = 2) {
+	const { sides, normals, index } = blank(steps);
+	const r = Math.min(w / 2, h / 2, d / 2, radius);
+	const reach = [w / 2 - r, h / 2 - r, d / 2 - r];
+	const positions = new Float32Array(sides.length);
+	for (let i = 0; i < positions.length; i++) positions[i] = sides[i] * reach[i % 3] + normals.array[i] * r;
+	const geometry = new BufferGeometry();
+	geometry.setAttribute("position", new BufferAttribute(positions, 3));
+	geometry.setAttribute("normal", normals);
+	geometry.setIndex(index);
+	return geometry;
+}
+
+export const lathe = (points, sides = 22) => new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), sides);
+export function cut(shape, depth, bevel = 0.05, steps = 10) {
+	const geometry = new ExtrudeGeometry(shape, { depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: steps, bevelEnabled: bevel > 0 });
+	geometry.translate(0, 0, -depth / 2);
+	return geometry;
+}
+
+/** A shape blown up like a balloon. */
+export function puff(shape, depth, bevel, steps = 14) {
+	const geometry = new ExtrudeGeometry(shape, { depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 7, curveSegments: steps });
+	geometry.translate(0, 0, -depth / 2);
+	return toCreasedNormals(geometry, 1);
+}
+
+/** A rounded rectangle to cut out: eyes, tags, screens. */
+export function plateShape(w, h, r) {
+	const s = new Shape();
+	const [x, y] = [w / 2, h / 2];
+	s.moveTo(-x + r, -y).lineTo(x - r, -y).quadraticCurveTo(x, -y, x, -y + r);
+	s.lineTo(x, y - r).quadraticCurveTo(x, y, x - r, y).lineTo(-x + r, y);
+	s.quadraticCurveTo(-x, y, -x, y - r).lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y);
+	return s;
+}
+
+export function crossShape(size, arm = size * 0.34) {
+	const s = new Shape();
+	const points = [[-arm, size], [arm, size], [arm, arm], [size, arm], [size, -arm], [arm, -arm], [arm, -size], [-arm, -size], [-arm, -arm], [-size, -arm], [-size, arm], [-arm, arm]];
+	points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+	s.closePath();
+	return s;
+}
+
+export function heartShape(size) {
+	const k = size;
+	const s = new Shape();
+	s.moveTo(0, -k);
+	s.bezierCurveTo(-0.35 * k, -0.62 * k, -1.1 * k, -0.2 * k, -1.02 * k, 0.38 * k);
+	s.bezierCurveTo(-0.95 * k, 0.92 * k, -0.25 * k, 1.02 * k, 0, 0.5 * k);
+	s.bezierCurveTo(0.25 * k, 1.02 * k, 0.95 * k, 0.92 * k, 1.02 * k, 0.38 * k);
+	s.bezierCurveTo(1.1 * k, -0.2 * k, 0.35 * k, -0.62 * k, 0, -k);
+	return s;
+}
+
+export function starShape(size, points = 5) {
+	const s = new Shape();
+	for (let i = 0; i < points * 2; i++) {
+		const r = i % 2 ? size * 0.48 : size;
+		const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+		if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+		else s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+	}
+	s.closePath();
+	return s;
+}
+
+const matrix = new Matrix4();
+const place = new Vector3();
+const size = new Vector3();
+const turn = new Euler();
+const spin = new Quaternion();
+const bent = new Matrix3();
+const tint = new Color();
+
+/** Pours a pile of parts into one geometry. */
+function melt(pile) {
+	if (!pile.length) return null;
+	const pointsOf = ({ attributes }) => attributes.position.count;
+	const cornersOf = (geometry) => geometry.index?.count ?? pointsOf(geometry);
+	const points = pile.reduce((sum, [geometry]) => sum + pointsOf(geometry), 0);
+	const corners = pile.reduce((sum, [geometry]) => sum + cornersOf(geometry), 0);
+	const [positions, normals, colors] = [0, 0, 0].map(() => new Float32Array(points * 3));
+	const index = new (points > 65535 ? Uint32Array : Uint16Array)(corners);
+	let point = 0;
+	let corner = 0;
+	for (const [geometry, color, at = [0, 0, 0], angles = [0, 0, 0], scale = 1, glow = 0] of pile) {
+		if (Array.isArray(scale)) size.set(...scale);
+		else size.setScalar(scale);
+		const m = matrix.compose(place.set(...at), spin.setFromEuler(turn.set(...angles)), size).elements;
+		const n = bent.getNormalMatrix(matrix).elements;
+		tint.set(color);
+		if (glow) tint.multiplyScalar(glow);
+		const spots = geometry.attributes.position.array;
+		const ways = geometry.attributes.normal.array;
+		const count = pointsOf(geometry);
+		for (let i = 0, k = point * 3; i < count * 3; i += 3, k += 3) {
+			const [x, y, z] = [spots[i], spots[i + 1], spots[i + 2]];
+			positions[k] = m[0] * x + m[4] * y + m[8] * z + m[12];
+			positions[k + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+			positions[k + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+			const [a, b, c] = [ways[i], ways[i + 1], ways[i + 2]];
+			const u = n[0] * a + n[3] * b + n[6] * c;
+			const v = n[1] * a + n[4] * b + n[7] * c;
+			const w = n[2] * a + n[5] * b + n[8] * c;
+			const long = Math.sqrt(u * u + v * v + w * w) || 1;
+			normals[k] = u / long;
+			normals[k + 1] = v / long;
+			normals[k + 2] = w / long;
+			colors[k] = tint.r;
+			colors[k + 1] = tint.g;
+			colors[k + 2] = tint.b;
+		}
+		const order = geometry.index?.array;
+		const turns = cornersOf(geometry);
+		for (let i = 0; i < turns; i++) index[corner + i] = point + (order ? order[i] : i);
+		point += count;
+		corner += turns;
+	}
+	const whole = new BufferGeometry();
+	whole.setAttribute("position", new BufferAttribute(positions, 3));
+	whole.setAttribute("normal", new BufferAttribute(normals, 3));
+	whole.setAttribute("color", new BufferAttribute(colors, 3));
+	whole.setIndex(new BufferAttribute(index, 1));
+	return whole;
+}
+
+/**
+ * Nothing is cast before somebody needs it, so a page only pays for the props it shows. For the
+ * same reason the props that belong to a whole file hand over a function.
+ *
+ * @typedef {[geometry: BufferGeometry, color: string, at?: number[], turn?: number[], scale?: number | number[], glow?: number]} Part
+ *   A part with `glow` shines by itself, that many times brighter than its colour.
+ * @param {Part[] | (() => Part[])} parts
+ */
+export function mold(parts) {
+	let cast = null;
+	const pour = () => {
+		if (cast) return cast;
+		const list = typeof parts === "function" ? parts() : parts;
+		cast = { matte: melt(list.filter((part) => !part[5])), glow: melt(list.filter((part) => part[5])) };
+		parts = null;
+		return cast;
+	};
+	return {
+		get matte() {
+			return pour().matte;
+		},
+		get glow() {
+			return pour().glow;
+		},
+	};
+}
+
+/** Materials and ways to place molds. One workshop per scene, so everything shares two materials. */
+export function workshop() {
+	const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.08, envMapIntensity: 1.5 });
+	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
+
+	const meshes = ({ matte, glow }, make) => [matte && make(matte, paint), glow && make(glow, light)].filter(Boolean);
+
+	const dummy = new Object3D();
+	return {
+		paint,
+		light,
+		/** One prop that can move on its own. */
+		put(parent, cast, x = 0, y = 0, z = 0, angle = 0, scale = 1) {
+			const prop = new Group();
+			prop.add(...meshes(cast, (geometry, material) => new Mesh(geometry, material)));
+			prop.position.set(x, y, z);
+			prop.rotation.y = angle;
+			prop.scale.setScalar(scale);
+			parent.add(prop);
+			return prop;
+		},
+		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. */
+		plant(parent, cast, spots) {
+			if (!spots.length) return { move() {}, done() {} };
+			const all = meshes(cast, (geometry, material) => {
+				const mesh = new InstancedMesh(geometry, material, spots.length);
+				parent.add(mesh);
+				return mesh;
+			});
+			const move = (i, spot) => {
+				dummy.position.set(spot.x, spot.y ?? 0, spot.z);
+				dummy.rotation.set(spot.rx ?? 0, spot.ry ?? 0, spot.rz ?? 0);
+				dummy.scale.setScalar(spot.s ?? 1);
+				dummy.updateMatrix();
+				all.forEach((mesh) => mesh.setMatrixAt(i, dummy.matrix));
+			};
+			spots.forEach((spot, i) => {
+				move(i, spot);
+				if (spot.color) all[0].setColorAt(i, tint.set(spot.color));
+			});
+			all.forEach((mesh) => mesh.computeBoundingSphere());
+			return {
+				spots,
+				/** Moving copies leave the sphere they were planted in, so they are never culled one by one. */
+				move(i, spot) {
+					move(i, spot);
+				},
+				done() {
+					all.forEach((mesh) => {
+						mesh.frustumCulled = false;
+						mesh.instanceMatrix.needsUpdate = true;
+					});
+				},
+			};
+		},
+	};
+}

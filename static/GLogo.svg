@@ -8,7 +8,7 @@
 	</defs>
 	
 	<!-- Background -->
-	<rect width="130" height="120" fill="#0a0a0a"/>
+	<rect width="130" height="120" fill="#0d0718"/>
 	
 	<g transform="translate(10, 10)">
 		<path d="M 110 0 L 0 0 L 0 100 L 110 100 L 110 60" fill="none"
