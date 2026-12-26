@@ -1292,3 +1292,14 @@
 		gap: 6px;
 	}
 }
+
+/* Where the card is one column, the heading needs air above it. */
+.journey.flat .stop h2.try {
+	margin-top: 22px;
+}
+
+@media (min-width: 761px) and (max-height: 560px) and (min-aspect-ratio: 19/20) {
+	.journey .stop h2.try {
+		margin-top: 14px;
+	}
+}

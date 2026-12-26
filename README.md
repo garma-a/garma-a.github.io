@@ -24,15 +24,14 @@ A beautiful, customizable Svelte component library for creating professional por
 
 | What | File |
 |------|------|
-| All the texts, links, certificates, books, quiz questions and road signs | `src/lib/journey/content.js` |
-| Skills and what they say when poked | `src/lib/journey/skills.js` |
-| The text and buttons of one stop | `src/lib/journey/stops/` |
-| The 3D scene of one stop | `src/lib/journey/sets/` |
+| All the texts, numbers, links and screenshots of the road | `src/lib/journey/content.js` |
+| The cards. `Steps.svelte` is the one with tabs: experience, tech stack and every project | `src/lib/journey/stops/` |
+| The 3D scenes of the road | `src/lib/journey/sets/` |
+| What the scenes are made of: screens, people, system diagrams, bars | `src/lib/journey/sets/parts/` |
 | The road itself, how the camera rides on it, and in which order everything comes | `src/lib/journey/road.js`, `ride.js`, `trail.js` |
-| The gates over the road and the signs next to it | `src/lib/journey/gates.js`, `roadside.js` |
+| The gates over the road and the city next to it | `src/lib/journey/gates.js`, `skyline.js` |
 | The colors of every stop, its card and its buttons | `src/lib/journey/palettes.js` |
 | The logos of the tools in 3D | `src/lib/journey/logos/` |
-| The logos between two stops (what they say is in `content.js`) | `src/lib/journey/wayside/` |
 | Building the scene piece by piece, and every frame | `src/lib/journey/machine.js`, `start.js` |
 | Air, light, glow, quality levels | `src/lib/journey/air.js`, `screen.js` |
 | The Redis engine and its terminal | `src/lib/journey/redis.js`, `Terminal.svelte` |
