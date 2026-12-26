@@ -9,6 +9,7 @@
 	import Icon from "../Icon.svelte";
 	import { frameName, STILLS } from "../journey/film.js";
 	import { content } from "../journey/scenes.js";
+	import { styleOf } from "../journey/palettes.js";
 	import { keepMachine } from "../journey/start.js";
 	import Pupzy from "../journey/stops/Pupzy.svelte";
 	import Quality from "../journey/stops/Quality.svelte";
@@ -65,7 +66,7 @@
 	});
 </script>
 
-<div class="journey" class:flat class:ready={machine} data-world={shape} bind:this={root}>
+<div class="journey" class:flat class:ready={machine} data-world={shape} style={styleOf(scene)} bind:this={root}>
 	<div class="stage" bind:this={stage}>
 		{#if !machine && !flat}<div class="waking" aria-hidden="true"></div>{/if}
 		{#key canvases}<canvas class="live" bind:this={canvas} aria-hidden="true"></canvas>{/key}
@@ -77,19 +78,23 @@
 		<div class="pane">
 			<Card world={shape}>
 				{#if flat}<img class="still" src="{base}{frameName(STILLS[scene])}" alt="" />{/if}
+				<div class="part">
 				<a class="back link" href="{base}/#{scene}"><Icon name="arrow-back" />Back to the trip</a>
 				<h1>{project.title}</h1>
 				<p class="story">{project.subtitle}, {project.year}</p>
-				{#if scene === "redis"}
-					<Terminal {machine} toy onKey={(key) => (tagText = key)} />
-				{:else}
-					<svelte:component this={toys[scene]} {act} toy bind:this={part} />
-				{/if}
 				<p class="stack">{project.stack.join(", ")}</p>
 				<p class="links">
 					{#if project.liveLink}<a class="btn go small" href={project.liveLink} target="_blank" rel="noopener noreferrer">Open it live</a>{/if}
 					{#if project.githubUrl}<a class="btn small" href={project.githubUrl} target="_blank" rel="noopener noreferrer">Code on GitHub</a>{/if}
 				</p>
+				</div>
+				<div class="part">
+				{#if scene === "redis"}
+					<Terminal {machine} toy onKey={(key) => (tagText = key)} />
+				{:else}
+					<svelte:component this={toys[scene]} {act} toy bind:this={part} />
+				{/if}
+				</div>
 			</Card>
 		</div>
 	</section>

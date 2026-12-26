@@ -8,10 +8,10 @@ const ASIDE = 2.7;
 const FIT = [3.05, 2.3];
 
 const easel = mold(() => [
-	...[-1, 1].map((s) => [post(0.045, 0.045, 2.7, 8), "#9a6be8", [s * 0.5, 1.28, 0.02], [-0.12, 0, s * 0.2]]),
-	[post(0.045, 0.045, 2.6, 8), "#7a4bd6", [0, 1.2, -0.42], [0.3, 0, 0]],
-	[brick(1.7, 0.09, 0.2, 0.03), "#c9a6ff", [0, 0.92, 0.12]],
-	[ball(0.07, 10, 8), "#ff5fc4", [0, 2.6, -0.1], [0, 0, 0], 1, 1.8],
+	...[-1, 1].map((s) => [post(0.045, 0.045, 2.7, 8), "#a8743f", [s * 0.5, 1.28, 0.02], [-0.12, 0, s * 0.2]]),
+	[post(0.045, 0.045, 2.6, 8), "#80552c", [0, 1.2, -0.42], [0.3, 0, 0]],
+	[brick(1.7, 0.09, 0.2, 0.03), "#d9a866", [0, 0.92, 0.12]],
+	[ball(0.07, 10, 8), "#ffd98c", [0, 2.6, -0.1], [0, 0, 0], 1, 1.8],
 ]);
 
 /** Certificates: an avenue of easels. Every paper floats over the road when it is its turn, and a stamp takes its job far too seriously. */
@@ -20,7 +20,7 @@ export function vault(kit, group) {
 	const { certificates } = kit.data;
 
 	const mark = kit.sheet(512, 176, (pen, done) => {
-		pen.strokeStyle = pen.fillStyle = "#a24bff";
+		pen.strokeStyle = pen.fillStyle = "#d8342a";
 		pen.lineWidth = 12;
 		pen.beginPath();
 		pen.roundRect(12, 12, 488, 152, 22);
@@ -85,7 +85,7 @@ export function vault(kit, group) {
 	const neck = new Mesh(new CylinderGeometry(0.13, 0.2, 0.7, 24), metal);
 	neck.rotation.x = Math.PI / 2;
 	neck.position.z = 0.42;
-	const knob = new Mesh(new SphereGeometry(0.36, 28, 20), new MeshStandardMaterial({ color: "#9a7be0", metalness: 0.7, roughness: 0.35 }));
+	const knob = new Mesh(new SphereGeometry(0.36, 28, 20), new MeshStandardMaterial({ color: "#b5793c", metalness: 0.7, roughness: 0.35 }));
 	knob.position.z = 0.88;
 	stamper.add(neck, knob);
 	const eyes = [-1, 1].map((side) => {

@@ -43,7 +43,7 @@
 		padding: 90px 14px 40px;
 		background:
 			radial-gradient(60vmax 22vmax at 50% 72%, rgba(150, 60, 255, 0.45), transparent 70%),
-			linear-gradient(#0a0518, #25104a 60%, #120a22);
+			linear-gradient(#070b1f, #24346f 60%, #101834);
 		color: var(--ink);
 		font-size: 17px;
 	}
@@ -70,8 +70,8 @@
 		width: 28px;
 		height: 6px;
 		border-radius: 3px;
-		background: #f5e9ff;
-		box-shadow: 0 0 16px #c98bff;
+		background: #ffffff;
+		box-shadow: 0 0 16px #ff7fae;
 	}
 
 	.service i + i {

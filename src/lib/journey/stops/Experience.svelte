@@ -21,6 +21,7 @@
 	}
 </script>
 
+<div class="part">
 <h2>The only way is up</h2>
 <p class="story">Your request takes the elevator. Garma's motto designed it, so it has one direction.</p>
 <div class="choices floors" role="group" aria-label="Floors">
@@ -31,24 +32,27 @@
 		<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 3h10L6 10z" fill="currentColor" /></svg>
 	</button>
 </div>
+{#if complained}<p class="result" aria-live="polite">The down button was never connected.</p>{/if}
+</div>
+<div class="part">
 <div class="deck">
 	{#each floors as floor, i}
 		<div class="floor" hidden={!flat && i !== step}>
 			<h3>{floor.title}</h3>
-			<p class="post">{floor.role}{floor.year === "Next" ? "" : `, ${floor.year}`}</p>
+			<p class="post">{floor.role}{floor.year === "Now" ? "" : `, ${floor.year}`}</p>
 			<p class="body">{floor.text}</p>
 			{#if floor.tags.length}<p class="stack">{floor.tags.join(", ")}</p>{/if}
 			<p class="links">
 				{#if floor.image}
 					<a class="link" href="{base}{floor.image}" target="_blank" rel="noopener">See the document</a>
 				{:else}
-					<a class="link" href="#contact">Put me on that floor</a>
+					<a class="link" href="#contact">Meet the engineer</a>
 				{/if}
 			</p>
 		</div>
 	{/each}
 </div>
-{#if complained}<p class="result" aria-live="polite">The down button was never connected.</p>{/if}
+</div>
 
 <style>
 	/* The last line of every floor stays in the same place, however long the story is. */

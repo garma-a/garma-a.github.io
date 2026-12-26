@@ -18,8 +18,16 @@
 	}
 </script>
 
+<div class="part">
 <h2>Always in cache</h2>
 <p class="story">A good answer has to come from somewhere. Garma recommends these four, so they never expire.</p>
+<p class="result" aria-live="polite">
+	{#if missed}Cache miss. The blank ones are for the books Garma hasn't got to yet.
+	{:else if open >= 0}{books[open].says}
+	{:else}Pull one out for a cache hit.{/if}
+</p>
+</div>
+<div class="part">
 <ul>
 	{#each books as book, i}
 		<li>
@@ -30,11 +38,7 @@
 		</li>
 	{/each}
 </ul>
-<p class="result" aria-live="polite">
-	{#if missed}Cache miss. The blank ones are for the books Garma hasn't got to yet.
-	{:else if open >= 0}{books[open].says}
-	{:else}Pull one out for a cache hit.{/if}
-</p>
+</div>
 
 <style>
 	ul {
@@ -63,6 +67,16 @@
 	span {
 		color: var(--soft);
 		font-size: 15px;
+	}
+
+	@media (min-width: 761px) and (min-aspect-ratio: 19/20) {
+		ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		button {
+			height: 100%;
+		}
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {

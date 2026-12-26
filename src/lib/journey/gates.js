@@ -63,9 +63,9 @@ const trimmings = {
 		kit.shop.put(
 			group,
 			mold([
-				[brick(4.9, 0.72, 0.42, 0.12), "#8f5fe0", [0, top + 0.42, 0]],
-				...["#ff4fa0", "#ffc861", "#5fe0a8"].map((color, i) => [ball(0.11, 14, 10), color, [-2.05 + i * 0.34, top + 0.42, 0.2], [0, 0, 0], [1, 1, 0.5], 1.4]),
-				[brick(3.05, 0.44, 0.06, 0.02), "#241240", [0.75, top + 0.42, 0.22]],
+				[brick(4.9, 0.72, 0.42, 0.12), "#2f8ba0", [0, top + 0.42, 0]],
+				...["#ff5f57", "#febc2e", "#28c840"].map((color, i) => [ball(0.11, 14, 10), color, [-2.05 + i * 0.34, top + 0.42, 0.2], [0, 0, 0], [1, 1, 0.5], 1.4]),
+				[brick(3.05, 0.44, 0.06, 0.02), "#0a1f27", [0.75, top + 0.42, 0.22]],
 			])
 		);
 		return { x: 0.75, y: top + 0.42, z: 0.26, plain: true };
@@ -77,21 +77,21 @@ const trimmings = {
 			return [
 				[brick(w, h, d, 0.05), color, [x, y, z]],
 				...Array.from({ length: Math.round(w / 0.24) - 1 }, (_, i) => [brick(0.075, h - 0.28, 0.06, 0), color, [x - w / 2 + (i + 1) * 0.24, y, z + d / 2 + 0.02]]),
-				...[-1, 1].map((s) => [brick(w + 0.04, 0.1, 0.08, 0.02), "#2a1450", [x, y + s * (h / 2 - 0.06), z + d / 2 + 0.02]]),
-				...(turned ? [] : [[brick(0.12, 0.12, 0.05, 0), "#ffe0f4", [x + w / 2 - 0.2, y + h / 2 - 0.26, z + d / 2 + 0.05], [0, 0, 0], 1, 2]]),
+				...[-1, 1].map((s) => [brick(w + 0.04, 0.1, 0.08, 0.02), "#2a2125", [x, y + s * (h / 2 - 0.06), z + d / 2 + 0.02]]),
+				...(turned ? [] : [[brick(0.12, 0.12, 0.05, 0), "#fff0dd", [x + w / 2 - 0.2, y + h / 2 - 0.26, z + d / 2 + 0.05], [0, 0, 0], 1, 2]]),
 			];
 		};
 		kit.shop.put(
 			group,
 			mold([
-				...box(1.5, -2.55, 0.86, 0, "#ff5fae"),
-				...box(1.5, -2.6, 2.6, -0.1, "#8b5cf0"),
-				...box(1.5, 2.55, 0.86, 0, "#7f8bff"),
-				...box(1.5, 2.6, 2.6, 0.1, "#ff8ac6"),
-				...box(6, 0, 4.36, 0, "#a56cff", true),
+				...box(1.5, -2.55, 0.86, 0, "#f08a2c"),
+				...box(1.5, -2.6, 2.6, -0.1, "#2b7fd0"),
+				...box(1.5, 2.55, 0.86, 0, "#3aa56a"),
+				...box(1.5, 2.6, 2.6, 0.1, "#d8483c"),
+				...box(6, 0, 4.36, 0, "#e8b13a", true),
 				// The hook that brought them.
-				[post(0.035, 0.035, 3, 8), "#cdb6ff", [0, 6.9, 0]],
-				[ring(0.2, 0.06, Math.PI * 1.5, 18), "#ffd98f", [0, 5.32, 0], [0, 0, Math.PI * 0.75]],
+				[post(0.035, 0.035, 3, 8), "#c9c2c0", [0, 6.9, 0]],
+				[ring(0.2, 0.06, Math.PI * 1.5, 18), "#ffd36b", [0, 5.32, 0], [0, 0, Math.PI * 0.75]],
 			])
 		);
 		return { x: 0, y: 4.36, z: 1.06, plain: true };
@@ -104,9 +104,9 @@ const trimmings = {
 				const [ax, ay] = line[i];
 				const long = Math.hypot(x - ax, y - ay);
 				return [
-					[post(0.17, 0.17, long, 12), "#a86bff", [side * (2.35 - (x + ax) / 2), (y + ay) / 2, 0], [0, 0, side * Math.atan2(x - ax, y - ay)]],
-					[ball(0.17, 12, 9), "#a86bff", [side * (2.35 - x), y, 0]],
-					[post(0.05, 0.05, long, 6), "#ff8fe0", [side * (2.35 - (x + ax) / 2), (y + ay) / 2, 0.15], [0, 0, side * Math.atan2(x - ax, y - ay)], 1, 1.9],
+					[post(0.17, 0.17, long, 12), "#ffcf33", [side * (2.35 - (x + ax) / 2), (y + ay) / 2, 0], [0, 0, side * Math.atan2(x - ax, y - ay)]],
+					[ball(0.17, 12, 9), "#ffcf33", [side * (2.35 - x), y, 0]],
+					[post(0.05, 0.05, long, 6), "#4a93f0", [side * (2.35 - (x + ax) / 2), (y + ay) / 2, 0.15], [0, 0, side * Math.atan2(x - ax, y - ay)], 1, 1.9],
 				];
 			});
 		kit.shop.put(group, mold([...rods(-1), ...rods(1)]));
@@ -114,7 +114,7 @@ const trimmings = {
 	},
 	/** A cross on the roof of the hospital. */
 	plus: (kit, group, top) => {
-		kit.shop.put(group, mold([[cut(crossShape(0.42), 0.16, 0.04, 2), "#ff4f9e", [0, top + 1.35, 0], [0, 0, 0], 1, 1.4]]));
+		kit.shop.put(group, mold([[cut(crossShape(0.42), 0.16, 0.04, 2), "#f0455c", [0, top + 1.35, 0], [0, 0, 0], 1, 1.4]]));
 		return { x: 0, y: top + 0.55, z: 0 };
 	},
 	/** The door of a very large doghouse. */
@@ -122,10 +122,10 @@ const trimmings = {
 		kit.shop.put(
 			group,
 			mold([
-				...[-1, 1].map((s) => [brick(3.15, 0.2, 0.95, 0.08), "#ff5aa8", [s * 1.3, top - 0.5, 0], [0, 0, -s * 0.7]]),
+				...[-1, 1].map((s) => [brick(3.15, 0.2, 0.95, 0.08), "#d9694a", [s * 1.3, top - 0.5, 0], [0, 0, -s * 0.7]]),
 				...[-1, 1].flatMap((s) => [
-					[ball(0.36, 14, 10), "#a86bff", [s * 1.95, top - 0.55, 0], [0, 0, -s * 0.5], [0.72, 1.5, 0.4]],
-					[ball(0.24, 12, 9), "#ff9ad2", [s * 1.95, top - 0.58, 0.1], [0, 0, -s * 0.5], [0.7, 1.4, 0.3]],
+					[ball(0.36, 14, 10), "#8d5a3a", [s * 1.95, top - 0.55, 0], [0, 0, -s * 0.5], [0.72, 1.5, 0.4]],
+					[ball(0.24, 12, 9), "#f2b090", [s * 1.95, top - 0.58, 0.1], [0, 0, -s * 0.5], [0.7, 1.4, 0.3]],
 				]),
 			])
 		);
@@ -204,7 +204,7 @@ export function gate(kit, group, at, { kind = "square", from, gap = 1.9, count =
 		wires.forEach((s, i) => {
 			const near = Math.exp(-(((s.z - depth) / 3.4) ** 2));
 			s.lit += (Math.max(near, depth < s.z ? 0.34 : 0.16) - s.lit) * (1 - Math.exp(-dt * 7));
-			wire.setColorAt(i, color.copy(kit.asleep).lerp(kit.hot, Math.min(1, s.lit)));
+			wire.setColorAt(i, color.copy(kit.asleep).lerp(i % 2 ? kit.warm : kit.hot, Math.min(1, s.lit)));
 		});
 		wire.instanceColor.needsUpdate = true;
 	};

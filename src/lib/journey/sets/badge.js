@@ -6,16 +6,16 @@ const SIZE = 0.9;
 const TOP = 5.05;
 
 const pillar = (x) => [
-	[brick(0.42, 5.2, 0.5, 0.08), "#6b3fc4", [x, 2.6, 0]],
-	[brick(0.5, 0.3, 0.62, 0.08), "#2a1650", [x, 0.15, 0]],
-	[brick(0.035, 4.3, 0.035, 0), "#ff5fc4", [x - Math.sign(x) * 0.22, 2.65, 0.24], [0, 0, 0], 1, 2.2],
+	[brick(0.42, 5.2, 0.5, 0.08), "#3a52b4", [x, 2.6, 0]],
+	[brick(0.5, 0.3, 0.62, 0.08), "#171f3f", [x, 0.15, 0]],
+	[brick(0.035, 4.3, 0.035, 0), "#ff3d86", [x - Math.sign(x) * 0.22, 2.65, 0.24], [0, 0, 0], 1, 2.2],
 ];
 
 const cap = mold(() => [
-	[post(0.62, 0.5, 0.2, 28), "#4a22a0", [0, 0.24, 0], [0, 0, 0], [1, 1, 0.86]],
-	[post(0.5, 0.52, 0.16, 28), "#2a1258", [0, 0.09, 0], [0, 0, 0], [1, 1, 0.86]],
-	[brick(0.86, 0.045, 0.34, 0.02), "#1b0c3c", [0, 0.03, 0.5], [0.22, 0, 0]],
-	[ball(0.1, 12, 9), "#ffd98f", [0, 0.21, 0.46], [0, 0, 0], [1, 1.1, 0.5], 1.3],
+	[post(0.62, 0.5, 0.2, 28), "#2c45a0", [0, 0.24, 0], [0, 0, 0], [1, 1, 0.86]],
+	[post(0.5, 0.52, 0.16, 28), "#141c40", [0, 0.09, 0], [0, 0, 0], [1, 1, 0.86]],
+	[brick(0.86, 0.045, 0.34, 0.02), "#0d1330", [0, 0.03, 0.5], [0.22, 0, 0]],
+	[ball(0.1, 12, 9), "#ffd36b", [0, 0.21, 0.46], [0, 0, 0], [1, 1.1, 0.5], 1.3],
 ]);
 
 /** About: a checkpoint. Security stops the request, prints a badge and opens the barrier. */
@@ -27,10 +27,10 @@ export function badge(kit, group) {
 		mold([
 			...pillar(-2.1),
 			...pillar(2.1),
-			[brick(4.9, 0.36, 0.6, 0.1), "#6b3fc4", [0, 5.25, 0]],
+			[brick(4.9, 0.36, 0.6, 0.1), "#3a52b4", [0, 5.25, 0]],
 			// What carries the barrier.
-			[brick(0.34, 1.05, 0.4, 0.08), "#3d2374", [1.62, 0.52, 1.6]],
-			[ball(0.12, 14, 10), "#ffd9f3", [1.62, 1.14, 1.6], [0, 0, 0], 1, 1.8],
+			[brick(0.34, 1.05, 0.4, 0.08), "#26336a", [1.62, 0.52, 1.6]],
+			[ball(0.12, 14, 10), "#ffe3ec", [1.62, 1.14, 1.6], [0, 0, 0], 1, 1.8],
 		])
 	);
 	const scan = box(group, kit.glow, 3.75, 0.025, 0.025, 0, 1, 0.02);
@@ -38,17 +38,17 @@ export function badge(kit, group) {
 	const barrier = shop.put(
 		group,
 		mold([
-			...Array.from({ length: 7 }, (_, i) => [brick(0.43, 0.17, 0.08, 0.02), i % 2 ? "#f6eeff" : "#ff3d9a", [-0.24 - i * 0.42, 0, 0], [0, 0, 0], 1, i % 2 ? 0.95 : 1.25]),
-			[brick(0.5, 0.24, 0.16, 0.05), "#8f63e0", [0.22, 0, 0]],
-			[ball(0.09, 12, 9), "#ff5fc4", [-3.02, 0, 0], [0, 0, 0], 1, 2.2],
+			...Array.from({ length: 7 }, (_, i) => [brick(0.43, 0.17, 0.08, 0.02), i % 2 ? "#ffffff" : "#ff3d5a", [-0.24 - i * 0.42, 0, 0], [0, 0, 0], 1, i % 2 ? 0.95 : 1.25]),
+			[brick(0.5, 0.24, 0.16, 0.05), "#5a74d8", [0.22, 0, 0]],
+			[ball(0.09, 12, 9), "#ff3d86", [-3.02, 0, 0], [0, 0, 0], 1, 2.2],
 		]),
 		1.62,
 		0.86,
 		1.84
 	);
 	// Red, and a moment later green.
-	shop.put(group, mold([[brick(0.42, 0.86, 0.3, 0.1), "#21113f", [2.1, 3.1, 0.42]]]));
-	const signals = [["#ff2e7e", 0.2], ["#4dffb0", -0.2]].map(([tint, y]) => {
+	shop.put(group, mold([[brick(0.42, 0.86, 0.3, 0.1), "#10172f", [2.1, 3.1, 0.42]]]));
+	const signals = [["#ff3b4a", 0.2], ["#4dffb0", -0.2]].map(([tint, y]) => {
 		const lens = new Mesh(new SphereGeometry(0.13, 16, 12), new MeshBasicMaterial({ color: tint }));
 		lens.position.set(2.1, 3.1 + y, 0.56);
 		lens.userData.tint = tint;
@@ -141,11 +141,11 @@ badge.view = { width: 2.75, height: 1.75, middle: 2.6, eye: 1.85, dock: 3.1, wid
 const font = (pen, size, weight = 500) => (pen.font = `${weight} ${size}px "Space Grotesk", system-ui, sans-serif`);
 
 function panel(pen) {
-	pen.fillStyle = "#1a0f33";
+	pen.fillStyle = "#10172f";
 	pen.fillRect(0, 0, 640, 896);
-	pen.fillStyle = "#a24bff";
+	pen.fillStyle = "#7f63ff";
 	pen.fillRect(0, 0, 640, 18);
-	pen.fillStyle = "#0d0718";
+	pen.fillStyle = "#070b1f";
 	pen.beginPath();
 	pen.roundRect(270, 42, 100, 22, 11);
 	pen.fill();
@@ -162,26 +162,26 @@ function front(kit, pen, done) {
 		const scale = 544 / photo.width;
 		pen.drawImage(photo, 48, 86, 544, photo.height * scale);
 		pen.restore();
-		pen.fillStyle = "#f6f0ff";
+		pen.fillStyle = "#ffffff";
 		font(pen, 62, 600);
 		pen.fillText("Girgis Emad", 46, 648);
-		pen.fillStyle = "#c3b3df";
+		pen.fillStyle = "#b9c4e6";
 		font(pen, 31);
 		pen.fillText("Backend Software Engineer", 48, 696);
-		pen.fillStyle = "#a24bff";
+		pen.fillStyle = "#7f63ff";
 		pen.beginPath();
 		pen.roundRect(48, 736, 214, 58, 10);
 		pen.fill();
 		pen.fillStyle = "#ffffff";
 		font(pen, 29, 600);
 		pen.fillText("Access: root", 68, 775);
-		pen.fillStyle = "#efe6ff";
+		pen.fillStyle = "#eaeeff";
 		for (let x = 330, i = 0; x < 588; i++) {
 			const w = 2 + Math.floor(kit.seeded(i * 3.3) * 7);
 			pen.fillRect(x, 730, w, 92);
 			x += w + 3 + Math.floor(kit.seeded(i * 1.7) * 6);
 		}
-		pen.fillStyle = "#9d8abf";
+		pen.fillStyle = "#8e9ac2";
 		font(pen, 23);
 		pen.fillText("Also answers to Garma", 48, 848);
 		done();
@@ -191,7 +191,7 @@ function front(kit, pen, done) {
 
 function back(kit, pen, done) {
 	panel(pen);
-	pen.fillStyle = "#f6f0ff";
+	pen.fillStyle = "#ffffff";
 	font(pen, 44, 600);
 	pen.fillText("If found, return to", 48, 156);
 	pen.fillText("the nearest terminal", 48, 208);
@@ -200,14 +200,14 @@ function back(kit, pen, done) {
 		["Motto", "The only way is up"],
 		["Allergic to", "Friday deploys"],
 		["Weak spot", "Centering a div"],
-		["Uptime", "Better than the cat's"],
+		["Uptime", "Better than my sleep"],
 	];
 	rows.forEach(([key, value], i) => {
 		const y = 306 + i * 104;
-		pen.fillStyle = "#9d8abf";
+		pen.fillStyle = "#8e9ac2";
 		font(pen, 26);
 		pen.fillText(key, 48, y);
-		pen.fillStyle = "#f6f0ff";
+		pen.fillStyle = "#ffffff";
 		font(pen, 36);
 		pen.fillText(value, 48, y + 42);
 	});

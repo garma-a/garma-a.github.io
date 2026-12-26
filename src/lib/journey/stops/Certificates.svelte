@@ -19,8 +19,18 @@
 	}
 </script>
 
+<div class="part lead">
 <h2>Paperwork</h2>
 <p class="story">Twelve certificates, and a stamp that takes its job far too seriously.</p>
+{#if !flat}
+	<div class="choices turn">
+		<button class="btn" type="button" disabled={step === 0} on:click={() => go(step - 1)}>Previous</button>
+		<button class="btn" type="button" disabled={step === last} on:click={() => go(step + 1)}>Next</button>
+		<span aria-live="polite">{step + 1} of {certificates.length}</span>
+	</div>
+{/if}
+</div>
+<div class="part">
 <div class="deck">
 	{#each certificates as entry, i}
 		<div class="entry" hidden={!flat && i !== step}>
@@ -34,13 +44,7 @@
 		</div>
 	{/each}
 </div>
-{#if !flat}
-	<div class="choices turn">
-		<button class="btn" type="button" disabled={step === 0} on:click={() => go(step - 1)}>Previous</button>
-		<button class="btn" type="button" disabled={step === last} on:click={() => go(step + 1)}>Next</button>
-		<span aria-live="polite">{step + 1} of {certificates.length}</span>
-	</div>
-{/if}
+</div>
 
 <style>
 	.entry {

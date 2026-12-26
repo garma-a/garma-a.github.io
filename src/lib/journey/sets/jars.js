@@ -50,7 +50,7 @@ export function jars(kit, group) {
 		group.add(sticker);
 		spots.forEach(([bx, by, bz], i) => {
 			const shade = kit.seeded(balls.length * 1.3);
-			pile.setColorAt(balls.length, kit.color.set(shade > 0.93 ? "#a24bff" : shade > 0.5 ? "#cbb0ff" : "#8f62d8"));
+			pile.setColorAt(balls.length, kit.color.set(site.colors[Math.floor(shade * site.colors.length)]));
 			balls.push({ x: bx, y: by, z: bz, delay: i * 0.0055 + j * 0.25 });
 		});
 	});
@@ -63,7 +63,7 @@ export function jars(kit, group) {
 	const shell = new SphereGeometry(0.17, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
 	const bugs = Array.from({ length: 4 }, (_, i) => {
 		const bug = new Group();
-		const back = new Mesh(shell, new MeshStandardMaterial({ color: "#23133f", metalness: 0.6, roughness: 0.25 }));
+		const back = new Mesh(shell, new MeshStandardMaterial({ color: "#2a3038", metalness: 0.6, roughness: 0.25 }));
 		back.scale.set(1.25, 0.85, 1);
 		bug.add(back);
 		for (const side of [-1, 1]) {
@@ -169,21 +169,21 @@ export function jars(kit, group) {
 jars.view = { width: 3.55, height: 2, middle: 2.2, eye: 2.2, dock: 4.3 };
 
 /** A paper sticker, like on every jar of jam. */
-function label(pen, done, { count, name }) {
-	pen.fillStyle = "#f4eaff";
+function label(pen, done, { count, name, colors }) {
+	pen.fillStyle = "#ffffff";
 	pen.beginPath();
 	pen.roundRect(4, 4, 376, 178, 26);
 	pen.fill();
-	pen.strokeStyle = "#a24bff";
+	pen.strokeStyle = colors[0];
 	pen.lineWidth = 6;
 	pen.beginPath();
 	pen.roundRect(16, 16, 352, 154, 18);
 	pen.stroke();
 	pen.textAlign = "center";
-	pen.fillStyle = "#2a1052";
+	pen.fillStyle = "#14202c";
 	pen.font = '600 92px "Space Grotesk", system-ui, sans-serif';
 	pen.fillText(count, 192, 100);
-	pen.fillStyle = "#6a3bb8";
+	pen.fillStyle = "#4a5a68";
 	pen.font = '600 38px "Space Grotesk", system-ui, sans-serif';
 	pen.fillText(name, 192, 146);
 	done();

@@ -6,7 +6,7 @@ export const voices = {
 		name: "Quality control",
 		shape: "clinic",
 		about: ["The patient file", "Who came in, and what for."],
-		highlights: ["Vital signs", "Five reasons to call it healthy."],
+		highlights: ["Vital signs", "Six reasons to call it healthy."],
 		shots: ["The X-rays", "The running app, scanned page by page. Open one to look closer."],
 		videos: ["Under observation", "Recorded on the ward, while nobody was looking."],
 		functions: ["Daily rounds", "Four jobs, done for every section of the lab."],

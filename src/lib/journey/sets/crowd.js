@@ -1,19 +1,18 @@
-const ROW = 2.1;
-const STEP = 1.2;
+import { stand } from "../logos/stand.js";
 
-/** The services of one group. They sleep on both sides of the road until the request rolls in. */
+
+/** The tools of one group, as their logos. They sleep on both sides of the road until the request rolls in. */
 export function crowd(kit, group) {
 	const { skills } = kit.data;
 	const people = skills.map((skill, i) => {
 		const row = Math.floor(i / 2);
 		const side = i % 2 ? 1 : -1;
-		const z = 0.4 - row * ROW;
-		const height = 1.4 + kit.seeded(group.position.z + row * 3 + side) * 0.5;
-		// The second row stands on a step, so every face can be seen from the road.
-		const one = kit.creature(group, skill.name, side * (2.02 + row * 0.36), z, height, 0, row * STEP);
-		one.look = -side;
+		// On wide screens the next pair stands further out, on phones further up. So nobody hides anybody.
+		const spot = kit.phone ? { x: 2.1 + row * 0.1, z: 0.3 - row * 2.2, tall: 0.62 + row * 1.75 } : { x: 2.12 + row * 1.76, z: 0.3 + row * 0.15, tall: 0.62 + row * 0.3 };
+		const one = stand(kit, group, skill.id, { ...spot, x: side * spot.x, size: 1.42, turn: -side * (0.24 + (kit.phone ? 0 : row * 0.08)), label: skill.name });
 		one.row = row;
-		one.id = one.shell.userData.id = skill.id;
+		one.id = skill.id;
+		for (const part of [one.mark, one.base]) part.userData.id = skill.id;
 		return one;
 	});
 	let focused = null;
@@ -21,29 +20,25 @@ export function crowd(kit, group) {
 
 	return {
 		people,
-		targets: people.map((c) => c.shell),
+		targets: people.flatMap((one) => [one.mark, one.base]),
 		click: ({ object }) => kit.poke(object.userData.id),
-		/** Whoever got poked has the stage: the one in front ducks out of the way. */
+		/** Whoever got poked has the stage: the others turn their light down. */
 		focus(one) {
 			focused = one;
 		},
 		update(dt, ease, clock) {
-			const { x, z } = kit.ball;
+			const { z } = kit.ball;
 			visit = kit.near() ? visit + dt : 0;
-			for (const c of people) {
-				const [ownX, ownZ] = [c.body.position.x + group.position.x, c.body.position.z + group.position.z];
+			for (const one of people) {
 				// One row after the other hears it coming.
-				const awake = ownZ > z - 2.4 || visit > 0.3 + c.row * 0.8 || c.mood > 0;
-				if (awake && !c.awake) kit.hop(c, 2.4 + c.seed);
-				c.awake = awake;
-				c.hiding = focused !== null && c !== focused && c.body.position.z > focused.body.position.z && Math.abs(c.body.position.x - focused.body.position.x) < 1.2;
-				const warm = Math.max(0, 1 - Math.hypot(ownX - x, ownZ - z) / 5);
-				c.lit += ((awake ? Math.max(warm, 0.2) : warm) - c.lit) * ease(7);
-				c.bar.material.color.copy(kit.asleep).lerp(kit.hot, Math.min(1, c.lit * 1.4));
-				kit.move(c, dt, ease, clock);
+				const awake = one.body.position.z + group.position.z > z - 2.4 || visit > 0.3 + one.row * 0.5 || one.mood > 0;
+				if (awake && !one.awake) one.hop(1.6);
+				one.awake = awake;
+				one.update(dt, ease, clock);
+				if (focused && one !== focused) one.mark.material.lit.value *= 0.55;
 			}
 		},
 	};
 }
 
-crowd.view = { width: 3.05, height: 1.75, middle: 1.55, dock: 3.4 };
+crowd.view = { width: 3.05, height: 1.75, middle: 1.65, dock: 3.4, power: 34, wide: { width: 6.5, height: 1.55, middle: 1.5 } };

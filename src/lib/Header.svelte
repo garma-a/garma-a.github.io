@@ -146,7 +146,7 @@
 		position: absolute;
 		inset: 0;
 		background:
-			linear-gradient(90deg, transparent, #ff4fb4 30%, #9a3dff 65%, transparent) bottom / 100% 1px no-repeat,
+			linear-gradient(90deg, transparent, #ff3d86 30%, #7f63ff 65%, transparent) bottom / 100% 1px no-repeat,
 			rgba(15, 8, 29, 0.94);
 		opacity: 0;
 		transition: opacity 0.35s ease;
@@ -339,7 +339,7 @@
 			padding: 80px 24px 28px;
 			overflow: hidden auto;
 			overscroll-behavior: contain;
-			background: linear-gradient(170deg, #26114a, #0d0718 60%);
+			background: linear-gradient(170deg, #1c2650, #0a0f22 60%);
 			box-shadow: inset 1px 0 0 var(--edge);
 			visibility: hidden;
 			transform: translateX(102%);
@@ -387,13 +387,13 @@
 		}
 
 		.mobile-link:active {
-			background: #54249e;
+			background: var(--chosen);
 			transform: scale(0.97);
 			transition-duration: 0.05s;
 		}
 
 		.mobile-link i {
-			color: #c98bff;
+			color: var(--light);
 			font-size: 21px;
 		}
 

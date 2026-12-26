@@ -83,20 +83,19 @@
 
 	/* The glass sheet behind. */
 	.depth {
-		background: linear-gradient(140deg, #7d2df0, #3b1383 55%, #d0389f);
+		background: var(--behind);
 		transform: translate(10px, 12px);
 		transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
 	}
 
 	.plate {
 		background:
-			radial-gradient(120% 90px at 30% 0, rgba(182, 120, 255, 0.22), transparent),
-			linear-gradient(165deg, #22133f, #150b28 70%);
+			radial-gradient(120% 90px at 30% 0, var(--shine), transparent),
+			var(--paper);
 		box-shadow:
-			inset 0 0 0 1px rgba(208, 170, 255, 0.3),
-			inset 0 1px 0 rgba(255, 255, 255, 0.25),
-			0 0 70px -10px rgba(150, 60, 255, 0.55),
-			0 34px 60px -20px rgba(4, 0, 12, 0.8);
+			inset 0 0 0 1px var(--edge),
+			inset 0 1px 0 rgba(255, 255, 255, 0.2),
+			0 30px 60px -18px rgba(0, 0, 0, 0.7);
 	}
 
 	.words {
@@ -125,7 +124,7 @@
 		width: 62px;
 		height: 70px;
 		border-radius: 60% 60% 30% 30% / 75% 75% 25% 25%;
-		background: radial-gradient(60% 60% at 50% 62%, #ff8fd2 40%, transparent 42%), linear-gradient(#a05cff, #6a2bc8);
+		background: radial-gradient(60% 60% at 50% 62%, #f2b090 40%, transparent 42%), linear-gradient(#a56a45, #7a4a2e);
 		rotate: -16deg;
 	}
 
@@ -144,9 +143,9 @@
 		margin-left: -66px;
 		border-radius: 12px 12px 8px 8px;
 		background:
-			radial-gradient(circle at 50% 11px, #150b28 5px, transparent 5.5px),
-			linear-gradient(#e9dcff, #a78ad8);
-		box-shadow: 0 3px 0 #6b4aa8, 0 8px 14px rgba(0, 0, 0, 0.4);
+			radial-gradient(circle at 50% 11px, #0d2f3e 5px, transparent 5.5px),
+			linear-gradient(#f2f7f9, #a9bcc6);
+		box-shadow: 0 3px 0 #6d8592, 0 8px 14px rgba(0, 0, 0, 0.4);
 	}
 
 	[data-world="clinic"] .trim {
@@ -171,9 +170,9 @@
 
 	[data-world="arcade"] .plate {
 		background:
-			linear-gradient(90deg, rgba(200, 140, 255, 0.5), rgba(255, 80, 200, 0.5)) 16px 0 / calc(100% - 32px) 4px no-repeat,
-			radial-gradient(120% 90px at 30% 0, rgba(182, 120, 255, 0.22), transparent),
-			linear-gradient(165deg, #22133f, #150b28 70%);
+			linear-gradient(90deg, #2f7bff, #3fdce0, #3ecf6a, #f2452f, #ffd23c) 16px 0 / calc(100% - 32px) 4px no-repeat,
+			radial-gradient(120% 90px at 30% 0, var(--shine), transparent),
+			var(--paper);
 	}
 
 	.coin {
@@ -202,7 +201,7 @@
 		bottom: 22px;
 		left: -10px;
 		width: 14px;
-		background: repeating-linear-gradient(#c9b2f2 0 9px, transparent 9px 26px);
+		background: repeating-linear-gradient(#ffcf7a 0 9px, transparent 9px 26px);
 	}
 
 	.pins.two {
@@ -225,8 +224,8 @@
 
 		.plate {
 			box-shadow:
-				inset 0 0 0 1px rgba(208, 170, 255, 0.3),
-				0 0 34px -6px rgba(150, 60, 255, 0.5);
+				inset 0 0 0 1px var(--edge),
+				0 14px 34px -12px rgba(0, 0, 0, 0.7);
 		}
 
 		[data-world="clinic"] .words {

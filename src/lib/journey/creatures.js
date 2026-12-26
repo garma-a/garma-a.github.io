@@ -13,7 +13,7 @@ const rounded = (r, c) =>
 		.quadraticCurveTo(-r, -r, c - r, -r);
 
 /** The people of the machine: glass boxes with a light on top, a name and two eyes. */
-export function creatures({ cube, flat, metal, darkMetal, glass, eyeWhite, asleep, seeded, pointer }) {
+export function creatures({ cube, flat, eyeWhite, seeded, pointer }) {
 	const eyeShape = new ShapeGeometry(rounded(0.15, 0.13), 6);
 	const barShape = new BoxGeometry(0.5, 0.03, 0.06);
 
@@ -25,7 +25,7 @@ export function creatures({ cube, flat, metal, darkMetal, glass, eyeWhite, aslee
 		const ink = sheet.getContext("2d");
 		ink.textAlign = "center";
 		ink.textBaseline = "middle";
-		ink.fillStyle = "#f3ecff";
+		ink.fillStyle = "#ffffff";
 		let size = 84;
 		do ink.font = `600 ${(size -= 4)}px "Space Grotesk", system-ui, sans-serif`;
 		while (ink.measureText(text).width > 480);
@@ -39,8 +39,8 @@ export function creatures({ cube, flat, metal, darkMetal, glass, eyeWhite, aslee
 		return mesh;
 	}
 
-	/** `step` is the height of the block it stands on. */
-	function creature(parent, name, x, z, height, base = 0, step = 0) {
+	/** `step` is the height of the block it stands on. The first argument is what the place wears. */
+	function creature({ metal, darkMetal, glass, asleep }, parent, name, x, z, height, base = 0, step = 0) {
 		const body = new Group();
 		parent.add(body);
 		body.position.set(x, base + step, z);

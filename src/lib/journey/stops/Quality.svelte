@@ -37,12 +37,14 @@
 </script>
 
 {#if !toy}
+	<div class="part">
 	<h2>{projects.quality.title}</h2>
 	{#if brief}<p class="story">{projects.quality.short}</p>{/if}
 	<p class="story">Before it goes any further, your request gets a blood test.</p>
 	{#if !brief}<p class="body">{projects.quality.text}</p>{/if}
+	</div>
 {/if}
-
+<div class="part">
 <div class="lab">
 	<label for="lab-value">Lab result <output>{value} mg/dL</output></label>
 	<input id="lab-value" type="range" min="84" max="116" bind:value />
@@ -59,6 +61,7 @@
 		{:else}Nobody gets woken up.{/if}
 	{/if}
 </p>
+</div>
 {#if !toy}<Notes project={projects.quality} {small} {brief} />{/if}
 
 <style>

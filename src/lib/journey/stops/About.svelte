@@ -14,9 +14,12 @@
 	}
 </script>
 
+<div class="part">
 <h2>First, security</h2>
 <p class="story">Every request has to say who it is for. Yours is for Garma, so the gate prints the badge.</p>
 <p class="body">{profile.about}</p>
+</div>
+<div class="part">
 <details class="notes" open={!small}>
 	<summary>On the record</summary>
 	<dl>
@@ -28,6 +31,7 @@
 <div class="choices">
 	<button class="btn" type="button" on:click={flip}>{flipped ? "Turn it back" : "Check the back"}</button>
 </div>
+</div>
 
 <style>
 	dl {
@@ -35,7 +39,7 @@
 		margin-top: 6px;
 	}
 
-	div:not(.choices) {
+	dl div {
 		display: grid;
 		grid-template-columns: 116px 1fr;
 		gap: 12px;
@@ -54,7 +58,7 @@
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		div:not(.choices) {
+		dl div {
 			grid-template-columns: 104px 1fr;
 			padding: 5px 0;
 			font-size: 15px;

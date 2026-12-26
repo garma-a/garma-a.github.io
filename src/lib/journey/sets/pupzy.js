@@ -10,22 +10,22 @@ const GROUND = 0.1;
 
 const cottage = mold(() => [
 	[brick(0.42, 0.34, 0.42, 0.03), "#ffffff", [0, 0.17, 0]],
-	[post(0, 0.36, 0.26, 4), "#ff6fb5", [0, 0.46, 0], [0, Math.PI / 4, 0]],
-	[brick(0.055, 0.2, 0.055, 0), "#d9c6ff", [0.12, 0.5, -0.06]],
-	[brick(0.1, 0.17, 0.012, 0), "#5a2f9c", [0, 0.085, 0.212]],
-	[brick(0.08, 0.09, 0.01, 0), "#ffc7ec", [0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
-	[brick(0.08, 0.09, 0.01, 0), "#ffc7ec", [-0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
+	[post(0, 0.36, 0.26, 4), "#d9694a", [0, 0.46, 0], [0, Math.PI / 4, 0]],
+	[brick(0.055, 0.2, 0.055, 0), "#e9d9c0", [0.12, 0.5, -0.06]],
+	[brick(0.1, 0.17, 0.012, 0), "#1f6b62", [0, 0.085, 0.212]],
+	[brick(0.08, 0.09, 0.01, 0), "#ffe2a0", [0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
+	[brick(0.08, 0.09, 0.01, 0), "#ffe2a0", [-0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
 ]);
 const sapling = mold(() => [
-	[post(0.025, 0.035, 0.2, 6), "#3b2359", [0, 0.1, 0]],
-	[ball(0.17, 9, 7), "#8a52d8", [0, 0.32, 0], [0, 0, 0], [1, 1.1, 1]],
-	[ball(0.11, 8, 6), "#b083f2", [0.07, 0.42, 0.04]],
+	[post(0.025, 0.035, 0.2, 6), "#5b4030", [0, 0.1, 0]],
+	[ball(0.17, 9, 7), "#4a9a62", [0, 0.32, 0], [0, 0, 0], [1, 1.1, 1]],
+	[ball(0.11, 8, 6), "#7cc078", [0.07, 0.42, 0.04]],
 ]);
 
 /** Pupzy: a small town with the road as its main street. Drop a pin and the nearest dogs run to it. */
 export function pupzy(kit, group) {
 	const { box, darkMetal, seeded, shop } = kit;
-	const lawn = new MeshStandardMaterial({ color: "#4a2a80", roughness: 0.85 });
+	const lawn = new MeshStandardMaterial({ color: "#3a8058", roughness: 0.85 });
 	const middle = (NEAR + FAR) / 2;
 	const tiles = [-1, 1].map((side) => {
 		box(group, darkMetal, FAR - NEAR + 0.2, 0.1, FRONT - BACK + 0.2, side * middle, 0, (FRONT + BACK) / 2);
@@ -41,7 +41,7 @@ export function pupzy(kit, group) {
 				const chance = seeded(z * 7.3 + row * 3.1 + side * 5);
 				const spot = { x: side * (NEAR + 0.62 + row * 1.02), y: GROUND, z: z + (row % 2) * 0.4, ry: -side * (0.35 + chance * 0.4) };
 				if (chance < 0.24) green.push({ ...spot, s: 1.7 + chance * 2 });
-				else homes.push({ ...spot, s: 1.6 + row * 0.42 + chance * 0.3, color: ["#c5abf2", "#9a75dc", "#e2d2ff", "#ab88ea"][Math.floor(chance * 97) % 4] });
+				else homes.push({ ...spot, s: 1.6 + row * 0.42 + chance * 0.3, color: ["#f7e6c8", "#e8c79a", "#fffaf0", "#f3d3b8"][Math.floor(chance * 97) % 4] });
 				if (chance > 0.6) green.push({ ...spot, x: spot.x + side * 0.42, z: spot.z + 0.56, s: 1 + chance * 0.5 });
 			}
 		}
@@ -81,7 +81,7 @@ export function pupzy(kit, group) {
 	billboard.position.set(3.1, 0, -1.7);
 	billboard.rotation.y = -0.3;
 	group.add(billboard);
-	shop.put(billboard, mold([-1.15, 1.15].map((x) => [post(0.06, 0.07, 3.2, 10), "#8a63dd", [x, 1.6, -0.12]])));
+	shop.put(billboard, mold([-1.15, 1.15].map((x) => [post(0.06, 0.07, 3.2, 10), "#7a5a42", [x, 1.6, -0.12]])));
 	kit.picture(billboard, kit.data.image, 3, 1.68, 0, 3.45, 0);
 
 	let pulse = -1;
@@ -148,4 +148,4 @@ export function pupzy(kit, group) {
 	};
 }
 
-pupzy.view = { width: 3.5, height: 1.75, middle: 1.75, eye: 2.5, dock: 3.9, power: 80 };
+pupzy.view = { width: 3.5, height: 2.05, middle: 2.05, eye: 2.5, dock: 3.9, power: 30 };

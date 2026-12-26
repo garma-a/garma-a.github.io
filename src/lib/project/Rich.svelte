@@ -10,7 +10,7 @@
 		padding: 1px 6px;
 		border-radius: 6px;
 		background: rgba(190, 130, 255, 0.16);
-		color: #e3cbff;
+		color: var(--light);
 		font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 		font-size: 0.88em;
 		overflow-wrap: anywhere;

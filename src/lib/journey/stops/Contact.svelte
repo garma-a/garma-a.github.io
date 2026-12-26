@@ -49,6 +49,7 @@
 	}
 </script>
 
+<div class="part">
 <h2>200 OK</h2>
 <p class="story">
 	Your request made it{took ? ` in ${took}` : ""}. The engineer is a little busy, but the answer is yes: available for work.
@@ -64,6 +65,8 @@
 	<a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
 	<a class="link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 </p>
+</div>
+<div class="part">
 <details class="notes" open={!small}>
 	<summary>What your request did</summary>
 	<ul>
@@ -72,6 +75,7 @@
 </details>
 {#if says && !live}<p class="result" aria-live="polite">“{says}”</p>{/if}
 <footer>© 2026 Girgis Emad. <a class="link" href="#home">Send another request</a></footer>
+</div>
 
 <style>
 	/* A receipt, torn off at both ends. */

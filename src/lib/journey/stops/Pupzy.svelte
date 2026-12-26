@@ -30,11 +30,14 @@
 </script>
 
 {#if !toy}
+	<div class="part">
 	<h2>{projects.pupzy.title}</h2>
 	{#if brief}<p class="story">{projects.pupzy.short}</p>{/if}
 	<p class="story">Then comes a request nobody can ignore. Tap the town and see who comes running.</p>
 	{#if !brief}<p class="body">{projects.pupzy.text}</p>{/if}
+	</div>
 {/if}
+<div class="part">
 <div class="choices">
 	<button class="btn go" type="button" on:click={anywhere}>Report an emergency</button>
 </div>
@@ -46,4 +49,5 @@
 		Six dogs on duty. Two of them are awake.
 	{/if}
 </p>
+</div>
 {#if !toy}<Notes project={projects.pupzy} {small} {brief} />{/if}

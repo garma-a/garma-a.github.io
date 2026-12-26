@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, HalfFloatType, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
+import { NeutralToneMapping, HalfFloatType, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -19,7 +19,7 @@ export async function createRenderer(canvas) {
 		for (const wish of wishes) {
 			try {
 				const renderer = new WebGLRenderer({ canvas, antialias: false, ...wish });
-				renderer.toneMapping = ACESFilmicToneMapping;
+				renderer.toneMapping = NeutralToneMapping;
 				return renderer;
 			} catch (error) {
 				problem = error;
@@ -55,7 +55,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 	const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 });
 	const composer = new EffectComposer(renderer, target);
 	composer.addPass(new RenderPass(scene, camera));
-	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.42 : 0.5, 0.6, 0.95);
+	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.26 : 0.3, 0.55, 1);
 	// A reflection of the request can be a thousand times brighter than anything else. It must not flood the picture.
 	const filter = bloom.materialHighPassFilter;
 	filter.fragmentShader = filter.fragmentShader.replace("texture2D( tDiffuse, vUv )", "min( texture2D( tDiffuse, vUv ), vec4( 4.5 ) )");

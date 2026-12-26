@@ -200,8 +200,8 @@ const projectsData = {
 		title: "Quality Control (QC) Project",
 		subtitle: "Enterprise Laboratory QC Monitoring and Alerting System",
 		description:
-			"A production-oriented quality control platform that centralizes machine tracking, QC statistical validation, and role-scoped alert handling for laboratory teams.",
-		year: "2024",
+			"Garma's graduation project, graded A+: a quality control platform that centralizes machine tracking, QC statistical validation, and role-scoped alert handling for laboratory teams.",
+		year: "2025 to 2026",
 		githubUrl: "https://github.com/garma-a/QC_project",
 		liveLink: "https://qc-project-frontend.vercel.app/login",
 		videos: [
@@ -505,6 +505,13 @@ const projectsData = {
 		codeSnippets: qcProjectCodeSnippets,
 		impact: [
 			{
+				title: "Measured impact",
+				points: [
+					"Moving the backend from Node.js to Bun raised throughput by 50%, from about 600 to 900 requests a second, with zero regressions.",
+					"Deployed on AWS EC2 with Docker Compose and sized for 450 users at the same time.",
+				],
+			},
+			{
 				title: "Operational impact",
 				points: [
 					"Faster anomaly detection by converting raw QC readings into severity-ranked actionable alerts.",
@@ -522,6 +529,7 @@ const projectsData = {
 			},
 		],
 		highlights: [
+			"50% more throughput after the move from Node.js to Bun, with zero regressions",
 			"JWT-secured API with role-based authorization and Argon2 password verification",
 			"Statistical QC engine using z-score thresholds and automatic deviation alerting",
 			"Section-aware alert fan-out with per-user seen/resolved tracking",
@@ -909,6 +917,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 			},
 		],
 		highlights: [
+			"About 8,000 operations a second on the default Redis port, 6379",
 			"Full RESP protocol parser with strict frame validation and error handling",
 			"String commands (SET/GET) with lazy TTL expiration using read-then-upgrade locking",
 			"List operations with blocking pop (BLPOP) using Go channels for zero-polling waiter semantics",
@@ -921,8 +930,9 @@ func (lst *list) isSendToWaiter(value string) bool {
 		title: "Pupzy",
 		subtitle: "Rescue. Adopt. Care. Mobile-First Pet Community Platform",
 		description:
-			"An Egypt-focused mobile app covering emergency rescue reporting, pet adoption, and an animal-related classifieds marketplace. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
-		year: "2025",
+			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026. It covers emergency rescue reports, lost and found alerts, adoption and a marketplace in all 27 governorates, in Arabic and English. Garma built the backend as a freelancer for the company behind it. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
+		year: "2026",
+		liveLink: "https://join.pupzy.net",
 		githubUrl: "https://github.com/GARMA-A/pupzy",
 		videos: [
 			{

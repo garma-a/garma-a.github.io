@@ -141,7 +141,7 @@ const bent = new Matrix3();
 const tint = new Color();
 
 /** Pours a pile of parts into one geometry. */
-function melt(pile) {
+export function melt(pile) {
 	if (!pile.length) return null;
 	const pointsOf = ({ attributes }) => attributes.position.count;
 	const cornersOf = (geometry) => geometry.index?.count ?? pointsOf(geometry);
@@ -221,7 +221,7 @@ export function mold(parts) {
 
 /** Materials and ways to place molds. One workshop per scene, so everything shares two materials. */
 export function workshop() {
-	const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.08, envMapIntensity: 1.5 });
+	const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05, envMapIntensity: 1.1 });
 	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
 
 	const meshes = ({ matte, glow }, make) => [matte && make(matte, paint), glow && make(glow, light)].filter(Boolean);
@@ -230,6 +230,21 @@ export function workshop() {
 	return {
 		paint,
 		light,
+		/** Paint for logos. They shine a little by themselves, `lit` from 0 to 1, so their colours stay the official ones in any light. */
+		brand(lit = 0.5) {
+			const own = { lit: { value: lit } };
+			const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 0.45 });
+			material.onBeforeCompile = (shader) => {
+				Object.assign(shader.uniforms, own);
+				shader.fragmentShader = shader.fragmentShader
+					.replace("#include <common>", "#include <common>\nuniform float lit;")
+					.replace("#include <color_fragment>", "#include <color_fragment>\nvec3 brand = diffuseColor.rgb;\ndiffuseColor.rgb *= 0.12 + 0.3 * lit;")
+					.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += brand * lit * 0.95;");
+			};
+			material.customProgramCacheKey = () => "brand";
+			material.lit = own.lit;
+			return material;
+		},
 		/** One prop that can move on its own. */
 		put(parent, cast, x = 0, y = 0, z = 0, angle = 0, scale = 1) {
 			const prop = new Group();
@@ -240,11 +255,11 @@ export function workshop() {
 			parent.add(prop);
 			return prop;
 		},
-		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. */
-		plant(parent, cast, spots) {
+		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
+		plant(parent, cast, spots, own) {
 			if (!spots.length) return { move() {}, done() {} };
 			const all = meshes(cast, (geometry, material) => {
-				const mesh = new InstancedMesh(geometry, material, spots.length);
+				const mesh = new InstancedMesh(geometry, own ?? material, spots.length);
 				parent.add(mesh);
 				return mesh;
 			});

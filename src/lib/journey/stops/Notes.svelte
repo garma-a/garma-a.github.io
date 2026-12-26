@@ -7,6 +7,7 @@
 	export let brief = false;
 </script>
 
+<div class="part">
 <details class="notes" open={!small}>
 	<summary>{brief ? "What it does" : "How it works"}</summary>
 	{#if brief}<p class="body">{project.text}</p>{/if}
@@ -21,3 +22,4 @@
 		<a class="link" href={url} target="_blank" rel="noopener noreferrer">{label}</a>
 	{/each}
 </p>
+</div>

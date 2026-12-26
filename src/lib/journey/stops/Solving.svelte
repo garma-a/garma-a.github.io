@@ -19,8 +19,19 @@
 	const total = solved.reduce((sum, s) => sum + s.count, 0);
 </script>
 
+<div class="part">
 <h2>{total} problems, one ball each</h2>
-<p class="story">Requests attract bugs. Garma learned to deal with them here. Every ball is one solved problem, so go ahead and count.</p>
+<p class="story">Requests attract bugs. Garma learned to deal with them here. Every ball is one solved problem, and the total has passed 800 since the last count.</p>
+<div class="choices">
+	<button class="btn go" type="button" on:click={() => squash()}>Squash a bug</button>
+</div>
+<p class="result" aria-live="polite">
+	{#if $trip.bugs}
+		{$trip.bugs} squashed. {$trip.bugs > 4 ? "New ones keep coming. Welcome to software." : "Another one just crawled in."}
+	{:else}Four bugs got in with your request. You can also tap them.{/if}
+</p>
+</div>
+<div class="part">
 <ul class="sites">
 	{#each solved as site}
 		<li>
@@ -30,14 +41,7 @@
 		</li>
 	{/each}
 </ul>
-<div class="choices">
-	<button class="btn go" type="button" on:click={() => squash()}>Squash a bug</button>
 </div>
-<p class="result" aria-live="polite">
-	{#if $trip.bugs}
-		{$trip.bugs} squashed. {$trip.bugs > 4 ? "New ones keep coming. Welcome to software." : "Another one just crawled in."}
-	{:else}Four bugs got in with your request. You can also tap them.{/if}
-</p>
 
 <style>
 	.sites {

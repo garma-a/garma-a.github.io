@@ -3,20 +3,20 @@ import { beatAt, heart } from "../worlds/clinic.js";
 import { ball, brick, crossShape, cut, mold, post, ring } from "../worlds/mold.js";
 
 const cap = mold(() => [
-	[brick(1.02, 0.3, 0.8, 0.08), "#f6efff", [0, 0.12, 0.02]],
-	[cut(crossShape(0.12), 0.03, 0, 2), "#ff2e86", [0, 0.13, 0.43], [0, 0, 0], 1, 1.8],
+	[brick(1.02, 0.3, 0.8, 0.08), "#f4fbff", [0, 0.12, 0.02]],
+	[cut(crossShape(0.12), 0.03, 0, 2), "#f0455c", [0, 0.13, 0.43], [0, 0, 0], 1, 1.8],
 ]);
 const stethoscope = mold(() => [
-	[ring(0.34, 0.035, Math.PI, 20), "#f6efff", [0, 0.1, 0], [0, 0, Math.PI]],
-	[post(0.03, 0.03, 0.12, 8), "#f6efff", [0, -0.28, 0]],
-	[post(0.1, 0.1, 0.06, 18), "#ff2e86", [0, -0.34, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
+	[ring(0.34, 0.035, Math.PI, 20), "#f4fbff", [0, 0.1, 0], [0, 0, Math.PI]],
+	[post(0.03, 0.03, 0.12, 8), "#f4fbff", [0, -0.28, 0]],
+	[post(0.1, 0.1, 0.06, 18), "#f0455c", [0, -0.34, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
 ]);
 const sample = mold(() => [
-	[post(0.13, 0.13, 0.34, 14), "#ff2e86", [0, 0.2, 0], [0, 0, 0], 1, 1.1],
-	[ball(0.13, 14, 8), "#ff2e86", [0, 0.04, 0], [0, 0, 0], 1, 1.1],
-	[post(0.16, 0.16, 0.1, 16), "#f6efff", [0, 0.74, 0]],
-	[ring(0.135, 0.012, Math.PI * 2, 18), "#f6efff", [0, 0.6, 0], [Math.PI / 2, 0, 0]],
-	[ring(0.135, 0.012, Math.PI * 2, 18), "#f6efff", [0, 0.38, 0], [Math.PI / 2, 0, 0]],
+	[post(0.13, 0.13, 0.34, 14), "#f0455c", [0, 0.2, 0], [0, 0, 0], 1, 1.1],
+	[ball(0.13, 14, 8), "#f0455c", [0, 0.04, 0], [0, 0, 0], 1, 1.1],
+	[post(0.16, 0.16, 0.1, 16), "#f4fbff", [0, 0.74, 0]],
+	[ring(0.135, 0.012, Math.PI * 2, 18), "#f4fbff", [0, 0.6, 0], [Math.PI / 2, 0, 0]],
+	[ring(0.135, 0.012, Math.PI * 2, 18), "#f4fbff", [0, 0.38, 0], [Math.PI / 2, 0, 0]],
 ]);
 
 const SHOWN = 12;
@@ -32,9 +32,9 @@ export function quality(kit, group) {
 	// The chart: one line for the mean, two for the warning limits, two for the failure limits.
 	box(group, darkMetal, 5.1, 2.8, 0.14, 0, MIDDLE, -0.5);
 	const paper = kit.sheet(512, 272, (pen, done) => {
-		pen.fillStyle = "#1c0c3e";
+		pen.fillStyle = "#0a2a38";
 		pen.fillRect(0, 0, 512, 272);
-		pen.strokeStyle = "#34196a";
+		pen.strokeStyle = "#15495e";
 		pen.lineWidth = 2;
 		for (let x = 16; x < 512; x += 32) pen.strokeRect(x, -4, 32, 280);
 		for (let y = 8; y < 272; y += 32) pen.strokeRect(-4, y, 520, 32);
@@ -45,7 +45,7 @@ export function quality(kit, group) {
 	group.add(board);
 	[0, 2, -2, 3, -3].forEach((z) => {
 		const strength = z === 0 ? 0.55 : Math.abs(z) === 3 ? 1 : 0.4;
-		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.accent : "#a98bd8" });
+		const material = new MeshBasicMaterial({ color: Math.abs(z) === 3 ? kit.second : "#8fd0e4" });
 		material.color.multiplyScalar(strength);
 		box(group, material, 4.4, 0.02, 0.02, 0.05, MIDDLE + z * UNIT, -0.22);
 	});
@@ -63,9 +63,9 @@ export function quality(kit, group) {
 		group,
 		mold(
 			[-2.62, 2.62].flatMap((x) => [
-				[post(0.09, 0.11, 5.3, 12), "#8b5fe0", [x, 2.65, -0.45]],
-				[brick(0.46, 0.18, 0.46, 0.06), "#3a2170", [x, 0.09, -0.45]],
-				[ball(0.12, 12, 9), "#ff5fae", [x, 5.36, -0.45], [0, 0, 0], 1, 2],
+				[post(0.09, 0.11, 5.3, 12), "#4fa6c0", [x, 2.65, -0.45]],
+				[brick(0.46, 0.18, 0.46, 0.06), "#17465a", [x, 0.09, -0.45]],
+				[ball(0.12, 12, 9), "#5ae4ff", [x, 5.36, -0.45], [0, 0, 0], 1, 2],
 			])
 		)
 	);
@@ -73,7 +73,7 @@ export function quality(kit, group) {
 	const dot = new SphereGeometry(0.1, 14, 10);
 	const history = [0.4, -0.7, 0.1, 1.1, -0.3, -1.2, 0.6, 0.9, -0.2, 0.3, -0.8, 0.2];
 	const dots = history.map((z, i) => {
-		const mesh = new Mesh(dot, new MeshBasicMaterial({ color: "#ddcdf5" }));
+		const mesh = new Mesh(dot, new MeshBasicMaterial({ color: "#e8fbff" }));
 		mesh.position.set(slot(i), MIDDLE + z * UNIT, -0.18);
 		group.add(mesh);
 		return { mesh, z, pop: 0 };
@@ -89,7 +89,7 @@ export function quality(kit, group) {
 	const blood = [-0.34, 0, 0.34].map((x) => kit.shop.put(group, sample, 2.05 + x, 0.16, 2.1));
 	const organ = kit.shop.put(group, heart, 2.72, 2.35, 1.1, -0.35, 0.36);
 	const tray = box(group, metal, 1.1, 0.1, 0.7, 2.05, 0.1, 2.1);
-	const siren = new Mesh(new TorusGeometry(1, 0.025, 8, 48), new MeshBasicMaterial({ color: kit.hot, transparent: true }));
+	const siren = new Mesh(new TorusGeometry(1, 0.025, 8, 48), new MeshBasicMaterial({ color: kit.second, transparent: true }));
 	siren.rotation.x = Math.PI / 2;
 	siren.visible = false;
 	group.add(siren);
@@ -114,7 +114,7 @@ export function quality(kit, group) {
 			first.z = Math.max(-3.7, Math.min(3.7, z));
 			first.pop = 1;
 			first.mesh.position.x = slot(SHOWN);
-			first.mesh.material.color.set(status === "PASS" ? "#efe3ff" : kit.accent).multiplyScalar(status === "FAIL" ? 3 : 1);
+			first.mesh.material.color.set(status === "PASS" ? "#e8fbff" : kit.second).multiplyScalar(status === "FAIL" ? 3 : 1);
 			dots.push(first);
 			bot.fear = status === "FAIL" ? 2.6 : status === "WARNING" ? 1.2 : 0;
 			alarm = status === "FAIL" ? 2.6 : 0;
@@ -146,4 +146,4 @@ export function quality(kit, group) {
 	};
 }
 
-quality.view = { width: 3.15, height: 1.9, middle: 3, eye: 1.9, dock: 3.2, wide: { middle: 2.72, dock: 1.5 } };
+quality.view = { width: 3.15, height: 1.9, middle: 3, eye: 1.9, dock: 3.2, wide: { height: 2.25, middle: 2.6, dock: 1.5 } };
