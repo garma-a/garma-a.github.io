@@ -350,13 +350,15 @@
 				<div class="part">
 				<h2>{group.title}</h2>
 				{#if !flat}<p class="story">{group.line}</p>{/if}
-				<div class="names" role="group" aria-label="{group.title}: pick one to read about it">
-					{#each group.skills as skill}
-						<button class="btn" type="button" aria-pressed={picked[group.id] === skill.id} on:click={() => poke(skill.id)}>
-							{skill.name}
-						</button>
-					{/each}
-				</div>
+				{#if !flat}
+					<div class="names" role="group" aria-label="{group.title}: pick one to read about it">
+						{#each group.skills as skill}
+							<button class="btn" type="button" aria-pressed={picked[group.id] === skill.id} on:click={() => poke(skill.id)}>
+								{skill.name}
+							</button>
+						{/each}
+					</div>
+				{/if}
 				</div>
 				<div class="part">
 				<div class="deck">

@@ -42,7 +42,8 @@
 	let canvases = 0;
 	onMount(() => {
 		readMotion();
-		return keepMachine({
+		let fallback;
+		const stopMachine = keepMachine({
 			setup: () => ({
 				root,
 				stage,
@@ -54,7 +55,14 @@
 				onPoke() {},
 				onSet: (stop, event, detail = {}) => part?.on?.(event, detail),
 				onSay: (text) => (quip = text),
-				onSlow() {},
+				onSlow() {
+					// Stop after the current frame has finished drawing.
+					fallback = setTimeout(() => {
+						stopMachine();
+						machine = null;
+						flat = true;
+					});
+				},
 			}),
 			fresh: () => canvases++,
 			ready: (next) => (machine = next),
@@ -63,6 +71,10 @@
 				flat = true;
 			},
 		});
+		return () => {
+			clearTimeout(fallback);
+			stopMachine();
+		};
 	});
 </script>
 

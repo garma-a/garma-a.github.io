@@ -252,6 +252,10 @@
 	display: block;
 }
 
+.journey.flat .deck > [hidden] {
+	display: none;
+}
+
 .journey .result {
 	margin-top: 16px;
 	color: var(--soft);
@@ -666,6 +670,13 @@
 	}
 }
 
+/* The clip of a clipboard hangs into the card, and the title stays clear of it. */
+@media (min-width: 761px) and (max-height: 820px) and (min-aspect-ratio: 19/20) {
+	.journey:not(.flat) .stop [data-world="clinic"] .words {
+		padding-top: 28px;
+	}
+}
+
 /* A phone on its side: too low for a card at the bottom, so it stands on the left. machine.js knows. */
 @media (min-width: 761px) and (max-height: 560px) and (min-aspect-ratio: 19/20) {
 	.journey .pane {
@@ -937,8 +948,4 @@
 	.journey .still {
 		aspect-ratio: 4 / 3;
 	}
-}
-
-.journey.flat .names {
-	display: none;
 }

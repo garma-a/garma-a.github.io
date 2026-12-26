@@ -73,14 +73,31 @@ const seeded = (n) => {
  * @param {(stop: string, name: string, detail?: object) => void} options.onSet Something was clicked at a stop.
  * @param {(text: string) => void} options.onSay Fills the speech bubble.
  * @param {(id: string) => void} options.onPoke Called when a service is clicked in the scene.
+ * @param {AbortSignal} options.signal Aborted when this scene is left or its context is lost.
  * @param {() => void} options.onLost The browser took the graphics away. Build a new machine on a new canvas.
  * @param {() => void} options.onSlow Called once when even the lowest quality crawls.
  */
-export async function createMachine({ root, stage, canvas, bubble, tag, content, only, onPoke, onSet, onSay, onSlow, onLost }) {
+export async function createMachine({ root, stage, canvas, bubble, tag, content, only, onPoke, onSet, onSay, onSlow, onLost, signal }) {
 	const phone = stage.clientWidth <= 760;
 	const renderer = await createRenderer(canvas);
+	let dispose = () => {
+		renderer.dispose();
+		if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+	};
+	function destroy() {
+		canvas.removeEventListener("webglcontextlost", onLost);
+		dispose();
+	}
+	if (signal.aborted) {
+		destroy();
+		signal.throwIfAborted();
+	}
+	signal.addEventListener("abort", destroy, { once: true });
+	canvas.addEventListener("webglcontextlost", onLost);
+	if (renderer.getContext().isContextLost()) onLost();
 	// Names are painted into textures, so their font has to be there first.
 	await Promise.all([500, 600].map((w) => document.fonts?.load(`${w} 64px "Space Grotesk"`).catch(() => {})));
+	signal.throwIfAborted();
 
 	const scene = new Scene();
 	const home = paletteOf(only ?? "home");
@@ -699,18 +716,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		element.style.opacity = 1;
 	}
 
-	// Calm mode: the camera holds one shot per stop and cuts to the next through black.
+	// Calm mode cuts directly to the closest stop.
 	let calm = false;
-	let hold = 0;
 	let veil = 0;
 	let leap = null;
-	function holdShot(dt) {
+	function holdShot() {
 		const gap = ([from, to]) => Math.max(from - smooth, smooth - to, 0);
-		let nearest = 0;
-		rests.forEach((rest, i) => gap(rest) < gap(rests[nearest]) && (nearest = i));
-		if (nearest === hold) veil = Math.max(0, veil - (missing().way < 30 ? 0 : dt / 0.35));
-		else if (veil < 1) veil = Math.min(1, veil + dt / 0.18);
-		else hold = nearest;
+		let nearest = rests[0];
+		for (const rest of rests) if (gap(rest) < gap(nearest)) nearest = rest;
+		return MathUtils.clamp(smooth, ...nearest);
 	}
 
 	// How the camera looks at things: how high it rides, where the middle of the picture is on
@@ -770,13 +784,18 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		clock += dt;
 		const ease = (speed) => 1 - Math.exp(-dt * speed);
 
-		const from = smooth;
-		smooth += (wanted - smooth) * ease(phone ? 9 : 7);
-		speed += (Math.min(1, (Math.abs(smooth - from) * total) / stage.clientHeight / dt / 1.6) - speed) * ease(6);
+		if (calm) {
+			smooth = wanted;
+			speed = 0;
+		} else {
+			const from = smooth;
+			smooth += (wanted - smooth) * ease(phone ? 9 : 7);
+			const screensPerSecond = (Math.abs(smooth - from) * total) / (stage.clientHeight * dt);
+			speed += (Math.min(1, screensPerSecond / 1.6) - speed) * ease(6);
+		}
 		mouse.sx += (mouse.x - mouse.sx) * ease(3);
 		mouse.sy += (mouse.y - mouse.sy) * ease(3);
-		if (calm) holdShot(dt);
-		const t = calm ? MathUtils.clamp(smooth, ...rests[hold]) : smooth;
+		const t = calm ? holdShot() : smooth;
 		host = only ? null : hostOf(t);
 		if (lift) {
 			lift.height = liftHeight(t);
@@ -951,28 +970,41 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		else cancelAnimationFrame(handle);
 	}
 
-	const lost = () => {
+	let resize;
+	let visible;
+	dispose = () => {
+		gone = true;
 		play(false);
-		onLost?.();
+		resize?.disconnect();
+		visible?.disconnect();
+		removeEventListener("pointermove", onMove);
+		canvas.removeEventListener("click", onClick);
+		pieces.forEach(({ group }) => scene.add(group));
+		disposeTree(scene);
+		paint.close();
+		environment.dispose();
+		screen.dispose();
 	};
-	canvas.addEventListener("webglcontextlost", lost);
 
 	measure();
 	document.fonts?.ready.then(() => gone || measure());
 	smooth = progress();
 	await construct(SIGHT);
+	signal.throwIfAborted();
 	await screen.prepare();
+	signal.throwIfAborted();
 	screen.tryOut();
-	const resize = new ResizeObserver(measure);
+	resize = new ResizeObserver(measure);
 	resize.observe(stage);
 	resize.observe(root);
-	const visible = new IntersectionObserver(([entry]) => play(entry.isIntersecting));
+	visible = new IntersectionObserver(([entry]) => play(entry.isIntersecting));
 	visible.observe(root);
 	addEventListener("pointermove", onMove, { passive: true });
 	canvas.addEventListener("click", onClick);
 	quietMoment()
 		.then(() => construct(Infinity))
 		.then(() => {
+			if (gone) return;
 			tidy();
 			performance.mark?.("The whole road is built");
 		});
@@ -1001,6 +1033,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		/** Calm: the camera cuts between stops instead of riding. */
 		setCalm(value) {
 			calm = value;
+			if (calm) {
+				leap = null;
+				veil = 0;
+			}
 		},
 		/** Redis: shows memory without any animation. */
 		load: (snapshot) => call("redis", "load", snapshot),
@@ -1008,20 +1044,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		send: (command, snapshot) => call("redis", "send", command, snapshot),
 		/** Redis: the worker's BLPOP timed out. */
 		rest: () => call("redis", "rest"),
-		destroy() {
-			gone = true;
-			canvas.removeEventListener("webglcontextlost", lost);
-			play(false);
-			resize.disconnect();
-			visible.disconnect();
-			removeEventListener("pointermove", onMove);
-			canvas.removeEventListener("click", onClick);
-			pieces.forEach(({ group }) => scene.add(group));
-			disposeTree(scene);
-			paint.close();
-			environment.dispose();
-			screen.dispose();
-		},
 	};
 }
 

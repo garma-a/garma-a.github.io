@@ -14,30 +14,28 @@ import { loadMachine } from "./scenes.js";
  * @returns {() => void} Stops everything.
  */
 export function keepMachine({ setup, fresh, ready, failed }) {
-	let machine = null;
 	let gone = false;
 	let losses = [];
-	let attempt = 0;
+	let active;
 
 	async function start() {
-		const own = ++attempt;
-		const current = () => !gone && own === attempt;
+		const attempt = new AbortController();
+		active = attempt;
+		const { signal } = attempt;
 		try {
 			const { createMachine } = await loadMachine();
-			if (!current()) return;
-			const next = await createMachine({ ...setup(), onLost: () => current() && lost() });
-			if (!current()) return next.destroy();
-			machine = next;
-			ready(machine);
+			if (signal.aborted) return;
+			const machine = await createMachine({ ...setup(), signal, onLost: lost });
+			if (!signal.aborted) ready(machine);
 		} catch (error) {
-			if (current()) failed(error);
+			if (signal.aborted) return;
+			attempt.abort();
+			failed(error);
 		}
 	}
 
 	async function lost() {
-		attempt++;
-		machine?.destroy();
-		machine = null;
+		active.abort();
 		ready(null);
 		losses = [...losses.filter((at) => Date.now() - at < 60000), Date.now()];
 		if (losses.length > 4) return failed(new Error("The graphics keep getting lost."));
@@ -49,7 +47,6 @@ export function keepMachine({ setup, fresh, ready, failed }) {
 	start();
 	return () => {
 		gone = true;
-		machine?.destroy();
-		machine = null;
+		active?.abort();
 	};
 }
