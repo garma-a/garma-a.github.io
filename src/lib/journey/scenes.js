@@ -1,11 +1,12 @@
 import { base } from "$app/paths";
-import { books, certificates, dogs, floors, openSource, projects, signs, solved } from "./content.js";
+import { books, certificates, dogs, floors, openSource, projects, shouts, signs, solved } from "./content.js";
 import { skillGroups } from "./skills.js";
 
 const asset = (entry) => ({ ...entry, image: entry.image && `${base}${entry.image}` });
 /** What each stop shows in 3D, by the stop's id. */
 export const content = {
 	signs,
+	shouts,
 	...Object.fromEntries(skillGroups.map(({ id, skills }) => [id, { skills }])),
 	about: { photo: `${base}/myImage.webp` },
 	quality: asset(projects.quality),

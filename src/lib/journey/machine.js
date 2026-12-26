@@ -37,6 +37,7 @@ import { roadside, skyline } from "./roadside.js";
 import { createRenderer, createScreen } from "./screen.js";
 import { sets as builders } from "./sets/index.js";
 import { SHEET, STOREY, TOP, trail } from "./trail.js";
+import { wayside } from "./wayside/index.js";
 import { roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
@@ -245,8 +246,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		hop: people.hop,
 		move: (creature, dt, ease) => people.move(creature, dt, ease, clock),
 		pointer: mouse,
-		/** Where the request is, and where the camera is. */
-		ball: { x: 0, y: 0, z: 0 },
+		/** Where the request is and how fast the visitor scrolls (0 to 1), and where the camera is. */
+		ball: { x: 0, y: 0, z: 0, speed: 0 },
 		eye: { x: 0, y: 0, z: 0 },
 		road,
 		shop, dimLight,
@@ -425,6 +426,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				part(z + 16, z - long - 12, (group) => skyline(base, group, paved, { from: z + 15, to: z - long - 11, clear: 5.4, gap: 3, low: 0, tall: TOP * 1.15, columns: 2 }));
 			}
 		});
+		for (const { id, z, around = 5, build } of wayside) {
+			part(z + around, z - around, (group) => {
+				const { x, y, turn } = paved(z);
+				group.position.set(x, FLOOR + y, z);
+				group.rotation.y = turn;
+				const act = build(base, group, content.shouts[id]);
+				return (clock, dt) => act(clock, dt, base.ball.z - z);
+			});
+		}
 	}
 	const guide = only ? worlds[only].guide(base, scene) : null;
 	if (guide) request.visible = false;
@@ -732,7 +742,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const depth = MathUtils.lerp(4, ballAt(smooth), arrived) - speed * 0.7;
 		const spot = road(depth);
 		const { ball, eye } = base;
-		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth });
+		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth, speed });
 		request.position.set(ball.x, ball.y + 0.3 + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
 		if (guide) {
 			const ahead = road(depth - 0.6).x - ball.x;
@@ -786,6 +796,14 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			// Further on, the light walks along with the visitor.
 			key.intensity = 44;
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
+		} else if (!only && shine < 0.1) {
+			// Between two stops it belongs to whoever stands at the side of the road.
+			const next = wayside.find(({ z }) => z < depth + 5);
+			if (next) {
+				const { x, y } = paved(next.z);
+				key.intensity = 46 * MathUtils.smoothstep(depth, next.z - 5, next.z) * (1 - MathUtils.smoothstep(depth, next.z + 15, next.z + 26)) * (1 - shine * 10);
+				key.position.set(x + 0.6, FLOOR + y + 4.6, next.z + 5);
+			}
 		}
 		for (const { group, from, to, ready, update } of pieces) {
 			show(group, ready && seen(from, to));

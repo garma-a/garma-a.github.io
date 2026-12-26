@@ -317,3 +317,21 @@ export const signs = {
 	certificates: ["Quiet, please", "Garbage collector asleep"],
 	books: ["Last commit before", "the weekend"],
 };
+
+/** What everybody along the road says when the request comes by. */
+export const shouts = {
+	cat: "404: mouse not found.",
+	hitchhiker: "Going to production? My last ride timed out.",
+	elephant: "I never forget. Especially your typos.",
+	penguins: "sudo make way!",
+	whale: "It works on my machine. So I ship the machine.",
+	patient: "Out of memory! Let me through!",
+	ducks: "Quack. Now explain the bug to me, slowly.",
+	phones: "Phones in the box. Yes, the smart ones too.",
+	review: "Nit: you are rolling too fast.",
+	bugs: "What do we want? Now! When do we want it? Fewer race conditions!",
+	legacy: "I took the stairs. In 1974.",
+	customs: "Anything to declare? A variable, maybe?",
+	garbage: "Mark... and... sweep... zzz",
+	cheers: "Ship it! Ship it! Ship it!",
+};
