@@ -723,7 +723,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		quiet = Math.abs(wanted - smooth) * total > 1.5 || speaker || arrival < 1 || stopOf("redis")?.set.busy ? 0 : quiet + 1;
 		if (phone && quiet > 40 && (odd = !odd)) return;
 		const real = before ? (now - before) / 1000 : 0.016;
-		const dt = Math.min(0.05, real);
+		// Some desktops report the same time for two frames, or even an earlier one. Without a time
+		// that moves on, everything that divides by it breaks, and the scene stays black for good.
+		const dt = MathUtils.clamp(real, 0.001, 0.05);
 		before = now;
 		clock += dt;
 		const ease = (speed) => 1 - Math.exp(-dt * speed);
