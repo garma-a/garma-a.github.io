@@ -4,7 +4,7 @@ import { ball, brick, cone, cut, dome, lathe, mold, pill, post, ring, starShape 
 
 /* Sahsah: the inside of a game. A neon floor, floating blocks, coins, dice and a scoreboard. */
 
-const PURPLE = "#2f7bff";
+const MAIN = "#2f7bff";
 const PINK = "#f2452f";
 const BLUE = "#35cfd8";
 const GOLD = "#ffd23c";
@@ -61,7 +61,7 @@ const platform = mold(() => [
 	[brick(0.9, 0.03, 0.9, 0), PINK, [0, -0.23, 0], [0, 0, 0], 1, 1.4],
 ]);
 const arch = mold(() => [
-	[ring(3.4, 0.06, Math.PI, 40), PURPLE, [0, 0, 0], [0, 0, 0], 1, 2.2],
+	[ring(3.4, 0.06, Math.PI, 40), MAIN, [0, 0, 0], [0, 0, 0], 1, 2.2],
 	[ring(3.65, 0.03, Math.PI, 40), PINK, [0, 0, 0], [0, 0, 0], 1, 2.2],
 ]);
 const pad = mold(() => [
@@ -70,9 +70,9 @@ const pad = mold(() => [
 	[pill(0.42, 0.62), "#fff6e0", [1.15, -0.55, 0.02], [0, 0, 0.42], [1, 1, 0.62]],
 	[brick(0.62, 0.2, 0.12, 0.03), DARK, [-0.82, 0.14, 0.34]],
 	[brick(0.2, 0.62, 0.12, 0.03), DARK, [-0.82, 0.14, 0.34]],
-	...[[0.82, 0.38, PINK], [0.82, -0.1, BLUE], [0.58, 0.14, PURPLE], [1.06, 0.14, GOLD]].map(([x, y, c]) => [post(0.11, 0.11, 0.1, 18), c, [x, y, 0.35], [Math.PI / 2, 0, 0], 1, 1.8]),
+	...[[0.82, 0.38, PINK], [0.82, -0.1, BLUE], [0.58, 0.14, MAIN], [1.06, 0.14, GOLD]].map(([x, y, c]) => [post(0.11, 0.11, 0.1, 18), c, [x, y, 0.35], [Math.PI / 2, 0, 0], 1, 1.8]),
 	...[-0.36, 0.36].flatMap((x) => [[post(0.24, 0.24, 0.12, 22), DARK, [x, -0.3, 0.34], [Math.PI / 2, 0, 0]], [dome(0.2), "#1f55c4", [x, -0.3, 0.42], [Math.PI / 2, 0, 0], [1, 0.6, 1]]]),
-	[brick(0.36, 0.08, 0.05, 0.02), PURPLE, [0, 0.24, 0.35], [0, 0, 0], 1, 2],
+	[brick(0.36, 0.08, 0.05, 0.02), MAIN, [0, 0.24, 0.35], [0, 0, 0], 1, 2],
 	...[-0.95, 0.95].map((x) => [brick(0.62, 0.2, 0.3, 0.07), "#1f55c4", [x, 0.62, -0.05]]),
 ]);
 const cabinet = mold(() => [
@@ -103,7 +103,7 @@ const watch = mold(() => [
 	[ring(1.25, 0.09, Math.PI * 2, 56), PINK, [0, 0, 0.12], [0, 0, 0], 1, 1.6],
 	[post(1.12, 1.12, 0.02, 48), "#0e1746", [0, 0, 0.19], [Math.PI / 2, 0, 0]],
 	...Array.from({ length: 12 }, (_, i) => [brick(0.05, i % 3 ? 0.12 : 0.22, 0.02, 0), i % 3 ? "#9ff0f2" : PINK, [Math.sin((i / 12) * Math.PI * 2) * 0.94, Math.cos((i / 12) * Math.PI * 2) * 0.94, 0.21], [0, 0, (-i / 12) * Math.PI * 2], 1, 1.4]),
-	[post(0.14, 0.14, 0.28, 16), PURPLE, [0, 1.42, 0]],
+	[post(0.14, 0.14, 0.28, 16), MAIN, [0, 1.42, 0]],
 	[post(0.24, 0.24, 0.16, 20), "#1f55c4", [0, 1.6, 0]],
 	[post(0.1, 0.1, 0.22, 14), "#1f55c4", [0.92, 1.1, 0], [0, 0, -0.7]],
 ]);

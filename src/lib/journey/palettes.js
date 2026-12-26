@@ -1,6 +1,5 @@
-/* The colours of every place. Nothing on the road picks its own purple any more: a stop, its gate,
-   its card and its buttons all read from the same few colours, and the road blends from one place
-   to the next. Projects wear the colours of their real product. */
+/* The colours of every place. A stop, its gate, its card and its buttons all read from the
+   same few colours, and the road blends from one place to the next. Projects wear the colours of their real product. */
 
 /**
  * horizon, sky, floor  The air: behind everything, straight up, and the ground.

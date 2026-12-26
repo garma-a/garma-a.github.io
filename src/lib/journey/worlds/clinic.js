@@ -2,9 +2,9 @@ import { CatmullRomCurve3, Group, Mesh, PlaneGeometry, TubeGeometry, Vector3 } f
 import { ground, screenMaterial } from "./ground.js";
 import { ball, brick, crossShape, cut, dome, heartShape, lathe, mold, pill, plateShape, post, puff, ring } from "./mold.js";
 
-/* Quality control: a hospital at night. A heart that beats, blood on the move, and things in glass. */
+/* Quality control: a hospital ward. A heart that beats, blood on the move, and things in glass. */
 
-const PURPLE = "#2aa7c9";
+const MAIN = "#2aa7c9";
 const PINK = "#f0455c";
 const WHITE = "#f4fbff";
 const STEEL = "#a9c2cf";
@@ -25,7 +25,7 @@ const heart = mold(() => [
 ]);
 const plinth = mold(() => [
 	[post(1.15, 1.3, 0.24, 36), DARK, [0, 0.12, 0]],
-	[ring(1.16, 0.035, Math.PI * 2, 48), PURPLE, [0, 0.25, 0], [Math.PI / 2, 0, 0], 1, 2.4],
+	[ring(1.16, 0.035, Math.PI * 2, 48), MAIN, [0, 0.25, 0], [Math.PI / 2, 0, 0], 1, 2.4],
 ]);
 const cell = mold(() => [[lathe([[0, 0.05], [0.1, 0.055], [0.2, 0.1], [0.28, 0.08], [0.31, 0], [0.28, -0.08], [0.2, -0.1], [0.1, -0.055], [0, -0.05]], 16), "#e8394a"]]);
 const whiteCell = mold(() => [[ball(0.2, 12, 9), "#e6f5fb"], ...[0, 1, 2, 3, 4, 5].map((i) => [ball(0.08, 8, 6), "#bfe0ec", [Math.cos(i * 1.05) * 0.16, Math.sin(i * 2.3) * 0.14, Math.sin(i * 1.05) * 0.16]])]);
@@ -35,10 +35,10 @@ const capsule = mold(() => [
 	[post(0.132, 0.132, 0.24, 16), PINK, [0, 0.12, 0]],
 	[ball(0.132, 14, 10), PINK, [0, 0.24, 0]],
 ]);
-const tablet = mold(() => [[post(0.17, 0.17, 0.08, 22), "#cfeaf5"], [brick(0.3, 0.02, 0.03, 0), PURPLE, [0, 0.045, 0]]]);
+const tablet = mold(() => [[post(0.17, 0.17, 0.08, 22), "#cfeaf5"], [brick(0.3, 0.02, 0.03, 0), MAIN, [0, 0.045, 0]]]);
 const sign = mold(() => [
 	[cut(crossShape(0.42), 0.08, 0.02, 2), PINK, [0, 0, 0], [0, 0, 0], 1, 1.5],
-	[ring(0.62, 0.025, Math.PI * 2, 32), PURPLE, [0, 0, 0], [0, 0, 0], 1, 2],
+	[ring(0.62, 0.025, Math.PI * 2, 32), MAIN, [0, 0, 0], [0, 0, 0], 1, 2],
 ]);
 const drip = mold(() => [
 	[post(0.025, 0.025, 2.4, 8), STEEL, [0, 1.2, 0]],
@@ -51,8 +51,8 @@ const drip = mold(() => [
 const cabinet = mold(() => [
 	[brick(1.3, 2.3, 0.6, 0.06), "#2b6c86", [0, 1.15, 0]],
 	[brick(1.1, 0.95, 0.04, 0), "#0c2c3a", [0, 1.62, 0.3]],
-	[brick(1.1, 0.02, 0.05, 0), PURPLE, [0, 1.08, 0.31], [0, 0, 0], 1, 1.6],
-	...[-0.36, -0.12, 0.12, 0.36].map((x, i) => [post(0.075, 0.075, 0.3 + (i % 2) * 0.12, 10), ["#cfeaf5", PINK, WHITE, PURPLE][i], [x, 1.3 + (i % 2) * 0.06, 0.3], [0, 0, 0], 1, i % 2 ? 1 : 0]),
+	[brick(1.1, 0.02, 0.05, 0), MAIN, [0, 1.08, 0.31], [0, 0, 0], 1, 1.6],
+	...[-0.36, -0.12, 0.12, 0.36].map((x, i) => [post(0.075, 0.075, 0.3 + (i % 2) * 0.12, 10), ["#cfeaf5", PINK, WHITE, MAIN][i], [x, 1.3 + (i % 2) * 0.06, 0.3], [0, 0, 0], 1, i % 2 ? 1 : 0]),
 	[cut(crossShape(0.15), 0.02, 0, 2), PINK, [0, 0.62, 0.32], [0, 0, 0], 1, 1.7],
 ]);
 const bed = mold(() => [
@@ -78,7 +78,7 @@ const microscope = mold(() => [
 	[post(0.14, 0.22, 0.24, 22), "#17465a", [-0.4, 2.5, 0], [0, 0, 0.25]],
 	[post(0.2, 0.09, 0.3, 18), STEEL, [-0.1, 1.28, 0], [0, 0, 0.25]],
 	[post(0.06, 0.05, 0.26, 12), STEEL, [-0.05, 1.05, 0], [0, 0, 0.1]],
-	[post(0.2, 0.2, 0.66, 20), PURPLE, [0.56, 0.78, 0], [Math.PI / 2, 0, 0]],
+	[post(0.2, 0.2, 0.66, 20), MAIN, [0.56, 0.78, 0], [Math.PI / 2, 0, 0]],
 	[post(0.12, 0.12, 0.05, 20), WHITE, [-0.24, 0.26, 0], [0, 0, 0], 1, 1.05],
 ]);
 const bottle = mold(() => [
@@ -173,7 +173,7 @@ const heroes = [
 		spot.add(glass);
 		const shell = kit.pane(mold([[post(0.25, 0.25, 1.7, 20, true), "#ffffff", [0, 0.85, 0]], [ball(0.25, 18, 10), "#ffffff"]]), [-0.96, -0.32, 0.32, 0.96].map((x) => ({ x, y: 0.42, z: 0 })));
 		glass.add(...shell);
-		const levels = [PINK, PURPLE, "#ffb14d", "#4aa0f0"].map((color, i) => kit.shop.put(spot, liquid(color), -0.96 + i * 0.64, 0.42, 0));
+		const levels = [PINK, MAIN, "#ffb14d", "#4aa0f0"].map((color, i) => kit.shop.put(spot, liquid(color), -0.96 + i * 0.64, 0.42, 0));
 		const bubbles = kit.shop.plant(spot, mold([[ball(0.045, 8, 6), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0.95]]), Array.from({ length: 12 }, (_, i) => ({ x: 0, y: 0, z: 0, i })));
 		return (clock) => {
 			levels.forEach((l, i) => (l.scale.y = 0.75 + Math.sin(clock * 0.8 + i * 1.6) * 0.3));

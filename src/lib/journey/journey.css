@@ -542,6 +542,10 @@
 		margin-top: 0;
 	}
 
+	.journey:not(.flat) .stop .words .part .terminal .part > .log {
+		margin-top: 12px;
+	}
+
 	.journey:not(.flat) .stop .words > .terminal {
 		grid-column: 1 / -1;
 		display: grid;
