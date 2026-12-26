@@ -27,7 +27,7 @@ const database = () =>
  * @param {{ x: number, z: number, size?: number, turn?: number, tall?: number, label?: string }} spot `tall` is the height of the pedestal.
  */
 export function stand(kit, parent, name, { x, z, size = 1.5, turn = 0, tall = 0.62, label }) {
-	const made = name === "sql" ? database() : logo(name, kit.phone ? 3 : 5);
+	const made = name === "sql" ? database() : logo(name);
 	const text = label ?? made.name;
 	const body = new Group();
 	body.position.set(x, 0, z);

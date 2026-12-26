@@ -97,7 +97,7 @@
 
 <div class="terminal">
 	<div class="part">
-	{#if !toy}<h2>Redis, built from scratch in Go</h2>{/if}
+	{#if !toy}<h2>Redis, from scratch in Go</h2>{/if}
 	<div class="lessons" role="group" aria-label="What to try">
 		{#each lessons as item}
 			<button type="button" aria-pressed={item === lesson} on:click={() => choose(item)}>{item.name}</button>
@@ -172,6 +172,7 @@
 	.lessons {
 		flex-wrap: nowrap;
 		width: 100%;
+		margin-top: 10px;
 		gap: 4px;
 		padding: 4px;
 		border-radius: calc(var(--round) + 4px);
@@ -298,6 +299,8 @@
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.terminal {
+			display: flex;
+			flex-direction: column;
 			margin-top: 12px;
 		}
 
@@ -330,6 +333,10 @@
 			margin-top: 6px;
 			padding: 8px 12px;
 			font-size: 14px;
+		}
+
+		.links {
+			order: 1;
 		}
 
 		.wire {

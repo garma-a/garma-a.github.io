@@ -440,8 +440,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const before = stops[i - 1];
 			const own = kitOf(id);
 			if (stop.gate) {
-				// The logos spread out on wide screens, so there the gate ends behind the camera.
-				const { at = 7, gap = 1.9, count = 4 } = !phone && stop.gate.open ? { ...stop.gate, at: 12.6, gap: 1.3, count: 2 } : stop.gate;
+				// Where logos stand on both sides of the road, the gate ends behind the camera.
+				const { at = 7, gap = 1.9, count = 4 } = stop.gate.open ? { at: 12.6, gap: 1.3, count: 2 } : stop.gate;
 				const from = stop.gate.from ?? z + at + (count - 1) * gap;
 				part(from + 1, from - count * gap, (group) => gate(own, group, paved, { ...stop.gate, gap, count, from }));
 			}
@@ -462,7 +462,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 					});
 			} else if (y === 0) {
 				const close = before && before.z - z < 20;
-				part(z + (close ? 8 : 15), z - 9, (group) => skyline(own, group, paved, { from: z + (close ? 7 : 14), to: z - 8, clear: 4.6, columns: phone ? 1 : 2 }));
+				part(z + (close ? 8 : 15), z - 9, (group) => skyline(own, group, paved, { from: z + (close ? 7 : 14), to: z - 8, clear: stop.gate?.open && !phone ? 7.4 : 4.6, columns: phone ? 1 : 2 }));
 			} else {
 				// The road is in the sky now, and the city lies below.
 				part(z + 16, z - long - 12, (group) => skyline(own, group, paved, { from: z + 15, to: z - long - 11, clear: 5.4, gap: 3, low: 0, tall: TOP * 1.15, columns: 2 }));

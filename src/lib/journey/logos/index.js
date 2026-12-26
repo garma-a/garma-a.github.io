@@ -23,7 +23,7 @@ const known = new Map();
  * A logo as one geometry, 1 high or 1 wide, whichever is more, with its middle at 0. It looks toward +z.
  * @param {keyof typeof outlines} name
  */
-export function logo(name, steps = 5) {
+export function logo(name) {
 	if (known.has(name)) return known.get(name);
 	const { plate, round, layers } = outlines[name];
 	const drawn = layers.map(([color, outline, size = 1]) => ({ color, size, shapes: shapesOf(outline) }));
@@ -37,7 +37,7 @@ export function logo(name, steps = 5) {
 	const parts = [];
 	const add = (shapes, color, from, to, size = 1) => {
 		for (const shape of shapes) {
-			const geometry = upright(cut(shape, 1, 0, steps));
+			const geometry = upright(cut(shape, 1, 0, 5));
 			parts.push([geometry, color, [-x * scale * size, y * scale * size, (from + to) / 2], [0, 0, 0], [scale * size, scale * size, to - from]]);
 		}
 	};

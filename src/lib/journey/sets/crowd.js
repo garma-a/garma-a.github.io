@@ -7,9 +7,10 @@ export function crowd(kit, group) {
 	const people = skills.map((skill, i) => {
 		const row = Math.floor(i / 2);
 		const side = i % 2 ? 1 : -1;
-		// On wide screens the next pair stands further out, on phones further up. So nobody hides anybody.
-		const spot = kit.phone ? { x: 2.1 + row * 0.1, z: 0.3 - row * 2.2, tall: 0.62 + row * 1.75 } : { x: 2.12 + row * 1.76, z: 0.3 + row * 0.15, tall: 0.62 + row * 0.3 };
-		const one = stand(kit, group, skill.id, { ...spot, x: side * spot.x, size: 1.42, turn: -side * (0.24 + (kit.phone ? 0 : row * 0.08)), label: skill.name });
+		// On wide screens the next pair stands further out, on phones further up, and a
+		// third one further down the road. So nobody hides anybody.
+		const spot = kit.phone ? [{ x: 1.95, z: 0.3, tall: 0.62 }, { x: 2.05, z: -1.7, tall: 2.12 }, { x: 1.9, z: -8.5, tall: 0.62 }][row] : { x: 2.12 + row * 1.76, z: 0.3 + row * 0.15, tall: 0.62 + row * 0.3 };
+		const one = stand(kit, group, skill.id, { ...spot, x: side * spot.x, size: kit.phone ? 1.26 : 1.42, turn: -side * (0.24 + (kit.phone ? 0 : row * 0.08)), label: skill.name });
 		one.row = row;
 		one.id = skill.id;
 		for (const part of [one.mark, one.base]) part.userData.id = skill.id;
@@ -41,4 +42,4 @@ export function crowd(kit, group) {
 	};
 }
 
-crowd.view = { width: 3.05, height: 1.75, middle: 1.65, dock: 3.4, power: 34, wide: { width: 6.5, height: 1.55, middle: 1.5 } };
+crowd.view = { width: 3.05, height: 1.75, middle: 1.75, dock: 3.4, power: 34, wide: { width: 6.5, height: 1.55, middle: 1.5 } };
