@@ -181,7 +181,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		return spot;
 	}
 
-	const { surface, light: lines, pave } = asphalt(accent);
+	const { light: lines, pave } = asphalt(accent);
 	const platform = new Group();
 	if (lift) {
 		add(pave(paved, start, lift.from)).position.y = FLOOR + RISE;
@@ -873,13 +873,14 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		}
 
 		if (speaker) {
-			speaker.left -= dt;
+			const dark = veil > 0.4;
+			if (!dark) speaker.left -= dt;
 			speaker.body.getWorldPosition(v2);
 			const [x, y, z] = [v2.x + (speaker.aside ?? 0), v2.y + speaker.height + 0.25, v2.z];
 			// Nobody hears somebody who is out of the picture.
 			v1.set(x, y, z).project(camera);
 			const inView = z < camera.position.z - 2 && z > camera.position.z - 34 && Math.abs(v1.x) < 1.2 && Math.abs(v1.y) < 1.5;
-			follow(bubble, x, y, z, speaker.left > 0 && inView);
+			follow(bubble, x, y, z, speaker.left > 0 && inView && !dark);
 			if (speaker.left <= 0) speaker = null;
 		}
 		const tagged = stopOf("redis")?.set.tagged;

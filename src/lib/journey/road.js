@@ -128,5 +128,5 @@ export function asphalt(accent) {
 		piece.add(bed, ...lines);
 		return piece;
 	};
-	return { surface, light, pave };
+	return { light, pave };
 }

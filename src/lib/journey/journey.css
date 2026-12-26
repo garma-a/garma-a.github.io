@@ -7,7 +7,7 @@
 	color: var(--ink);
 	font-size: 17px;
 	line-height: 1.55;
-	overflow-x: clip; /* Cards that pass the visitor are wider than the screen for a moment. */
+	overflow: clip; /* Cards that pass the visitor are wider than the screen for a moment. */
 }
 
 /* Every project has its own shapes. Cards add their trimmings in Card.svelte. */
@@ -544,8 +544,7 @@
 		top: 26%;
 	}
 
-	/* Before every card the scene has the screen for itself for a moment. machine.js
-	   reads the margin and shows the whole stop there, before the card moves in. */
+	/* Before every card the road has the screen for itself for a moment. */
 	.journey .stop {
 		height: calc(140vh + (var(--steps, 1) - 1) * 30vh);
 		margin-top: 40vh;

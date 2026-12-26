@@ -118,6 +118,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 	let tried = [];
 
 	const thumb = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+	const pause = () => new Promise((done) => setTimeout(done, 10));
 	let closed = false;
 
 	return {
@@ -188,9 +189,12 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 		async prepare(group = scene) {
 			// The scene is drawn into the composer's buffer, and shaders for the glass itself would be different ones.
 			renderer.setRenderTarget(composer.renderTarget1);
-			const compiled = renderer.compileAsync(group, camera, scene).catch(() => {});
+			const materials = renderer.compile(group, camera, scene);
 			renderer.setRenderTarget(null);
-			await compiled;
+			for (const material of materials) {
+				// three.js has compileAsync() for this, but that one breaks when somebody leaves the page meanwhile.
+				while (!closed && !renderer.properties.get(material).currentProgram?.isReady()) await pause();
+			}
 			if (closed) return;
 
 			const others = group === scene ? [] : scene.children.filter((child) => child !== group && child.visible && !child.isLight);
@@ -219,6 +223,8 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 			bloom.dispose();
 			composer.dispose();
 			renderer.dispose();
+			// Phones only keep a few of these alive, and the next page brings its own.
+			if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
 		},
 	};
 }
