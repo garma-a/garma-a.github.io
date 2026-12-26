@@ -160,17 +160,24 @@
 	function survey() {
 		spans = [...root.querySelectorAll("[data-stop]")].map((element) => {
 			const top = element.getBoundingClientRect().top + scrollY;
-			return { element, top, bottom: top + element.offsetHeight, first: element.id === "home", last: element.id === "contact" };
+			const { id } = element;
+			return { element, id, top, bottom: top + element.offsetHeight, pages: Number(element.dataset.steps ?? 1), first: id === "home", last: id === "contact" };
 		});
-		placeCards();
+		onScroll();
 	}
-	function placeCards() {
+
+	// This runs all the time while somebody scrolls, so it only works with what the survey measured.
+	function onScroll() {
 		const y = scrollY;
 		const screen = innerHeight;
-		for (const { element, top, bottom, first, last } of spans) {
+		for (const { element, id, top, bottom, pages, first, last } of spans) {
 			const leaving = first ? top + screen * 0.22 : last ? Infinity : bottom - screen * 0.93;
 			const at = y < top - screen * 0.12 ? "ahead" : y > leaving ? "past" : "here";
 			if (element.dataset.at !== at) element.dataset.at = at;
+			if (pages < 2) continue;
+			const step = Math.floor(((y - top) / Math.max(1, bottom - top - screen)) * pages);
+			const next = Math.min(pages - 1, Math.max(0, step));
+			if (next !== steps[id]) steps = { ...steps, [id]: next };
 		}
 	}
 
@@ -180,18 +187,6 @@
 		if (!stop || flat || stop.dataset.at === "here") return;
 		stopRide();
 		scrollTo({ top: placeOf(stop), behavior: "instant" });
-	}
-
-	function onScroll() {
-		placeCards();
-		for (const { id, steps: pages } of later) {
-			if (!pages) continue;
-			const stop = document.getElementById(id);
-			const room = Math.max(1, stop.offsetHeight - innerHeight);
-			const step = Math.floor((-stop.getBoundingClientRect().top / room) * pages);
-			const next = Math.min(pages - 1, Math.max(0, step));
-			if (next !== steps[id]) steps = { ...steps, [id]: next };
-		}
 	}
 
 	// A link to a stop from another page lands where that stop is fully on screen.
@@ -271,7 +266,7 @@
 		document.addEventListener("click", onLink);
 		root.addEventListener("focusin", onFocus);
 		addEventListener("scroll", onScroll, { passive: true });
-		onScroll();
+		survey();
 		return () => {
 			stopRide();
 			seen.disconnect();

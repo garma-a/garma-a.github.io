@@ -27,18 +27,18 @@
 		menuOpen = false;
 	}
 
+	// The header turns solid as soon as this mark at the top of the page is out of sight.
+	let mark;
 	onMount(() => {
-		const handleScroll = () => {
-			isSticky = window.scrollY > 80;
-		};
-		handleScroll();
-		window.addEventListener("scroll", handleScroll, { passive: true });
-		return () => window.removeEventListener("scroll", handleScroll);
+		const seen = new IntersectionObserver(([entry]) => (isSticky = !entry.isIntersecting));
+		seen.observe(mark);
+		return () => seen.disconnect();
 	});
 </script>
 
 <svelte:window on:keydown={(event) => event.key === "Escape" && closeMenu()} />
 
+<div class="mark" bind:this={mark} aria-hidden="true"></div>
 <header class="header" class:sticky={isSticky}>
 	<div class="header-inner">
 		<a href="{base}/" class="brand" on:click={closeMenu}><Logo /></a>
@@ -121,6 +121,14 @@
 </header>
 
 <style>
+	.mark {
+		position: absolute;
+		top: 0;
+		width: 1px;
+		height: 80px;
+		pointer-events: none;
+	}
+
 	/* ═══ Header ═══ */
 	.header {
 		position: fixed;
