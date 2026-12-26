@@ -8,21 +8,21 @@ import { breach, cat, ducks, keeper, slide } from "./zoo.js";
  *
  * Every builder fills a group whose origin is in the middle of the road and gets a line to say, see
  * `shouts` in content.js. It returns what happens in every frame, `(clock, dt, gap)`: `gap` is how
- * far away the request still is.
+ * far away the request still is. Nothing may start before the request has left the stop behind it.
  */
 export const wayside = [
 	{ id: "cat", z: -12, build: cat },
 	{ id: "hitchhiker", z: -42, build: hitchhiker },
 	{ id: "elephant", z: -83.3, build: keeper },
 	{ id: "penguins", z: -118.5, build: slide },
-	{ id: "whale", z: -144, around: 9, build: breach },
-	{ id: "patient", z: -187.5, around: 9, build: patient },
+	{ id: "whale", z: -149, around: 7, build: breach },
+	{ id: "patient", z: -186, around: 9, build: patient },
 	{ id: "ducks", z: -227, build: ducks },
 	{ id: "phones", z: -264, build: cloakroom },
 	{ id: "review", z: -302, around: 7, build: review },
-	{ id: "bugs", z: -342.5, build: protest },
+	{ id: "bugs", z: -341, build: protest },
 	{ id: "legacy", z: -371.5, build: legacy },
-	{ id: "customs", z: -413, around: 14, build: customs },
+	{ id: "customs", z: -412, around: 14, build: customs },
 	{ id: "garbage", z: -510.5, build: sleeper },
 	{ id: "cheers", z: -544.5, around: 6, build: cheers },
 ];

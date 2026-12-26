@@ -8,15 +8,17 @@ export const TOP = STOREY * (FLOORS - 1);
 /** From one certificate to the next. */
 export const SHEET = 5.8;
 
-/* `gate` leads to a stop, see gates.js. `advice` is how far behind it the next highway sign stands. */
+/* `gate` leads to a stop, see gates.js, and its last frame stands `at` this far in front of it. At a
+   large stop the visitor comes to rest between the frames, so nothing is in the way.
+   `advice` is how far behind a stop the next highway sign stands. */
 export const trail = [
 	{ id: "home", z: 3, x: 0, gate: { kind: "square", from: 3, gap: 1.75, count: 7, labels: ["DNS", "TCP", "TLS", "HTTP"] } },
-	{ id: "about", z: -25, x: 0, gate: { kind: "square", count: 3, name: "Security" } },
-	{ id: "languages", z: -61, x: -3, gate: { kind: "square", trim: "braces", bare: true, count: 4, name: "Languages" } },
-	{ id: "backend", z: -78, x: -1.4, gate: { kind: "hexagon", count: 3, name: "Backend" } },
-	{ id: "data", z: -95, x: -3, gate: { kind: "ring", count: 4, gap: 1.5, name: "Data" } },
-	{ id: "frontend", z: -112, x: -1.4, gate: { kind: "window", trim: "window", count: 3, name: "Front end" } },
-	{ id: "shipping", z: -130, x: -3, gate: { kind: "square", trim: "cargo", bare: true, count: 3, name: "Shipping" } },
+	{ id: "about", z: -25, x: 0, gate: { kind: "square", count: 3, at: 5, name: "Security" } },
+	{ id: "languages", z: -61, x: -3, gate: { kind: "square", trim: "braces", bare: true, count: 4, at: 5, name: "Languages" } },
+	{ id: "backend", z: -78, x: -1.4, gate: { kind: "hexagon", count: 3, at: 5, name: "Backend" } },
+	{ id: "data", z: -95, x: -3, gate: { kind: "ring", count: 4, gap: 1.5, at: 5, name: "Data" } },
+	{ id: "frontend", z: -112, x: -1.4, gate: { kind: "window", trim: "window", count: 3, at: 5, name: "Front end" } },
+	{ id: "shipping", z: -130, x: -3, gate: { kind: "square", trim: "cargo", bare: true, count: 3, at: 5, name: "Shipping" } },
 	{ id: "redis", z: -168, x: 2, gate: { kind: "square", count: 4, name: "Memory ahead" } },
 	{ id: "quality", z: -206, x: -2.5, gate: { kind: "plus", trim: "plus", count: 4, name: "Hospital" } },
 	{ id: "pupzy", z: -244, x: 2.5, gate: { kind: "house", trim: "house", count: 4, name: "Pupzy" } },

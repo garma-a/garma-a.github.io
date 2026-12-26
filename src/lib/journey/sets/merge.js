@@ -89,7 +89,7 @@ export function merge(kit, group) {
 	});
 
 	/* ── The reviewer, who needs glasses ── */
-	const reviewer = kit.creature(group, "Reviewer", 3.05, -0.35, 1.4, 0, 0.4);
+	const reviewer = kit.creature(group, "Reviewer", 3.05, -0.35, 1.4, 0, 0.95);
 	reviewer.look = -0.6;
 	const glasses = shop.put(
 		reviewer.body,

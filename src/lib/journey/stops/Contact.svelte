@@ -8,6 +8,10 @@
 	export let linkedinUrl;
 	/** True while this stop is on screen. */
 	export let here = false;
+	/** On small screens the engineer needs the room, so the receipt starts folded. */
+	export let small = false;
+	/** Without the live scene nobody hears the engineer, so the card has to say it. */
+	export let live = true;
 
 	let annoyed = 0;
 	let says = "";
@@ -60,32 +64,21 @@
 	<a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
 	<a class="link" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 </p>
-<div class="receipt">
-	<p>What your request did</p>
+<details class="notes" open={!small}>
+	<summary>What your request did</summary>
 	<ul>
 		{#each receipt as line}<li>{line}</li>{/each}
 	</ul>
-</div>
-{#if says}<p class="result" aria-live="polite">“{says}”</p>{/if}
+</details>
+{#if says && !live}<p class="result" aria-live="polite">“{says}”</p>{/if}
 <footer>© 2026 Girgis Emad. <a class="link" href="#home">Send another request</a></footer>
 
 <style>
-	.receipt {
-		width: 100%;
-		margin-top: 20px;
-		padding: 14px 16px;
-		border-top: 2px dashed var(--edge);
-		border-bottom: 2px dashed var(--edge);
-		color: var(--soft);
-		font-size: 16px;
-	}
-
-	.receipt p {
-		color: var(--ink);
-	}
-
+	/* A receipt, torn off at both ends. */
 	ul {
-		margin-top: 6px;
+		margin-top: 2px;
+		padding: 12px 16px;
+		border-block: 2px dashed var(--edge);
 		list-style: none;
 		columns: 2;
 		column-gap: 20px;
@@ -98,15 +91,19 @@
 	}
 
 	footer {
-		margin-top: 18px;
+		margin-top: 14px;
 		color: var(--soft);
 		font-size: 15px;
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		.receipt {
-			margin-top: 14px;
-			padding: 10px 0;
+		ul {
+			padding: 8px 0;
+			font-size: 14px;
+		}
+
+		footer {
+			margin-top: 6px;
 			font-size: 14px;
 		}
 	}

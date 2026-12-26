@@ -404,7 +404,15 @@
 						bind:this={parts[stop.id]}
 					/>
 				{:else if stop.id === "contact"}
-					<Contact act={acts.contact} {resumeUrl} {linkedinUrl} here={current === "contact"} bind:this={parts.contact} />
+					<Contact
+						act={acts.contact}
+						{resumeUrl}
+						{linkedinUrl}
+						here={current === "contact"}
+						small={folded("contact", height)}
+						live={view === "live"}
+						bind:this={parts.contact}
+					/>
 				{:else if stop.id === "solving" || stop.id === "books"}
 					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
 				{:else}

@@ -546,7 +546,7 @@ const projectsData = {
 			"In-Memory Storage",
 		],
 		mainIdea:
-			"Build a Redis-compatible server entirely from scratch to deeply understand TCP networking, binary protocol parsing (RESP), in-memory data structure design, and Go's concurrency primitives — goroutines, mutexes, and channels — without any external dependencies.",
+			"Build a Redis-compatible server entirely from scratch to deeply understand TCP networking, binary protocol parsing (RESP), in-memory data structure design, and Go's concurrency primitives (goroutines, mutexes, and channels) without any external dependencies.",
 		coreFunctionality: [
 			{
 				title: "RESP Protocol Parser",
@@ -560,7 +560,7 @@ const projectsData = {
 				title: "String Commands with TTL",
 				points: [
 					"SET key value with optional EX (seconds) and PX (milliseconds) expiry options.",
-					"GET with lazy TTL enforcement — expired keys are purged on read, not by background sweep.",
+					"GET with lazy TTL enforcement: expired keys are purged on read, not by background sweep.",
 					"Read-then-upgrade locking pattern minimizes write-lock duration for non-expired keys.",
 				],
 			},
@@ -568,7 +568,7 @@ const projectsData = {
 				title: "List Operations with Blocking Pop",
 				points: [
 					"LPUSH, RPUSH, LPOP, LRANGE, LLEN with full Redis-compatible negative index semantics.",
-					"BLPOP blocking pop using Go channels — waiter channels are registered atomically under the lock.",
+					"BLPOP blocking pop using Go channels: waiter channels are registered atomically under the lock.",
 					"Direct handoff: RPUSH/LPUSH delivers to waiting BLPOP consumers without storing to the list.",
 				],
 			},
@@ -620,7 +620,7 @@ const projectsData = {
 				responsibility:
 					"Per-connection request loop: read bytes, parse RESP, validate arity, route to command-specific handlers, write RESP responses.",
 				notes:
-					"Handlers are thin protocol adapters — they translate between wire format and store API calls, keeping business logic in the store package.",
+					"Handlers are thin protocol adapters: they translate between wire format and store API calls, keeping business logic in the store package.",
 			},
 			{
 				module: "RESP Parser (internal/resp/)",
@@ -634,7 +634,7 @@ const projectsData = {
 				responsibility:
 					"Central keyspace managing string values (with TTL), linked lists (with BLPOP waiter queues), and append-only streams (with monotonic ID enforcement).",
 				notes:
-					"Co-locating list data and waiter channels enables atomic push/pop/waiter decisions under one lock — the key primitive that makes BLPOP reliable.",
+					"Co-locating list data and waiter channels enables atomic push/pop/waiter decisions under one lock, the key primitive that makes BLPOP reliable.",
 			},
 		],
 		dataFlow: [
@@ -792,7 +792,7 @@ const projectsData = {
 				file: "internal/server/handler.go",
 				language: "go",
 				insight:
-					"Each TCP connection runs in its own goroutine. The handler reads bytes, parses RESP, uppercases the command verb, and routes via switch — keeping protocol concerns centralized while delegating data operations to specialized handlers.",
+					"Each TCP connection runs in its own goroutine. The handler reads bytes, parses RESP, uppercases the command verb, and routes via switch, keeping protocol concerns centralized while delegating data operations to specialized handlers.",
 				code: `func HandleClient(conn net.Conn, db *store.DB) {
   defer conn.Close()
   buf := make([]byte, 1024)
@@ -832,7 +832,7 @@ const projectsData = {
 				file: "internal/store/database.go",
 				language: "go",
 				insight:
-					"The DB type uses separate typed maps (strings, lists, streams) to avoid interface{} casting. A single sync.RWMutex provides consistent concurrency — reads use RLock, mutations use Lock. Lazy TTL uses a read-then-upgrade pattern.",
+					"The DB type uses separate typed maps (strings, lists, streams) to avoid interface{} casting. A single sync.RWMutex provides consistent concurrency: reads use RLock, mutations use Lock. Lazy TTL uses a read-then-upgrade pattern.",
 				code: `type DB struct {
   mu      sync.RWMutex
   data    map[string]value
@@ -864,7 +864,7 @@ func (db *DB) GetWithTTL(key string) (string, bool) {
 				file: "internal/store/database.go",
 				language: "go",
 				insight:
-					"BLPOP atomically checks if the list has data. If empty, it registers a waiter channel under the lock. When RPUSH/LPUSH later pushes a value, it's delivered directly to the channel — no polling, no busy-waiting.",
+					"BLPOP atomically checks if the list has data. If empty, it registers a waiter channel under the lock. When RPUSH/LPUSH later pushes a value, it's delivered directly to the channel, with no polling, no busy-waiting.",
 				code: `func (db *DB) BLPOPWithOk(key string, ch chan string) (string, bool) {
   db.mu.Lock()
   defer db.mu.Unlock()
@@ -903,7 +903,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 				title: "Engineering impact",
 				points: [
 					"Clean layered architecture separating networking, protocol parsing, command dispatch, and storage concerns into independent packages.",
-					"Zero external dependencies — entire implementation uses only Go standard library, demonstrating self-reliance on language primitives.",
+					"Zero external dependencies: the entire implementation uses only Go standard library, demonstrating self-reliance on language primitives.",
 					"Table-driven tests for the RESP parser ensuring correctness across valid, malformed, and edge-case inputs.",
 				],
 			},
@@ -914,7 +914,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"List operations with blocking pop (BLPOP) using Go channels for zero-polling waiter semantics",
 			"Append-only stream engine with monotonic ID validation and auto-generation",
 			"Goroutine-per-connection concurrency with a single shared RWMutex-protected store",
-			"Zero external dependencies — built entirely on Go standard library",
+			"Zero external dependencies, built entirely on Go standard library",
 		],
 	},
 	pupzy: {

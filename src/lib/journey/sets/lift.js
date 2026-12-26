@@ -47,8 +47,9 @@ export function lift(kit, group) {
 			sign.position.set(1.85, y + 2.66, BACK + 0.2);
 			shop.put(group, pendant, 1.85, y + STOREY - 0.2, -0.6);
 			box(group, metal, 3.02, 2.42, 0.1, -1.05, y + 1.95, BACK + 0.16);
-			kit.picture(group, floor.image, 2.8, 2.2, -1.05, y + 1.95, BACK + 0.28, { whole: true, light: 1 });
-			people.push(kit.creature(group, ["Doctor", "Teacher", "Robot"][i], 2, 0.1, 1.4, y));
+			kit.picture(group, floor.image, 2.8, 2.2, -1.05, y + 1.95, BACK + 0.28, { whole: true, light: 0.8 });
+			// On a step, so the railing of the elevator never hides who they are.
+			people.push(kit.creature(group, ["Doctor", "Teacher", "Robot"][i], 2, 0.1, 1.4, y, 0.62));
 		} else {
 			const beside = SIDE - DOOR.half;
 			for (const side of [-1, 1]) box(group, wall, beside, STOREY - 0.2, 0.1, side * (DOOR.half + beside / 2), y + STOREY / 2, BACK);
@@ -138,7 +139,7 @@ export function lift(kit, group) {
 	};
 }
 
-lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, lamp: [1.2, 2.7, 7] };
+lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, power: 26, lamp: [0.4, 3.1, 2.4] };
 
 /** Nobody works here yet. It has a window, a desk, a plant and a door that leads further up the road. */
 function office(kit, group, y) {

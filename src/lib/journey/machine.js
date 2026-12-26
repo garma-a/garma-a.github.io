@@ -95,9 +95,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const environment = air.studio(renderer);
 	scene.environment = environment.texture;
 
-	const sun = new DirectionalLight("#e2d0ff", only ? 1.7 : 1.3);
+	const sun = new DirectionalLight("#e2d0ff", only ? 1.7 : 1.5);
 	sun.position.set(-5, 9, 6);
-	scene.add(sun, new HemisphereLight("#b58aff", "#4a1a6e", only ? 1.5 : 1.1));
+	scene.add(sun, new HemisphereLight("#b58aff", "#4a1a6e", 1.5));
 
 	const sky = air.sky(scene.fog.color, home.sky);
 	scene.add(sky);
@@ -399,7 +399,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const { id, z, y, x, long = 0 } = stop;
 			const before = stops[i - 1];
 			if (stop.gate) {
-				const { at = 5, gap = 1.9, count = 4 } = stop.gate;
+				const { at = 7, gap = 1.9, count = 4 } = stop.gate;
 				const from = stop.gate.from ?? z + at + (count - 1) * gap;
 				part(from + 1, from - count * gap, (group) => gate(base, group, paved, { ...stop.gate, gap, count, from }));
 			}

@@ -53,6 +53,7 @@ export function vault(kit, group) {
 		stamp.renderOrder = 4;
 		card.add(stamp);
 		const size = (w, h) => {
+			card.userData.edge = [w / 2, h / 2];
 			slab.scale.set(w + 0.1, h + 0.1, 1);
 			edge.scale.set(w + 0.2, h + 0.2, 1);
 			paper.scale.set(w, h, 1);
@@ -98,6 +99,8 @@ export function vault(kit, group) {
 	group.add(stamper);
 
 	const lines = ["APPROVED. I didn't even read it.", "NEXT!", "APPROVED. My arm hurts.", "Very official. APPROVED.", "I love my job.", "APPROVED. Loudly."];
+	// On a phone the words cover the paper, so there it talks less.
+	const often = kit.phone ? 5 : 3;
 	let wait = 0.8;
 	let slam = -1;
 	let hits = 0;
@@ -157,7 +160,8 @@ export function vault(kit, group) {
 					current.squash = 1;
 					kit.shake(0.16);
 					kit.tell("stamped", { index });
-					if (hits++ % 3 === 0) kit.say(lines[(hits / 3) % lines.length | 0], { body: stamper, height: 0.5 });
+					if (hits % often === 0) kit.say(lines[(hits / often) % lines.length], { body: stamper, height: 0.4 }, 2.4);
+					hits++;
 				}
 				if (slam > 1.1) slam = -1;
 			}
@@ -165,11 +169,15 @@ export function vault(kit, group) {
 			const spot = current.stamp.position;
 			// It flies along with the visitor, always at the next paper.
 			ahead = MathUtils.clamp(eye - away, cards.at(-1).z, 0);
-			const rest = [1.5, 3.5 + Math.sin(clock * 1.4) * 0.08, ahead + 0.9];
+			// In between it waits at the edge of the paper: next to it on phones, and on top of it on wide screens.
+			const [w, h] = current.card.userData.edge;
+			const beside = kit.phone ? [w + 0.55, h * 0.45] : [w - 0.4, h + 0.36];
+			const rest = [beside[0], HIGH + beside[1] + Math.sin(clock * 1.4) * 0.05, ahead + 0.4];
 			const hit = [goal.x + spot.x, goal.y + spot.y, goal.z + 0.2];
 			const lerp = (a, b) => a + (b - a) * press;
 			stamper.position.set(lerp(rest[0], hit[0]), lerp(rest[1], hit[1]), lerp(rest[2], hit[2]));
 			stamper.rotation.set(0.1 * (1 - press), -0.25 * (1 - press), -0.24 * press);
+			stamper.scale.setScalar(lerp(0.62, 1));
 			const blink = (clock + 1) % 4 < 0.12 ? 0.1 : 0.6;
 			eyes.forEach((eyeball) => (eyeball.scale.y = blink));
 		},

@@ -32,7 +32,7 @@
 {#if !toy}
 	<h2>{projects.pupzy.title}</h2>
 	{#if brief}<p class="story">{projects.pupzy.short}</p>{/if}
-	<p class="story">Then comes a request nobody can ignore. Tap the map and see who comes running.</p>
+	<p class="story">Then comes a request nobody can ignore. Tap the town and see who comes running.</p>
 	{#if !brief}<p class="body">{projects.pupzy.text}</p>{/if}
 {/if}
 <div class="choices">

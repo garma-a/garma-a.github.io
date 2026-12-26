@@ -57,7 +57,7 @@ export function ducks(kit, group, says) {
 	const flock = kit.shop.plant(group, duck, family);
 	const mother = kit.shop.put(group, bow);
 	const talk = talker(kit, { body: mother, height: 2 }, says, 15);
-	const crossing = scene(24, 6, 5);
+	const crossing = scene(20, 5.5, 5);
 	return (clock, dt, gap) => {
 		const way = crossing(gap, dt);
 		const ease = (speed) => 1 - Math.exp(-dt * speed);
@@ -126,8 +126,8 @@ export function breach(kit, group, says) {
 	kit.shop.put(swimmer, whale);
 	const drops = kit.shop.plant(group, drop, Array.from({ length: 28 }, () => ({ x: 0, y: -9, z: 0 })));
 	const waves = [0, 1, 2, 3].map(() => kit.shop.put(group, wave));
-	const talk = talker(kit, { body: swimmer, height: 2.3 }, says, 13);
-	const jump = scene(21, 5, 3.2);
+	const talk = talker(kit, { body: swimmer, height: 2.3 }, says, 11);
+	const jump = scene(17, 3.5, 3);
 	const [LEFT, RIGHT] = [-5.2, 5.2];
 	return (clock, dt, gap) => {
 		const t = jump(gap, dt);

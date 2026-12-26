@@ -20,7 +20,7 @@
 </script>
 
 <h2>Paperwork</h2>
-<p class="story">Twelve certificates, and a stamp that takes its job far too seriously. Keep scrolling to turn the spiral.</p>
+<p class="story">Twelve certificates, and a stamp that takes its job far too seriously.</p>
 <div class="deck">
 	{#each certificates as entry, i}
 		<div class="entry" hidden={!flat && i !== step}>
