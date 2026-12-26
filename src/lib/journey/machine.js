@@ -1022,8 +1022,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 function disposeTree(tree) {
 	tree.traverse((object) => {
 		object.geometry?.dispose();
-		object.material?.map?.dispose();
-		object.material?.dispose();
+		// The pages of a book are made of more than one material.
+		for (const material of [object.material ?? []].flat()) {
+			material.map?.dispose();
+			material.dispose();
+		}
 		if (object.isInstancedMesh) object.dispose();
 	});
 }
