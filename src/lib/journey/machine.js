@@ -1,4 +1,5 @@
 import {
+	AdditiveBlending,
 	BoxGeometry,
 	Color,
 	DirectionalLight,
@@ -20,6 +21,8 @@ import {
 	Raycaster,
 	Scene,
 	SphereGeometry,
+	Sprite,
+	SpriteMaterial,
 	Vector2,
 	Vector3,
 } from "three";
@@ -194,7 +197,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	floor.position.y = FLOOR - 0.02;
 	add(floor);
 
-	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), glow));
+	// The request: a small sun, so bright that it is almost white, with light in the air around it.
+	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), new MeshBasicMaterial({ color: new Color(3.2, 2.2, 4) })));
+	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: ACCENT, blending: AdditiveBlending, depthWrite: false, fog: false }));
+	halo.scale.setScalar(2.3);
+	request.add(halo);
 	const lamp = add(new PointLight(ACCENT, 60, 12, 1.7));
 
 	// A bright light that waits at whichever stop is on screen.
@@ -420,8 +427,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		});
 	}
 	const guide = only ? worlds[only].guide(base, scene) : null;
-	if (guide) request.material = black;
-	if (guide) request.scale.setScalar(0.001);
+	if (guide) request.visible = false;
 
 	// Low lamps on both sides that light up when the request comes by.
 	const posts = [];
@@ -738,7 +744,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			guide.update(clock, speed);
 			// Above and behind the companion, so the light is a rim on its back and not a flood in its face.
 			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
-		} else lamp.position.copy(request.position).setY(ball.y + 0.75);
+		} else {
+			lamp.position.copy(request.position).setY(ball.y + 0.5);
+			halo.material.opacity = 0.62 + Math.sin(clock * 3) * 0.08;
+		}
 		lines.uniforms.head.value = -depth;
 		lines.uniforms.time.value = clock;
 		// A small pulse runs ahead of the request, again and again.

@@ -80,7 +80,7 @@ function strip(at, from, to, outline, lane) {
 
 /** How the road looks. All of its pieces share this, so the light of the request runs from one to the next. */
 export function asphalt(accent) {
-	const surface = new MeshStandardMaterial({ color: "#1b1033", metalness: 0.72, roughness: 0.36, envMapIntensity: 1.2 });
+	const surface = new MeshStandardMaterial({ color: "#1b1033", metalness: 0.66, roughness: 0.5, envMapIntensity: 1.2 });
 	const light = new ShaderMaterial({
 		transparent: true,
 		depthWrite: false,

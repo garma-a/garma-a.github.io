@@ -1,5 +1,6 @@
 import {
 	BackSide,
+	CanvasTexture,
 	Color,
 	DoubleSide,
 	Mesh,
@@ -109,4 +110,16 @@ export function floor(color, horizon, accent, { lights = false, metalness = 0.62
 	const mesh = new Mesh(new PlaneGeometry(150, 130), material);
 	mesh.rotation.x = -Math.PI / 2;
 	return { mesh, ripples };
+}
+
+/** The light in the air around something bright. */
+export function halo() {
+	const paper = document.createElement("canvas");
+	paper.width = paper.height = 128;
+	const pen = paper.getContext("2d");
+	const light = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
+	for (const [at, power] of [[0, 1], [0.12, 0.75], [0.25, 0.34], [0.5, 0.1], [0.75, 0.025], [1, 0]]) light.addColorStop(at, `rgba(255, 255, 255, ${power})`);
+	pen.fillStyle = light;
+	pen.fillRect(0, 0, 128, 128);
+	return new CanvasTexture(paper);
 }
