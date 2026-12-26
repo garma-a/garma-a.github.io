@@ -131,12 +131,6 @@ export function redis(kit, group) {
 	}
 
 	return {
-		width: 3.85,
-		height: 2.7,
-		middle: 2.75,
-		dock: 4.4,
-		power: 130,
-		lamp: [2, 13, 9],
 		targets: [worker.shell],
 		click() {
 			kit.hop(worker, 3);
@@ -206,3 +200,5 @@ export function redis(kit, group) {
 		},
 	};
 }
+
+redis.view = { width: 3.85, height: 2.7, middle: 2.75, dock: 4.4, power: 130, lamp: [2, 13, 9] };

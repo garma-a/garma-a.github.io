@@ -3,7 +3,7 @@ import { coin, die, mark, pad } from "../worlds/arcade.js";
 import { ball, brick, cone, mold, post } from "../worlds/mold.js";
 
 const partyHat = (color) =>
-	mold([
+	mold(() => [
 		[cone(0.34, 0.72, 20), color, [0, 0.36, 0]],
 		[ball(0.09, 10, 8), "#fff0fa", [0, 0.74, 0], [0, 0, 0], 1, 1.6],
 	]);
@@ -90,11 +90,6 @@ export function sahsah(kit, group) {
 	let sunk = 0;
 
 	return {
-		width: 3.15,
-		height: 1.85,
-		middle: 2.15,
-		eye: 2.2,
-		dock: 3.9,
 		targets: [dome, you.shell, rival.shell],
 		click: () => kit.tell("buzz"),
 		act(action, { value, score }) {
@@ -164,3 +159,5 @@ export function sahsah(kit, group) {
 		},
 	};
 }
+
+sahsah.view = { width: 3.15, height: 1.85, middle: 2.15, eye: 2.2, dock: 3.9 };

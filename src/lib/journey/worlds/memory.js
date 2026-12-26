@@ -12,7 +12,7 @@ const STEEL = "#a08cd0";
 const DARK = "#1d1440";
 
 const slots = (n, h, start) => Array.from({ length: n }, (_, i) => start + i * h);
-const server = mold([
+const server = mold(() => [
 	[brick(1.5, 3.4, 1.1, 0.06), "#3c2273", [0, 1.7, 0]],
 	...slots(8, 0.39, 0.34).flatMap((y, i) => [
 		[brick(1.32, 0.31, 0.05, 0.02), "#5a35a6", [0, y, 0.55]],
@@ -21,17 +21,17 @@ const server = mold([
 		[ball(0.035, 8, 6), "#b9a6ff", [0.54, y, 0.59], [0, 0, 0], 1, 2.6],
 	]),
 ]);
-const stick = mold([
+const stick = mold(() => [
 	[brick(2.4, 0.62, 0.07, 0.02), "#6d33bb", [0, 0.4, 0]],
 	...slots(6, 0.38, -0.95).map((x) => [brick(0.29, 0.36, 0.05, 0.01), DARK, [x, 0.46, 0.06]]),
 	...slots(14, 0.16, -1.04).map((x) => [brick(0.09, 0.14, 0.09, 0), "#ffd9a8", [x, 0.1, 0], [0, 0, 0], 1, 0.9]),
 ]);
-const packet = mold([
+const packet = mold(() => [
 	[brick(0.42, 0.42, 0.42, 0.06), "#ffffff"],
 	[brick(0.24, 0.24, 0.44, 0), PURPLE, [0, 0, 0], [0, 0, 0], 1, 1.8],
 	[brick(0.44, 0.24, 0.24, 0), PURPLE, [0, 0, 0], [0, 0, 0], 1, 1.8],
 ]);
-const chip = mold([
+const chip = mold(() => [
 	[brick(2.5, 0.28, 2.5, 0.05), "#3c2273"],
 	[brick(1.6, 0.12, 1.6, 0.04), "#5a35a6", [0, 0.18, 0]],
 	[brick(1.1, 0.05, 1.1, 0.02), PURPLE, [0, 0.27, 0], [0, 0, 0], 1, 1.6],
@@ -40,43 +40,39 @@ const chip = mold([
 		[brick(0.1, 0.06, 0.24, 0), "#ffd9f0", [t, -0.04, s]],
 	])),
 ]);
-const disc = mold([
+const disc = mold(() => [
 	[post(1.15, 1.15, 0.62, 40), "#6f3fcf"],
 	[ring(1.155, 0.035, Math.PI * 2, 44), PURPLE, [0, 0.31, 0], [Math.PI / 2, 0, 0], 1, 2],
 	[post(1.02, 1.02, 0.02, 40), "#a878ff", [0, 0.32, 0]],
 	...[-0.25, 0, 0.25].map((a) => [ball(0.05, 8, 6), PINK, [Math.sin(a) * 1.15, -0.05, Math.cos(a) * 1.15], [0, 0, 0], 1, 2.6]),
 ]);
-const frame = mold([
+const frame = mold(() => [
 	[post(1.05, 1.05, 0.16, 30), "#a878ff", [0, 1.62, 0]],
 	[post(1.05, 1.05, 0.16, 30), "#a878ff", [0, -1.62, 0]],
 	...[0, 1, 2].map((i) => [post(0.06, 0.06, 3.2, 10), WHITE, [Math.cos(i * 2.094) * 0.92, 0, Math.sin(i * 2.094) * 0.92]]),
 ]);
-const bulbs = mold([[lathe([[0.02, -1.52], [0.74, -1.5], [0.78, -0.95], [0.42, -0.32], [0.09, 0], [0.42, 0.32], [0.78, 0.95], [0.74, 1.5], [0.02, 1.52]], 28), "#ffffff"]]);
-const sand = mold([[post(0.68, 0.05, 1, 24), PINK, [0, 0.5, 0], [0, 0, 0], 1, 1.4]]);
-const heap = mold([[dome(0.7), PINK, [0, 0, 0], [0, 0, 0], [1, 0.9, 1], 1.4]]);
-const grain = mold([[ball(0.035, 6, 5), "#ff9ccb", [0, 0, 0], [0, 0, 0], 1, 2]]);
-const belt = mold([
+const bulbs = mold(() => [[lathe([[0.02, -1.52], [0.74, -1.5], [0.78, -0.95], [0.42, -0.32], [0.09, 0], [0.42, 0.32], [0.78, 0.95], [0.74, 1.5], [0.02, 1.52]], 28), "#ffffff"]]);
+const sand = mold(() => [[post(0.68, 0.05, 1, 24), PINK, [0, 0.5, 0], [0, 0, 0], 1, 1.4]]);
+const heap = mold(() => [[dome(0.7), PINK, [0, 0, 0], [0, 0, 0], [1, 0.9, 1], 1.4]]);
+const grain = mold(() => [[ball(0.035, 6, 5), "#ff9ccb", [0, 0, 0], [0, 0, 0], 1, 2]]);
+const belt = mold(() => [
 	[brick(5, 0.18, 0.95, 0.06), "#5a35a6", [0, 0.72, 0]],
 	...[-0.5, 0.5].map((z) => [brick(5, 0.05, 0.05, 0), PURPLE, [0, 0.84, z * 0.92], [0, 0, 0], 1, 2]),
 	...[-2, 0, 2].map((x) => [brick(0.16, 0.66, 0.7, 0.03), "#3c2273", [x, 0.33, 0]]),
 	...slots(9, 0.55, -2.2).map((x) => [post(0.08, 0.08, 1, 12), STEEL, [x, 0.66, 0], [Math.PI / 2, 0, 0]]),
 ]);
-const lockBody = (() => {
-	const hole = new Shape();
-	hole.absarc(0, 0.12, 0.2, 0, Math.PI * 2);
-	return mold([
-		[brick(1.9, 1.6, 0.7, 0.16), "#7b42e4", [0, 0, 0]],
-		[brick(1.6, 1.3, 0.72, 0.1), "#a878ff", [0, 0, 0]],
-		[post(0.2, 0.2, 0.04, 22), PINK, [0, 0.12, 0.37], [Math.PI / 2, 0, 0], 1, 2],
-		[brick(0.15, 0.46, 0.04, 0), PINK, [0, -0.16, 0.37], [0, 0, 0], 1, 2],
-	]);
-})();
-const shackle = mold([
+const lockBody = mold(() => [
+	[brick(1.9, 1.6, 0.7, 0.16), "#7b42e4", [0, 0, 0]],
+	[brick(1.6, 1.3, 0.72, 0.1), "#a878ff", [0, 0, 0]],
+	[post(0.2, 0.2, 0.04, 22), PINK, [0, 0.12, 0.37], [Math.PI / 2, 0, 0], 1, 2],
+	[brick(0.15, 0.46, 0.04, 0), PINK, [0, -0.16, 0.37], [0, 0, 0], 1, 2],
+]);
+const shackle = mold(() => [
 	[ring(0.6, 0.13, Math.PI, 26), WHITE, [0, 0.62, 0]],
 	[post(0.13, 0.13, 0.66, 14), WHITE, [-0.6, 0.3, 0]],
 	[post(0.13, 0.13, 0.66, 14), WHITE, [0.6, 0.3, 0]],
 ]);
-const link = (() => {
+const link = mold(() => {
 	const s = new Shape();
 	s.absarc(-0.32, 0, 0.42, Math.PI / 2, Math.PI * 1.5);
 	s.absarc(0.32, 0, 0.42, -Math.PI / 2, Math.PI / 2);
@@ -84,8 +80,8 @@ const link = (() => {
 	inside.absarc(-0.32, 0, 0.24, Math.PI / 2, Math.PI * 1.5);
 	inside.absarc(0.32, 0, 0.24, -Math.PI / 2, Math.PI / 2);
 	s.holes.push(inside);
-	return mold([[cut(s, 0.12, 0.04, 10), "#ffffff"]]);
-})();
+	return [[cut(s, 0.12, 0.04, 10), "#ffffff"]];
+});
 
 const heroes = [
 	function core(kit, spot) {

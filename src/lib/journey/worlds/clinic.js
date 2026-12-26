@@ -13,7 +13,7 @@ const DARK = "#2a1746";
 const tube = (points, r, color, glow = 0) => [new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 24, r, 10), color, [0, 0, 0], [0, 0, 0], 1, glow];
 
 // It has a face. A lifelike heart next to a text about patients looks like an accident.
-const heart = mold([
+const heart = mold(() => [
 	[puff(heartShape(1), 0.3, 0.4), "#ff3d80"],
 	tube([[-0.05, 0.75, -0.05], [0, 1.3, 0], [0.32, 1.62, 0], [0.72, 1.42, -0.02]], 0.17, "#ff86b2"),
 	tube([[-0.42, 1.0, -0.1], [-0.5, 1.42, -0.05], [-0.86, 1.6, 0]], 0.13, "#a86bff"),
@@ -23,24 +23,24 @@ const heart = mold([
 	]),
 	[ring(0.17, 0.042, Math.PI, 16), "#ffffff", [0, -0.06, 0.555], [0, 0, Math.PI], 1, 1.05],
 ]);
-const plinth = mold([
+const plinth = mold(() => [
 	[post(1.15, 1.3, 0.24, 36), DARK, [0, 0.12, 0]],
 	[ring(1.16, 0.035, Math.PI * 2, 48), PURPLE, [0, 0.25, 0], [Math.PI / 2, 0, 0], 1, 2.4],
 ]);
-const cell = mold([[lathe([[0, 0.05], [0.1, 0.055], [0.2, 0.1], [0.28, 0.08], [0.31, 0], [0.28, -0.08], [0.2, -0.1], [0.1, -0.055], [0, -0.05]], 16), "#ff3a78"]]);
-const whiteCell = mold([[ball(0.2, 12, 9), "#e4d2ff"], ...[0, 1, 2, 3, 4, 5].map((i) => [ball(0.08, 8, 6), "#cdb1ff", [Math.cos(i * 1.05) * 0.16, Math.sin(i * 2.3) * 0.14, Math.sin(i * 1.05) * 0.16]])]);
-const capsule = mold([
+const cell = mold(() => [[lathe([[0, 0.05], [0.1, 0.055], [0.2, 0.1], [0.28, 0.08], [0.31, 0], [0.28, -0.08], [0.2, -0.1], [0.1, -0.055], [0, -0.05]], 16), "#ff3a78"]]);
+const whiteCell = mold(() => [[ball(0.2, 12, 9), "#e4d2ff"], ...[0, 1, 2, 3, 4, 5].map((i) => [ball(0.08, 8, 6), "#cdb1ff", [Math.cos(i * 1.05) * 0.16, Math.sin(i * 2.3) * 0.14, Math.sin(i * 1.05) * 0.16]])]);
+const capsule = mold(() => [
 	[post(0.13, 0.13, 0.24, 16), WHITE, [0, -0.12, 0]],
 	[ball(0.13, 14, 10), WHITE, [0, -0.24, 0]],
 	[post(0.132, 0.132, 0.24, 16), PINK, [0, 0.12, 0]],
 	[ball(0.132, 14, 10), PINK, [0, 0.24, 0]],
 ]);
-const tablet = mold([[post(0.17, 0.17, 0.08, 22), "#d9c2ff"], [brick(0.3, 0.02, 0.03, 0), PURPLE, [0, 0.045, 0]]]);
-const sign = mold([
+const tablet = mold(() => [[post(0.17, 0.17, 0.08, 22), "#d9c2ff"], [brick(0.3, 0.02, 0.03, 0), PURPLE, [0, 0.045, 0]]]);
+const sign = mold(() => [
 	[cut(crossShape(0.42), 0.08, 0.02, 2), PINK, [0, 0, 0], [0, 0, 0], 1, 1.5],
 	[ring(0.62, 0.025, Math.PI * 2, 32), PURPLE, [0, 0, 0], [0, 0, 0], 1, 2],
 ]);
-const drip = mold([
+const drip = mold(() => [
 	[post(0.025, 0.025, 2.4, 8), STEEL, [0, 1.2, 0]],
 	[brick(0.7, 0.03, 0.03, 0), STEEL, [0, 2.4, 0]],
 	...[0, 1, 2, 3].map((i) => [brick(0.42, 0.04, 0.05, 0), STEEL, [Math.cos(i * 1.57) * 0.2, 0.05, Math.sin(i * 1.57) * 0.2], [0, -i * 1.57, 0]]),
@@ -48,14 +48,14 @@ const drip = mold([
 	[pill(0.13, 0.26), "#d9c2ff", [-0.3, 2.05, 0], [0, 0, 0], [1, 1, 0.6]],
 	tube([[0.3, 1.8, 0], [0.34, 1.3, 0.1], [0.2, 0.9, 0.2], [0.32, 0.5, 0.25]], 0.012, "#ff7fa9", 1),
 ]);
-const cabinet = mold([
+const cabinet = mold(() => [
 	[brick(1.3, 2.3, 0.6, 0.06), "#4a2f7a", [0, 1.15, 0]],
 	[brick(1.1, 0.95, 0.04, 0), "#1c0f35", [0, 1.62, 0.3]],
 	[brick(1.1, 0.02, 0.05, 0), PURPLE, [0, 1.08, 0.31], [0, 0, 0], 1, 1.6],
 	...[-0.36, -0.12, 0.12, 0.36].map((x, i) => [post(0.075, 0.075, 0.3 + (i % 2) * 0.12, 10), ["#d9c2ff", PINK, WHITE, PURPLE][i], [x, 1.3 + (i % 2) * 0.06, 0.3], [0, 0, 0], 1, i % 2 ? 1 : 0]),
 	[cut(crossShape(0.15), 0.02, 0, 2), PINK, [0, 0.62, 0.32], [0, 0, 0], 1, 1.7],
 ]);
-const bed = mold([
+const bed = mold(() => [
 	[brick(2.6, 0.12, 1.1, 0.04), STEEL, [0, 0.55, 0]],
 	[brick(2.5, 0.2, 1, 0.09), WHITE, [0, 0.72, 0]],
 	[brick(0.5, 0.16, 0.76, 0.07), "#ffffff", [-0.92, 0.88, 0]],
@@ -63,13 +63,13 @@ const bed = mold([
 	[brick(0.08, 0.95, 1.1, 0.03), STEEL, [-1.3, 0.82, 0]],
 	...[[-1.15, -0.45], [-1.15, 0.45], [1.15, -0.45], [1.15, 0.45]].map(([x, z]) => [post(0.035, 0.035, 0.5, 8), STEEL, [x, 0.27, z]]),
 ]);
-const rack = mold([
+const rack = mold(() => [
 	[brick(3, 0.14, 0.9, 0.05), "#6d45ab", [0, 0.32, 0]],
 	[brick(3, 0.1, 0.9, 0.04), "#6d45ab", [0, 1.3, 0]],
 	...[-1.42, 1.42].map((x) => [brick(0.12, 1.4, 0.8, 0.04), "#8c5bd6", [x, 0.72, 0]]),
 ]);
-const liquid = (color) => mold([[post(0.2, 0.2, 1, 18), color, [0, 0.5, 0], [0, 0, 0], 1, 1.1], [ball(0.2, 16, 8), color, [0, 0, 0], [0, 0, 0], 1, 1.1]]);
-const microscope = mold([
+const liquid = (color) => mold(() => [[post(0.2, 0.2, 1, 18), color, [0, 0.5, 0], [0, 0, 0], 1, 1.1], [ball(0.2, 16, 8), color, [0, 0, 0], [0, 0, 0], 1, 1.1]]);
+const microscope = mold(() => [
 	[brick(1.5, 0.2, 1.1, 0.07), "#f1e9ff", [0, 0.12, 0]],
 	[brick(0.34, 1.75, 0.46, 0.1), "#f1e9ff", [0.5, 1.05, 0], [0, 0, 0.1]],
 	[brick(1, 0.1, 0.9, 0.03), "#4a2f7a", [-0.12, 0.85, 0]],
@@ -81,14 +81,14 @@ const microscope = mold([
 	[post(0.2, 0.2, 0.66, 20), PURPLE, [0.56, 0.78, 0], [Math.PI / 2, 0, 0]],
 	[post(0.12, 0.12, 0.05, 20), WHITE, [-0.24, 0.26, 0], [0, 0, 0], 1, 1.05],
 ]);
-const bottle = mold([
+const bottle = mold(() => [
 	[post(0.72, 0.72, 1.5, 32), "#ff6aa8", [0, 0.85, 0]],
 	[post(0.74, 0.74, 0.72, 32), WHITE, [0, 0.85, 0]],
 	[cut(crossShape(0.22), 0.03, 0, 2), PINK, [0, 0.85, 0.74], [0, 0, 0], 1, 1.6],
 	[post(0.62, 0.72, 0.14, 32), "#ff6aa8", [0, 1.66, 0]],
 	[post(0.8, 0.8, 0.36, 32), WHITE, [1.15, 0.3, 0.5], [0, 0, Math.PI / 2 - 0.35]],
 ]);
-const syringe = mold([
+const syringe = mold(() => [
 	[post(0.2, 0.2, 1.2, 20), "#e4d2ff", [0, 0, 0]],
 	[post(0.205, 0.205, 0.7, 20), PINK, [0, -0.22, 0], [0, 0, 0], 1, 1],
 	[post(0.03, 0.09, 0.2, 12), WHITE, [0, -0.7, 0], [Math.PI, 0, 0]],

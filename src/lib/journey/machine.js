@@ -1,14 +1,10 @@
 import {
-	ACESFilmicToneMapping,
-	BackSide,
 	BoxGeometry,
 	Color,
 	DirectionalLight,
-	DoubleSide,
 	Euler,
 	Fog,
 	Group,
-	HalfFloatType,
 	HemisphereLight,
 	InstancedMesh,
 	MathUtils,
@@ -19,23 +15,15 @@ import {
 	MeshStandardMaterial,
 	PerspectiveCamera,
 	PlaneGeometry,
-	PMREMGenerator,
 	PointLight,
 	Quaternion,
 	Raycaster,
 	Scene,
-	ShaderMaterial,
 	SphereGeometry,
 	Vector2,
 	Vector3,
-	WebGLRenderer,
-	WebGLRenderTarget,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import * as air from "./air.js";
 import { creatures } from "./creatures.js";
 import { ASIDE, flightPath, projectFlight, ZONE } from "./flight.js";
 import { gate } from "./gates.js";
@@ -43,9 +31,10 @@ import { pictures } from "./pictures.js";
 import { framing, timeline } from "./ride.js";
 import { asphalt, course, HALF, RISE } from "./road.js";
 import { roadside, skyline } from "./roadside.js";
+import { createRenderer, createScreen } from "./screen.js";
 import { sets as builders } from "./sets/index.js";
 import { SHEET, STOREY, TOP, trail } from "./trail.js";
-import { workshop } from "./worlds/mold.js";
+import { roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
 const ACCENT = "#a24bff";
@@ -89,7 +78,6 @@ const seeded = (n) => {
 export async function createMachine({ root, stage, canvas, bubble, tag, content, only, onPoke, onSet, onSay, onSlow, onLost }) {
 	const phone = stage.clientWidth <= 760;
 	const renderer = await createRenderer(canvas);
-	renderer.toneMapping = ACESFilmicToneMapping;
 	// Names are painted into textures, so their font has to be there first.
 	await Promise.all([500, 600].map((w) => document.fonts?.load(`${w} 64px "Space Grotesk"`).catch(() => {})));
 
@@ -100,69 +88,14 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	/* ───────── Light and materials ───────── */
 
-	const environment = (() => {
-		const studio = new Scene();
-		studio.background = new Color(0.03, 0.014, 0.06);
-		const strip = (w, h, x, y, z, power, tint = [0.9, 0.8, 1]) => {
-			const material = new MeshBasicMaterial({
-				color: new Color(...tint).multiplyScalar(power),
-				side: DoubleSide,
-			});
-			const mesh = new Mesh(new PlaneGeometry(w, h), material);
-			mesh.position.set(x, y, z);
-			mesh.lookAt(0, 0, 0);
-			studio.add(mesh);
-		};
-		strip(9, 1.2, 0, 7, -5, 9);
-		strip(1, 9, -8, 2, 1, 6, [1, 0.35, 0.8]);
-		strip(0.6, 8, 8, 3, -3, 8, [0.6, 0.4, 1]);
-		strip(6, 0.5, 3, 4, 8, 5);
-		const generator = new PMREMGenerator(renderer);
-		const target = generator.fromScene(studio, 0.02);
-		generator.dispose();
-		disposeTree(studio);
-		return target;
-	})();
+	const environment = air.studio(renderer);
 	scene.environment = environment.texture;
 
 	const sun = new DirectionalLight("#e2d0ff", only ? 1.7 : 1.3);
 	sun.position.set(-5, 9, 6);
 	scene.add(sun, new HemisphereLight("#b58aff", "#4a1a6e", only ? 1.5 : 1.1));
 
-	// The sky: a purple glow on the horizon that fades into the night, and a few stars.
-	const sky = new Mesh(
-		new SphereGeometry(80, 24, 16),
-		new ShaderMaterial({
-			side: BackSide,
-			depthWrite: false,
-			uniforms: { horizon: { value: scene.fog.color }, top: { value: new Color(home.sky) } },
-			vertexShader: `
-				varying vec3 way;
-				void main() {
-					way = position;
-					gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-				}`,
-			fragmentShader: `
-				precision highp float;
-				uniform vec3 horizon, top;
-				varying vec3 way;
-				float dice(vec2 v) { vec3 q = fract(vec3(v.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-				void main() {
-					vec3 d = normalize(way);
-					float up = max(d.y, 0.0);
-					vec3 air = mix(horizon, top, smoothstep(0.0, 0.42, up));
-					air += horizon * 0.85 * smoothstep(-0.05, 0.13, d.y) * exp(-up * 6.5);
-					vec2 grid = vec2(atan(d.x, d.z) * 34.0, d.y * 46.0);
-					vec2 cell = floor(grid);
-					float star = step(0.93, dice(cell)) * smoothstep(0.09, 0.0, length(fract(grid) - 0.5 - (vec2(dice(cell + 7.0), dice(cell + 19.0)) - 0.5) * 0.7));
-					air += vec3(0.8, 0.65, 1.0) * star * smoothstep(0.06, 0.3, up);
-					air += (dice(gl_FragCoord.xy) - 0.5) / 160.0;
-					gl_FragColor = vec4(air, 1.0);
-				}`,
-		})
-	);
-	sky.renderOrder = -10;
-	sky.frustumCulled = false;
+	const sky = air.sky(scene.fog.color, home.sky);
 	scene.add(sky);
 
 	const accent = new Color(ACCENT);
@@ -189,8 +122,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const eyeWhite = new MeshBasicMaterial({ color: new Color(1.02, 0.9, 1.35) });
 	const black = new MeshBasicMaterial({ color: "#0d0718" });
 	const ice = new Color("#ddcdf5");
-	const cube = new RoundedBoxGeometry(1, 1, 1, 3, 0.07);
-	const roughCube = new RoundedBoxGeometry(1, 1, 1, 1, 0.07);
+	const cube = roundBox(1, 1, 1, 0.07, 3);
+	const roughCube = roundBox(1, 1, 1, 0.07, 1);
 	const flat = new PlaneGeometry(1, 1);
 
 	const add = (object) => {
@@ -253,38 +186,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		add(platform);
 	} else add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
-	const floor = add(
-		new Mesh(
-			new PlaneGeometry(150, 130),
-			new MeshStandardMaterial({ color: home.floor, metalness: only && only !== "redis" && only !== "sahsah" ? 0.1 : 0.62, roughness: 0.42 })
-		)
-	);
-	// The floor glows a little in the colour of the air, so it never turns black.
-	floor.material.emissive = scene.fog.color;
-	floor.material.emissiveIntensity = only ? 0.3 : 0.16;
-	// On the main road the floor is made of small lights. Rings of light run outwards from the request.
-	const ripples = { spot: { value: new Vector2() }, time: { value: 0 }, strength: { value: 0 }, tint: { value: accent } };
-	if (!only)
-		floor.material.onBeforeCompile = (shader) => {
-			Object.assign(shader.uniforms, ripples);
-			shader.vertexShader = shader.vertexShader
-				.replace("#include <common>", "#include <common>\nvarying vec2 ground;")
-				.replace("#include <begin_vertex>", "#include <begin_vertex>\nground = (modelMatrix * vec4(position, 1.0)).xz;");
-			shader.fragmentShader = shader.fragmentShader
-				.replace("#include <common>", "#include <common>\nvarying vec2 ground;\nuniform vec2 spot;\nuniform float time, strength;\nuniform vec3 tint;")
-				.replace(
-					"#include <emissivemap_fragment>",
-					`vec2 tile = ground / 0.8;
-					vec2 inTile = abs(fract(tile) - 0.5);
-					float far = length(vViewPosition);
-					float point = smoothstep(0.09 + far * 0.004, 0.05, max(inTile.x, inTile.y)) * smoothstep(34.0, 8.0, far);
-					float reach = distance((floor(tile) + 0.5) * 0.8, spot);
-					float ring = pow(0.5 + 0.5 * sin(reach * 0.9 - time * 2.2), 8.0) * exp(-reach * 0.13);
-					totalEmissiveRadiance += tint * strength * point * (0.22 + ring * 2.6);`
-				);
-		};
-	floor.rotation.x = -Math.PI / 2;
+	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, accent, {
+		lights: !only,
+		glow: only ? 0.3 : 0.16,
+		metalness: only && only !== "redis" && only !== "sahsah" ? 0.1 : 0.62,
+	});
 	floor.position.y = FLOOR - 0.02;
+	add(floor);
 
 	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), glow));
 	const lamp = add(new PointLight(ACCENT, 60, 12, 1.7));
@@ -311,7 +219,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const slabs = new Map();
 	function slab(w, h, d, radius) {
 		const name = [w, h, d].join();
-		if (!slabs.has(name)) slabs.set(name, radius < 0.02 ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, radius));
+		if (!slabs.has(name)) slabs.set(name, radius < 0.02 ? new BoxGeometry(w, h, d) : roundBox(w, h, d, radius));
 		return slabs.get(name);
 	}
 
@@ -362,11 +270,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	/* ───────── The stops ───────── */
 
-	const nothing = { width: 2.5, height: 2.1, middle: 1.95, dock: 3.6, eye: 1.8, targets: [], update() {} };
+	// Everything in the scene is a piece that covers a part of the road. What the visitor can see is
+	// built first, and the rest while they look around. What is out of sight is not in the scene, so
+	// it costs nothing.
+	const pieces = [];
+	const piece = (group, from, to, build) => pieces.push({ group, from, to, build, ready: false, update() {} });
+
+	const nothing = { width: 2.5, height: 2.1, middle: 1.95, eye: 1.8, dock: 3.6, power: 60, lamp: [2.5, 6, 6] };
 	for (const stop of stops) {
-		const group = add(new Group());
+		const group = new Group();
 		group.position.set(stop.x, FLOOR + RISE + stop.y, stop.z);
 		stop.group = group;
+		stop.view = { ...nothing, ...builders[stop.id]?.view };
+		stop.set = { targets: [], update() {} };
+		stop.calls = [];
 		stop.weight = 0;
 		stop.waiting = [];
 		const lazy = (job) => stop.waiting.push(job);
@@ -418,19 +335,28 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				return mesh;
 			},
 		};
-		stop.set = builders[stop.id]?.(stop.kit, group) ?? nothing;
-		for (const [name, value] of Object.entries(nothing)) stop.set[name] ??= value;
+		const build = builders[stop.id];
+		if (!build) continue;
+		piece(group, stop.z + 5, stop.z - (stop.long ?? 0) - 3, () => {
+			stop.set = build(stop.kit, group);
+			stop.built = true;
+			stop.calls.splice(0).forEach(([name, ...details]) => stop.set[name]?.(...details));
+		});
 	}
-	const services = stops.flatMap((stop) => (stop.set.people ?? []).map((one) => ({ one, stop })));
+	/** Passes something on to a stop, right away or as soon as it is built. */
+	function call(id, name, ...details) {
+		const stop = stopOf(id);
+		if (!stop) return;
+		if (stop.built) stop.set[name]?.(...details);
+		else stop.calls.push([name, ...details]);
+	}
 
 	/* ───────── Along the road ───────── */
 
-	// Parts of the scene far away from the visitor leave the scene, so nobody has to count them.
-	const parts = [];
-	const part = (from, to, build, y = 0) => {
-		const group = add(new Group());
-		group.position.y = FLOOR + y;
-		parts.push({ group, from, to, update: build(group) ?? (() => {}) });
+	const part = (from, to, build) => {
+		const group = new Group();
+		group.position.y = FLOOR;
+		piece(group, from, to, () => build(group));
 	};
 	if (only) {
 		const world = worlds[only];
@@ -501,7 +427,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const posts = [];
 	for (let z = 9; z > end + 1; z -= 3.2) {
 		if (lift && z < lift.from + 0.5 && z > lift.to - 0.5) continue;
-		if (stops.some((stop) => stop.set !== nothing && Math.abs(stop.z - z) < 3.4)) continue;
+		if (stops.some((stop) => builders[stop.id] && Math.abs(stop.z - z) < 3.4)) continue;
 		const { x, y, turn } = paved(z);
 		for (const side of [-1, 1]) posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: z - side * (HALF + 0.42) * Math.sin(turn), lit: 0 });
 	}
@@ -529,6 +455,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	let view = wide;
 
 	let total = 1;
+	let smooth = 0; // How far down the page the visitor is, from 0 to 1. It follows the scroll softly.
 	let rests = [];
 	let rideAt = () => 0; // Where the camera is, by scroll.
 	let ballAt = () => 0; // Where the request is.
@@ -538,18 +465,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	let textEnd = 0;
 	let arrival = only ? 0 : 1;
 
-	let sized;
 	function measure() {
 		const width = stage.clientWidth;
 		const height = stage.clientHeight;
-		const ratio = Math.min(devicePixelRatio, levels[quality].sharp);
-		// New buffers are expensive. Only a new size is worth them, not every picture that loads in the page.
-		if (sized !== (sized = [width, height, ratio].join())) {
-			renderer.setPixelRatio(ratio);
-			renderer.setSize(width, height, false);
-			composer.setPixelRatio(ratio);
-			composer.setSize(width, height);
-		}
+		screen.resize(width, height);
 		view = viewNow();
 		camera.aspect = width / height;
 		const lens = { ...view, aspect: camera.aspect };
@@ -570,7 +489,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			stop.free = view.tall
 				? { left: 0, right: 1, top: HEADER / height, bottom: card / height }
 				: { left: textEnd, right: 1 - 40 / width, top: HEADER / height, bottom: 0.97 };
-			stop.rest = framing(stop.set, stop.free, lens);
+			stop.rest = framing(stop.view, stop.free, lens);
 		}
 
 		if (only) {
@@ -586,7 +505,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 		const [cameraKeys, ballKeys] = [[], []];
 		rests = [];
-		for (const { z, from, to, pages, long, rest, set } of stops) {
+		for (const { z, from, to, pages, long, rest, view: { dock } } of stops) {
 			// Stops with a row of things have a resting place in front of every one of them.
 			const halts = long ? pages : 1;
 			const room = (to - from) / halts;
@@ -595,7 +514,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				const [first, last] = halts > 1 ? [from + room * (i + 0.2), from + room * (i + 0.8)] : [from, Math.max(from + 1e-4, to)];
 				const creep = halts > 1 ? 0.3 : 0.7;
 				cameraKeys.push([first, at + rest.away + creep], [last, at + rest.away - creep]);
-				ballKeys.push([first, at + set.dock + creep / 2], [last, at + set.dock - creep / 2]);
+				ballKeys.push([first, at + dock + creep / 2], [last, at + dock - creep / 2]);
 				rests.push([first, last]);
 			}
 		}
@@ -646,134 +565,45 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		if (found) found.stop.set.click(found.hit);
 	}
 
-	/* ───────── Rendering ───────── */
+	/* ───────── Building ───────── */
 
-	const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 });
-	const composer = new EffectComposer(renderer, target);
-	composer.addPass(new RenderPass(scene, camera));
-	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.42 : 0.5, 0.6, 0.95);
-	// The glow is blurry anyway, so phones compute it at half the size.
-	if (phone) {
-		const { setSize } = bloom;
-		bloom.setSize = (width, height) => setSize.call(bloom, width / 2, height / 2);
-	}
-	composer.addPass(bloom);
-	composer.addPass(new OutputPass());
+	const screen = createScreen({ renderer, scene, camera, phone, onSlow });
+	let gone = false;
 
-	// A slow device steps down one level at a time until the flight is smooth. The level is
-	// remembered for the next page. Only when even the last one crawls for a while does the
-	// page fall back to the recording.
-	const levels = [
-		{ sharp: phone ? 1.5 : 1.75, bloom: true },
-		{ sharp: 1, bloom: true },
-		{ sharp: 1, bloom: false },
-		{ sharp: 0.75, bloom: false, samples: 0 },
-		{ sharp: 0.55, bloom: false, samples: 0, plain: true },
-		{ sharp: 0.4, bloom: false, samples: 0, plain: true },
-	];
-	const last = levels.length - 1;
-	const weak = (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 3;
-	const known = recall("detail");
-	let quality = Math.min(last - 1, Number(known ?? (weak ? 1 : 0)));
-	let patience = 6;
-	let slowFrames = 0;
-	let countedFrames = 0;
-	let watched = -1.5; // The first moments are busy with loading and say nothing about the device.
-	let strikes = 0;
-	let tried = [];
-	function watchSpeed(seconds) {
-		if (seconds > 1 || patience === 0) return;
-		watched += seconds;
-		if (watched < seconds) return;
-		countedFrames++;
-		if (seconds > (quality === last ? 1 / 7 : 1 / 40)) slowFrames++;
-		if (watched < (quality === last ? 2 : 0.9)) return;
-		const slow = slowFrames > countedFrames * 0.6;
-		const pace = watched / countedFrames;
-		countedFrames = slowFrames = watched = 0;
-		if (quality === last) {
-			patience = slow ? patience - 1 : 6;
-			if (patience === 0) onSlow();
-			return;
+	/** The missing piece that is closest to the visitor, and how far away it is. What lies behind them can wait. */
+	function missing() {
+		const z = shotAt ? shotAt(smooth)[2] : rideAt(smooth);
+		let closest = null;
+		let way = Infinity;
+		for (const one of pieces) {
+			if (one.ready) continue;
+			const far = z < one.to ? (one.to - z) * 3 : Math.max(0, z - one.from);
+			if (far < way) [closest, way] = [one, far];
 		}
-		if (!slow) return void (strikes = 0);
-		// One bad second can be anything. Two in a row, or a really bad one, cost a level.
-		if (++strikes < 2 && pace < 1 / 15) return;
-		strikes = 0;
-		tried.push({ quality, pace });
-		const before = tried.at(-3);
-		if (before && pace < 1 / 26 && pace > before.pace * 0.88) {
-			// Two levels down and not a bit faster: the browser itself is limited to 30 frames
-			// a second, as phones do to save power. Then it may as well look good.
-			quality = before.quality;
-			patience = 0;
-		} else quality++;
-		remember("detail", quality);
-		applyQuality();
-		measure();
+		return { closest, way };
 	}
-	const fancy = [];
-	scene.traverse((object) => object.userData.fancy && fancy.push(object));
-	function applyQuality() {
-		const { bloom: blooming, samples = phone ? 2 : 4, plain } = levels[quality];
-		fancy.forEach((mesh) => (mesh.visible = !plain));
-		bloom.enabled = blooming;
-		for (const buffer of [composer.renderTarget1, composer.renderTarget2]) {
-			if (buffer.samples === samples) continue;
-			buffer.samples = samples;
-			buffer.dispose();
+
+	const breath = () => new Promise((resolve) => setTimeout(resolve));
+	const quietMoment = () => new Promise((resolve) => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: 900 }) : setTimeout(resolve, 60)));
+
+	/** Builds one piece after the other, up to `reach` away from the visitor. */
+	async function construct(reach) {
+		for (let next = missing(); !gone && next.way < reach; next = missing()) {
+			const { closest, way } = next;
+			// Close by, nobody wants to wait. Further away there is no hurry.
+			await (way < SIGHT + 10 ? breath() : quietMoment());
+			if (gone) return;
+			try {
+				closest.update = closest.build() ?? closest.update;
+				await breath();
+				await screen.prepare(closest.group);
+			} catch (error) {
+				console.warn("One piece of the road could not be built.", error);
+			}
+			closest.ready = true;
 		}
 	}
 
-	/** Everything that enters and leaves the scene during the flight. */
-	const crew = stops.map((s) => s.group).concat(parts.map((p) => p.group));
-
-	/** Sends every shape to the graphics card before the flight, a few at a time, so nothing stops for it later. */
-	async function warmUp() {
-		const small = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
-		const culled = [];
-		scene.traverse((object) => {
-			if (!object.frustumCulled) return;
-			culled.push(object);
-			object.frustumCulled = false;
-		});
-		crew.forEach((group) => (group.visible = false));
-		for (let i = 0; i < crew.length; i += 5) {
-			const some = crew.slice(i, i + 5);
-			some.forEach((group) => (group.visible = true));
-			renderer.setRenderTarget(small);
-			renderer.render(scene, camera);
-			renderer.setRenderTarget(null);
-			some.forEach((group) => (group.visible = false));
-			await new Promise((resolve) => setTimeout(resolve));
-		}
-		crew.forEach((group) => (group.visible = true));
-		culled.forEach((object) => (object.frustumCulled = true));
-		small.dispose();
-	}
-
-	/** Before anybody sees the scene: how long does this device need for a frame? Start where it is comfortable. */
-	function tryOut() {
-		const gl = renderer.getContext();
-		const wait = new Uint8Array(4);
-		const draw = () => {
-			composer.render(0.016);
-			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-			gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, wait);
-		};
-		draw();
-		while (quality < last - 1) {
-			applyQuality();
-			measure();
-			draw();
-			const start = performance.now();
-			draw();
-			draw();
-			const pace = (performance.now() - start) / 2;
-			if (pace < 12) return;
-			quality = Math.min(last - 1, quality + (pace > 40 ? 2 : 1));
-		}
-	}
 	/* ───────── Every frame ───────── */
 
 	const progress = () => MathUtils.clamp(-root.getBoundingClientRect().top / total, 0, 1);
@@ -781,8 +611,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	let running = false;
 	let handle = 0;
 	let before = 0;
-	let gone = false;
-	let smooth = 0;
 	let lastFrame = 0;
 	let quiet = 0;
 	let odd = false;
@@ -818,7 +646,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const gap = ([from, to]) => Math.max(from - smooth, smooth - to, 0);
 		let nearest = 0;
 		rests.forEach((rest, i) => gap(rest) < gap(rests[nearest]) && (nearest = i));
-		if (nearest === hold) veil = Math.max(0, veil - dt / 0.35);
+		if (nearest === hold) veil = Math.max(0, veil - (missing().way < 30 ? 0 : dt / 0.35));
 		else if (veil < 1) veil = Math.min(1, veil + dt / 0.18);
 		else hold = nearest;
 	}
@@ -867,7 +695,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	function tick(now) {
 		handle = requestAnimationFrame(tick);
-		watchSpeed(lastFrame ? (now - lastFrame) / 1000 : 0.016);
+		screen.watch(lastFrame ? (now - lastFrame) / 1000 : 0.016);
 		lastFrame = now;
 		// Nobody scrolls and nothing was touched: phones draw every other frame and stay cool.
 		const wanted = progress();
@@ -934,17 +762,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const weight = Math.max(0, 1 - away / reach);
 			stop.weight = weight * weight * (3 - 2 * weight);
 			if (away < reach * 3 && stop.waiting.length) stop.waiting.splice(0).forEach((job) => job());
-			show(stop.group, seen(stop.z + 5, stop.z - (stop.long ?? 0) - 3) || stop.weight > 0);
-			if (!stop.group.parent) continue;
-			stop.set.update(dt, ease, clock);
+			if (stop.group.parent) stop.set.update(dt, ease, clock);
 			if (!brightest || stop.weight > brightest.weight) brightest = stop;
 		}
 		const shine = brightest?.weight ?? 0;
-		key.intensity = shine ** 2 * (brightest?.set.power ?? 60);
+		key.intensity = shine ** 2 * brightest.view.power;
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
-			const [x, y, z] = guide ? [-1, 9, 3.6] : (brightest.set.lamp ?? [2.5, 6, 6]);
+			const [x, y, z] = guide ? [-1, 9, 3.6] : brightest.view.lamp;
 			key.position.set(brightest.x + x, FLOOR + brightest.y + (brightest === tower ? lift.height : 0) + y, at + z);
 		}
 		if (only && !shine) {
@@ -952,8 +778,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			key.intensity = 44;
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
 		}
-		for (const { group, from, to, update } of parts) {
-			show(group, seen(from, to));
+		for (const { group, from, to, ready, update } of pieces) {
+			show(group, ready && seen(from, to));
 			if (group.parent) update(clock, dt);
 		}
 		// The air changes with the place.
@@ -977,7 +803,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				leap = null;
 				smooth = progress();
 			}
-		} else if (!calm) veil = Math.max(0, veil - dt / 0.45);
+		} else if (!calm && (veil < 1 || missing().way > 30)) veil = Math.max(0, veil - dt / 0.45);
 		renderer.toneMappingExposure = 1 - veil;
 
 		// The camera, which leans in when somebody pokes a service.
@@ -1027,7 +853,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		} else follow(tag, 0, 0, 0, false);
 
 		paint.work();
-		composer.render(dt);
+		screen.draw(dt);
 	}
 
 	function play(on) {
@@ -1038,18 +864,18 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		else cancelAnimationFrame(handle);
 	}
 
-	applyQuality();
+	const lost = () => {
+		play(false);
+		onLost?.();
+	};
+	canvas.addEventListener("webglcontextlost", lost);
+
 	measure();
 	document.fonts?.ready.then(() => gone || measure());
 	smooth = progress();
-	// Prepare every material now, so nothing stutters halfway along the road.
-	// The scene is drawn into the composer's buffer, and shaders for the screen itself would be different ones.
-	renderer.setRenderTarget(composer.renderTarget1);
-	const compiled = renderer.compileAsync(scene, camera).catch(() => {});
-	renderer.setRenderTarget(null);
-	await compiled;
-	await warmUp();
-	if (known === null) tryOut();
+	await construct(SIGHT);
+	await screen.prepare();
+	screen.tryOut();
 	const resize = new ResizeObserver(measure);
 	resize.observe(stage);
 	resize.observe(root);
@@ -1057,21 +883,22 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	visible.observe(root);
 	addEventListener("pointermove", onMove, { passive: true });
 	canvas.addEventListener("click", onClick);
-	const lost = () => {
-		play(false);
-		onLost?.();
-	};
-	canvas.addEventListener("webglcontextlost", lost);
+	quietMoment()
+		.then(() => construct(Infinity))
+		.then(() => {
+			tidy();
+			performance.mark?.("The whole road is built");
+		});
 
 	return {
 		/** Wakes a service, annoys it, and moves the camera closer. */
 		poke(id) {
-			const found = services.find(({ one }) => one.id === id);
-			if (!found) return;
+			const stop = stops.find(({ set }) => set.people?.some((one) => one.id === id));
+			if (!stop) return;
+			const one = stop.set.people.find((someone) => someone.id === id);
 			if (focused) focused.one.mood = 0;
 			focused?.stop.set.focus(null);
-			focused = found;
-			const { one, stop } = found;
+			focused = { one, stop };
 			stop.set.focus(one);
 			speaker = { body: one.body, height: one.height, left: 4.6 };
 			reached = false;
@@ -1079,9 +906,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			people.hop(one, 3.6);
 		},
 		/** Plays something at one of the stops. */
-		act(stop, action, detail = {}) {
-			stopOf(stop)?.set.act?.(action, detail);
-		},
+		act: (stop, action, detail = {}) => call(stop, "act", action, detail),
 		/** Fades to black, runs `move` (which scrolls somewhere far away) and fades back in. */
 		cut(move) {
 			leap = move;
@@ -1091,11 +916,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			calm = value;
 		},
 		/** Redis: shows memory without any animation. */
-		load: (snapshot) => stopOf("redis")?.set.load(snapshot),
+		load: (snapshot) => call("redis", "load", snapshot),
 		/** Redis: plays the result of one command. */
-		send: (command, snapshot) => stopOf("redis")?.set.send(command, snapshot),
+		send: (command, snapshot) => call("redis", "send", command, snapshot),
 		/** Redis: the worker's BLPOP timed out. */
-		rest: () => stopOf("redis")?.set.rest(),
+		rest: () => call("redis", "rest"),
 		destroy() {
 			gone = true;
 			canvas.removeEventListener("webglcontextlost", lost);
@@ -1104,49 +929,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			visible.disconnect();
 			removeEventListener("pointermove", onMove);
 			canvas.removeEventListener("click", onClick);
-			crew.forEach((group) => scene.add(group));
+			pieces.forEach(({ group }) => scene.add(group));
 			disposeTree(scene);
 			paint.close();
 			environment.dispose();
-			bloom.dispose();
-			composer.dispose();
-			renderer.dispose();
+			screen.dispose();
 		},
 	};
-}
-
-/**
- * Asks for a 3D context in every way that can work. Two graphics cards, a busy driver or a
- * graphics process that just restarted can all refuse the first request and accept a later one.
- */
-async function createRenderer(canvas) {
-	const wishes = [{ powerPreference: "high-performance" }, {}, { powerPreference: "low-power" }, { precision: "mediump", stencil: false }];
-	let problem;
-	for (const pause of [0, 500, 1500]) {
-		if (pause) await new Promise((resolve) => setTimeout(resolve, pause));
-		for (const wish of wishes) {
-			try {
-				return new WebGLRenderer({ canvas, antialias: false, ...wish });
-			} catch (error) {
-				problem = error;
-			}
-		}
-	}
-	throw problem;
-}
-
-// Storage can be switched off, and nothing here depends on it.
-function recall(name) {
-	try {
-		return sessionStorage.getItem(name);
-	} catch {
-		return null;
-	}
-}
-function remember(name, value) {
-	try {
-		sessionStorage.setItem(name, value);
-	} catch {}
 }
 
 function disposeTree(tree) {

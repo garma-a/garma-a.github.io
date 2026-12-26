@@ -1,0 +1,221 @@
+import { ACESFilmicToneMapping, HalfFloatType, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+
+/* Everything between the scene and the glass of the visitor's screen: the 3D context, the glow, and
+   a picture that gets simpler until it moves smoothly on whatever device this is. */
+
+/**
+ * Asks for a 3D context in every way that can work. Two graphics cards, a busy driver or a
+ * graphics process that just restarted can all refuse the first request and accept a later one.
+ */
+export async function createRenderer(canvas) {
+	const wishes = [{ powerPreference: "high-performance" }, {}, { powerPreference: "low-power" }, { precision: "mediump", stencil: false }];
+	let problem;
+	for (const pause of [0, 500, 1500]) {
+		if (pause) await new Promise((resolve) => setTimeout(resolve, pause));
+		for (const wish of wishes) {
+			try {
+				const renderer = new WebGLRenderer({ canvas, antialias: false, ...wish });
+				renderer.toneMapping = ACESFilmicToneMapping;
+				return renderer;
+			} catch (error) {
+				problem = error;
+			}
+		}
+	}
+	throw problem;
+}
+
+// Storage can be switched off, and nothing here depends on it.
+function recall(name) {
+	try {
+		return sessionStorage.getItem(name);
+	} catch {
+		return null;
+	}
+}
+function remember(name, value) {
+	try {
+		sessionStorage.setItem(name, value);
+	} catch {}
+}
+
+/**
+ * @param {object} options
+ * @param {WebGLRenderer} options.renderer
+ * @param {import("three").Scene} options.scene
+ * @param {import("three").PerspectiveCamera} options.camera
+ * @param {boolean} options.phone
+ * @param {() => void} options.onSlow Called once when even the lowest level crawls.
+ */
+export function createScreen({ renderer, scene, camera, phone, onSlow }) {
+	const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 });
+	const composer = new EffectComposer(renderer, target);
+	composer.addPass(new RenderPass(scene, camera));
+	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.42 : 0.5, 0.6, 0.95);
+	// The glow is blurry anyway, so phones compute it at half the size.
+	if (phone) {
+		const { setSize } = bloom;
+		bloom.setSize = (width, height) => setSize.call(bloom, width / 2, height / 2);
+	}
+	composer.addPass(bloom);
+	composer.addPass(new OutputPass());
+
+	// A slow device steps down one level at a time until the ride is smooth. The level is
+	// remembered for the next page. Only when even the last one crawls for a while does the
+	// page fall back to the recording.
+	const levels = [
+		{ sharp: phone ? 1.5 : 1.75, bloom: true },
+		{ sharp: 1, bloom: true },
+		{ sharp: 1, bloom: false },
+		{ sharp: 0.75, bloom: false, samples: 0 },
+		{ sharp: 0.55, bloom: false, samples: 0, plain: true },
+		{ sharp: 0.4, bloom: false, samples: 0, plain: true },
+	];
+	const last = levels.length - 1;
+	const weak = (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 3;
+	const known = recall("detail");
+	let quality = Math.min(last - 1, Number(known ?? (weak ? 1 : 0)));
+
+	let sized;
+	let size = [1, 1];
+	function resize(width, height) {
+		size = [width, height];
+		const ratio = Math.min(devicePixelRatio, levels[quality].sharp);
+		// New buffers are expensive. Only a new size is worth them, not every picture that loads in the page.
+		if (sized === (sized = [width, height, ratio].join())) return;
+		renderer.setPixelRatio(ratio);
+		renderer.setSize(width, height, false);
+		composer.setPixelRatio(ratio);
+		composer.setSize(width, height);
+	}
+
+	const fancy = new Set(); // Glass that costs a lot and nobody misses.
+	function apply() {
+		const { bloom: blooming, samples = phone ? 2 : 4, plain } = levels[quality];
+		fancy.forEach((mesh) => (mesh.visible = !plain));
+		bloom.enabled = blooming;
+		for (const buffer of [composer.renderTarget1, composer.renderTarget2]) {
+			if (buffer.samples === samples) continue;
+			buffer.samples = samples;
+			buffer.dispose();
+		}
+		resize(...size);
+	}
+	apply();
+
+	let patience = 6;
+	let slowFrames = 0;
+	let countedFrames = 0;
+	let watched = -1.5; // The first moments are busy with loading and say nothing about the device.
+	let strikes = 0;
+	let tried = [];
+
+	const thumb = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+	let closed = false;
+
+	return {
+		resize,
+		draw: (dt) => composer.render(dt),
+
+		/** Looks at how long every frame takes, and simplifies the picture when they are slow. */
+		watch(seconds) {
+			if (seconds > 1 || patience === 0) return;
+			watched += seconds;
+			if (watched < seconds) return;
+			countedFrames++;
+			if (seconds > (quality === last ? 1 / 7 : 1 / 40)) slowFrames++;
+			if (watched < (quality === last ? 2 : 0.9)) return;
+			const slow = slowFrames > countedFrames * 0.6;
+			const pace = watched / countedFrames;
+			countedFrames = slowFrames = watched = 0;
+			if (quality === last) {
+				patience = slow ? patience - 1 : 6;
+				if (patience === 0) onSlow();
+				return;
+			}
+			if (!slow) return void (strikes = 0);
+			// One bad second can be anything. Two in a row, or a really bad one, cost a level.
+			if (++strikes < 2 && pace < 1 / 15) return;
+			strikes = 0;
+			tried.push({ quality, pace });
+			const before = tried.at(-3);
+			if (before && pace < 1 / 26 && pace > before.pace * 0.88) {
+				// Two levels down and not a bit faster: the browser itself is limited to 30 frames
+				// a second, as phones do to save power. Then it may as well look good.
+				quality = before.quality;
+				patience = 0;
+			} else quality++;
+			remember("detail", quality);
+			apply();
+		},
+
+		/** Before anybody sees the scene: how long does this device need for a frame? Start where it is comfortable. */
+		tryOut() {
+			if (known !== null) return;
+			const gl = renderer.getContext();
+			const wait = new Uint8Array(4);
+			const draw = () => {
+				composer.render(0.016);
+				gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+				gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, wait);
+			};
+			draw();
+			while (quality < last - 1) {
+				apply();
+				draw();
+				const start = performance.now();
+				draw();
+				draw();
+				const pace = (performance.now() - start) / 2;
+				if (pace < 12) return;
+				quality = Math.min(last - 1, quality + (pace > 40 ? 2 : 1));
+			}
+			apply();
+		},
+
+		/**
+		 * Gets a new part of the scene ready before anybody sees it, so that nothing stops for it
+		 * later: its shaders in the background, and then its shapes with one tiny picture.
+		 * Without a group it is about everything that is in the scene already.
+		 */
+		async prepare(group = scene) {
+			// The scene is drawn into the composer's buffer, and shaders for the glass itself would be different ones.
+			renderer.setRenderTarget(composer.renderTarget1);
+			const compiled = renderer.compileAsync(group, camera, scene).catch(() => {});
+			renderer.setRenderTarget(null);
+			await compiled;
+			if (closed) return;
+
+			const others = group === scene ? [] : scene.children.filter((child) => child !== group && child.visible && !child.isLight);
+			const culled = [];
+			group.traverse((object) => {
+				if (object.userData.fancy) fancy.add(object);
+				if (!object.frustumCulled) return;
+				culled.push(object);
+				object.frustumCulled = false;
+			});
+			for (const other of others) other.visible = false;
+			const visiting = group !== scene && !group.parent;
+			if (visiting) scene.add(group);
+			renderer.setRenderTarget(thumb);
+			renderer.render(scene, camera);
+			renderer.setRenderTarget(null);
+			if (visiting) scene.remove(group);
+			for (const other of others) other.visible = true;
+			for (const object of culled) object.frustumCulled = true;
+			for (const mesh of fancy) mesh.visible = !levels[quality].plain;
+		},
+
+		dispose() {
+			closed = true;
+			thumb.dispose();
+			bloom.dispose();
+			composer.dispose();
+			renderer.dispose();
+		},
+	};
+}

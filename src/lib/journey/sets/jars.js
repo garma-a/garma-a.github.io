@@ -92,11 +92,6 @@ export function jars(kit, group) {
 	let settled = false;
 
 	return {
-		width: 3.55,
-		height: 2,
-		middle: 2.2,
-		eye: 2.2,
-		dock: 4.3,
 		targets: [...bugs.map((b) => b.hit), area],
 		// Bugs are small and fingers are not, so a tap anywhere near them gets the closest one.
 		click({ object, point }) {
@@ -170,6 +165,8 @@ export function jars(kit, group) {
 		},
 	};
 }
+
+jars.view = { width: 3.55, height: 2, middle: 2.2, eye: 2.2, dock: 4.3 };
 
 /** A paper sticker, like on every jar of jam. */
 function label(pen, done, { count, name }) {

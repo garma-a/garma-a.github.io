@@ -105,12 +105,6 @@ export function lift(kit, group) {
 	let floor = 0;
 	let shake = 0;
 	return {
-		width: 3.05,
-		height: 1.9,
-		middle: 2.05,
-		eye: 1.95,
-		dock: 5.4,
-		lamp: [1.2, 2.7, 7],
 		targets: [panel, ...people.map((p) => p.shell)],
 		click({ object }) {
 			const person = people.findIndex((p) => p.shell === object);
@@ -143,6 +137,8 @@ export function lift(kit, group) {
 		},
 	};
 }
+
+lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, lamp: [1.2, 2.7, 7] };
 
 /** Nobody works here yet. It has a window, a desk, a plant and a door that leads further up the road. */
 function office(kit, group, y) {

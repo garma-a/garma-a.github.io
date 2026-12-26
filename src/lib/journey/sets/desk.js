@@ -269,12 +269,6 @@ export function desk(kit, group) {
 	let answered = false;
 
 	return {
-		width: 3.5,
-		height: 2.3,
-		middle: 2.45,
-		eye: 2.2,
-		dock: 2.5,
-		power: 70,
 		targets: [hit],
 		click: () => kit.tell("annoy"),
 		act(action, { says }) {
@@ -337,6 +331,8 @@ export function desk(kit, group) {
 		},
 	};
 }
+
+desk.view = { width: 3.5, height: 2.3, middle: 2.45, eye: 2.2, dock: 2.5, power: 70 };
 
 const king = (x, color) => [
 	[

@@ -2,16 +2,16 @@ import { Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, TorusGeometry }
 import { beatAt, heart } from "../worlds/clinic.js";
 import { ball, brick, crossShape, cut, mold, post, ring } from "../worlds/mold.js";
 
-const cap = mold([
+const cap = mold(() => [
 	[brick(1.02, 0.3, 0.8, 0.08), "#f6efff", [0, 0.12, 0.02]],
 	[cut(crossShape(0.12), 0.03, 0, 2), "#ff2e86", [0, 0.13, 0.43], [0, 0, 0], 1, 1.8],
 ]);
-const stethoscope = mold([
+const stethoscope = mold(() => [
 	[ring(0.34, 0.035, Math.PI, 20), "#f6efff", [0, 0.1, 0], [0, 0, Math.PI]],
 	[post(0.03, 0.03, 0.26, 8), "#f6efff", [0, -0.36, 0]],
 	[post(0.1, 0.1, 0.06, 18), "#ff2e86", [0, -0.5, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
 ]);
-const sample = mold([
+const sample = mold(() => [
 	[post(0.13, 0.13, 0.34, 14), "#ff2e86", [0, 0.2, 0], [0, 0, 0], 1, 1.1],
 	[ball(0.13, 14, 8), "#ff2e86", [0, 0.04, 0], [0, 0, 0], 1, 1.1],
 	[post(0.16, 0.16, 0.1, 16), "#f6efff", [0, 0.74, 0]],
@@ -107,11 +107,6 @@ export function quality(kit, group) {
 	};
 
 	return {
-		width: 3.15,
-		height: 1.9,
-		middle: 3,
-		eye: 1.9,
-		dock: 3.2,
 		targets: [bot.shell, board],
 		click: () => kit.tell("poke"),
 		act(action, { z, status }) {
@@ -150,3 +145,5 @@ export function quality(kit, group) {
 		},
 	};
 }
+
+quality.view = { width: 3.15, height: 1.9, middle: 3, eye: 1.9, dock: 3.2 };

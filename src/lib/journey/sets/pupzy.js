@@ -8,7 +8,7 @@ const FAR = 4.7;
 const [BACK, FRONT] = [-3.3, 2.5];
 const GROUND = 0.1;
 
-const cottage = mold([
+const cottage = mold(() => [
 	[brick(0.42, 0.34, 0.42, 0.03), "#ffffff", [0, 0.17, 0]],
 	[post(0, 0.36, 0.26, 4), "#ff6fb5", [0, 0.46, 0], [0, Math.PI / 4, 0]],
 	[brick(0.055, 0.2, 0.055, 0), "#d9c6ff", [0.12, 0.5, -0.06]],
@@ -16,7 +16,7 @@ const cottage = mold([
 	[brick(0.08, 0.09, 0.01, 0), "#ffc7ec", [0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
 	[brick(0.08, 0.09, 0.01, 0), "#ffc7ec", [-0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
 ]);
-const sapling = mold([
+const sapling = mold(() => [
 	[post(0.025, 0.035, 0.2, 6), "#3b2359", [0, 0.1, 0]],
 	[ball(0.17, 9, 7), "#8a52d8", [0, 0.32, 0], [0, 0, 0], [1, 1.1, 1]],
 	[ball(0.11, 8, 6), "#b083f2", [0.07, 0.42, 0.04]],
@@ -87,12 +87,6 @@ export function pupzy(kit, group) {
 	let pulse = -1;
 
 	return {
-		width: 3.5,
-		height: 1.75,
-		middle: 1.75,
-		eye: 2.5,
-		dock: 3.9,
-		power: 80,
 		targets: tiles,
 		click: ({ point }) => kit.tell("pin", { x: point.x - group.position.x, y: point.z - group.position.z }),
 		act(action, { x, y, runners }) {
@@ -153,3 +147,5 @@ export function pupzy(kit, group) {
 		},
 	};
 }
+
+pupzy.view = { width: 3.5, height: 1.75, middle: 1.75, eye: 2.5, dock: 3.9, power: 80 };

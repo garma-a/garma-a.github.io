@@ -6,6 +6,8 @@ const COVERS = ["#8f5fff", "#c79bff", "#5d35b8", "#ff7fc6", "#7a46dc", "#e2ccff"
 const SIDE = 3.75;
 const DOOR = 1.42;
 const OVER = 3.3;
+// The request waits this far in front of it.
+const DOCK = 3.8;
 const WOOD = "#a77be8";
 
 function doorway() {
@@ -110,14 +112,8 @@ export function shelf(kit, group) {
 	keeper.look = -1;
 
 	let pulled = -1;
-	const DOCK = 3.8;
 
 	return {
-		width: 3.4,
-		height: 2.1,
-		middle: 2.75,
-		eye: 2,
-		dock: DOCK,
 		targets: [covers, keeper.shell, ...books.map((b) => b.body)],
 		click({ object, instanceId }) {
 			if (object === keeper.shell) {
@@ -167,3 +163,5 @@ export function shelf(kit, group) {
 		},
 	};
 }
+
+shelf.view = { width: 3.4, height: 2.1, middle: 2.75, eye: 2, dock: DOCK };

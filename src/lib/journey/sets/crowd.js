@@ -19,10 +19,6 @@ export function crowd(kit, group) {
 	let focused = null;
 
 	return {
-		width: 3.05,
-		height: 1.75,
-		middle: 1.55,
-		dock: 3.4,
 		people,
 		targets: people.map((c) => c.shell),
 		click: ({ object }) => kit.poke(object.userData.id),
@@ -46,3 +42,5 @@ export function crowd(kit, group) {
 		},
 	};
 }
+
+crowd.view = { width: 3.05, height: 1.75, middle: 1.55, dock: 3.4 };

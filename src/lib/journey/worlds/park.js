@@ -9,33 +9,33 @@ const PURPLE = "#a24bff";
 const PINK = "#ff3d9a";
 const WINDOW = "#ffb3e0";
 
-const tree = mold([
+const tree = mold(() => [
 	[post(0.1, 0.16, 1.2, 8), "#3b2359", [0, 0.6, 0]],
 	[ball(0.72, 12, 9), "#7a45c4", [0, 1.75, 0], [0, 0, 0], [1, 0.92, 1]],
 	[ball(0.5, 11, 8), "#9a5fe6", [0.42, 1.42, 0.2]],
 	[ball(0.46, 11, 8), "#6636ab", [-0.42, 1.38, -0.12]],
 	[ball(0.38, 10, 7), "#b585f5", [0.08, 2.25, 0.1]],
 ]);
-const pine = mold([
+const pine = mold(() => [
 	[post(0.08, 0.12, 0.6, 7), "#3b2359", [0, 0.3, 0]],
 	[cone(0.72, 1.05, 9), "#4e2a91", [0, 0.95, 0]],
 	[cone(0.56, 0.95, 9), "#6237b0", [0, 1.55, 0]],
 	[cone(0.38, 0.8, 9), "#7d4cd0", [0, 2.1, 0]],
 ]);
-const bush = mold([
+const bush = mold(() => [
 	[ball(0.36, 10, 7), "#5a2f9c", [0, 0.2, 0], [0, 0, 0], [1.2, 0.8, 1]],
 	[ball(0.26, 9, 6), "#7a45c4", [0.32, 0.16, 0.12]],
 	[ball(0.05, 6, 5), PINK, [0.1, 0.45, 0.2], [0, 0, 0], 1, 1.8],
 	[ball(0.05, 6, 5), PINK, [0.42, 0.34, 0.24], [0, 0, 0], 1, 1.8],
 	[ball(0.05, 6, 5), PINK, [-0.24, 0.34, 0.26], [0, 0, 0], 1, 1.8],
 ]);
-const tuft = mold([-0.5, 0, 0.5].map((lean) => [cone(0.035, 0.3, 4), "#8a5ad8", [lean * 0.14, 0.14, lean * 0.04], [0, 0, -lean * 0.7]]));
-const lampPost = mold([
+const tuft = mold(() => [-0.5, 0, 0.5].map((lean) => [cone(0.035, 0.3, 4), "#8a5ad8", [lean * 0.14, 0.14, lean * 0.04], [0, 0, -lean * 0.7]]));
+const lampPost = mold(() => [
 	[post(0.035, 0.06, 1.9, 8), "#33204f", [0, 0.95, 0]],
 	[brick(0.3, 0.05, 0.3), "#33204f", [0, 2.18, 0]],
 	[ball(0.13, 12, 9), WINDOW, [0, 2.02, 0], [0, 0, 0], 1, 1.5],
 ]);
-const fence = mold([
+const fence = mold(() => [
 	...[-0.6, -0.2, 0.2, 0.6].flatMap((x) => [[brick(0.09, 0.62, 0.05, 0.02), "#cbb2f2", [x, 0.31, 0]]]),
 	[brick(1.6, 0.07, 0.04, 0.01), "#a98bd8", [0, 0.2, -0.03]],
 	[brick(1.6, 0.07, 0.04, 0.01), "#a98bd8", [0, 0.45, -0.03]],
@@ -44,20 +44,20 @@ const pawPads = (color, glow, thick = 0.03) => [
 	[post(0.17, 0.17, thick, 18), color, [0, 0, 0.03], [0, 0, 0], [1.12, 1, 0.92], glow],
 	...[[-0.2, -0.12], [-0.075, -0.235], [0.075, -0.235], [0.2, -0.12]].map(([x, z]) => [post(0.066, 0.066, thick, 12), color, [x, 0, z], [0, 0, 0], [1, 1, 1.3], glow]),
 ];
-const pawPrint = mold(pawPads(PURPLE, 1.1, 0.012));
-const bone = mold([
+const pawPrint = mold(() => pawPads(PURPLE, 1.1, 0.012));
+const bone = mold(() => [
 	[pill(0.055, 0.3), "#f4eaff", [0, 0, 0], [0, 0, Math.PI / 2]],
 	...[-1, 1].flatMap((s) => [-1, 1].map((t) => [ball(0.085, 10, 8), "#f4eaff", [s * 0.2, t * 0.06, 0]])),
 ]);
-const toyBall = mold([
+const toyBall = mold(() => [
 	[ball(0.17), "#ff5aa8", [0, 0, 0]],
 	[ring(0.171, 0.014, Math.PI * 2, 22), "#ffe3f3", [0, 0, 0], [0.5, 0.4, 0], 1, 1.3],
 ]);
 
-const house = (() => {
+const house = mold(() => {
 	const wall = "#8c5bd6";
 	const roof = "#ff5aa8";
-	return mold([
+	return [
 		[brick(2, 0.14, 1.7, 0.04), "#3b2359", [0, 0.07, 0]],
 		[brick(1.7, 1.25, 1.4, 0.05), wall, [0, 0.75, 0]],
 		[post(0, 1.18, 0.62, 4), wall, [0, 1.62, 0], [0, Math.PI / 4, 0], [1, 1, 0.84]],
@@ -68,13 +68,13 @@ const house = (() => {
 		...pawPads(PURPLE, 2.4, 0.03).map(([g, c, [x, y, z], , s, glow]) => [g, c, [x * 0.38, 1.48 - z * 0.38, 0.77 + y], [Math.PI / 2, 0, 0], (Array.isArray(s) ? s : [s, s, s]).map((k) => k * 0.38), glow]),
 		[post(0.26, 0.32, 0.16, 20), PINK, [1.35, 0.08, 0.95]],
 		[post(0.23, 0.23, 0.02, 20), "#5a3a2e", [1.35, 0.17, 0.95]],
-	]);
-})();
+	];
+});
 
-const van = (() => {
+const van = mold(() => {
 	const cross = cut(crossShape(0.24), 0.04, 0);
 	const wheel = [[-0.85, 0.3, 0.62], [0.95, 0.3, 0.62], [-0.85, 0.3, -0.62], [0.95, 0.3, -0.62]];
-	return mold([
+	return [
 		[brick(2.5, 1.35, 1.3, 0.14), "#f1e6ff", [-0.35, 1.1, 0]],
 		[brick(1.1, 0.85, 1.26, 0.16), "#f1e6ff", [1.2, 0.82, 0]],
 		[brick(3.3, 0.16, 1.34, 0.05), PURPLE, [0.05, 0.62, 0], [0, 0, 0], 1, 1.1],
@@ -88,10 +88,10 @@ const van = (() => {
 			[post(0.3, 0.3, 0.2, 20), "#1a1026", at, [Math.PI / 2, 0, 0]],
 			[post(0.13, 0.13, 0.22, 12), "#b89ade", at, [Math.PI / 2, 0, 0]],
 		]),
-	]);
-})();
+	];
+});
 
-const tower = mold([
+const tower = mold(() => [
 	[brick(2.3, 0.16, 1.5, 0.06), "#6d45ab", [0, 0.08, 0]],
 	[post(0.16, 0.16, 1.5, 14), "#cbb2f2", [-0.6, 0.85, 0]],
 	[post(0.16, 0.16, 2.5, 14), "#cbb2f2", [0.55, 1.35, -0.1]],
@@ -105,12 +105,12 @@ const tower = mold([
 	[ball(0.09), PINK, [1, 1.96, 0.2], [0, 0, 0], 1, 2],
 ]);
 
-const pin = mold([
+const pin = mold(() => [
 	[ball(0.62, 24, 18), PINK, [0, 2.3, 0], [0, 0, 0], 1, 0.8],
 	[cone(0.52, 1.45, 24), PINK, [0, 1.32, 0], [Math.PI, 0, 0], 1, 0.8],
 	...pawPads("#fff4fb", 0.95, 0.06).map(([g, c, [x, y, z], , s, glow]) => [g, c, [x * 1.3, 2.32 - z * 1.3, 0.58 + y], [Math.PI / 2, 0, 0], (Array.isArray(s) ? s : [s, s, s]).map((k) => k * 1.3), glow]),
 ]);
-const mound = mold([
+const mound = mold(() => [
 	[dome(1.9), "#6b3cc0", [0, -0.05, 0], [0, 0, 0], [1, 0.34, 1]],
 	// Flowers, and grass between them.
 	...Array.from({ length: 16 }, (_, i) => {
@@ -120,7 +120,7 @@ const mound = mold([
 	}),
 ]);
 
-const statue = mold([
+const statue = mold(() => [
 	[ring(1.42, 0.07, Math.PI * 2, 48), PURPLE, [0, 1.9, 0], [0, 0, 0], 1, 2.1],
 	...[[0, -0.28, 0.62, 0.5]].map(([x, y, w, h]) => [ball(1), "#ff8fc9", [x, 1.9 + y, 0], [0, 0, 0], [w, h, 0.22], 0.9]),
 	...[[-0.72, 0.18], [-0.27, 0.62], [0.27, 0.62], [0.72, 0.18]].map(([x, y]) => [ball(1), "#ff8fc9", [x, 1.95 + y, 0], [0, 0, -x * 0.35], [0.22, 0.32, 0.18], 0.9]),

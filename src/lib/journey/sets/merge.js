@@ -6,7 +6,7 @@ const PARTY = 99;
 const LEASH = 9;
 
 /** A road sign with two lines that become one. */
-const mergeSign = mold([
+const mergeSign = mold(() => [
 	[post(0.045, 0.06, 2.5, 10), "#b48cff", [0, 1.25, -0.06]],
 	[brick(1.02, 1.02, 0.07, 0.05), "#ffd1f1", [0, 2.55, 0], [0, 0, Math.PI / 4]],
 	[brick(0.9, 0.9, 0.05, 0.04), "#6a2fd0", [0, 2.55, 0.03], [0, 0, Math.PI / 4]],
@@ -170,11 +170,6 @@ export function merge(kit, group) {
 	let plea = 0;
 
 	return {
-		width: 3.6,
-		height: 2.1,
-		middle: 2.4,
-		eye: 2.3,
-		dock: 3.7,
 		targets: [ai.shell, reviewer.shell, area],
 		// Taps move the pull request along. Afterwards the reviewer has had enough.
 		click({ object }) {
@@ -271,3 +266,5 @@ export function merge(kit, group) {
 		},
 	};
 }
+
+merge.view = { width: 3.6, height: 2.1, middle: 2.4, eye: 2.3, dock: 3.7 };

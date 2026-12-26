@@ -17,22 +17,25 @@ export function keepMachine({ setup, fresh, ready, failed }) {
 	let machine = null;
 	let gone = false;
 	let losses = [];
+	let attempt = 0;
 
 	async function start() {
+		const own = ++attempt;
+		const current = () => !gone && own === attempt;
 		try {
 			const { createMachine } = await loadMachine();
-			if (gone) return;
-			const next = await createMachine({ ...setup(), onLost: lost });
-			if (gone) return next.destroy();
+			if (!current()) return;
+			const next = await createMachine({ ...setup(), onLost: () => current() && lost() });
+			if (!current()) return next.destroy();
 			machine = next;
 			ready(machine);
 		} catch (error) {
-			if (!gone) failed(error);
+			if (current()) failed(error);
 		}
 	}
 
 	async function lost() {
-		if (gone) return;
+		attempt++;
 		machine?.destroy();
 		machine = null;
 		ready(null);

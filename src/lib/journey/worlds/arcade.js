@@ -13,7 +13,7 @@ const DARK = "#24123f";
 
 const dots = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
 const dieOf = (body, dot, glow = 0) =>
-	mold([
+	mold(() => [
 		[brick(1, 1, 1, 0.16), body],
 		...[
 			[1, (a, b) => [a, b, 0.5], [Math.PI / 2, 0, 0]],
@@ -32,40 +32,39 @@ const question = (color, glow) => [
 	[pill(0.13, 0.22), color, [0.0, 0.12, 0], [0, 0, 0], 1, glow],
 	[ball(0.16), color, [0, -0.38, 0], [0, 0, 0], 1, glow],
 ];
-const mark = mold(question(PINK, 1.5));
-const block = mold([
+const mark = mold(() => question(PINK, 1.5));
+const block = mold(() => [
 	[brick(1, 1, 1, 0.08), "#8a4cf0"],
 	...[[0, 0, 0.51, 0], [0.51, 0, 0, Math.PI / 2], [0, 0, -0.51, Math.PI], [-0.51, 0, 0, -Math.PI / 2]].flatMap(([x, y, z, a]) =>
-		question("#ffe9a8", 0.95).map(([g, c, [px, py, pz], [rx, ry, rz], , glow]) => {
-			g.rotateZ(rz).scale(0.42, 0.42, 0.2).translate(px * 0.42, py * 0.42 - 0.08, pz);
-			g.rotateY(a);
-			return [g, c, [x, y, z], [rx * 0, ry * 0, 0], 1, glow];
+		question("#ffe9a8", 0.95).map(([g, c, [px, py, pz], [, , rz], , glow]) => {
+			const shape = g.clone().rotateZ(rz).scale(0.42, 0.42, 0.2).translate(px * 0.42, py * 0.42 - 0.08, pz).rotateY(a);
+			return [shape, c, [x, y, z], [0, 0, 0], 1, glow];
 		})
 	),
 	...[-1, 1].flatMap((a) => [-1, 1].map((b) => [ball(0.05, 8, 6), "#ffe3f3", [a * 0.38, b * 0.38, 0.5]])),
 ]);
-const coin = mold([
+const coin = mold(() => [
 	[post(0.34, 0.34, 0.09, 26), "#f79a3c", [0, 0, 0], [Math.PI / 2, 0, 0], 1, 0.62],
 	[ring(0.3, 0.03, Math.PI * 2, 26), "#ffc873", [0, 0, 0.05], [0, 0, 0], 1, 0.9],
 	[ring(0.3, 0.03, Math.PI * 2, 26), "#ffc873", [0, 0, -0.05], [0, 0, 0], 1, 0.9],
 	[cut(starShape(0.17), 0.12, 0, 2), "#ffd99a", [0, 0, 0], [0, 0, 0], 1, 0.95],
 ]);
 const pawnOf = (color) =>
-	mold([
+	mold(() => [
 		[lathe([[0, 0], [0.34, 0], [0.36, 0.08], [0.3, 0.16], [0.18, 0.26], [0.13, 0.5], [0.2, 0.58], [0.2, 0.63], [0.1, 0.66]]), color],
 		[ball(0.21), color, [0, 0.82, 0]],
 	]);
 const pawn = pawnOf("#ffffff");
-const platform = mold([
+const platform = mold(() => [
 	[brick(1, 0.42, 1, 0.06), "#6a35c9", [0, 0, 0]],
 	[brick(1.04, 0.14, 1.04, 0.05), "#ff6ab8", [0, 0.2, 0]],
 	[brick(0.9, 0.03, 0.9, 0), PINK, [0, -0.23, 0], [0, 0, 0], 1, 1.4],
 ]);
-const arch = mold([
+const arch = mold(() => [
 	[ring(3.4, 0.06, Math.PI, 40), PURPLE, [0, 0, 0], [0, 0, 0], 1, 2.2],
 	[ring(3.65, 0.03, Math.PI, 40), PINK, [0, 0, 0], [0, 0, 0], 1, 2.2],
 ]);
-const pad = mold([
+const pad = mold(() => [
 	[pill(0.62, 1.5), "#efe3ff", [0, 0, 0], [0, 0, Math.PI / 2], [1, 1, 0.52]],
 	[pill(0.42, 0.62), "#efe3ff", [-1.15, -0.55, 0.02], [0, 0, -0.42], [1, 1, 0.62]],
 	[pill(0.42, 0.62), "#efe3ff", [1.15, -0.55, 0.02], [0, 0, 0.42], [1, 1, 0.62]],
@@ -76,7 +75,7 @@ const pad = mold([
 	[brick(0.36, 0.08, 0.05, 0.02), PURPLE, [0, 0.24, 0.35], [0, 0, 0], 1, 2],
 	...[-0.95, 0.95].map((x) => [brick(0.62, 0.2, 0.3, 0.07), "#7a3ce0", [x, 0.62, -0.05]]),
 ]);
-const cabinet = mold([
+const cabinet = mold(() => [
 	[brick(1.7, 1.5, 1.4, 0.06), "#5a2bb8", [0, 0.75, 0]],
 	[brick(1.7, 1.7, 0.7, 0.06), "#5a2bb8", [0, 2.2, -0.32]],
 	[brick(1.78, 0.5, 0.95, 0.07), "#ff5fb4", [0, 3.1, -0.18]],
@@ -89,7 +88,7 @@ const cabinet = mold([
 	...[-0.12, 0.12].map((x) => [brick(0.035, 0.18, 0.03, 0), PINK, [x, 0.78, 0.735], [0, 0, 0], 1, 2]),
 	...[-0.86, 0.86].map((x) => [brick(0.02, 2.9, 0.06, 0), PINK, [x, 1.5, -0.3], [0, 0, 0], 1, 1.8]),
 ]);
-const cup = mold([
+const cup = mold(() => [
 	[lathe([[0, 0.9], [0.18, 0.95], [0.5, 1.25], [0.68, 1.75], [0.74, 2.3], [0.68, 2.32], [0.6, 1.8], [0, 1.4]], 30), GOLD, [0, 0, 0], [0, 0, 0], 1],
 	...[-1, 1].map((s) => [ring(0.34, 0.07, Math.PI * 1.1, 20), GOLD, [s * 0.72, 1.82, 0], [0, 0, s > 0 ? -Math.PI * 0.55 : Math.PI * 0.45]]),
 	[post(0.1, 0.16, 0.5, 16), GOLD, [0, 0.72, 0]],
@@ -98,8 +97,8 @@ const cup = mold([
 	[brick(0.9, 0.12, 0.02, 0), PINK, [0, 0.17, 0.56], [0, 0, 0], 1, 1.8],
 	[cut(starShape(0.3), 0.08, 0.02, 2), "#fff0cf", [0, 1.84, 0.76], [-0.16, 0, 0], 1, 0.95],
 ]);
-const star = mold([[cut(starShape(0.3), 0.1, 0.03, 2), "#ffd98f", [0, 0, 0], [0, 0, 0], 1, 0.95]]);
-const watch = mold([
+const star = mold(() => [[cut(starShape(0.3), 0.1, 0.03, 2), "#ffd98f", [0, 0, 0], [0, 0, 0], 1, 0.95]]);
+const watch = mold(() => [
 	[post(1.25, 1.25, 0.36, 48), WHITE, [0, 0, 0], [Math.PI / 2, 0, 0]],
 	[ring(1.25, 0.09, Math.PI * 2, 56), PINK, [0, 0, 0.12], [0, 0, 0], 1, 1.6],
 	[post(1.12, 1.12, 0.02, 48), "#1c0d35", [0, 0, 0.19], [Math.PI / 2, 0, 0]],
@@ -108,7 +107,7 @@ const watch = mold([
 	[post(0.24, 0.24, 0.16, 20), "#7a3ce0", [0, 1.6, 0]],
 	[post(0.1, 0.1, 0.22, 14), "#7a3ce0", [0.92, 1.1, 0], [0, 0, -0.7]],
 ]);
-const hand = mold([[brick(0.07, 0.86, 0.03, 0.01), PINK, [0, 0.36, 0.24], [0, 0, 0], 1, 2.2], [ball(0.1), WHITE, [0, 0, 0.24]]]);
+const hand = mold(() => [[brick(0.07, 0.86, 0.03, 0.01), PINK, [0, 0.36, 0.24], [0, 0, 0], 1, 2.2], [ball(0.1), WHITE, [0, 0, 0.24]]]);
 
 /** Glowing letters for a sign. */
 function lettering(text, color) {

@@ -11,7 +11,7 @@ const pillar = (x) => [
 	[brick(0.035, 4.3, 0.035, 0), "#ff5fc4", [x - Math.sign(x) * 0.22, 2.65, 0.24], [0, 0, 0], 1, 2.2],
 ];
 
-const cap = mold([
+const cap = mold(() => [
 	[post(0.62, 0.5, 0.2, 28), "#4a22a0", [0, 0.24, 0], [0, 0, 0], [1, 1, 0.86]],
 	[post(0.5, 0.52, 0.16, 28), "#2a1258", [0, 0.09, 0], [0, 0, 0], [1, 1, 0.86]],
 	[brick(0.86, 0.045, 0.34, 0.02), "#1b0c3c", [0, 0.03, 0.5], [0.22, 0, 0]],
@@ -90,11 +90,6 @@ export function badge(kit, group) {
 	let pointer = 0;
 
 	return {
-		width: 2.75,
-		height: 1.75,
-		middle: 2.6,
-		eye: 1.85,
-		dock: 3.1,
 		targets: [slab, guard.shell],
 		click(hit) {
 			if (hit.object === guard.shell) {
@@ -140,6 +135,8 @@ export function badge(kit, group) {
 		},
 	};
 }
+
+badge.view = { width: 2.75, height: 1.75, middle: 2.6, eye: 1.85, dock: 3.1 };
 
 const font = (pen, size, weight = 500) => (pen.font = `${weight} ${size}px "Space Grotesk", system-ui, sans-serif`);
 

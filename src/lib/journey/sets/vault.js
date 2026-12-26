@@ -7,7 +7,7 @@ const HIGH = 2.5;
 const ASIDE = 2.7;
 const FIT = [3.05, 2.3];
 
-const easel = mold([
+const easel = mold(() => [
 	...[-1, 1].map((s) => [post(0.045, 0.045, 2.7, 8), "#9a6be8", [s * 0.5, 1.28, 0.02], [-0.12, 0, s * 0.2]]),
 	[post(0.045, 0.045, 2.6, 8), "#7a4bd6", [0, 1.2, -0.42], [0.3, 0, 0]],
 	[brick(1.7, 0.09, 0.2, 0.03), "#c9a6ff", [0, 0.92, 0.12]],
@@ -104,13 +104,6 @@ export function vault(kit, group) {
 	let ahead = 0;
 
 	return {
-		width: 1.68,
-		height: 1.3,
-		middle: HIGH,
-		eye: 1.95,
-		dock: 2.1,
-		least: 5.4,
-		loose: 1.5,
 		get along() {
 			return -ahead;
 		},
@@ -182,3 +175,5 @@ export function vault(kit, group) {
 		},
 	};
 }
+
+vault.view = { width: 1.68, height: 1.3, middle: HIGH, eye: 1.95, dock: 2.1, least: 5.4, loose: 1.5 };
