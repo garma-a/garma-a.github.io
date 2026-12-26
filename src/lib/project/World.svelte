@@ -19,7 +19,7 @@
 	import { voices } from "./words.js";
 
 	export let project;
-	/** The project's stop on the trip: redis, quality, pupzy or sahsah. */
+	/** The project's stop on the road: redis, quality, pupzy or sahsah. */
 	export let scene;
 
 	const toys = { quality: Quality, pupzy: Pupzy, sahsah: Sahsah };
@@ -52,7 +52,6 @@
 				tag,
 				content,
 				only: scene,
-				onPoke() {},
 				onSet: (stop, event, detail = {}) => part?.on?.(event, detail),
 				onSay: (text) => (quip = text),
 				onSlow() {
@@ -91,7 +90,7 @@
 			<Card world={shape}>
 				{#if flat}<img class="still" src="{base}{frameName(STILLS[scene])}" alt="" />{/if}
 				<div class="part">
-				<a class="back link" href="{base}/#{scene}"><Icon name="arrow-back" />Back to the trip</a>
+				<a class="back link" href="{base}/#{scene}"><Icon name="arrow-back" />Back to the road</a>
 				<h1>{project.title}</h1>
 				<p class="story">{project.subtitle}, {project.year}</p>
 				<p class="stack">{project.stack.join(", ")}</p>
@@ -102,9 +101,9 @@
 				</div>
 				<div class="part">
 				{#if scene === "redis"}
-					<Terminal {machine} toy onKey={(key) => (tagText = key)} />
+					<Terminal {machine} onKey={(key) => (tagText = key)} />
 				{:else}
-					<svelte:component this={toys[scene]} {act} toy bind:this={part} />
+					<svelte:component this={toys[scene]} {act} bind:this={part} />
 				{/if}
 				</div>
 			</Card>

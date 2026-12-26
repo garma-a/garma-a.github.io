@@ -1,33 +1,33 @@
-/* Where everything stands along the road. z goes down on the way, x is how far the road has moved
-   to the side by then, and y is its height: after the elevator it runs through the sky. */
+/* Where everything stands along the road. z goes down on the way, and x is how far the road has
+   moved to the side by then.
 
-export const STOREY = 4;
-const FLOORS = 4;
-/** How high the road is after the elevator. */
-export const TOP = STOREY * (FLOORS - 1);
-/** From one certificate to the next. */
-export const SHEET = 5.8;
+   A stop with `steps` is a row of places, `PACE` apart, and the visitor comes to rest in front of
+   every one of them. `gate` leads to a stop, see gates.js, and its last frame stands `at` this far
+   in front of it. */
 
-/* `gate` leads to a stop, see gates.js, and its last frame stands `at` this far in front of it. At a
-   large stop the visitor comes to rest between the frames, so nothing is in the way.
-   `open` gates end before the visitor comes to rest, so the view is free.
-   `advice` is how far behind a stop the next highway sign stands. */
-export const trail = [
-	{ id: "home", z: 3, x: 0, gate: { kind: "square", from: 3, gap: 1.75, count: 7, labels: ["DNS", "TCP", "TLS", "HTTP"] } },
-	{ id: "about", z: -25, x: 0, gate: { kind: "square", count: 3, at: 5, name: "Security" } },
-	{ id: "languages", z: -61, x: -3, gate: { open: true, kind: "square", trim: "braces", bare: true, name: "Languages" } },
-	{ id: "backend", z: -78, x: -1.4, gate: { open: true, kind: "hexagon", name: "Backend" } },
-	{ id: "data", z: -95, x: -3, gate: { open: true, kind: "ring", name: "Data" } },
-	{ id: "frontend", z: -112, x: -1.4, gate: { open: true, kind: "window", trim: "window", name: "Front end" } },
-	{ id: "shipping", z: -130, x: -3, gate: { open: true, kind: "square", trim: "cargo", bare: true, name: "Shipping" } },
-	{ id: "redis", z: -168, x: 2, gate: { kind: "square", count: 4, at: 9.5, name: "Memory ahead" } },
-	{ id: "quality", z: -206, x: -2.5, gate: { kind: "plus", trim: "plus", count: 4, name: "Hospital" } },
-	{ id: "pupzy", z: -244, x: 2.5, gate: { kind: "house", trim: "house", count: 4, name: "Pupzy" } },
-	{ id: "sahsah", z: -282, x: -2, gate: { kind: "pixel", count: 4, name: "Sahsah" } },
-	{ id: "opensource", z: -320, x: 2, advice: 17, gate: { kind: "arch", count: 4, name: "Open source" } },
-	{ id: "solving", z: -358, x: -2, gate: { kind: "hexagon", count: 4, name: "Problem solving" } },
-	{ id: "experience", z: -397, x: 1, gate: { kind: "square", count: 3, name: "Experience", at: 17 } },
-	{ id: "certificates", z: -430, x: -1.5, y: TOP, long: SHEET * 11, gate: { kind: "ring", count: 3, name: "Certificates" } },
-	{ id: "books", z: -526, x: 1.5, y: TOP, gate: { kind: "arch", count: 3, name: "Books" } },
-	{ id: "contact", z: -562, x: 0, y: TOP, end: true, gate: { kind: "square", count: 3, name: "Garma's desk" } },
+/** From one step of a stop to the next one. */
+export const PACE = 11;
+
+const row = [
+	{ id: "home", x: 0, gate: { kind: "square", from: 3, gap: 1.75, count: 7 } },
+	{ id: "about", x: 0, after: 28, gate: { kind: "square", count: 3, at: 5, name: "About me" } },
+	{ id: "experience", x: -2.4, steps: 4, gate: { kind: "square", name: "Experience" } },
+	{ id: "stack", x: 1.6, steps: 5, gate: { kind: "ring", name: "Tech stack" } },
+	{ id: "projects", x: 0, after: 40, gate: { kind: "arch", name: "Now: the projects" } },
+	{ id: "quality", x: -2.4, steps: 4, gate: { kind: "plus", trim: "plus", name: "Lab quality control" } },
+	{ id: "pupzy", x: 2.4, steps: 4, gate: { kind: "house", trim: "house", name: "Pupzy" } },
+	{ id: "sahsah", x: -2, steps: 4, gate: { kind: "pixel", name: "Sahsah" } },
+	{ id: "redis", x: 2, steps: 4, gate: { kind: "square", name: "RedisGo" } },
+	{ id: "more", x: -1.5, gate: { kind: "arch", name: "Open source" } },
+	{ id: "education", x: 1.2, gate: { kind: "ring", name: "Education" } },
+	{ id: "contact", x: 0, end: true, gate: { kind: "square", name: "Contact" } },
 ];
+
+let z = 3;
+export const trail = row.map(({ after = 36, steps = 1, gate, ...stop }, i) => {
+	const { long = 0 } = row[i - 1]?.placed ?? {};
+	if (i) z -= long + after;
+	const placed = { ...stop, z, long: (steps - 1) * PACE, gate: { at: 14.5, count: 3, ...gate } };
+	row[i].placed = placed;
+	return placed;
+});

@@ -16,30 +16,15 @@ export const palettes = {
 		line: "#ff3d86", second: "#7f63ff", metal: "#3d4d88", dark: "#171f3f", frame: "#3a52b4", glass: "#bccaff",
 		card: "#131a38", key: "#6d45f5", on: "#ffffff",
 	},
-	languages: {
-		horizon: "#2c405f", sky: "#080e18", floor: "#141d2c", light: "#fff6e0",
-		line: "#ffcf33", second: "#4a93f0", metal: "#435675", dark: "#192233", frame: "#4d6a99", glass: "#d5e4ff",
-		card: "#152034", key: "#ffcf33", on: "#1f1800",
-	},
-	backend: {
-		horizon: "#23495c", sky: "#07121a", floor: "#10261f", light: "#efffe9",
-		line: "#7ed957", second: "#ff5c7f", metal: "#3a6254", dark: "#13251f", frame: "#3f8468", glass: "#cdf7e2",
-		card: "#10271f", key: "#74cf4c", on: "#0a1c05",
-	},
-	data: {
+	stack: {
 		horizon: "#234a80", sky: "#060d1d", floor: "#101f38", light: "#e6f1ff",
 		line: "#5aa8ff", second: "#ff6a5c", metal: "#3b5f8e", dark: "#14233c", frame: "#3f77bd", glass: "#c4deff",
 		card: "#112341", key: "#58a6ff", on: "#04162e",
 	},
-	frontend: {
+	projects: {
 		horizon: "#125a6c", sky: "#041118", floor: "#0c252e", light: "#e9fdff",
 		line: "#27d6ee", second: "#ff86b8", metal: "#336a7b", dark: "#10272f", frame: "#2f8ba0", glass: "#c6f6ff",
 		card: "#0d2832", key: "#27d0e8", on: "#03222a",
-	},
-	shipping: {
-		horizon: "#3d4c66", sky: "#0b101c", floor: "#1b2230", light: "#fff0dd",
-		line: "#ffa037", second: "#3ba7ff", metal: "#53617c", dark: "#2a2125", frame: "#a8693c", glass: "#ffe2c8",
-		card: "#2a1e20", key: "#ffa037", on: "#2b1500",
 	},
 	redis: {
 		horizon: "#43264a", sky: "#0f0a1c", floor: "#1f1429", light: "#ffe9df",
@@ -66,11 +51,6 @@ export const palettes = {
 		line: "#3fca5c", second: "#b083ff", metal: "#465767", dark: "#171e27", frame: "#41586e", glass: "#d7e8f8",
 		card: "#0f161e", key: "#2c9a44", on: "#ffffff",
 	},
-	contest: {
-		horizon: "#1c5c86", sky: "#07121f", floor: "#112b3f", light: "#fffaf0",
-		line: "#ffc324", second: "#38a8f0", metal: "#3c6c8d", dark: "#152c3e", frame: "#2f83b8", glass: "#def3ff",
-		card: "#10283b", key: "#ffc324", on: "#211700",
-	},
 	sunset: {
 		horizon: "#b07a94", sky: "#241d56", floor: "#40305c", light: "#fff0df",
 		line: "#ffc46b", second: "#ff7f8f", metal: "#7a5580", dark: "#35203f", frame: "#d9745f", glass: "#ffe3d3",
@@ -81,18 +61,13 @@ export const palettes = {
 		line: "#ffd98c", second: "#f2a0a0", metal: "#76617c", dark: "#2e2339", frame: "#b98a4e", glass: "#fff0d6",
 		card: "#2c2338", key: "#ffd27a", on: "#2a1b02",
 	},
-	library: {
-		horizon: "#35506a", sky: "#0b1420", floor: "#1d2b38", light: "#ffe6c0",
-		line: "#ffbd6b", second: "#8fd6a8", metal: "#4c6379", dark: "#2b2320", frame: "#9a6238", glass: "#ffeccf",
-		card: "#2b1b14", key: "#f2b162", on: "#2a1502",
-	},
 };
 
 /** Who wears what, by the id of the stop. */
 const wardrobe = {
-	home: "garma", about: "garma", languages: "languages", backend: "backend", data: "data", frontend: "frontend", shipping: "shipping",
-	redis: "redis", quality: "clinic", pupzy: "park", sahsah: "arcade", opensource: "github", solving: "contest",
-	experience: "sunset", certificates: "dusk", books: "library", contact: "garma",
+	home: "garma", about: "garma", experience: "sunset", stack: "stack", projects: "projects",
+	redis: "redis", quality: "clinic", pupzy: "park", sahsah: "arcade",
+	more: "github", education: "dusk", contact: "garma",
 };
 export const paletteOf = (id) => palettes[wardrobe[id]];
 

@@ -220,7 +220,7 @@ const heroes = [
 export const arcade = {
 	heroes,
 
-	scatter(kit, group, { from, to, clear, dense }) {
+	scatter(kit, group, { from, to, clear, dense, plain }) {
 		const { shop, seeded } = kit;
 		const steps = [];
 		const coins = [];
@@ -242,13 +242,18 @@ export const arcade = {
 			}
 			if (dense && n % 4 === 2) arches.push({ x: 0, y: 0, z, s: (clear + 1) / 3.2 });
 		}
+		const lines = ground(group, "grid", kit.color.set("#2f7bff").clone(), { width: 70, length: from - to + (plain ? 0 : 24), z: (from + to) / 2 });
+		if (plain) {
+			shop.plant(group, block, boxes.map((spot) => ({ ...spot, y: 0.5 })));
+			shop.plant(group, pawn, pieces);
+			return lines;
+		}
 		shop.plant(group, platform, steps);
 		shop.plant(group, block, boxes);
 		shop.plant(group, pawn, pieces);
 		shop.plant(group, arch, arches);
 		const money = shop.plant(group, coin, coins);
 		const signs = shop.plant(group, mark, marks);
-		const lines = ground(group, "grid", kit.color.set("#2f7bff").clone(), { width: 70, length: from - to + 24, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			money.spots.forEach((s, i) => money.move(i, { ...s, ry: clock * 2.2 + s.x, y: s.y + Math.sin(clock * 2 + i) * 0.06 }));

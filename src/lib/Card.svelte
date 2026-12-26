@@ -229,7 +229,22 @@
 		}
 
 		[data-world="clinic"] .words {
-			padding-top: 28px;
+			padding-top: 22px;
+		}
+
+		/* They would hide what stands on the road. */
+		.trim .coin {
+			display: none;
+		}
+
+		.clip {
+			top: -12px;
+			width: 84px;
+			height: 22px;
+			margin-left: -42px;
+			background:
+				radial-gradient(circle at 50% 8px, #0d2f3e 3.5px, transparent 4px),
+				linear-gradient(#f2f7f9, #a9bcc6);
 		}
 
 		.ear {

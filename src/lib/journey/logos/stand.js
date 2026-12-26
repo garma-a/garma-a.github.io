@@ -7,7 +7,7 @@ import { logo } from "./index.js";
 
 /** SQL is a standard and has no logo, so it gets what everybody draws for a database. */
 let drum;
-const database = () =>
+export const database = () =>
 	(drum ??= {
 		name: "SQL",
 		wide: 0.86,

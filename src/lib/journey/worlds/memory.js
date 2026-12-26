@@ -179,7 +179,7 @@ const heroes = [
 export const memory = {
 	heroes,
 
-	scatter(kit, group, { from, to, clear, dense }) {
+	scatter(kit, group, { from, to, clear, dense, plain }) {
 		const { shop, seeded } = kit;
 		const racks = [];
 		const sticks = [];
@@ -195,9 +195,10 @@ export const memory = {
 			}
 		}
 		shop.plant(group, server, racks);
+		const lines = ground(group, "traces", kit.color.set("#ff5a3c").clone(), { width: 44, length: from - to + (plain ? 0 : 20), z: (from + to) / 2 });
+		if (plain) return lines;
 		shop.plant(group, stick, sticks);
 		const cubes = shop.plant(group, packet, loose);
-		const lines = ground(group, "traces", kit.color.set("#ff5a3c").clone(), { width: 44, length: from - to + 20, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			cubes.spots.forEach((s, i) => cubes.move(i, { ...s, y: s.y + Math.sin(clock * s.speed + i) * 0.3, rx: clock * s.speed * 0.6, ry: clock * s.speed }));

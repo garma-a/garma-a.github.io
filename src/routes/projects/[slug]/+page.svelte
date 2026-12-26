@@ -34,16 +34,16 @@
 		{ id: "about", kind: "About", icon: "info-circle" },
 		project.highlights && { id: "highlights", kind: "Key features", icon: "check-shield" },
 		project.imageGroups?.uiScreenshots && { id: "shots", kind: "Screenshots", icon: "image", wide: project.imageGroups.uiScreenshots },
-		{ id: "functions", kind: "What it does", icon: "grid-alt" },
+		{ id: "design", kind: "System design", icon: "sitemap" },
+		{ id: "functions", kind: "Features", icon: "grid-alt" },
 		project.videos && { id: "videos", kind: project.videos.length > 1 ? "Recordings" : "Video", icon: "play-circle", wide: project.videos, loops: project.loops },
 		{ id: "layers", kind: "Technology", icon: "chip" },
 		{ id: "flow", kind: "Flow of data", icon: "transfer-alt" },
 		project.architectureImages && { id: "diagrams", kind: "Diagrams", icon: "sitemap", wide: project.architectureImages, ratio: 1 },
-		{ id: "design", kind: "System design", icon: "sitemap" },
 		{ id: "challenges", kind: "Challenges and solutions", icon: "wrench" },
 		project.imageGroups?.swaggerScreenshots && { id: "swagger", kind: "API documentation", icon: "book-open", wide: project.imageGroups.swaggerScreenshots },
 		project.codeSnippets && { id: "code", kind: "Code", icon: "code-alt" },
-		project.impact && { id: "impact", kind: "Impact", icon: "line-chart" },
+		project.impact && { id: "impact", kind: "Results", icon: "line-chart" },
 		{ id: "next", kind: "", icon: "" },
 	]
 		.filter(Boolean)
@@ -78,7 +78,7 @@
 		<World {project} {scene}>
 			{#each rooms as room (room.id)}
 				{@const words = voice[room.id]}
-				<section class="room {room.side}" class:wide={room.wide} class:code={room.id === "code"} aria-label={room.kind || "Next project"}>
+				<section id={room.id} class="room {room.side}" class:wide={room.wide} class:code={room.id === "code"} aria-label={room.kind || "Next project"}>
 					{#if room.wide}
 						<Gallery {world} {words} kind={room.kind} icon={room.icon} items={room.wide} loops={room.loops} ratio={ratioOf(room)} {look} />
 					{:else if room.id === "next"}
@@ -87,8 +87,8 @@
 							<p class="story">{words[1]}</p>
 							<p class="door">{next.name}</p>
 							<div class="choices">
-								<a class="btn go" href="{base}/projects/{next.slug}">Go in</a>
-								<a class="btn" href="{base}/#{scene}">Back to the trip</a>
+								<a class="btn go" href="{base}/projects/{next.slug}">Next project</a>
+								<a class="btn" href="{base}/#{scene}">Back to the road</a>
 							</div>
 						</Card>
 					{:else}
@@ -176,6 +176,7 @@
 	.room {
 		--card: min(560px, 44vw);
 		position: relative;
+		scroll-margin-top: 24vh;
 		display: flex;
 		padding: 0 max(6%, 20px);
 		margin-top: 46vh;

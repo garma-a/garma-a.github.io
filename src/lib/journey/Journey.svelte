@@ -5,25 +5,19 @@
 	import { onMount, tick } from "svelte";
 	import Card from "../Card.svelte";
 	import { calm, calmDown, playFull, readMotion } from "../motion.js";
-	import { certificates, floors, records } from "./content.js";
+	import { education, experience, more, order, projects, records, stack } from "./content.js";
 	import Film from "./Film.svelte";
 	import { frameName, STILLS } from "./film.js";
 	import { styleOf } from "./palettes.js";
 	import { content } from "./scenes.js";
-	import { skillGroups } from "./skills.js";
 	import { keepMachine } from "./start.js";
+	import Lightbox from "../project/Lightbox.svelte";
 	import About from "./stops/About.svelte";
-	import Books from "./stops/Books.svelte";
-	import Certificates from "./stops/Certificates.svelte";
 	import Contact from "./stops/Contact.svelte";
-	import Experience from "./stops/Experience.svelte";
-	import OpenSource from "./stops/OpenSource.svelte";
-	import Pupzy from "./stops/Pupzy.svelte";
-	import Quality from "./stops/Quality.svelte";
-	import Sahsah from "./stops/Sahsah.svelte";
-	import Solving from "./stops/Solving.svelte";
-	import Terminal from "./Terminal.svelte";
-	import { count } from "./trip.js";
+	import Education from "./stops/Education.svelte";
+	import More from "./stops/More.svelte";
+	import Projects from "./stops/Projects.svelte";
+	import Steps from "./stops/Steps.svelte";
 
 	export let name = "Girgis Emad";
 	export let title = "Backend Software Engineer";
@@ -35,75 +29,53 @@
 	let stage;
 	let canvas;
 	let bubble;
-	let tag;
+	let lightbox;
 	let machine = null;
 
 	// live: the 3D scene. film: the same flight, recorded, for desktops that cannot draw it.
 	// flat: a normal page, for phones that cannot, or when the visitor also wants less motion.
 	let trouble = null;
 	let small = false;
-	/** The height of the window. Where a card would not fit, its longer notes start folded. */
-	let height = 900;
 	$: view = !trouble ? "live" : small || $calm ? "flat" : "film";
 	$: flat = view === "flat";
 	$: machine?.setCalm($calm);
-	$: if (machine) catchUp();
 	let quip = "";
-	let tagText = "";
-	let picked = Object.fromEntries(skillGroups.map((g) => [g.id, g.skills[0].id]));
 	let current = "home";
 
-	/* The stops after Redis, in the order the request meets them. `steps` are pages inside a
-	   stop that turn while the visitor scrolls through it. */
+	/* The stops after the first one, in the order of the road. A stop with `steps` has a page for each
+	   of them, which turns while the visitor scrolls through it. */
+	const project = (id) => ({ id, label: projects[id].name, part: Steps, entry: { ...projects[id], place: `Project ${order.indexOf(id) + 1} of ${order.length}` } });
 	const later = [
-		{ id: "quality", label: "Quality control", part: Quality, world: "clinic" },
-		{ id: "pupzy", label: "Pupzy", part: Pupzy, world: "park" },
-		{ id: "sahsah", label: "Sahsah", part: Sahsah, world: "arcade" },
-		{ id: "opensource", label: "Open source", part: OpenSource },
-		{ id: "solving", label: "Problem solving", part: Solving },
-		{ id: "experience", label: "Experience", part: Experience, steps: floors.length, alias: "achievements" },
-		{ id: "certificates", label: "Certificates", part: Certificates, steps: certificates.length },
-		{ id: "books", label: "Books", part: Books },
+		{ id: "about", label: "About me", part: About },
+		{ id: "experience", label: "Experience", part: Steps, entry: experience, alias: "achievements" },
+		{ id: "stack", label: "Tech stack", part: Steps, entry: stack, alias: "skills" },
+		{ id: "projects", label: "Projects", part: Projects },
+		...order.map(project),
+		{ id: "more", label: "Open source", part: More, entry: more },
+		{ id: "education", label: "Education", part: Education, entry: education },
 		{ id: "contact", label: "Contact", part: Contact },
 	];
-	const about = { id: "about", label: "About", part: About };
-	// Where there is little room the longer notes start folded.
-	$: compact = small || height <= 560;
-	$: folded = compact && height < 1000;
-	const stops = [
-		{ id: "home", label: "You" },
-		about,
-		...skillGroups.map((g, i) => ({ id: i ? g.id : "skills", label: g.title.replace(/^The /, "") })),
-		{ id: "redis", label: "Redis" },
-		...later,
-	];
-	const labels = Object.fromEntries(stops.map((stop) => [stop.id, stop.label]));
+	const worldOf = { quality: "clinic", pupzy: "park", sahsah: "arcade", redis: "memory" };
+	const stops = [{ id: "home", label: "Start" }, ...later];
 	let parts = {};
-	let steps = { experience: 0, certificates: 0 };
+	let steps = Object.fromEntries(later.filter(({ entry }) => entry?.steps).map(({ id }) => [id, 0]));
 
 	const act = (stop) => (action, detail) => machine?.act(stop, action, detail);
-	const acts = Object.fromEntries([about, ...later].map(({ id }) => [id, act(id)]));
+	const acts = Object.fromEntries(later.map(({ id }) => [id, act(id)]));
 
-	function poke(id) {
-		const group = skillGroups.find((g) => g.skills.some((s) => s.id === id));
-		picked = { ...picked, [group.id]: id };
-		quip = group.skills.find((s) => s.id === id).quip;
-		count("pokes");
-		machine?.poke(id);
+	/** Something in the scene was clicked. */
+	function onSet(stop, event, detail = {}) {
+		if (event === "screen") look(stop, detail.url);
+		else if (event === "go") rideTo(order[detail.index]);
+		else parts[stop]?.on?.(event, detail);
 	}
 
-	// Services further down the rail can be clicked too: the request rides over to them.
-	function pokeInScene(id) {
-		poke(id);
-		const group = skillGroups.find((g) => g.skills.some((s) => s.id === id));
-		const stop = root.querySelector(`[data-stop="${group.id}"]`);
-		if (stop.id !== current) rideTo(stop.id);
-	}
-
-	// The scroll may already be inside a stop with steps when the machine is ready.
-	function catchUp() {
-		acts.experience("floor", { index: steps.experience });
-		acts.certificates("show", { index: steps.certificates });
+	/** Every screen of a stop, as large as the window allows. */
+	function look(id, url, button) {
+		const { entry } = later.find((stop) => stop.id === id);
+		const all = [...new Set((entry.steps ?? [entry]).flatMap(({ screens = [] }) => screens))];
+		const items = all.map((path) => ({ src: `${base}${path}`, title: entry.name ?? entry.title, caption: "" }));
+		lightbox.open(items, Math.max(0, items.findIndex(({ src }) => src === url)), button);
 	}
 
 	/* Riding: scrolls to a stop slowly enough to enjoy the trip. */
@@ -222,7 +194,6 @@
 	let stopMachine;
 	onMount(() => {
 		small = matchMedia("(max-width: 760px), (max-aspect-ratio: 19/20)").matches;
-		height = innerHeight;
 		readMotion();
 		choseFull = !$calm && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -232,10 +203,8 @@
 				stage,
 				canvas,
 				bubble,
-				tag,
 				content,
-				onPoke: pokeInScene,
-				onSet: (stop, event, detail = {}) => parts[stop]?.on(event, detail),
+				onSet,
 				onSay: (text) => (quip = text),
 				onSlow: giveUp,
 			}),
@@ -287,7 +256,6 @@
 		{#key canvases}<canvas class="live" bind:this={canvas} aria-hidden="true"></canvas>{/key}
 		{#if view === "film"}<Film {root} />{/if}
 		<div class="bubble" bind:this={bubble} aria-live="polite">{quip}</div>
-		<div class="tag" bind:this={tag} aria-hidden="true">{tagText}</div>
 	</div>
 
 	<section class="stop first" id="home" data-stop="home">
@@ -297,25 +265,23 @@
 			<div class="part">
 			<p class="open"><i></i>Available for opportunities</p>
 			<h1>{name}</h1>
-			<p class="role">{title}. Can do full stack with Next.js.</p>
+			<p class="role">{title}</p>
 			<p class="motto">{motto.charAt(0) + motto.slice(1).toLowerCase()}.</p>
+			<p class="body">I design, build and ship complete backends. This road shows my experience, my tech stack and my projects.</p>
 			</div>
 			<div class="part">
 			<ul class="records">
 				{#each records as [what, why]}<li><strong>{what}</strong> {why}</li>{/each}
 			</ul>
 			<div class="actions">
-				{#if $calm && !(trouble && small)}
-					<button class="btn go" type="button" on:click={playEverything}>Play the full ride</button>
-				{:else}
-					<a class="btn go" href="#about">Send a request</a>
-				{/if}
+				<a class="btn go" href="#projects">See the projects</a>
 				<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
 				<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
 			</div>
 			{#if $calm && !(trouble && small)}
 				<p class="note">
-					Your system asks for less motion, so the camera stays calm. Play the full ride to fly along with the request.
+					Your system asks for less motion, so the camera stays calm.
+					<button class="link" type="button" on:click={playEverything}>Play the full ride</button>
 				</p>
 			{:else if trouble === "broken"}
 				<p class="note">
@@ -333,108 +299,38 @@
 		</div>
 	</section>
 
-	<section class="stop" id="about" data-stop="about" style={styleOf("about")} aria-label={labels.about}>
-		<div class="pane">
-			<Card ride>
-				{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
-				<About act={acts.about} small={folded} bind:this={parts.about} />
-			</Card>
-		</div>
-	</section>
-
-	{#each skillGroups as group, i}
-		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id} style={styleOf(group.id)}>
-			<div class="pane">
-				<Card ride>
-				{#if flat}<img class="still" src={still(group.id)} alt="" loading="lazy" />{/if}
-				<div class="part">
-				<h2>{group.title}</h2>
-				{#if !flat}<p class="story">{group.line}</p>{/if}
-				{#if !flat}
-					<div class="names" role="group" aria-label="{group.title}: pick one to read about it">
-						{#each group.skills as skill}
-							<button class="btn" type="button" aria-pressed={picked[group.id] === skill.id} on:click={() => poke(skill.id)}>
-								{skill.name}
-							</button>
-						{/each}
-					</div>
-				{/if}
-				</div>
-				<div class="part">
-				<div class="deck">
-					{#each group.skills as skill}
-						<div class="fact" hidden={!flat && picked[group.id] !== skill.id}>
-							<h3>{skill.name}</h3>
-							<p>{skill.d}</p>
-							<p>{skill.d2}</p>
-							<p>Works with {skill.with.join(", ")}.</p>
-							{#if view === "film"}<p class="says">{skill.name} says: “{skill.quip}”</p>{/if}
-						</div>
-					{/each}
-				</div>
-				</div>
-				</Card>
-			</div>
-		</section>
-	{/each}
-
-	<section class="stop" id="redis" data-stop="redis" style={styleOf("redis")} aria-label={labels.redis}>
-		<!-- Older links point at #projects, and Redis is the first of them. -->
-		<span id="projects"></span>
-		<div class="pane">
-			<Card ride world="memory">
-				{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
-				<Terminal {machine} onKey={(key) => (tagText = key)} />
-			</Card>
-		</div>
-	</section>
-
-	{#each later as stop}
+	{#each later as { id, label, part, entry, alias }}
+		{@const pages = entry?.steps?.length ?? 1}
 		<section
 			class="stop"
-			class:last={stop.id === "contact"}
-			id={stop.id}
-			data-stop={stop.id}
-			data-steps={stop.steps}
-			style="{styleOf(stop.id)};--steps:{stop.steps ?? 1}"
-			aria-label={stop.label}
+			class:last={id === "contact"}
+			{id}
+			data-stop={id}
+			data-steps={pages > 1 ? pages : undefined}
+			style="{styleOf(id)};--steps:{pages}"
+			aria-label={label}
 		>
-			{#if stop.alias}<span id={stop.alias}></span>{/if}
+			{#if alias}<span id={alias}></span>{/if}
 			<div class="pane">
-				<Card ride world={stop.world}>
-				{#if flat}<img class="still" src={still(stop.id)} alt="" loading="lazy" />{/if}
-				{#if stop.steps}
-					<svelte:component
-						this={stop.part}
-						act={acts[stop.id]}
-						step={steps[stop.id]}
-						go={(step) => rideTo(stop.id, step)}
-						{flat}
-						bind:this={parts[stop.id]}
-					/>
-				{:else if stop.id === "contact"}
-					<Contact
-						act={acts.contact}
-						{resumeUrl}
-						{linkedinUrl}
-						here={current === "contact"}
-						small={folded}
-						live={view === "live"}
-						bind:this={parts.contact}
-					/>
-				{:else if stop.id === "solving" || stop.id === "books"}
-					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
-				{:else}
-					<svelte:component this={stop.part} act={acts[stop.id]} small={folded} brief={compact && !flat} bind:this={parts[stop.id]} />
-				{/if}
+				<Card ride world={worldOf[id]}>
+					{#if flat}<img class="still" src={still(id)} alt="" loading="lazy" />{/if}
+					{#if part === Steps}
+						<Steps {entry} {flat} step={steps[id]} go={(step) => rideTo(id, step)} look={(button) => look(id, null, button)} />
+					{:else if part === Contact}
+						<Contact act={acts.contact} {resumeUrl} {linkedinUrl} live={view === "live"} bind:this={parts.contact} />
+					{:else}
+						<svelte:component this={part} {entry} act={acts[id]} bind:this={parts[id]} />
+					{/if}
 				</Card>
 			</div>
 		</section>
 	{/each}
 
-	<nav class="map" aria-label="Stops on the journey">
+	<nav class="map" aria-label="Sections">
 		{#each stops as stop}
 			<a href="#{stop.id}" aria-current={current === stop.id ? "true" : undefined}><span>{stop.label}</span></a>
 		{/each}
 	</nav>
 </div>
+
+<Lightbox world={undefined} bind:this={lightbox} />

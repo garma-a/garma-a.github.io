@@ -1,16 +1,7 @@
 <script>
-	import { projects } from "../content.js";
-	import { count } from "../trip.js";
-	import Notes from "./Notes.svelte";
-
 	export let act;
-	export let small = false;
-	/** On phones one sentence has to do. The rest is in the notes. */
-	export let brief = false;
-	/** On a project page there is only the toy. The page says the rest. */
-	export let toy = false;
 
-	// The same limits as the real service: qc-results.service.ts in the project.
+	// The limits of a single result. The real service also looks at the 11 results before it.
 	const MEAN = 100;
 	const DEVIATION = 4;
 	const judge = (value) => {
@@ -31,20 +22,12 @@
 	}
 	function test() {
 		result = { value, ...judge(value) };
-		if (result.status !== "PASS") count("alarms");
 		act("measure", result);
 	}
 </script>
 
-{#if !toy}
-	<div class="part">
-	<h2>{projects.quality.title}</h2>
-	{#if brief}<p class="story">{projects.quality.short}</p>{/if}
-	<p class="story">Before it goes any further, your request gets a blood test.</p>
-	{#if !brief}<p class="body">{projects.quality.text}</p>{/if}
-	</div>
-{/if}
 <div class="part">
+<h2 class="try">Try it: be the lab machine</h2>
 <div class="lab">
 	<label for="lab-value">Lab result <output>{value} mg/dL</output></label>
 	<input id="lab-value" type="range" min="84" max="116" bind:value />
@@ -52,17 +35,16 @@
 </div>
 <p class="result" aria-live="polite">
 	{#if !result}
-		The control lot says 100, give or take 4. Pick something worrying.
+		A healthy result is 100, give or take 8. Move the slider and test one.
 	{:else}
 		<strong class={result.status.toLowerCase()}>{result.status}</strong>
 		{result.value} is {Math.abs(result.z).toFixed(2)} deviations from the mean.
-		{#if result.status === "FAIL"}Rule 1_3s: everyone in the section gets a high priority alert.
-		{:else if result.status === "WARNING"}Rule 1_2s: the section gets a medium priority alert.
-		{:else}Nobody gets woken up.{/if}
+		{#if result.status === "FAIL"}Rule 1_3s: everybody in this section of the lab gets an alert.
+		{:else if result.status === "WARNING"}Rule 1_2s: a warning, before it gets serious.
+		{:else}All good, nobody gets an alert.{/if}
 	{/if}
 </p>
 </div>
-{#if !toy}<Notes project={projects.quality} {small} {brief} />{/if}
 
 <style>
 	.lab {
