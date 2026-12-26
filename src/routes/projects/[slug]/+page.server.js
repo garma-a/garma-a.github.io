@@ -533,7 +533,7 @@ const projectsData = {
 		title: "RedisGo",
 		subtitle: "Redis Database Server Built from Scratch in Go",
 		description:
-			"A fully functional Redis-compatible in-memory database server implemented from the ground up in Go. Handles TCP connections, parses the RESP wire protocol, and supports strings with TTL expiry, linked lists with blocking pop semantics, and append-only streams with monotonic ID validation — all under concurrent access controlled by sync.RWMutex.",
+			"A fully functional Redis-compatible in-memory database server implemented from the ground up in Go. Handles TCP connections, parses the RESP wire protocol, and supports strings with TTL expiry, linked lists with blocking pop semantics, and append-only streams with monotonic ID validation, all under concurrent access controlled by sync.RWMutex.",
 		year: "2026",
 		githubUrl: "https://github.com/garma-a/redisgo",
 		stack: [

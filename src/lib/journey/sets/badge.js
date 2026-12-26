@@ -110,7 +110,7 @@ export function badge(kit, group) {
 			}
 			if (greeted || kit.near()) greeted += dt;
 			// Whoever goes on goes through, even in a hurry.
-			const pass = greeted > 1.7 || kit.ball.z - group.position.z < 2.9;
+			const pass = greeted > 1.7 || kit.ball.z - group.position.z < kit.dock() - 0.25;
 			open += ((pass ? 1 : 0) - open) * ease(4);
 			barrier.rotation.z = -open * 1.42 - Math.sin(open * Math.PI) * 0.08;
 			signals.forEach((lens, i) => lens.material.color.set(lens.userData.tint).multiplyScalar((i ? open : 1 - open) * 1.9 + 0.12));
@@ -136,7 +136,7 @@ export function badge(kit, group) {
 	};
 }
 
-badge.view = { width: 2.75, height: 1.75, middle: 2.6, eye: 1.85, dock: 3.1 };
+badge.view = { width: 2.75, height: 1.75, middle: 2.6, eye: 1.85, dock: 3.1, wide: { dock: 2.5 } };
 
 const font = (pen, size, weight = 500) => (pen.font = `${weight} ${size}px "Space Grotesk", system-ui, sans-serif`);
 

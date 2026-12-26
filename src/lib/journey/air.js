@@ -123,3 +123,17 @@ export function halo() {
 	pen.fillRect(0, 0, 128, 128);
 	return new CanvasTexture(paper);
 }
+
+/** For things that shine: whatever comes very close to the camera gets dimmer, so it never blinds anybody. */
+export function gentle(material) {
+	material.onBeforeCompile = (shader) => {
+		shader.fragmentShader = shader.fragmentShader.replace(
+			"#include <fog_fragment>",
+			`#include <fog_fragment>
+			#ifdef USE_FOG
+				gl_FragColor.rgb *= mix(0.28, 1.0, smoothstep(1.2, 4.2, vFogDepth));
+			#endif`
+		);
+	};
+	return material;
+}

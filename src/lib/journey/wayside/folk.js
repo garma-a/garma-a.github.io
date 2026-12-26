@@ -104,6 +104,9 @@ export function patient(kit, group, says) {
 	const cart = new Group();
 	group.add(cart);
 	cart.scale.setScalar(1.2);
+	// It follows every bend, so its place comes from the road and not from the turn of this group.
+	const home = { x: group.position.x, z: group.position.z };
+	group.rotation.y = 0;
 	kit.shop.put(cart, bed);
 	const lamp = kit.shop.put(cart, siren);
 	const talk = talker(kit, { body: cart, height: 2.7 }, says, 8);
@@ -112,8 +115,10 @@ export function patient(kit, group, says) {
 		const t = hurry(gap, dt);
 		const rattle = t < 1 ? 1 : 0;
 		// It comes from behind the visitor and waits in front of the gate of the hospital.
-		cart.position.set(-2.4 + Math.sin(clock * 3) * 0.03, Math.abs(Math.sin(clock * 21)) * 0.03 * rattle, MathUtils.lerp(Math.max(gap, 2.5) + 9, -4.6, smooth(t)));
-		cart.rotation.set(0, 0.1 + Math.sin(clock * 5) * 0.03 * rattle, Math.sin(clock * 17) * 0.012 * rattle);
+		const z = MathUtils.lerp(Math.max(gap, 2.5) + 9, -4.6, smooth(t));
+		const { x, turn } = kit.road(home.z + z);
+		cart.position.set(x - home.x - 2.5 + Math.sin(clock * 3) * 0.03, Math.abs(Math.sin(clock * 21)) * 0.03 * rattle, z);
+		cart.rotation.set(0, turn + 0.1 + Math.sin(clock * 5) * 0.03 * rattle, Math.sin(clock * 17) * 0.012 * rattle);
 		cart.visible = t > 0;
 		lamp.children[0].material = Math.sin(clock * 11) > 0 ? kit.shop.light : kit.dimLight;
 		talk(cart.visible ? gap : 99);

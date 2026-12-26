@@ -25,6 +25,7 @@ import {
 	Vector3,
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { gentle } from "../air.js";
 
 /* Props are cast from many small shapes into one geometry with painted corners, so a whole
    doghouse costs one draw call, and forty trees cost the same as one. */
@@ -221,7 +222,7 @@ export function mold(parts) {
 /** Materials and ways to place molds. One workshop per scene, so everything shares two materials. */
 export function workshop() {
 	const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.08, envMapIntensity: 1.5 });
-	const light = new MeshBasicMaterial({ vertexColors: true });
+	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
 
 	const meshes = ({ matte, glow }, make) => [matte && make(matte, paint), glow && make(glow, light)].filter(Boolean);
 

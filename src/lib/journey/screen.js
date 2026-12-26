@@ -56,6 +56,9 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 	const composer = new EffectComposer(renderer, target);
 	composer.addPass(new RenderPass(scene, camera));
 	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.42 : 0.5, 0.6, 0.95);
+	// A reflection of the request can be a thousand times brighter than anything else. It must not flood the picture.
+	const filter = bloom.materialHighPassFilter;
+	filter.fragmentShader = filter.fragmentShader.replace("texture2D( tDiffuse, vUv )", "min( texture2D( tDiffuse, vUv ), vec4( 4.5 ) )");
 	// The glow is blurry anyway, so phones compute it at half the size.
 	if (phone) {
 		const { setSize } = bloom;

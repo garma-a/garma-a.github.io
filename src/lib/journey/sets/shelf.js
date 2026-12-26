@@ -7,7 +7,6 @@ const SIDE = 3.75;
 const DOOR = 1.42;
 const OVER = 3.3;
 // The request waits this far in front of it.
-const DOCK = 3.8;
 const WOOD = "#a77be8";
 
 function doorway() {
@@ -135,7 +134,7 @@ export function shelf(kit, group) {
 		},
 		update(dt, ease, clock) {
 			// Nobody can drive through an open book.
-			const open = kit.ball.z - group.position.z > DOCK - 0.8;
+			const open = kit.ball.z - group.position.z > kit.dock() - 0.8;
 			books.forEach((b, i) => {
 				b.out += ((i === pulled && open ? 1 : 0) - b.out) * ease(4.5);
 				if (b.out < 0.001 && b.book.position.z === b.z) return;
@@ -164,4 +163,4 @@ export function shelf(kit, group) {
 	};
 }
 
-shelf.view = { width: 3.4, height: 2.1, middle: 2.75, eye: 2, dock: DOCK };
+shelf.view = { width: 3.4, height: 2.1, middle: 2.75, eye: 2, dock: 3.8 };

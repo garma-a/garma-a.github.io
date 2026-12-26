@@ -107,8 +107,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const asleep = new Color("#3a2b55");
 	const expired = new Color("#5d4d78");
 
-	const metal = new MeshStandardMaterial({ color: "#3d2f5c", metalness: 0.88, roughness: 0.34 });
-	const darkMetal = new MeshStandardMaterial({ color: "#1c1330", metalness: 0.8, roughness: 0.58 });
+	const metal = new MeshStandardMaterial({ color: "#432c78", metalness: 0.88, roughness: 0.34 });
+	const darkMetal = new MeshStandardMaterial({ color: "#1d1138", metalness: 0.8, roughness: 0.58 });
 	// The clear coat is lovely and expensive, so phones get plain glass.
 	const Glass = phone ? MeshStandardMaterial : MeshPhysicalMaterial;
 	const glass = new Glass({
@@ -122,8 +122,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	});
 	const shop = workshop();
 	const dimLight = new MeshBasicMaterial({ vertexColors: true, color: "#8a7f99" });
-	const glow = new MeshBasicMaterial({ color: hot });
-	const eyeWhite = new MeshBasicMaterial({ color: new Color(1.02, 0.9, 1.35) });
+	const glow = air.gentle(new MeshBasicMaterial({ color: hot }));
+	const eyeWhite = air.gentle(new MeshBasicMaterial({ color: new Color(1.02, 0.9, 1.35) }));
 	const black = new MeshBasicMaterial({ color: "#0d0718" });
 	const ice = new Color("#ddcdf5");
 	const cube = roundBox(1, 1, 1, 0.07, 3);
@@ -217,7 +217,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const people = creatures({ cube, flat, metal, darkMetal, glass, eyeWhite, asleep, seeded, pointer: mouse });
 
 	let speaker = null;
-	/** Lets something in the scene talk. `who` needs a `body` in the scene and a `height`. */
+	/** Lets something in the scene talk. `who` needs a `body` in the scene and a `height`, and may want its words `aside`. */
 	function say(text, who, seconds = 3.6) {
 		speaker = { ...who, left: seconds };
 		onSay(text);
@@ -233,6 +233,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	// The frames of the gates are lit from within, so they are never black, not even in the shade.
 	const frame = metal.clone();
+	frame.color.set("#4a28a0");
 	frame.emissive.set("#5a12a6");
 	frame.emissiveIntensity = 0.34;
 
@@ -289,7 +290,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const group = new Group();
 		group.position.set(stop.x, FLOOR + RISE + stop.y, stop.z);
 		stop.group = group;
-		stop.view = { ...nothing, ...builders[stop.id]?.view };
+		stop.framed = { ...nothing, ...builders[stop.id]?.view };
+		stop.view = { ...stop.framed };
 		stop.set = { targets: [], update() {} };
 		stop.calls = [];
 		stop.weight = 0;
@@ -303,8 +305,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			/** `rank` puts the pictures of one stop in order. The lowest one loads first. */
 			texture,
 			near: () => stop.weight > 0.55,
-			/** How far in front of the set the camera comes to rest. */
+			/** How far in front of the set the camera comes to rest, and where the request waits. */
 			away: () => stop.rest?.away ?? 6,
+			dock: () => stop.view.dock,
 			tell: (name, detail) => onSet(stop.id, name, detail),
 			/** A framed picture that only downloads once the visitor gets close. `whole` shows all of it, `light` is for dark ones. */
 			picture(parent, url, w, h, x, y, z, { whole = false, light = 0.86 } = {}) {
@@ -505,6 +508,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			stop.free = view.tall
 				? { left: 0, right: 1, top: HEADER / height, bottom: card / height }
 				: { left: textEnd, right: 1 - 40 / width, top: HEADER / height, bottom: 0.97 };
+			Object.assign(stop.view, { rise: 0 }, stop.framed, !view.tall && stop.framed.wide);
 			stop.rest = framing(stop.view, stop.free, lens);
 		}
 
@@ -624,6 +628,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	const progress = () => MathUtils.clamp(-root.getBoundingClientRect().top / total, 0, 1);
 
+	let rise = 0; // How high the request floats above the road.
 	let running = false;
 	let handle = 0;
 	let before = 0;
@@ -743,7 +748,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const spot = road(depth);
 		const { ball, eye } = base;
 		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth, speed });
-		request.position.set(ball.x, ball.y + 0.3 + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
+		rise += ((host?.view.rise ?? 0) - rise) * ease(3);
+		request.position.set(ball.x, ball.y + 0.3 + rise + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
 		if (guide) {
 			const ahead = road(depth - 0.6).x - ball.x;
 			guide.spot.position.set(ball.x + 0.75, ball.y, depth);
@@ -755,7 +761,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			// Above and behind the companion, so the light is a rim on its back and not a flood in its face.
 			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
 		} else {
-			lamp.position.copy(request.position).setY(ball.y + 0.5);
+			lamp.position.copy(request.position).setY(ball.y + 0.5 + rise);
 			halo.material.opacity = 0.62 + Math.sin(clock * 3) * 0.08;
 		}
 		lines.uniforms.head.value = -depth;
@@ -869,8 +875,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		if (speaker) {
 			speaker.left -= dt;
 			speaker.body.getWorldPosition(v2);
-			const inView = v2.z < camera.position.z - 2 && v2.z > camera.position.z - 34;
-			follow(bubble, v2.x, v2.y + speaker.height + 0.25, v2.z, speaker.left > 0 && inView);
+			const [x, y, z] = [v2.x + (speaker.aside ?? 0), v2.y + speaker.height + 0.25, v2.z];
+			// Nobody hears somebody who is out of the picture.
+			v1.set(x, y, z).project(camera);
+			const inView = z < camera.position.z - 2 && z > camera.position.z - 34 && Math.abs(v1.x) < 1.2 && Math.abs(v1.y) < 1.5;
+			follow(bubble, x, y, z, speaker.left > 0 && inView);
 			if (speaker.left <= 0) speaker = null;
 		}
 		const tagged = stopOf("redis")?.set.tagged;

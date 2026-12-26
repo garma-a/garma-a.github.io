@@ -102,7 +102,7 @@ export function asphalt(accent) {
 			varying float way, side, far;
 			float tail(float tip, float size) {
 				float behind = tip - way;
-				return behind < 0.0 ? 0.0 : exp(-behind / size);
+				return smoothstep(-0.5, 0.5, behind) * exp(-abs(behind) / size);
 			}
 			void main() {
 				float light;

@@ -139,7 +139,7 @@ export function lift(kit, group) {
 	};
 }
 
-lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, power: 26, lamp: [0.4, 3.1, 2.4] };
+lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, wide: { dock: 3.9 }, power: 26, lamp: [0.4, 3.1, 2.4] };
 
 /** Nobody works here yet. It has a window, a desk, a plant and a door that leads further up the road. */
 function office(kit, group, y) {

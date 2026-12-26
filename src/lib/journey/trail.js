@@ -19,7 +19,7 @@ export const trail = [
 	{ id: "data", z: -95, x: -3, gate: { kind: "ring", count: 4, gap: 1.5, at: 5, name: "Data" } },
 	{ id: "frontend", z: -112, x: -1.4, gate: { kind: "window", trim: "window", count: 3, at: 5, name: "Front end" } },
 	{ id: "shipping", z: -130, x: -3, gate: { kind: "square", trim: "cargo", bare: true, count: 3, at: 5, name: "Shipping" } },
-	{ id: "redis", z: -168, x: 2, gate: { kind: "square", count: 4, name: "Memory ahead" } },
+	{ id: "redis", z: -168, x: 2, gate: { kind: "square", count: 4, at: 9.5, name: "Memory ahead" } },
 	{ id: "quality", z: -206, x: -2.5, gate: { kind: "plus", trim: "plus", count: 4, name: "Hospital" } },
 	{ id: "pupzy", z: -244, x: 2.5, gate: { kind: "house", trim: "house", count: 4, name: "Pupzy" } },
 	{ id: "sahsah", z: -282, x: -2, gate: { kind: "pixel", count: 4, name: "Sahsah" } },

@@ -8,8 +8,8 @@ const cap = mold(() => [
 ]);
 const stethoscope = mold(() => [
 	[ring(0.34, 0.035, Math.PI, 20), "#f6efff", [0, 0.1, 0], [0, 0, Math.PI]],
-	[post(0.03, 0.03, 0.26, 8), "#f6efff", [0, -0.36, 0]],
-	[post(0.1, 0.1, 0.06, 18), "#ff2e86", [0, -0.5, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
+	[post(0.03, 0.03, 0.12, 8), "#f6efff", [0, -0.28, 0]],
+	[post(0.1, 0.1, 0.06, 18), "#ff2e86", [0, -0.34, 0.01], [Math.PI / 2, 0, 0], 1, 1.5],
 ]);
 const sample = mold(() => [
 	[post(0.13, 0.13, 0.34, 14), "#ff2e86", [0, 0.2, 0], [0, 0, 0], 1, 1.1],
@@ -85,7 +85,7 @@ export function quality(kit, group) {
 	const bot = kit.creature(group, "LabBot", -2.1, 1.35, 1.65, 0, 0.3);
 	bot.look = 0.6;
 	kit.shop.put(bot.body, cap, 0, 1.65, 0);
-	kit.shop.put(bot.body, stethoscope, 0, 0.72, 0.7);
+	kit.shop.put(bot.body, stethoscope, 0, 0.82, 0.7);
 	const blood = [-0.34, 0, 0.34].map((x) => kit.shop.put(group, sample, 2.05 + x, 0.16, 2.1));
 	const organ = kit.shop.put(group, heart, 2.72, 2.35, 1.1, -0.35, 0.36);
 	const tray = box(group, metal, 1.1, 0.1, 0.7, 2.05, 0.1, 2.1);
@@ -146,4 +146,4 @@ export function quality(kit, group) {
 	};
 }
 
-quality.view = { width: 3.15, height: 1.9, middle: 3, eye: 1.9, dock: 3.2 };
+quality.view = { width: 3.15, height: 1.9, middle: 3, eye: 1.9, dock: 3.2, wide: { middle: 2.72, dock: 1.5 } };
