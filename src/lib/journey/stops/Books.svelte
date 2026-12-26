@@ -79,6 +79,21 @@
 		}
 	}
 
+	@media (min-width: 761px) and (max-height: 560px) {
+		ul {
+			gap: 8px;
+			margin-top: 10px;
+		}
+
+		strong {
+			font-size: 14px;
+		}
+
+		span {
+			font-size: 13px;
+		}
+	}
+
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		ul {
 			gap: 9px;

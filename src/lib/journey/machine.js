@@ -523,6 +523,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	let ballAt = () => 0; // Where the request is.
 	let shotAt = null; // On project pages the camera has a path of its own.
 	const HEADER = 68;
+	let textEnd = 0; // How much of the width a card on the left takes.
 	let arrival = only ? 0 : 1;
 
 	function measure() {
@@ -541,9 +542,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			stop.to = MathUtils.clamp((element.offsetTop + element.offsetHeight - height) / total, 0, 1);
 			stop.pages = Number(element.dataset.steps ?? 1);
 			const cut = Math.max(0, pane.offsetHeight - height);
-			const card = MathUtils.clamp(pane.firstElementChild.offsetTop - cut - 10, height * 0.32, height * 0.62);
-			stop.floor = card;
-			stop.free = { left: 0, right: 1, top: HEADER / height, bottom: card / height };
+			const { offsetTop, offsetLeft, offsetWidth } = pane.firstElementChild;
+			const card = MathUtils.clamp(offsetTop - cut - 10, height * 0.32, height * 0.62);
+			// Phones on their side are too low for that. There the card stands on the left.
+			const beside = !view.tall && height <= 560;
+			textEnd = beside ? Math.min(0.62, (offsetLeft + offsetWidth + 16) / width) : 0;
+			stop.floor = beside ? height : card;
+			stop.free = beside ? { left: textEnd, right: 1, top: HEADER / height, bottom: 0.97 } : { left: 0, right: 1, top: HEADER / height, bottom: card / height };
 			Object.assign(stop.view, { rise: 0 }, stop.framed, !view.tall && stop.framed.wide);
 			stop.rest = framing(stop.view, stop.free, lens);
 		}
@@ -686,7 +691,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		v1.set(x, y, depth).project(camera);
 		const half = element.offsetWidth / 2 + 12;
 		const width = stage.clientWidth;
-		const left = MathUtils.clamp(((v1.x + 1) / 2) * width, half, Math.max(half, width - half - 18));
+		const wall = half + (host ? textEnd : 0) * width;
+		const left = MathUtils.clamp(((v1.x + 1) / 2) * width, wall, Math.max(wall, width - half - 18));
 		const lowest = host ? host.floor : stage.clientHeight;
 		const top = Math.max(Math.min(((1 - v1.y) / 2) * stage.clientHeight, lowest), HEADER + 12 + element.offsetHeight);
 		element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;

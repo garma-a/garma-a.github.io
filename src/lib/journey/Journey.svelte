@@ -67,8 +67,9 @@
 		{ id: "contact", label: "Contact", part: Contact },
 	];
 	const about = { id: "about", label: "About", part: About };
-	// On phones the longer notes start folded, unless the screen is very tall.
-	const folded = (id, height) => small && height < 1000;
+	// Where there is little room the longer notes start folded.
+	$: compact = small || height <= 560;
+	$: folded = compact && height < 1000;
 	const stops = [
 		{ id: "home", label: "You" },
 		about,
@@ -336,7 +337,7 @@
 		<div class="pane">
 			<Card ride>
 				{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
-				<About act={acts.about} small={folded("about", height)} bind:this={parts.about} />
+				<About act={acts.about} small={folded} bind:this={parts.about} />
 			</Card>
 		</div>
 	</section>
@@ -415,14 +416,14 @@
 						{resumeUrl}
 						{linkedinUrl}
 						here={current === "contact"}
-						small={folded("contact", height)}
+						small={folded}
 						live={view === "live"}
 						bind:this={parts.contact}
 					/>
 				{:else if stop.id === "solving" || stop.id === "books"}
 					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
 				{:else}
-					<svelte:component this={stop.part} act={acts[stop.id]} small={folded(stop.id, height)} brief={small && !flat} bind:this={parts[stop.id]} />
+					<svelte:component this={stop.part} act={acts[stop.id]} small={folded} brief={compact && !flat} bind:this={parts[stop.id]} />
 				{/if}
 				</Card>
 			</div>
