@@ -511,7 +511,7 @@
 		}
 
 		.portrait {
-			--wide: min(62vw, 300px);
+			--wide: min(62vw, 300px, calc(60svh * var(--ratio)));
 		}
 
 		.head {

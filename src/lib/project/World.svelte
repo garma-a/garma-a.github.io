@@ -130,6 +130,11 @@
 			font-size: 15px;
 		}
 
+		/* These are real buttons, and buttons need air. */
+		.links {
+			margin-top: 12px;
+		}
+
 		/* The same names come back further down, and here the scene needs the room. */
 		.stack {
 			display: none;

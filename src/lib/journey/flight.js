@@ -40,13 +40,13 @@ export function projectFlight({ stop, zones, end, lens, free, height, width, top
 	const { from, to } = stop;
 	const { tall, aspect, fov } = lens;
 	const half = Math.tan(MathUtils.degToRad(fov / 2));
-	const start = framing(stop.set, free, lens);
+	const start = framing(stop.view, free, lens);
 	const onRoad = (away) => [0.3, floor + start.eye, stop.z + away, 0.3, floor + start.eye, stop.z + away - 20, start.x, start.y];
 	const shots = [
 		[from, onRoad(start.away), true],
 		[MathUtils.lerp(from, to, 0.5), onRoad(start.away), true],
 	];
-	const depths = [[from, stop.z + stop.set.dock], [to, stop.z + stop.set.dock - 1.6]];
+	const depths = [[from, stop.z + stop.view.dock], [to, stop.z + stop.view.dock - 1.6]];
 	const rests = [[from, to]];
 
 	const boxes = zones.map(({ element }) => element.getBoundingClientRect());
@@ -58,8 +58,8 @@ export function projectFlight({ stop, zones, end, lens, free, height, width, top
 		if (!tall) {
 			const room = Math.max(0, 1 - box.width / width);
 			const d = 9.8;
-			// The thing stands in the middle of whatever the card leaves free.
-			const shift = zone.element.dataset.zone === "wide" ? 0 : (1 - room * 0.9) * d * half * aspect;
+			// The thing stands in the middle of whatever the card leaves free. Wide cards cover it, so there the camera stays on the road.
+			const shift = zone.element.dataset.zone === "wide" ? ASIDE - 0.4 : (1 - room * 0.9) * d * half * aspect;
 			const look = x - zone.side * Math.min(ASIDE + 1.6, shift);
 			const pose = (near, sway) => [look + zone.side * sway, 2.5, zone.z + near, look, 1.35, zone.z, 0, 0];
 			const first = at(box.top - height * 0.42);
