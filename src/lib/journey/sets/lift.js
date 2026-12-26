@@ -17,16 +17,16 @@ export function lift(kit, group) {
 	const top = floors.length * STOREY;
 	const last = floors.length - 1;
 
-	const wall = new MeshStandardMaterial({ color: "#743cb2", roughness: 0.82, metalness: 0.05, emissive: "#3a1262", emissiveIntensity: 0.5 });
-	const slab = new MeshStandardMaterial({ color: "#9a5fd6", roughness: 0.6, metalness: 0.1, emissive: "#3a1262", emissiveIntensity: 0.4 });
+	const wall = new MeshStandardMaterial({ color: "#8a5262", roughness: 0.82, metalness: 0.05, emissive: "#4a1f2a", emissiveIntensity: 0.5 });
+	const slab = new MeshStandardMaterial({ color: "#c98568", roughness: 0.6, metalness: 0.1, emissive: "#4a1f2a", emissiveIntensity: 0.4 });
 	const depth = FRONT - BACK;
 	const centre = (FRONT + BACK) / 2;
 
 	// A lamp for every floor. The next one has the best light of all.
 	const pendant = mold([
-		[post(0.012, 0.012, 0.2, 5), "#cdb6ff", [0, -0.1, 0]],
-		[cone(0.24, 0.2, 20), "#c08cff", [0, -0.28, 0]],
-		[ball(0.085, 12, 8), "#ffd9f3", [0, -0.4, 0], [0, 0, 0], 1, 2.6],
+		[post(0.012, 0.012, 0.2, 5), "#f3dccb", [0, -0.1, 0]],
+		[cone(0.24, 0.2, 20), "#ffb562", [0, -0.28, 0]],
+		[ball(0.085, 12, 8), "#ffeccb", [0, -0.4, 0], [0, 0, 0], 1, 2.6],
 	]);
 
 	const people = [];
@@ -68,15 +68,15 @@ export function lift(kit, group) {
 		car,
 		mold([
 			...[-1, 1].flatMap((s) => [
-				...[3.7, 6.2, 8.7, 11.2, 13.7].map((z) => [post(0.035, 0.045, 0.9, 8), "#9a6be8", [s * 1.42, 0.42, z]]),
-				[brick(0.06, 0.06, 10.4, 0.02), "#c9a6ff", [s * 1.42, 0.88, 8.7]],
-				[brick(0.025, 0.025, 10.4, 0), "#ff5fc4", [s * 1.42, 0.5, 8.7], [0, 0, 0], 1, 1.8],
+				...[3.7, 6.2, 8.7, 11.2, 13.7].map((z) => [post(0.035, 0.045, 0.9, 8), "#c98568", [s * 1.42, 0.42, z]]),
+				[brick(0.06, 0.06, 10.4, 0.02), "#f3dccb", [s * 1.42, 0.88, 8.7]],
+				[brick(0.025, 0.025, 10.4, 0), "#ffc46b", [s * 1.42, 0.5, 8.7], [0, 0, 0], 1, 1.8],
 				// What moves it.
-				[brick(0.3, 0.3, 12.2, 0.05), "#2b1858", [s * 1.1, -0.32, 9.2]],
+				[brick(0.3, 0.3, 12.2, 0.05), "#35203f", [s * 1.1, -0.32, 9.2]],
 			]),
-			[brick(0.34, 0.6, 0.12, 0.05), "#2b1858", [-1.42, 1.16, 4.4]],
+			[brick(0.34, 0.6, 0.12, 0.05), "#35203f", [-1.42, 1.16, 4.4]],
 			// Arms that hold on to the rails.
-			...[-1, 1].flatMap((s) => [3.9, 14.6].map((z) => [brick(1.2, 0.12, 0.2, 0.04), "#5b32b0", [s * 1.8, -0.24, z]])),
+			...[-1, 1].flatMap((s) => [3.9, 14.6].map((z) => [brick(1.2, 0.12, 0.2, 0.04), "#7a5580", [s * 1.8, -0.24, z]])),
 		])
 	);
 	const arrow = new Shape();
@@ -85,7 +85,7 @@ export function lift(kit, group) {
 	arrow.lineTo(-0.11, -0.08);
 	const up = new Mesh(new ShapeGeometry(arrow), kit.glow);
 	up.position.set(-1.42, 1.28, 4.47);
-	const down = new Mesh(new ShapeGeometry(arrow), new MeshBasicMaterial({ color: "#5b4680" }));
+	const down = new Mesh(new ShapeGeometry(arrow), new MeshBasicMaterial({ color: "#6d5a70" }));
 	down.rotation.z = Math.PI;
 	down.position.set(-1.42, 1.02, 4.47);
 	car.add(up, down);
@@ -96,8 +96,8 @@ export function lift(kit, group) {
 	shop.plant(
 		group,
 		mold([
-			[brick(0.16, STOREY, 0.16, 0.03), "#6d3fc6", [0, STOREY / 2, 0]],
-			...Array.from({ length: 8 }, (_, i) => [brick(0.2, 0.045, 0.2, 0), i ? "#a66bff" : "#ff5fc4", [0, i * 0.5, 0], [0, 0, 0], 1, i ? 1 : 2.2]),
+			[brick(0.16, STOREY, 0.16, 0.03), "#7a5580", [0, STOREY / 2, 0]],
+			...Array.from({ length: 8 }, (_, i) => [brick(0.2, 0.045, 0.2, 0), i ? "#ff9a7a" : "#ffc46b", [0, i * 0.5, 0], [0, 0, 0], 1, i ? 1 : 2.2]),
 		]),
 		[-2.42, 2.42].flatMap((x) => [3.9, 14.6].flatMap((z) => floors.map((_, i) => ({ x, y: i * STOREY - (i === last ? STOREY * 0.04 : 0), z }))))
 	);
@@ -139,16 +139,16 @@ export function lift(kit, group) {
 	};
 }
 
-lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, wide: { dock: 3.9 }, power: 26, lamp: [0.4, 3.1, 2.4] };
+lift.view = { width: 3.05, height: 1.9, middle: 2.05, eye: 1.95, dock: 5.4, wide: { dock: 3.9 }, power: 18, lamp: [0.4, 3.1, 2.4] };
 
 /** Nobody works here yet. It has a window, a desk, a plant and a door that leads further up the road. */
 function office(kit, group, y) {
 	const { shop } = kit;
 	const view = kit.sheet(384, 256, (pen, done) => {
 		const sky = pen.createLinearGradient(0, 0, 0, 256);
-		sky.addColorStop(0, "#5a22c8");
-		sky.addColorStop(0.55, "#c04be0");
-		sky.addColorStop(1, "#ffb0c8");
+		sky.addColorStop(0, "#3b4aa0");
+		sky.addColorStop(0.55, "#f08a6a");
+		sky.addColorStop(1, "#ffd9a0");
 		pen.fillStyle = sky;
 		pen.fillRect(0, 0, 384, 256);
 		pen.fillStyle = "#fff0dc";
@@ -157,7 +157,7 @@ function office(kit, group, y) {
 		pen.fill();
 		for (let i = 0; i < 17; i++) {
 			const h = 34 + kit.seeded(i * 3.3) * 92;
-			pen.fillStyle = i % 2 ? "#3a1580" : "#4d1f9e";
+			pen.fillStyle = i % 2 ? "#4a2f5a" : "#6a4468";
 			pen.fillRect(i * 24 - 6, 256 - h, 26, h);
 			pen.fillStyle = "#ffd9a8";
 			for (let k = 0; k < 7; k++) if (kit.seeded(i * 7 + k) > 0.5) pen.fillRect(i * 24 + (k % 2) * 9, 264 - h + (k >> 1) * 15, 4, 6);
@@ -167,7 +167,7 @@ function office(kit, group, y) {
 	const pane = new Mesh(new PlaneGeometry(1.3, 0.9), new MeshBasicMaterial({ map: view }));
 	pane.position.set(-2.34, y + 2.35, BACK + 0.1);
 	group.add(pane);
-	const frame = "#d9bfff";
+	const frame = "#fff0df";
 	shop.put(
 		group,
 		mold([
@@ -178,27 +178,27 @@ function office(kit, group, y) {
 			// The frame of the door, with a light all around it.
 			...[-1, 1].flatMap((s) => [
 				[brick(0.16, DOOR.high, 0.24, 0.04), frame, [s * (DOOR.half + 0.02), DOOR.high / 2, BACK]],
-				[brick(0.04, DOOR.high - 0.1, 0.04, 0), "#ff5fc4", [s * (DOOR.half - 0.1), DOOR.high / 2, BACK + 0.14], [0, 0, 0], 1, 2.2],
+				[brick(0.04, DOOR.high - 0.1, 0.04, 0), "#ffc46b", [s * (DOOR.half - 0.1), DOOR.high / 2, BACK + 0.14], [0, 0, 0], 1, 2.2],
 			]),
 			[brick(DOOR.half * 2 + 0.2, 0.16, 0.24, 0.04), frame, [0, DOOR.high, BACK]],
-			[brick(DOOR.half * 2 - 0.2, 0.04, 0.04, 0), "#ff5fc4", [0, DOOR.high - 0.12, BACK + 0.14], [0, 0, 0], 1, 2.2],
+			[brick(DOOR.half * 2 - 0.2, 0.04, 0.04, 0), "#ffc46b", [0, DOOR.high - 0.12, BACK + 0.14], [0, 0, 0], 1, 2.2],
 			// The desk, with a laptop that is already open.
-			[brick(1.4, 0.09, 0.8, 0.04), "#d9bfff", [-2.32, 0.92, -0.75]],
-			...[-2.92, -1.72].flatMap((x) => [-1.05, -0.45].map((z) => [post(0.035, 0.028, 0.9, 8), "#8a66d8", [x, 0.45, z]])),
-			[brick(0.56, 0.03, 0.36, 0.01), "#8a66d8", [-2.3, 0.98, -0.66]],
-			[brick(0.56, 0.38, 0.03, 0.01), "#8a66d8", [-2.3, 1.18, -0.88], [-0.22, 0, 0]],
-			[brick(0.5, 0.31, 0.005, 0), "#c98bff", [-2.3, 1.18, -0.86], [-0.22, 0, 0], 1, 1.5],
+			[brick(1.4, 0.09, 0.8, 0.04), "#fff0df", [-2.32, 0.92, -0.75]],
+			...[-2.92, -1.72].flatMap((x) => [-1.05, -0.45].map((z) => [post(0.035, 0.028, 0.9, 8), "#8a6a58", [x, 0.45, z]])),
+			[brick(0.56, 0.03, 0.36, 0.01), "#8a6a58", [-2.3, 0.98, -0.66]],
+			[brick(0.56, 0.38, 0.03, 0.01), "#8a6a58", [-2.3, 1.18, -0.88], [-0.22, 0, 0]],
+			[brick(0.5, 0.31, 0.005, 0), "#9fe0ff", [-2.3, 1.18, -0.86], [-0.22, 0, 0], 1, 1.5],
 			// The chair.
-			[brick(0.6, 0.12, 0.56, 0.05), "#ff6fc0", [-2.3, 0.58, 0.1]],
-			[brick(0.58, 0.62, 0.11, 0.05), "#ff6fc0", [-2.3, 1, 0.4], [0.1, 0, 0]],
-			[post(0.04, 0.04, 0.5, 8), "#8a66d8", [-2.3, 0.3, 0.1]],
-			[post(0.28, 0.3, 0.05, 16), "#8a66d8", [-2.3, 0.05, 0.1]],
+			[brick(0.6, 0.12, 0.56, 0.05), "#3f8f8a", [-2.3, 0.58, 0.1]],
+			[brick(0.58, 0.62, 0.11, 0.05), "#3f8f8a", [-2.3, 1, 0.4], [0.1, 0, 0]],
+			[post(0.04, 0.04, 0.5, 8), "#8a6a58", [-2.3, 0.3, 0.1]],
+			[post(0.28, 0.3, 0.05, 16), "#8a6a58", [-2.3, 0.05, 0.1]],
 			// The plant.
-			[post(0.24, 0.18, 0.42, 16), "#ff8fd0", [2.68, 0.21, 0.6]],
+			[post(0.24, 0.18, 0.42, 16), "#e0785a", [2.68, 0.21, 0.6]],
 			...Array.from({ length: 9 }, (_, i) => {
 				const a = i * 2.4;
 				const lean = 0.35 + (i % 3) * 0.22;
-				return [pill(0.07, 0.62, 8), i % 2 ? "#8f5fff" : "#b98bff", [2.68 + Math.cos(a) * lean * 0.45, 0.78 + (i % 3) * 0.1, 0.6 + Math.sin(a) * lean * 0.45], [Math.sin(a) * lean, 0, -Math.cos(a) * lean], [1, 1, 0.35]];
+				return [pill(0.07, 0.62, 8), i % 2 ? "#3f9160" : "#63b06f", [2.68 + Math.cos(a) * lean * 0.45, 0.78 + (i % 3) * 0.1, 0.6 + Math.sin(a) * lean * 0.45], [Math.sin(a) * lean, 0, -Math.cos(a) * lean], [1, 1, 0.35]];
 			}),
 		]),
 		0,
@@ -213,26 +213,26 @@ function coffee(kit, group, y) {
 	kit.shop.put(
 		group,
 		mold([
-			[brick(1.3, 0.86, 0.9, 0.06), "#6a43c0", [0, 0.43, 0]],
+			[brick(1.3, 0.86, 0.9, 0.06), "#7a5a48", [0, 0.43, 0]],
 			...[-0.31, 0.31].flatMap((dx) => [
-				[brick(0.56, 0.7, 0.04, 0.02), "#8a63dd", [dx, 0.43, 0.46]],
-				[brick(0.2, 0.03, 0.03, 0), "#ff7fd0", [dx, 0.68, 0.5], [0, 0, 0], 1, 1.8],
+				[brick(0.56, 0.7, 0.04, 0.02), "#94705a", [dx, 0.43, 0.46]],
+				[brick(0.2, 0.03, 0.03, 0), "#ffc46b", [dx, 0.68, 0.5], [0, 0, 0], 1, 1.8],
 			]),
-			[brick(1.4, 0.08, 1, 0.03), "#d9bfff", [0, 0.9, 0]],
-			[brick(0.62, 0.12, 0.5, 0.04), "#4b2a92", [0, 1, 0]],
-			[brick(0.62, 0.7, 0.2, 0.05), "#5c36ad", [0, 1.38, -0.15]],
-			[brick(0.64, 0.24, 0.5, 0.06), "#7a4bd6", [0, 1.74, 0]],
+			[brick(1.4, 0.08, 1, 0.03), "#fff0df", [0, 0.9, 0]],
+			[brick(0.62, 0.12, 0.5, 0.04), "#3a3a44", [0, 1, 0]],
+			[brick(0.62, 0.7, 0.2, 0.05), "#4a4a56", [0, 1.38, -0.15]],
+			[brick(0.64, 0.24, 0.5, 0.06), "#5a5a68", [0, 1.74, 0]],
 			[ball(0.04, 8, 6), "#6dffb8", [0.16, 1.74, 0.255], [0, 0, 0], 1, 1.6],
-			[ball(0.04, 8, 6), "#ff4fb4", [0, 1.74, 0.255], [0, 0, 0], 1, 2],
-			[post(0.035, 0.035, 0.1, 8), "#cdb6ff", [0, 1.58, 0.09]],
+			[ball(0.04, 8, 6), "#ff5a4a", [0, 1.74, 0.255], [0, 0, 0], 1, 2],
+			[post(0.035, 0.035, 0.1, 8), "#f3dccb", [0, 1.58, 0.09]],
 			[post(0.1, 0.08, 0.17, 14), "#ffffff", [0, 1.15, 0.09]],
-			[post(0.09, 0.07, 0.15, 14), "#ffb0dc", [0.48, 1.02, 0.12]],
+			[post(0.09, 0.07, 0.15, 14), "#ffd9b0", [0.48, 1.02, 0.12]],
 		]),
 		x,
 		y,
 		z
 	);
-	const puffs = kit.shop.plant(group, mold([[ball(0.05, 8, 6), "#f1e4ff", [0, 0, 0], [0, 0, 0], 1, 0.9]]), Array.from({ length: 4 }, () => ({ x, y: y + 1.3, z, s: 0.5 })));
+	const puffs = kit.shop.plant(group, mold([[ball(0.05, 8, 6), "#fff4e6", [0, 0, 0], [0, 0, 0], 1, 0.9]]), Array.from({ length: 4 }, () => ({ x, y: y + 1.3, z, s: 0.5 })));
 	return (clock) => {
 		for (let i = 0; i < 4; i++) {
 			const t = (clock * 0.45 + i / 4) % 1;

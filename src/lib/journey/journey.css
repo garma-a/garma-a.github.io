@@ -1,6 +1,6 @@
 /* Shared by the journey on the home page and the world behind every project page. */
 .journey {
-	--card: 492px; /* machine.js frames the scene around this width (CARD). */
+	--card: 1120px;
 	--panel: rgba(255, 255, 255, 0.055);
 	position: relative;
 	background: var(--night);
@@ -43,7 +43,7 @@
 	margin-bottom: -100vh;
 	overflow: hidden;
 	contain: strict;
-	background: linear-gradient(#0a0518, #25104a 48%, #120a22 52%);
+	background: linear-gradient(#070b1f, #24346f 48%, #101834 52%);
 }
 
 .journey .live {
@@ -73,9 +73,9 @@
 	max-width: min(290px, 80vw);
 	padding: 10px 14px;
 	border-radius: 16px 16px 16px 4px;
-	background: linear-gradient(#fff, #e9dcff);
-	box-shadow: 0 4px 0 #a78ad8;
-	color: #1a0b35;
+	background: linear-gradient(#fff, #e6ebf5);
+	box-shadow: 0 4px 0 #9aa6bd;
+	color: #161b2b;
 	font-size: 16px;
 	font-weight: 500;
 	line-height: 1.35;
@@ -88,7 +88,7 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	border-radius: 6px;
-	background: #8a2be8;
+	background: #c22e20;
 	color: #fff;
 	font-size: 14px;
 	font-weight: 600;
@@ -97,13 +97,13 @@
 /* While the machine loads: the request is already waiting. */
 .journey .waking {
 	position: absolute;
-	left: 68%;
-	top: 46%;
+	left: 50%;
+	top: 34%;
 	width: 14px;
 	height: 14px;
 	border-radius: 50%;
-	background: #f3dcff;
-	box-shadow: 0 0 40px 14px rgba(162, 75, 255, 0.7), 0 0 160px 60px rgba(162, 75, 255, 0.3);
+	background: #ffffff;
+	box-shadow: 0 0 40px 14px rgba(255, 61, 134, 0.6), 0 0 160px 60px rgba(127, 99, 255, 0.3);
 	animation: waking 1.6s ease-in-out infinite alternate;
 }
 
@@ -135,19 +135,25 @@
 	top: 0;
 	min-height: 100vh;
 	min-height: 100svh;
-	padding: 96px 20px 48px max(6%, 20px);
+	padding: 84px 64px 34px;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
-	align-items: flex-start;
+	justify-content: flex-end;
+	align-items: center;
+}
+
+/* What is on a card comes in parts. Wide cards put them next to each other, everywhere else they
+   simply follow one another. */
+.journey .part {
+	display: contents;
 }
 
 /* Cards come out of the depth of the road, stand still while somebody reads, and fly past the
    visitor on the way to the next stop. Journey.svelte says where each of them is. */
 .journey:is(.ready, .film) .stop .card {
-	--far: translate3d(21vw, -7vh, -2600px) rotateY(-14deg);
-	--by: translate3d(-16vw, 4vh, 420px) rotateY(16deg);
-	transform: perspective(1300px) translate3d(0, 0, 0) rotateY(0deg);
+	--far: translate3d(0, -40vh, -2600px) rotateX(8deg);
+	--by: translate3d(0, 26vh, 380px) rotateX(-8deg);
+	transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg);
 	transition:
 		transform 0.75s cubic-bezier(0.16, 0.84, 0.3, 1),
 		opacity 0.35s ease;
@@ -173,8 +179,8 @@
 /* Less motion: they only fade. */
 .journey.calm .stop .card,
 .journey.calm .stop[data-at] .card {
-	--far: translate3d(0, 0, 0) rotateY(0deg);
-	--by: translate3d(0, 0, 0) rotateY(0deg);
+	--far: translate3d(0, 0, 0) rotateX(0deg);
+	--by: translate3d(0, 0, 0) rotateX(0deg);
 }
 
 /* ═══ What is on the cards ═══ */
@@ -188,11 +194,11 @@
 }
 
 .journey h1 {
-	font-size: clamp(40px, 4.4vw, 62px);
+	font-size: clamp(38px, 3.9vw, 58px);
 }
 
 .journey h2 {
-	font-size: clamp(30px, 2.8vw, 40px);
+	font-size: clamp(27px, 2.3vw, 36px);
 }
 
 .journey h3 {
@@ -263,7 +269,7 @@
 
 .journey .result .fail,
 .journey .result .warning {
-	color: #ff8fce;
+	color: var(--second);
 }
 
 .journey ul.marks {
@@ -285,7 +291,7 @@
 	top: 8px;
 	width: 17px;
 	height: 17px;
-	background: linear-gradient(135deg, #c98bff, var(--second));
+	background: linear-gradient(135deg, var(--hot), var(--second));
 	-webkit-mask: var(--mark) center / contain no-repeat;
 	mask: var(--mark) center / contain no-repeat;
 }
@@ -412,6 +418,34 @@
 	color: var(--soft);
 }
 
+/* What there is to be proud of, on the very first card. */
+.journey ul.records {
+	width: 100%;
+	list-style: none;
+}
+
+.journey ul.records li {
+	display: grid;
+	grid-template-columns: 92px 1fr;
+	gap: 14px;
+	align-items: baseline;
+	padding: 6px 0;
+	border-top: 1px solid var(--edge);
+	color: var(--soft);
+	font-size: 15.5px;
+	line-height: 1.38;
+}
+
+.journey ul.records li:first-child {
+	border-top: 0;
+}
+
+.journey ul.records strong {
+	color: var(--light);
+	font-size: 21px;
+	font-weight: 600;
+}
+
 /* ═══ Stop list on the right edge ═══ */
 .journey .map {
 	position: sticky;
@@ -441,7 +475,7 @@
 	width: 22px;
 	height: 3px;
 	border-radius: 2px;
-	background: rgba(214, 186, 255, 0.55);
+	background: rgba(255, 255, 255, 0.5);
 	transform: scaleX(0.45);
 	transform-origin: right;
 	transition: transform 0.25s ease, background-color 0.2s ease;
@@ -449,7 +483,7 @@
 
 .journey .map a:hover::after,
 .journey .map a[aria-current]::after {
-	background: #d5a6ff;
+	background: #fff;
 	transform: none;
 }
 
@@ -460,7 +494,7 @@
 	translate: 0 -50%;
 	padding: 4px 12px;
 	border-radius: 999px;
-	background: #2c1a50;
+	background: #1d2647;
 	box-shadow: inset 0 0 0 1px var(--edge);
 	color: var(--ink);
 	font-size: 14px;
@@ -475,65 +509,233 @@
 	opacity: 1;
 }
 
-/* ═══ Laptops without much height ═══ */
-@media (min-width: 761px) and (max-height: 820px) and (min-aspect-ratio: 19/20) {
-	.journey .pane {
-		padding-top: 84px;
-		padding-bottom: 28px;
-	}
-
-	.journey .stop:not(.first) .pane {
+/* ═══ Wide screens: the same as on phones, scene on top and card at the bottom, only wider ═══ */
+@media (min-width: 761px) and (min-height: 561px) and (min-aspect-ratio: 19/20) {
+	.journey:not(.flat) .stop .words {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 0 clamp(26px, 3vw, 46px);
+		padding: 24px clamp(24px, 2.6vw, 36px) 26px;
 		font-size: 16px;
+		line-height: 1.5;
 	}
 
-	.journey .pane .words {
-		padding: 22px 26px;
+	.journey:not(.flat) .stop .words > .part,
+	.journey:not(.flat) .stop .words > .terminal > .part {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-width: 0;
 	}
 
-	.journey .pane h2 {
-		font-size: 30px;
-	}
-
-	.journey .pane .story {
-		margin-top: 8px;
-		font-size: 17px;
-	}
-
-	.journey .pane .choices,
-	.journey .pane .names,
-	.journey .pane .result {
+	/* Three parts share two columns: the last one, with all the details, gets a column of its own. */
+	.journey:not(.flat) .stop .words > .part:nth-child(2):nth-last-child(2) {
+		grid-area: 2 / 1;
 		margin-top: 13px;
 	}
 
-	.journey .pane .fact {
+	.journey:not(.flat) .stop .words > .part:nth-child(3) {
+		grid-area: 1 / 2 / 3 / 3;
+	}
+
+	/* Whatever leads a part starts at its upper edge. */
+	.journey:not(.flat) .stop .words .part > :first-child,
+	.journey:not(.flat) .stop .words .part > .deck > *,
+	.journey:not(.flat) .stop .words .part .part:first-child > :first-child {
+		margin-top: 0;
+	}
+
+	.journey:not(.flat) .stop .words .part .terminal .part > .log {
+		margin-top: 12px;
+	}
+
+	.journey:not(.flat) .stop .words > .terminal {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: inherit;
+		margin-top: 0;
+	}
+
+	.journey .stop .story {
+		font-size: 17px;
+	}
+
+	.journey .stop .choices,
+	.journey .stop .names,
+	.journey .stop .actions {
 		margin-top: 16px;
 	}
 
-	.journey .pane .notes {
-		margin-top: 8px;
+	.journey .stop .result {
+		margin-top: 12px;
+	}
+
+	/* There is room for everything, so nothing has to be opened first. */
+	.journey .stop .notes {
+		margin-top: 0;
 		font-size: 15px;
+	}
+
+	.journey .stop .notes summary {
+		padding-top: 2px;
+	}
+
+	.journey .stop ul.marks {
+		margin-top: 2px;
+	}
+
+	.journey .stop ul.marks li {
+		padding-block: 3px;
+		line-height: 1.42;
 	}
 }
 
-/* A phone on its side. */
-@media (min-width: 761px) and (max-height: 480px) and (min-aspect-ratio: 19/20) {
-	.journey .stop:not(.first) .pane {
+/* Laptops without much height. */
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 820px) and (min-aspect-ratio: 19/20) {
+	.journey .pane {
+		padding-bottom: 26px;
+	}
+
+	.journey:not(.flat) .stop .words {
+		padding-top: 19px;
+		padding-bottom: 20px;
 		font-size: 15px;
+		line-height: 1.42;
+	}
+
+	.journey .stop h2 {
+		font-size: 27px;
+	}
+
+	.journey .stop .story {
+		margin-top: 7px;
+		font-size: 16px;
+		line-height: 1.42;
+	}
+
+	.journey .stop .body {
+		margin-top: 7px;
+	}
+
+	.journey .stop .choices,
+	.journey .stop .names,
+	.journey .stop .actions {
+		margin-top: 12px;
+	}
+
+	.journey .stop .btn {
+		min-height: 40px;
+		font-size: 15px;
+	}
+
+	.journey .stop .notes,
+	.journey .stop .result,
+	.journey .stop .links {
+		font-size: 14.5px;
+	}
+
+	.journey .stop .links {
+		margin-top: 9px;
+	}
+}
+
+/* Laptops with even less: only what matters, so the scene keeps its half. */
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 700px) and (min-aspect-ratio: 19/20) {
+	.journey .pane {
+		padding-bottom: 20px;
+	}
+
+	.journey:not(.flat) .stop .words {
+		padding-top: 15px;
+		padding-bottom: 16px;
+	}
+
+	.journey .stop h1 {
+		font-size: 34px;
+	}
+
+	.journey .stop h2 {
+		font-size: 24px;
+	}
+
+	.journey .stop .stack,
+	.journey .stop .words > .part:nth-last-child(3) .body {
+		display: none;
+	}
+
+	.journey .stop ul.records li {
+		padding: 3px 0;
+	}
+}
+
+/* The clip of a clipboard hangs into the card, and the title stays clear of it. */
+@media (min-width: 761px) and (max-height: 820px) and (min-aspect-ratio: 19/20) {
+	.journey:not(.flat) .stop [data-world="clinic"] .words {
+		padding-top: 28px;
+	}
+}
+
+/* A phone on its side: too low for a card at the bottom, so it stands on the left. machine.js knows. */
+@media (min-width: 761px) and (max-height: 560px) and (min-aspect-ratio: 19/20) {
+	.journey .pane {
+		align-items: flex-start;
+		justify-content: center;
+		padding: 72px 20px 16px max(3%, 16px);
+	}
+
+	.journey .pane .card {
+		--card: min(52vw, 470px);
+	}
+
+	.journey .pane .words {
+		padding: 16px 20px;
+		font-size: 14px;
 		line-height: 1.4;
 	}
 
-	.journey .pane h2 {
-		font-size: 25px;
+	.journey:is(.ready, .film) .stop .card {
+		--far: translate3d(21vw, -7vh, -2600px) rotateX(0deg);
+		--by: translate3d(-16vw, 4vh, 420px) rotateX(0deg);
 	}
 
-	.journey .pane .story {
-		font-size: 15px;
+	.journey .stop h1 {
+		font-size: 30px;
 	}
 
-	.journey .pane .btn {
-		min-height: 40px;
-		padding: 0 14px;
-		font-size: 15px;
+	.journey .stop h2 {
+		font-size: 22px;
+	}
+
+	.journey .stop h3 {
+		font-size: 17px;
+	}
+
+	.journey .stop :is(.story, .body, .result, .role, .links, .notes) {
+		margin-top: 6px;
+		font-size: 14px;
+	}
+
+	.journey .stop :is(.choices, .names, .actions, .fact) {
+		margin-top: 10px;
+	}
+
+	.journey .stop .btn {
+		min-height: 36px;
+		padding: 0 12px;
+		font-size: 14px;
+	}
+
+	.journey .stop :is(.stack, ul.records),
+	.journey .stop .story + .story,
+	.journey .stop .terminal :is(.links, .wire) {
+		display: none;
+	}
+
+	.journey .stop .terminal .log {
+		height: 54px;
+		margin-top: 10px;
 	}
 }
 
@@ -570,8 +772,8 @@
 	}
 
 	.journey:is(.ready, .film) .stop .card {
-		--far: translate3d(0, -46vh, -2600px) rotateY(0deg);
-		--by: translate3d(0, 24vh, 340px) rotateY(0deg);
+		--far: translate3d(0, -46vh, -2600px) rotateX(0deg);
+		--by: translate3d(0, 24vh, 340px) rotateX(0deg);
 	}
 
 	.journey h1 {
@@ -661,6 +863,11 @@
 	.journey .map {
 		display: none;
 	}
+
+	/* On a phone the scene needs the room. The same news come back at the next stops. */
+	.journey ul.records {
+		display: none;
+	}
 }
 
 /* Phones while the bars of the browser are visible. */
@@ -701,7 +908,7 @@
 }
 
 .journey.flat {
-	background: radial-gradient(90% 60vh at 50% 0, #2a1155, transparent), var(--night);
+	background: radial-gradient(90% 60vh at 50% 0, #24346f, transparent), var(--night);
 }
 
 .journey.flat .stop {
@@ -734,7 +941,7 @@
 	margin-bottom: 18px;
 	border-radius: calc(var(--curve, 26px) * 0.5);
 	object-fit: cover;
-	object-position: 72% 50%;
+	object-position: 50% 30%;
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 19/20) {

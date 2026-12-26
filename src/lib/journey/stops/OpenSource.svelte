@@ -30,10 +30,13 @@
 	onDestroy(() => clearTimeout(timer));
 </script>
 
+<div class="part">
 <h2>{openSource.title}</h2>
 {#if brief}<p class="story">{openSource.short}</p>{/if}
 <p class="story">Here your request turns into a commit, and has to get past a reviewer.</p>
 {#if !brief}<p class="body">{openSource.text}</p>{/if}
+</div>
+<div class="part">
 <div class="choices">
 	{#if stage === "idle"}
 		<button class="btn go" type="button" on:click={open}>Open a pull request</button>
@@ -51,4 +54,5 @@
 	{:else if stage === "approved"}Approved, with zero comments. This never happens.
 	{:else}Merged into the main line. That is worth 99 balloons.{/if}
 </p>
+</div>
 <Notes project={openSource} {small} {brief} />

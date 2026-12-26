@@ -1,18 +1,17 @@
 import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry } from "three";
-import { herd } from "../worlds/animals.js";
 import { ball, brick, cone, cut, lathe, mold, pill, plateShape, post, ring } from "../worlds/mold.js";
 
 const SKIN = "#e8ae8e";
-const HAIR = ["#2b1440", "#3b1d58", "#4d2772"];
-const HOODIE = "#9a5cff";
-const JEANS = "#33206a";
+const HAIR = ["#1e1512", "#2b1d17", "#3a281f"];
+const HOODIE = "#5a54e8";
+const JEANS = "#26345e";
 
 /** Contact: the request reaches the engineer, who turns around to say hello. Disturb them again and they complain. */
 export function desk(kit, group) {
 	const { shop, seeded } = kit;
 
 	/* ── The room ── */
-	const paint = new MeshStandardMaterial({ color: "#7a3fb8", roughness: 0.85, metalness: 0.05, emissive: "#3a1262", emissiveIntensity: 0.5 });
+	const paint = new MeshStandardMaterial({ color: "#33427a", roughness: 0.85, metalness: 0.05, emissive: "#161d45", emissiveIntensity: 0.5 });
 	const wall = new Mesh(cut(plateShape(7.9, 4.75, 0.4), 0.14, 0.03), paint);
 	wall.position.set(0.25, 2.5, -2.4);
 	group.add(wall);
@@ -22,8 +21,8 @@ export function desk(kit, group) {
 		new MeshBasicMaterial({
 			map: kit.sheet(128, 128, (pen, done) => {
 				const light = pen.createRadialGradient(64, 74, 4, 64, 70, 62);
-				light.addColorStop(0, "#b45cff");
-				light.addColorStop(0.45, "#4a1a99");
+				light.addColorStop(0, "#ff5f9e");
+				light.addColorStop(0.45, "#3a2aa0");
 				light.addColorStop(1, "#000000");
 				pen.fillStyle = light;
 				pen.fillRect(0, 0, 128, 128);
@@ -45,54 +44,54 @@ export function desk(kit, group) {
 		group,
 		mold([
 			/* The desk. */
-			[brick(5.5, 0.13, 1.75, 0.05), "#d3b6ff", [0.3, 1.33, -1.1]],
-			...[-2.25, 2.85].map((x) => [brick(0.14, 1.28, 1.4, 0.04), "#6a43c0", [x, 0.64, -1.1]]),
-			[brick(0.8, 1.05, 1.2, 0.06), "#6a43c0", [2.3, 0.74, -1.1]],
-			...[0.45, 0.78, 1.08].map((y) => [brick(0.7, 0.26, 0.04, 0.02), "#8a63dd", [2.3, y, -0.49]]),
-			...[0.45, 0.78, 1.08].map((y) => [brick(0.24, 0.03, 0.03, 0), "#ff7fd0", [2.3, y, -0.45], [0, 0, 0], 1, 1.8]),
-			[brick(5.3, 0.03, 0.03, 0), "#a24bff", [0.3, 1.25, -0.24], [0, 0, 0], 1, 2.6],
+			[brick(5.5, 0.13, 1.75, 0.05), "#d9a877", [0.3, 1.33, -1.1]],
+			...[-2.25, 2.85].map((x) => [brick(0.14, 1.28, 1.4, 0.04), "#2e3a68", [x, 0.64, -1.1]]),
+			[brick(0.8, 1.05, 1.2, 0.06), "#2e3a68", [2.3, 0.74, -1.1]],
+			...[0.45, 0.78, 1.08].map((y) => [brick(0.7, 0.26, 0.04, 0.02), "#46569a", [2.3, y, -0.49]]),
+			...[0.45, 0.78, 1.08].map((y) => [brick(0.24, 0.03, 0.03, 0), "#ff3d86", [2.3, y, -0.45], [0, 0, 0], 1, 1.8]),
+			[brick(5.3, 0.03, 0.03, 0), "#7f63ff", [0.3, 1.25, -0.24], [0, 0, 0], 1, 2.6],
 			/* The keyboard, one light per key, and the mouse. */
-			[brick(1.5, 0.05, 0.46, 0.02), "#2b1858", [0.2, 1.42, -0.62]],
+			[brick(1.5, 0.05, 0.46, 0.02), "#171f3f", [0.2, 1.42, -0.62]],
 			...Array.from({ length: 44 }, (_, i) => [
 				brick(0.085, 0.03, 0.075, 0),
-				["#c98bff", "#ff6fc0", "#8f5fff", "#f1e4ff"][Math.floor(seeded(i * 3.7) * 4)],
+				["#7f9bff", "#ff6f9f", "#3fdce0", "#f4f6ff"][Math.floor(seeded(i * 3.7) * 4)],
 				[-0.45 + (i % 11) * 0.13, 1.455, -0.78 + Math.floor(i / 11) * 0.107],
 				[0, 0, 0],
 				1,
 				0.95,
 			]),
-			[ball(0.1, 14, 8), "#f1e6ff", [1.22, 1.42, -0.6], [0, 0, 0], [0.75, 0.55, 1.15]],
+			[ball(0.1, 14, 8), "#f4f6ff", [1.22, 1.42, -0.6], [0, 0, 0], [0.75, 0.55, 1.15]],
 			/* Coffee, of course. */
 			[post(0.13, 0.11, 0.27, 20), "#ffffff", [-1.35, 1.53, -0.62]],
 			[ring(0.08, 0.022, Math.PI * 2, 18), "#ffffff", [-1.5, 1.53, -0.62]],
 			[post(0.11, 0.11, 0.01, 18), "#4a2314", [-1.35, 1.665, -0.62]],
 			/* The feet of the screens. */
 			...[-1.2, 1.8].flatMap((x) => [
-				[brick(0.8, 0.05, 0.42, 0.02), "#8a63dd", [x, 1.42, -1.55]],
-				[brick(0.12, 0.7, 0.08, 0.02), "#8a63dd", [x, 1.75, -1.66]],
+				[brick(0.8, 0.05, 0.42, 0.02), "#46569a", [x, 1.42, -1.55]],
+				[brick(0.12, 0.7, 0.08, 0.02), "#46569a", [x, 1.75, -1.66]],
 			]),
 			/* Two shelves: chess, a dumbbell, a rubber duck that helps with debugging, and a cactus. */
 			...[-2.55, 3.05].flatMap((x) => [
-				[brick(1.75, 0.09, 0.5, 0.03), "#d3b6ff", [x, 3.45, -2.05]],
-				[brick(1.6, 0.025, 0.025, 0), "#ff4fb4", [x, 3.39, -1.82], [0, 0, 0], 1, 1.9],
+				[brick(1.75, 0.09, 0.5, 0.03), "#d9a877", [x, 3.45, -2.05]],
+				[brick(1.6, 0.025, 0.025, 0), "#ff3d86", [x, 3.39, -1.82], [0, 0, 0], 1, 1.9],
 			]),
-			...king(-3.15, "#f4eaff"),
-			...king(-2.86, "#6a35c8"),
-			[pill(0.05, 0.42), "#cdb6ff", [-2.2, 3.68, -2], [0, 0, Math.PI / 2]],
+			...king(-3.15, "#ffffff"),
+			...king(-2.86, "#22284a"),
+			[pill(0.05, 0.42), "#b9c3de", [-2.2, 3.68, -2], [0, 0, Math.PI / 2]],
 			...[-1, 1].flatMap((s) => [
-				[post(0.17, 0.17, 0.1, 18), "#ff5fb8", [-2.2 + s * 0.27, 3.68, -2], [0, 0, Math.PI / 2]],
-				[post(0.12, 0.12, 0.08, 18), "#c0479a", [-2.2 + s * 0.36, 3.68, -2], [0, 0, Math.PI / 2]],
+				[post(0.17, 0.17, 0.1, 18), "#e0505a", [-2.2 + s * 0.27, 3.68, -2], [0, 0, Math.PI / 2]],
+				[post(0.12, 0.12, 0.08, 18), "#a83a44", [-2.2 + s * 0.36, 3.68, -2], [0, 0, Math.PI / 2]],
 			]),
 			[ball(0.17), "#ffd34d", [2.62, 3.65, -2], [0, 0, 0], [1.15, 0.9, 0.95]],
 			[ball(0.115), "#ffd34d", [2.52, 3.86, -1.96]],
 			[cone(0.05, 0.1, 10), "#ff8a3d", [2.42, 3.85, -1.89], [Math.PI / 2, 0, -0.9], [1, 1, 0.6]],
-			[ball(0.018, 8, 6), "#1a1026", [2.47, 3.9, -1.86]],
-			[ball(0.018, 8, 6), "#1a1026", [2.56, 3.9, -1.85]],
-			[post(0.15, 0.11, 0.22, 16), "#ff8fd0", [3.45, 3.61, -2]],
+			[ball(0.018, 8, 6), "#1a1a22", [2.47, 3.9, -1.86]],
+			[ball(0.018, 8, 6), "#1a1a22", [2.56, 3.9, -1.85]],
+			[post(0.15, 0.11, 0.22, 16), "#e0785a", [3.45, 3.61, -2]],
 			[pill(0.1, 0.3, 12), "#5fd3a0", [3.45, 3.95, -2]],
 			[pill(0.05, 0.12, 10), "#5fd3a0", [3.6, 3.98, -2], [0, 0, -0.5]],
-			[ball(0.05, 8, 6), "#ff6fc0", [3.45, 4.22, -2], [0, 0, 0], 1, 1.3],
-			...[0, 1, 2].map((i) => [brick(0.1, 0.42 - i * 0.04, 0.32, 0.015), ["#a878ff", "#ff7fc6", "#7a4be0"][i], [2.98 + i * 0.115, 3.7 - i * 0.02, -2.02], [0, 0, i === 2 ? 0.12 : 0]]),
+			[ball(0.05, 8, 6), "#e8475f", [3.45, 4.22, -2], [0, 0, 0], 1, 1.3],
+			...[0, 1, 2].map((i) => [brick(0.1, 0.42 - i * 0.04, 0.32, 0.015), ["#4a93f0", "#ffd23c", "#e0505a"][i], [2.98 + i * 0.115, 3.7 - i * 0.02, -2.02], [0, 0, i === 2 ? 0.12 : 0]]),
 		])
 	);
 
@@ -102,7 +101,7 @@ export function desk(kit, group) {
 		mold(
 			Array.from({ length: 27 }, (_, i) => {
 				const [column, row] = [i % 9, Math.floor(i / 9)];
-				return [brick(0.26, 0.012, 0.26, 0), (column + row) % 2 ? "#f3e9ff" : "#2a1250", [(column - 4) * 0.26, 0.008, 4 + row * 0.26], [0, 0, 0], 1, (column + row) % 2 ? 0.9 : 0];
+				return [brick(0.26, 0.012, 0.26, 0), (column + row) % 2 ? "#ffffff" : "#10172f", [(column - 4) * 0.26, 0.008, 4 + row * 0.26], [0, 0, 0], 1, (column + row) % 2 ? 0.9 : 0];
 			})
 		)
 	);
@@ -111,7 +110,7 @@ export function desk(kit, group) {
 		const holder = new Group();
 		holder.position.set(x, 2.55, -1.55);
 		holder.rotation.y = turn;
-		shop.put(holder, mold([[brick(2.2, 1.4, 0.09, 0.04), "#7d56cf", [0, 0, -0.06]]]));
+		shop.put(holder, mold([[brick(2.2, 1.4, 0.09, 0.04), "#3d4d88", [0, 0, -0.06]]]));
 		const texture = kit.sheet(768, 468, draw);
 		const face = new Mesh(new PlaneGeometry(2.05, 1.25), new MeshBasicMaterial({ map: texture }));
 		holder.add(face);
@@ -119,14 +118,14 @@ export function desk(kit, group) {
 		return { face, texture };
 	};
 	const code = screen(-1.2, 0.2, (pen, done) => {
-		pen.fillStyle = "#150b2a";
+		pen.fillStyle = "#0d1330";
 		pen.fillRect(0, 0, 768, 468);
 		for (let row = 0; row < 15; row++) {
 			let x = 34 + [0, 1, 2, 2, 1, 1, 2, 3, 2, 1, 0, 0, 1, 1, 0][row] * 38;
 			for (let word = 0; word < 2 + seeded(row * 3) * 4; word++) {
 				const w = 34 + seeded(row * 7 + word) * 120;
 				if (x + w > 730) break;
-				pen.fillStyle = ["#d3b8ff", "#8a6bc8", "#ff8fd0", "#a24bff"][Math.floor(seeded(row + word * 5) * 3.3)];
+				pen.fillStyle = ["#9fd0ff", "#6a7ab0", "#ffcf6b", "#ff6f9f"][Math.floor(seeded(row + word * 5) * 3.3)];
 				pen.fillRect(x, 24 + row * 29, w, 12);
 				x += w + 14;
 			}
@@ -134,22 +133,18 @@ export function desk(kit, group) {
 		done();
 	});
 	const reply = (text, small) => (pen, done) => {
-		pen.fillStyle = "#150b2a";
+		pen.fillStyle = "#0d1330";
 		pen.fillRect(0, 0, 768, 468);
 		pen.textAlign = "center";
-		pen.fillStyle = "#b768ff";
+		pen.fillStyle = "#7ee0a0";
 		pen.font = '600 150px "Space Grotesk", system-ui, sans-serif';
 		pen.fillText(text, 384, 255);
-		pen.fillStyle = "#e0d0f8";
+		pen.fillStyle = "#d5ddf5";
 		pen.font = '500 40px "Space Grotesk", system-ui, sans-serif';
 		pen.fillText(small, 384, 340);
 		done();
 	};
 	const answer = screen(1.8, -0.2, reply("...", "waiting for a request"));
-
-	/* ── The cat runs the place ── */
-	const cat = { x: -2.35, z: 1.35, yaw: -1.15, s: 1.5, sit: 1, look: 0.1, happy: 0, color: "#f1e6ff" };
-	const pets = herd(group, shop, "cat", [cat]);
 
 	/* ── The engineer, on a chair that spins. They look toward -z. ── */
 	const seat = new Group();
@@ -158,12 +153,12 @@ export function desk(kit, group) {
 	shop.put(
 		seat,
 		mold([
-			[brick(0.98, 0.16, 0.92, 0.07), "#ff6fc0", [0, 0.92, 0]],
-			[brick(0.86, 0.86, 0.14, 0.06), "#ff6fc0", [0, 1.5, 0.52], [0.08, 0, 0]],
-			[brick(0.12, 0.5, 0.07, 0.03), "#b69aef", [0, 1.12, 0.6]],
-			[post(0.05, 0.05, 0.62, 10), "#b69aef", [0, 0.58, 0]],
-			...Array.from({ length: 5 }, (_, i) => [brick(0.08, 0.07, 0.56, 0.03), "#b69aef", [Math.sin(i * 1.257) * 0.27, 0.2, Math.cos(i * 1.257) * 0.27], [0, i * 1.257, 0]]),
-			...Array.from({ length: 5 }, (_, i) => [ball(0.08, 10, 8), "#3b2470", [Math.sin(i * 1.257) * 0.52, 0.08, Math.cos(i * 1.257) * 0.52]]),
+			[brick(0.98, 0.16, 0.92, 0.07), "#e8475f", [0, 0.92, 0]],
+			[brick(0.86, 0.86, 0.14, 0.06), "#e8475f", [0, 1.5, 0.52], [0.08, 0, 0]],
+			[brick(0.12, 0.5, 0.07, 0.03), "#9aa6c8", [0, 1.12, 0.6]],
+			[post(0.05, 0.05, 0.62, 10), "#9aa6c8", [0, 0.58, 0]],
+			...Array.from({ length: 5 }, (_, i) => [brick(0.08, 0.07, 0.56, 0.03), "#9aa6c8", [Math.sin(i * 1.257) * 0.27, 0.2, Math.cos(i * 1.257) * 0.27], [0, i * 1.257, 0]]),
+			...Array.from({ length: 5 }, (_, i) => [ball(0.08, 10, 8), "#171f3f", [Math.sin(i * 1.257) * 0.52, 0.08, Math.cos(i * 1.257) * 0.52]]),
 		])
 	);
 	const body = new Group();
@@ -172,14 +167,14 @@ export function desk(kit, group) {
 		body,
 		mold([
 			[pill(0.34, 0.42, 20), HOODIE, [0, 0.42, 0], [0, 0, 0], [1, 1, 0.8]],
-			[ring(0.2, 0.085, Math.PI * 2, 24), "#7a3ff0", [0, 0.86, 0.02], [Math.PI / 2, 0, 0], [1.1, 1, 1]],
-			[pill(0.13, 0.14), "#7a3ff0", [0, 0.72, 0.24], [0.5, 0, 0], [1.4, 1, 0.7]],
-			[brick(0.34, 0.17, 0.06, 0.05), "#8447f5", [0, 0.24, -0.27]],
+			[ring(0.2, 0.085, Math.PI * 2, 24), "#4840c8", [0, 0.86, 0.02], [Math.PI / 2, 0, 0], [1.1, 1, 1]],
+			[pill(0.13, 0.14), "#4840c8", [0, 0.72, 0.24], [0.5, 0, 0], [1.4, 1, 0.7]],
+			[brick(0.34, 0.17, 0.06, 0.05), "#4f49d6", [0, 0.24, -0.27]],
 			...[-1, 1].flatMap((s) => [
 				[pill(0.014, 0.12, 6), "#ffffff", [s * 0.07, 0.68, -0.275]],
 				[pill(0.145, 0.42), JEANS, [s * 0.19, 0.06, -0.32], [Math.PI / 2, 0, s * 0.06]],
 				[pill(0.12, 0.42), JEANS, [s * 0.22, -0.28, -0.6]],
-				[pill(0.105, 0.16), "#fff4fb", [s * 0.22, -0.62, -0.68], [Math.PI / 2, 0, 0], [1, 1, 0.8]],
+				[pill(0.105, 0.16), "#ffffff", [s * 0.22, -0.62, -0.68], [Math.PI / 2, 0, 0], [1, 1, 0.8]],
 			]),
 		])
 	);
@@ -210,11 +205,11 @@ export function desk(kit, group) {
 				[ring(0.108, 0.014, Math.PI * 2, 26, 6), "#ffe9c4", [s * 0.135, 0.365, -0.35], [0, s * 0.22, 0]],
 				[brick(0.012, 0.012, 0.32, 0), "#ffe9c4", [s * 0.285, 0.38, -0.2], [0, s * 0.12, 0]],
 				/* Headphones. */
-				[post(0.13, 0.13, 0.11, 20), "#5a33b0", [s * 0.375, 0.34, 0.02], [0, 0, Math.PI / 2]],
-				[ring(0.085, 0.022, Math.PI * 2, 20, 6), "#ff4fb4", [s * 0.432, 0.34, 0.02], [0, Math.PI / 2, 0], 1, 2.4],
+				[post(0.13, 0.13, 0.11, 20), "#22284a", [s * 0.375, 0.34, 0.02], [0, 0, Math.PI / 2]],
+				[ring(0.085, 0.022, Math.PI * 2, 20, 6), "#ff3d86", [s * 0.432, 0.34, 0.02], [0, Math.PI / 2, 0], 1, 2.4],
 			]),
 			[brick(0.06, 0.014, 0.012, 0), "#ffe9c4", [0, 0.375, -0.362]],
-			[ring(0.445, 0.04, Math.PI, 30), "#7a4bd6", [0, 0.4, 0.02]],
+			[ring(0.445, 0.04, Math.PI, 30), "#3d4d88", [0, 0.4, 0.02]],
 			...curls,
 		])
 	);
@@ -246,7 +241,7 @@ export function desk(kit, group) {
 			elbow,
 			mold([
 				[pill(0.1, 0.24), HOODIE, [0, -0.14, 0]],
-				[ring(0.085, 0.03, Math.PI * 2, 18), "#7a3ff0", [0, -0.29, 0], [Math.PI / 2, 0, 0]],
+				[ring(0.085, 0.03, Math.PI * 2, 18), "#4840c8", [0, -0.29, 0], [Math.PI / 2, 0, 0]],
 				[ball(0.095, 14, 10), SKIN, [0, -0.38, 0], [0, 0, 0], [1, 1.1, 0.75]],
 				[pill(0.027, 0.07, 6), SKIN, [-s * 0.08, -0.4, -0.02], [0, 0, -s * 0.7]],
 				...[-1, 0, 1].map((f) => [pill(0.026, 0.07, 6), SKIN, [f * 0.047, -0.5, 0], [0, 0, f * 0.16]]),
@@ -288,7 +283,6 @@ export function desk(kit, group) {
 			if (near && !greeted) {
 				greeted = true;
 				hello = 8;
-				cat.happy = 1;
 				kit.say("You made it! Hi, I'm Garma.", { body: head, height: 0.85 }, 4.6);
 			}
 			hello = Math.max(0, hello - dt);
@@ -323,8 +317,6 @@ export function desk(kit, group) {
 			smile.visible = !cross;
 			shout.visible = cross;
 			shout.scale.y = 0.7 + Math.abs(Math.sin(clock * 11)) * 0.6;
-			cat.happy = Math.max(0, cat.happy - dt * 0.12);
-			pets.update(clock);
 			// Old neon: it stutters now and then.
 			sign.material.opacity = Math.sin(clock * 0.9) > 0.97 && Math.sin(clock * 47) > 0 ? 0.35 : 0.96 + Math.sin(clock * 31) * 0.04;
 			code.face.material.color.setScalar(0.95 + Math.sin(clock * 9) * 0.04);

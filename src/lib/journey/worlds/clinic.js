@@ -2,94 +2,94 @@ import { CatmullRomCurve3, Group, Mesh, PlaneGeometry, TubeGeometry, Vector3 } f
 import { ground, screenMaterial } from "./ground.js";
 import { ball, brick, crossShape, cut, dome, heartShape, lathe, mold, pill, plateShape, post, puff, ring } from "./mold.js";
 
-/* Quality control: a hospital at night. A heart that beats, blood on the move, and things in glass. */
+/* Quality control: a hospital ward. A heart that beats, blood on the move, and things in glass. */
 
-const PURPLE = "#a24bff";
-const PINK = "#ff2e86";
-const WHITE = "#f1e9ff";
-const STEEL = "#b9a6da";
-const DARK = "#2a1746";
+const MAIN = "#2aa7c9";
+const PINK = "#f0455c";
+const WHITE = "#f4fbff";
+const STEEL = "#a9c2cf";
+const DARK = "#17465a";
 
 const tube = (points, r, color, glow = 0) => [new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 24, r, 10), color, [0, 0, 0], [0, 0, 0], 1, glow];
 
 // It has a face. A lifelike heart next to a text about patients looks like an accident.
 const heart = mold(() => [
-	[puff(heartShape(1), 0.3, 0.4), "#ff3d80"],
-	tube([[-0.05, 0.75, -0.05], [0, 1.3, 0], [0.32, 1.62, 0], [0.72, 1.42, -0.02]], 0.17, "#ff86b2"),
-	tube([[-0.42, 1.0, -0.1], [-0.5, 1.42, -0.05], [-0.86, 1.6, 0]], 0.13, "#a86bff"),
+	[puff(heartShape(1), 0.3, 0.4), "#ec4a5e"],
+	tube([[-0.05, 0.75, -0.05], [0, 1.3, 0], [0.32, 1.62, 0], [0.72, 1.42, -0.02]], 0.17, "#ff9a9a"),
+	tube([[-0.42, 1.0, -0.1], [-0.5, 1.42, -0.05], [-0.86, 1.6, 0]], 0.13, "#3f8fd0"),
 	...[-1, 1].flatMap((s) => [
 		[cut(plateShape(0.21, 0.34, 0.1), 0.04, 0, 4), "#ffffff", [s * 0.34, 0.2, 0.555], [0, 0, 0], 1, 1.05],
-		[ball(0.13, 12, 8), "#ff86b2", [s * 0.72, -0.1, 0.52], [0, 0, 0], [1.1, 0.7, 0.22]],
+		[ball(0.13, 12, 8), "#ff9a9a", [s * 0.72, -0.1, 0.52], [0, 0, 0], [1.1, 0.7, 0.22]],
 	]),
 	[ring(0.17, 0.042, Math.PI, 16), "#ffffff", [0, -0.06, 0.555], [0, 0, Math.PI], 1, 1.05],
 ]);
 const plinth = mold(() => [
 	[post(1.15, 1.3, 0.24, 36), DARK, [0, 0.12, 0]],
-	[ring(1.16, 0.035, Math.PI * 2, 48), PURPLE, [0, 0.25, 0], [Math.PI / 2, 0, 0], 1, 2.4],
+	[ring(1.16, 0.035, Math.PI * 2, 48), MAIN, [0, 0.25, 0], [Math.PI / 2, 0, 0], 1, 2.4],
 ]);
-const cell = mold(() => [[lathe([[0, 0.05], [0.1, 0.055], [0.2, 0.1], [0.28, 0.08], [0.31, 0], [0.28, -0.08], [0.2, -0.1], [0.1, -0.055], [0, -0.05]], 16), "#ff3a78"]]);
-const whiteCell = mold(() => [[ball(0.2, 12, 9), "#e4d2ff"], ...[0, 1, 2, 3, 4, 5].map((i) => [ball(0.08, 8, 6), "#cdb1ff", [Math.cos(i * 1.05) * 0.16, Math.sin(i * 2.3) * 0.14, Math.sin(i * 1.05) * 0.16]])]);
+const cell = mold(() => [[lathe([[0, 0.05], [0.1, 0.055], [0.2, 0.1], [0.28, 0.08], [0.31, 0], [0.28, -0.08], [0.2, -0.1], [0.1, -0.055], [0, -0.05]], 16), "#e8394a"]]);
+const whiteCell = mold(() => [[ball(0.2, 12, 9), "#e6f5fb"], ...[0, 1, 2, 3, 4, 5].map((i) => [ball(0.08, 8, 6), "#bfe0ec", [Math.cos(i * 1.05) * 0.16, Math.sin(i * 2.3) * 0.14, Math.sin(i * 1.05) * 0.16]])]);
 const capsule = mold(() => [
 	[post(0.13, 0.13, 0.24, 16), WHITE, [0, -0.12, 0]],
 	[ball(0.13, 14, 10), WHITE, [0, -0.24, 0]],
 	[post(0.132, 0.132, 0.24, 16), PINK, [0, 0.12, 0]],
 	[ball(0.132, 14, 10), PINK, [0, 0.24, 0]],
 ]);
-const tablet = mold(() => [[post(0.17, 0.17, 0.08, 22), "#d9c2ff"], [brick(0.3, 0.02, 0.03, 0), PURPLE, [0, 0.045, 0]]]);
+const tablet = mold(() => [[post(0.17, 0.17, 0.08, 22), "#cfeaf5"], [brick(0.3, 0.02, 0.03, 0), MAIN, [0, 0.045, 0]]]);
 const sign = mold(() => [
 	[cut(crossShape(0.42), 0.08, 0.02, 2), PINK, [0, 0, 0], [0, 0, 0], 1, 1.5],
-	[ring(0.62, 0.025, Math.PI * 2, 32), PURPLE, [0, 0, 0], [0, 0, 0], 1, 2],
+	[ring(0.62, 0.025, Math.PI * 2, 32), MAIN, [0, 0, 0], [0, 0, 0], 1, 2],
 ]);
 const drip = mold(() => [
 	[post(0.025, 0.025, 2.4, 8), STEEL, [0, 1.2, 0]],
 	[brick(0.7, 0.03, 0.03, 0), STEEL, [0, 2.4, 0]],
 	...[0, 1, 2, 3].map((i) => [brick(0.42, 0.04, 0.05, 0), STEEL, [Math.cos(i * 1.57) * 0.2, 0.05, Math.sin(i * 1.57) * 0.2], [0, -i * 1.57, 0]]),
 	[pill(0.13, 0.26), PINK, [0.3, 2.05, 0], [0, 0, 0], [1, 1, 0.6], 0.9],
-	[pill(0.13, 0.26), "#d9c2ff", [-0.3, 2.05, 0], [0, 0, 0], [1, 1, 0.6]],
-	tube([[0.3, 1.8, 0], [0.34, 1.3, 0.1], [0.2, 0.9, 0.2], [0.32, 0.5, 0.25]], 0.012, "#ff7fa9", 1),
+	[pill(0.13, 0.26), "#cfeaf5", [-0.3, 2.05, 0], [0, 0, 0], [1, 1, 0.6]],
+	tube([[0.3, 1.8, 0], [0.34, 1.3, 0.1], [0.2, 0.9, 0.2], [0.32, 0.5, 0.25]], 0.012, "#ff8a94", 1),
 ]);
 const cabinet = mold(() => [
-	[brick(1.3, 2.3, 0.6, 0.06), "#4a2f7a", [0, 1.15, 0]],
-	[brick(1.1, 0.95, 0.04, 0), "#1c0f35", [0, 1.62, 0.3]],
-	[brick(1.1, 0.02, 0.05, 0), PURPLE, [0, 1.08, 0.31], [0, 0, 0], 1, 1.6],
-	...[-0.36, -0.12, 0.12, 0.36].map((x, i) => [post(0.075, 0.075, 0.3 + (i % 2) * 0.12, 10), ["#d9c2ff", PINK, WHITE, PURPLE][i], [x, 1.3 + (i % 2) * 0.06, 0.3], [0, 0, 0], 1, i % 2 ? 1 : 0]),
+	[brick(1.3, 2.3, 0.6, 0.06), "#2b6c86", [0, 1.15, 0]],
+	[brick(1.1, 0.95, 0.04, 0), "#0c2c3a", [0, 1.62, 0.3]],
+	[brick(1.1, 0.02, 0.05, 0), MAIN, [0, 1.08, 0.31], [0, 0, 0], 1, 1.6],
+	...[-0.36, -0.12, 0.12, 0.36].map((x, i) => [post(0.075, 0.075, 0.3 + (i % 2) * 0.12, 10), ["#cfeaf5", PINK, WHITE, MAIN][i], [x, 1.3 + (i % 2) * 0.06, 0.3], [0, 0, 0], 1, i % 2 ? 1 : 0]),
 	[cut(crossShape(0.15), 0.02, 0, 2), PINK, [0, 0.62, 0.32], [0, 0, 0], 1, 1.7],
 ]);
 const bed = mold(() => [
 	[brick(2.6, 0.12, 1.1, 0.04), STEEL, [0, 0.55, 0]],
 	[brick(2.5, 0.2, 1, 0.09), WHITE, [0, 0.72, 0]],
 	[brick(0.5, 0.16, 0.76, 0.07), "#ffffff", [-0.92, 0.88, 0]],
-	[brick(1.5, 0.08, 1.06, 0.035), "#a77be0", [0.5, 0.82, 0]],
+	[brick(1.5, 0.08, 1.06, 0.035), "#5cc0d8", [0.5, 0.82, 0]],
 	[brick(0.08, 0.95, 1.1, 0.03), STEEL, [-1.3, 0.82, 0]],
 	...[[-1.15, -0.45], [-1.15, 0.45], [1.15, -0.45], [1.15, 0.45]].map(([x, z]) => [post(0.035, 0.035, 0.5, 8), STEEL, [x, 0.27, z]]),
 ]);
 const rack = mold(() => [
-	[brick(3, 0.14, 0.9, 0.05), "#6d45ab", [0, 0.32, 0]],
-	[brick(3, 0.1, 0.9, 0.04), "#6d45ab", [0, 1.3, 0]],
-	...[-1.42, 1.42].map((x) => [brick(0.12, 1.4, 0.8, 0.04), "#8c5bd6", [x, 0.72, 0]]),
+	[brick(3, 0.14, 0.9, 0.05), "#3a8099", [0, 0.32, 0]],
+	[brick(3, 0.1, 0.9, 0.04), "#3a8099", [0, 1.3, 0]],
+	...[-1.42, 1.42].map((x) => [brick(0.12, 1.4, 0.8, 0.04), "#5aa5bd", [x, 0.72, 0]]),
 ]);
 const liquid = (color) => mold(() => [[post(0.2, 0.2, 1, 18), color, [0, 0.5, 0], [0, 0, 0], 1, 1.1], [ball(0.2, 16, 8), color, [0, 0, 0], [0, 0, 0], 1, 1.1]]);
 const microscope = mold(() => [
-	[brick(1.5, 0.2, 1.1, 0.07), "#f1e9ff", [0, 0.12, 0]],
-	[brick(0.34, 1.75, 0.46, 0.1), "#f1e9ff", [0.5, 1.05, 0], [0, 0, 0.1]],
-	[brick(1, 0.1, 0.9, 0.03), "#4a2f7a", [-0.12, 0.85, 0]],
+	[brick(1.5, 0.2, 1.1, 0.07), "#f4fbff", [0, 0.12, 0]],
+	[brick(0.34, 1.75, 0.46, 0.1), "#f4fbff", [0.5, 1.05, 0], [0, 0, 0.1]],
+	[brick(1, 0.1, 0.9, 0.03), "#2b6c86", [-0.12, 0.85, 0]],
 	[brick(0.5, 0.02, 0.3, 0), PINK, [-0.25, 0.92, 0], [0, 0, 0], 1, 1.6],
-	[post(0.19, 0.19, 1.05, 22), "#8c5bd6", [-0.24, 1.92, 0], [0, 0, 0.25]],
-	[post(0.14, 0.22, 0.24, 22), "#2a1746", [-0.4, 2.5, 0], [0, 0, 0.25]],
+	[post(0.19, 0.19, 1.05, 22), "#5aa5bd", [-0.24, 1.92, 0], [0, 0, 0.25]],
+	[post(0.14, 0.22, 0.24, 22), "#17465a", [-0.4, 2.5, 0], [0, 0, 0.25]],
 	[post(0.2, 0.09, 0.3, 18), STEEL, [-0.1, 1.28, 0], [0, 0, 0.25]],
 	[post(0.06, 0.05, 0.26, 12), STEEL, [-0.05, 1.05, 0], [0, 0, 0.1]],
-	[post(0.2, 0.2, 0.66, 20), PURPLE, [0.56, 0.78, 0], [Math.PI / 2, 0, 0]],
+	[post(0.2, 0.2, 0.66, 20), MAIN, [0.56, 0.78, 0], [Math.PI / 2, 0, 0]],
 	[post(0.12, 0.12, 0.05, 20), WHITE, [-0.24, 0.26, 0], [0, 0, 0], 1, 1.05],
 ]);
 const bottle = mold(() => [
-	[post(0.72, 0.72, 1.5, 32), "#ff6aa8", [0, 0.85, 0]],
+	[post(0.72, 0.72, 1.5, 32), "#f5a623", [0, 0.85, 0]],
 	[post(0.74, 0.74, 0.72, 32), WHITE, [0, 0.85, 0]],
 	[cut(crossShape(0.22), 0.03, 0, 2), PINK, [0, 0.85, 0.74], [0, 0, 0], 1, 1.6],
-	[post(0.62, 0.72, 0.14, 32), "#ff6aa8", [0, 1.66, 0]],
+	[post(0.62, 0.72, 0.14, 32), "#f5a623", [0, 1.66, 0]],
 	[post(0.8, 0.8, 0.36, 32), WHITE, [1.15, 0.3, 0.5], [0, 0, Math.PI / 2 - 0.35]],
 ]);
 const syringe = mold(() => [
-	[post(0.2, 0.2, 1.2, 20), "#e4d2ff", [0, 0, 0]],
+	[post(0.2, 0.2, 1.2, 20), "#e6f5fb", [0, 0, 0]],
 	[post(0.205, 0.205, 0.7, 20), PINK, [0, -0.22, 0], [0, 0, 0], 1, 1],
 	[post(0.03, 0.09, 0.2, 12), WHITE, [0, -0.7, 0], [Math.PI, 0, 0]],
 	[post(0.014, 0.014, 0.6, 6), STEEL, [0, -1, 0]],
@@ -110,13 +110,13 @@ function helix(kit, spot, { steps = 22, height = 4.4, r = 0.85 } = {}) {
 	for (let i = 0; i < steps; i++) {
 		const a = i * 0.42;
 		const y = (i / (steps - 1)) * height;
-		for (const s of [0, Math.PI]) ends.push({ x: Math.cos(a + s) * r, y, z: Math.sin(a + s) * r, color: s ? "#ff5b93" : "#b07bff" });
+		for (const s of [0, Math.PI]) ends.push({ x: Math.cos(a + s) * r, y, z: Math.sin(a + s) * r, color: s ? "#ff7a7f" : "#46b8dc" });
 		bars.push({ x: 0, y, z: 0, ry: -a });
 	}
 	const strand = new Group();
 	spot.add(strand);
 	kit.shop.plant(strand, mold([[ball(0.15, 14, 10), "#ffffff"]]), ends);
-	kit.shop.plant(strand, mold([[brick(r, 0.05, 0.05, 0), "#b07bff", [r / 2, 0, 0], [0, 0, 0], 1, 1.3], [brick(r, 0.05, 0.05, 0), "#ff5b93", [-r / 2, 0, 0], [0, 0, 0], 1, 1.3]]), bars);
+	kit.shop.plant(strand, mold([[brick(r, 0.05, 0.05, 0), "#46b8dc", [r / 2, 0, 0], [0, 0, 0], 1, 1.3], [brick(r, 0.05, 0.05, 0), "#ff7a7f", [-r / 2, 0, 0], [0, 0, 0], 1, 1.3]]), bars);
 	return strand;
 }
 
@@ -128,7 +128,7 @@ function monitor(kit, spot, w = 2.7, h = 1.6) {
 		[brick(w + 0.24, h + 0.24, 0.2, 0.09), WHITE, [0, 0, -0.12]],
 		[brick(w + 0.04, 0.05, 0.06, 0), PINK, [0, -h / 2 - 0.06, 0], [0, 0, 0], 1, 1.6],
 	]));
-	const material = screenMaterial("beat", kit.color.set("#ff5fae").clone());
+	const material = screenMaterial("beat", kit.color.set("#4dffc4").clone());
 	const face = new Mesh(new PlaneGeometry(w, h), material);
 	holder.add(face);
 	return { holder, face, tick: (clock) => (material.uniforms.time.value = clock) };
@@ -173,8 +173,8 @@ const heroes = [
 		spot.add(glass);
 		const shell = kit.pane(mold([[post(0.25, 0.25, 1.7, 20, true), "#ffffff", [0, 0.85, 0]], [ball(0.25, 18, 10), "#ffffff"]]), [-0.96, -0.32, 0.32, 0.96].map((x) => ({ x, y: 0.42, z: 0 })));
 		glass.add(...shell);
-		const levels = [PINK, PURPLE, "#ff7fb4", "#7d5cff"].map((color, i) => kit.shop.put(spot, liquid(color), -0.96 + i * 0.64, 0.42, 0));
-		const bubbles = kit.shop.plant(spot, mold([[ball(0.045, 8, 6), "#ffb6dc", [0, 0, 0], [0, 0, 0], 1, 0.95]]), Array.from({ length: 12 }, (_, i) => ({ x: 0, y: 0, z: 0, i })));
+		const levels = [PINK, MAIN, "#ffb14d", "#4aa0f0"].map((color, i) => kit.shop.put(spot, liquid(color), -0.96 + i * 0.64, 0.42, 0));
+		const bubbles = kit.shop.plant(spot, mold([[ball(0.045, 8, 6), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0.95]]), Array.from({ length: 12 }, (_, i) => ({ x: 0, y: 0, z: 0, i })));
 		return (clock) => {
 			levels.forEach((l, i) => (l.scale.y = 0.75 + Math.sin(clock * 0.8 + i * 1.6) * 0.3));
 			bubbles.spots.forEach((b, i) => {
@@ -216,11 +216,6 @@ const heroes = [
 ];
 
 export const clinic = {
-	theme: "clinic",
-	horizon: "#40124f",
-	sky: "#10051c",
-	floor: "#1a0a2c",
-	key: "#ffd9ee",
 	heroes,
 
 	scatter(kit, group, { from, to, clear, dense }) {
@@ -271,7 +266,7 @@ export const clinic = {
 			planted.done();
 		};
 		const moves = [drift(stream, 0.012), drift(guards, 0.009)];
-		const lines = ground(group, "tiles", kit.color.set("#ff4fae").clone(), { width: 40, length: length + 20, z: (from + to) / 2 });
+		const lines = ground(group, "tiles", kit.color.set("#4fd8f0").clone(), { width: 40, length: length + 20, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			moves.forEach((m) => m(clock));
@@ -285,10 +280,10 @@ export const clinic = {
 			[post(0.226, 0.226, 0.13, 24), PINK, [0, 0.36, 0]],
 			[ball(0.223, 26, 16), PINK, [0, 0.3, 0]],
 			// A dark visor with two eyes, and a cross on the back for whoever walks behind it.
-			[ball(0.19, 28, 18), "#1a0d30", [0.075, 0.56, 0], [0, 0, 0], [0.86, 0.66, 0.98]],
+			[ball(0.19, 28, 18), "#0c2c3a", [0.075, 0.56, 0], [0, 0, 0], [0.86, 0.66, 0.98]],
 			...[-1, 1].map((s) => [cut(plateShape(0.05, 0.085, 0.024), 0.02, 0, 4), "#ffffff", [0.232, 0.565, s * 0.068], [0, Math.PI / 2, 0], 1, 1.25]),
 			[cut(crossShape(0.085), 0.02, 0, 2), "#ffffff", [-0.225, 0.3, 0], [0, Math.PI / 2, 0], 1, 1.05],
-			...[-1, 1].map((s) => [ball(0.065, 10, 8), "#ff86b2", [0.02, 0.36, s * 0.29]]),
+			...[-1, 1].map((s) => [ball(0.065, 10, 8), "#ff9a9a", [0.02, 0.36, s * 0.29]]),
 		]), 0, 0, 0, 0, 1.3);
 		return {
 			spot,

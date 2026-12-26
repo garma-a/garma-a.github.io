@@ -7,12 +7,12 @@ const LEASH = 9;
 
 /** A road sign with two lines that become one. */
 const mergeSign = mold(() => [
-	[post(0.045, 0.06, 2.5, 10), "#b48cff", [0, 1.25, -0.06]],
-	[brick(1.02, 1.02, 0.07, 0.05), "#ffd1f1", [0, 2.55, 0], [0, 0, Math.PI / 4]],
-	[brick(0.9, 0.9, 0.05, 0.04), "#6a2fd0", [0, 2.55, 0.03], [0, 0, Math.PI / 4]],
+	[post(0.045, 0.06, 2.5, 10), "#8a97a6", [0, 1.25, -0.06]],
+	[brick(1.02, 1.02, 0.07, 0.05), "#f0f6fc", [0, 2.55, 0], [0, 0, Math.PI / 4]],
+	[brick(0.9, 0.9, 0.05, 0.04), "#8a55e8", [0, 2.55, 0.03], [0, 0, Math.PI / 4]],
 	[brick(0.09, 0.78, 0.03, 0), "#ffffff", [-0.06, 2.55, 0.07], [0, 0, 0], 1, 1.1],
 	[cone(0.13, 0.19, 3), "#ffffff", [-0.06, 2.98, 0.07], [0, 0, 0], [1, 1, 0.2], 1.1],
-	[brick(0.09, 0.42, 0.03, 0), "#ff7fd0", [0.1, 2.36, 0.07], [0, 0, 0.72], 1, 1.7],
+	[brick(0.09, 0.42, 0.03, 0), "#3fca5c", [0.1, 2.36, 0.07], [0, 0, 0.72], 1, 1.7],
 ]);
 
 /**
@@ -29,11 +29,11 @@ export function merge(kit, group) {
 	// How far along the lane the commit is: where it waits, where it stops for the review, and gone.
 	const PLACES = { idle: 0.225, open: 0.35, merged: 1 };
 	const JOINED = 0.55;
-	const bed = new Mesh(new TubeGeometry(lane, 60, 0.44, 8), new MeshStandardMaterial({ color: "#3a1c78", metalness: 0.4, roughness: 0.6 }));
-	const edge = new Mesh(new TubeGeometry(lane, 60, 0.5, 8), new MeshBasicMaterial({ color: "#ff4fb4" }));
+	const bed = new Mesh(new TubeGeometry(lane, 60, 0.44, 8), new MeshStandardMaterial({ color: "#1d2630", metalness: 0.4, roughness: 0.6 }));
+	const edge = new Mesh(new TubeGeometry(lane, 60, 0.5, 8), new MeshBasicMaterial({ color: "#8957e5" }));
 	bed.scale.y = 0.14;
 	edge.scale.y = 0.06;
-	const trace = new Mesh(new TubeGeometry(lane, 90, 0.035, 5), new MeshBasicMaterial({ color: "#5a34a0" }));
+	const trace = new Mesh(new TubeGeometry(lane, 90, 0.035, 5), new MeshBasicMaterial({ color: "#3b4654" }));
 	const path = new Mesh(new TubeGeometry(lane, 90, 0.05, 6), new MeshBasicMaterial({ color: kit.hot }));
 	trace.position.y = path.position.y = 0.075;
 	const pathLength = path.geometry.index.count;
@@ -65,17 +65,17 @@ export function merge(kit, group) {
 		[new TubeGeometry(tail, 26, 0.25, 16), "#fff"],
 		[ball(0.25, 16, 12), "#fff", [-0.32, -0.88, 0]],
 	]).matte;
-	const foil = new MeshStandardMaterial({ color: "#b26bff", metalness: 1, roughness: 0.28, envMapIntensity: 1.7, emissive: "#5a14b8", emissiveIntensity: 0.35 });
+	const foil = new MeshStandardMaterial({ color: "#e8b84a", metalness: 1, roughness: 0.28, envMapIntensity: 1.7, emissive: "#5a3a00", emissiveIntensity: 0.35 });
 	const HIGH = 3.95;
 	const digits = [-0.74, 0.74].map((x, i) => {
-		const digit = shop.put(group, mold([[ball(0.05, 8, 6), "#cdb6ff", [0, -1.12, 0]]]), x + 0.1, HIGH, -0.9);
+		const digit = shop.put(group, mold([[ball(0.05, 8, 6), "#c9d4df", [0, -1.12, 0]]]), x + 0.1, HIGH, -0.9);
 		digit.add(new Mesh(nine, foil));
 		return { digit, x: x + 0.1, seed: i * 1.9, kick: 0 };
 	});
 	// Their strings are tied to the edges of the road.
 	shop.put(group, mold([-1, 1].map((s) => {
 		const [ax, ay, bx, by] = [s * 0.74 + 0.1, HIGH - 1.1, s * 1.42, 0.05];
-		return [post(0.01, 0.01, Math.hypot(bx - ax, by - ay), 5), "#cdb6ff", [(ax + bx) / 2, (ay + by) / 2, -0.9], [0, 0, Math.atan2(bx - ax, ay - by)]];
+		return [post(0.01, 0.01, Math.hypot(bx - ax, by - ay), 5), "#c9d4df", [(ax + bx) / 2, (ay + by) / 2, -0.9], [0, 0, Math.atan2(bx - ax, ay - by)]];
 	})));
 
 	/* ── Proof, on two screens ── */
@@ -94,8 +94,8 @@ export function merge(kit, group) {
 	const glasses = shop.put(
 		reviewer.body,
 		mold([
-			...[-1, 1].map((s) => [ring(0.17, 0.022, Math.PI * 2, 24, 6), "#ffd0f2", [s * 0.2, 0, 0], [0, 0, 0], 1, 1.3]),
-			[brick(0.08, 0.025, 0.02, 0), "#ffd0f2", [0, 0.02, 0], [0, 0, 0], 1, 1.3],
+			...[-1, 1].map((s) => [ring(0.17, 0.022, Math.PI * 2, 24, 6), "#f0f6fc", [s * 0.2, 0, 0], [0, 0, 0], 1, 1.3]),
+			[brick(0.08, 0.025, 0.02, 0), "#f0f6fc", [0, 0.02, 0], [0, 0, 0], 1, 1.3],
 		]),
 		0,
 		reviewer.height - 0.46,
@@ -110,9 +110,9 @@ export function merge(kit, group) {
 	shop.put(
 		group,
 		mold([
-			[post(0.05, 0.07, 0.62, 10), "#b48cff", [0, 0.31, 0]],
-			[ball(0.1, 12, 9), "#ff4fb4", [0, 0.66, 0], [0, 0, 0], 1, 2],
-			[post(0.22, 0.26, 0.08, 18), "#7a4bd6", [0, 0.04, 0]],
+			[post(0.05, 0.07, 0.62, 10), "#8a97a6", [0, 0.31, 0]],
+			[ball(0.1, 12, 9), "#f78166", [0, 0.66, 0], [0, 0, 0], 1, 2],
+			[post(0.22, 0.26, 0.08, 18), "#465767", [0, 0.04, 0]],
 		]),
 		PEG.x,
 		0,
@@ -127,14 +127,14 @@ export function merge(kit, group) {
 		ai.body,
 		mold([
 			...[-1, 1].flatMap((s) => [
-				[brick(1.46, 0.09, 0.05, 0.02), "#ff4fb4", [0, 0.07, s * 0.7], [0, 0, 0], 1, 1.5],
-				[brick(0.05, 0.09, 1.46, 0.02), "#ff4fb4", [s * 0.7, 0.07, 0], [0, 0, 0], 1, 1.5],
-				[post(0.018, 0.018, 0.3, 6), "#cdb6ff", [s * 0.26, 1.29, 0], [0, 0, -s * 0.25]],
-				[ball(0.07, 10, 8), "#ff8fd0", [s * 0.3, 1.46, 0], [0, 0, 0], 1, 1.8],
+				[brick(1.46, 0.09, 0.05, 0.02), "#f78166", [0, 0.07, s * 0.7], [0, 0, 0], 1, 1.5],
+				[brick(0.05, 0.09, 1.46, 0.02), "#f78166", [s * 0.7, 0.07, 0], [0, 0, 0], 1, 1.5],
+				[post(0.018, 0.018, 0.3, 6), "#c9d4df", [s * 0.26, 1.29, 0], [0, 0, -s * 0.25]],
+				[ball(0.07, 10, 8), "#ffa28a", [s * 0.3, 1.46, 0], [0, 0, 0], 1, 1.8],
 			]),
 		])
 	);
-	const links = new InstancedMesh(ball(0.04, 8, 6), new MeshBasicMaterial({ color: "#ff8fd0" }), LEASH);
+	const links = new InstancedMesh(ball(0.04, 8, 6), new MeshBasicMaterial({ color: "#ffa28a" }), LEASH);
 	links.frustumCulled = false;
 	group.add(links);
 	let wish = ai.x;
@@ -146,9 +146,9 @@ export function merge(kit, group) {
 		mold([
 			[ball(0.13, 12, 9), "#fff", [0, 0, 0], [0, 0, 0], [1, 1.18, 1]],
 			[cone(0.035, 0.05, 6), "#fff", [0, -0.165, 0]],
-			[post(0.004, 0.004, 0.3, 3), "#cdb6ff", [0, -0.33, 0]],
+			[post(0.004, 0.004, 0.3, 3), "#c9d4df", [0, -0.33, 0]],
 		]),
-		Array.from({ length: PARTY }, (_, i) => ({ x: 0, y: -9, z: 0, s: 0.001, color: ["#c98bff", "#ff6fc0", "#8a4bff", "#f3e4ff"][i % 4] }))
+		Array.from({ length: PARTY }, (_, i) => ({ x: 0, y: -9, z: 0, s: 0.001, color: ["#3fca5c", "#b083ff", "#58a6ff", "#f0f6fc"][i % 4] }))
 	);
 	const flight = Array.from({ length: PARTY }, (_, i) => ({
 		x: (seeded(i * 3.1) - 0.5) * 7.8,
@@ -267,4 +267,4 @@ export function merge(kit, group) {
 	};
 }
 
-merge.view = { width: 3.6, height: 2.1, middle: 2.4, eye: 2.3, dock: 3.7 };
+merge.view = { width: 3.6, height: 2.35, middle: 2.55, eye: 2.3, dock: 3.7 };

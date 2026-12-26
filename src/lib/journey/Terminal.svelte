@@ -96,6 +96,8 @@
 </script>
 
 <div class="terminal">
+	<div class="part">
+	{#if !toy}<h2>Redis, from scratch in Go</h2>{/if}
 	<div class="lessons" role="group" aria-label="What to try">
 		{#each lessons as item}
 			<button type="button" aria-pressed={item === lesson} on:click={() => choose(item)}>{item.name}</button>
@@ -109,6 +111,15 @@
 		{/each}
 	</div>
 
+	{#if !toy}
+		<p class="links">
+			<a class="btn small" href="{base}/projects/redisgo">Full story</a>
+			<a class="link" href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+		</p>
+	{/if}
+	</div>
+
+	<div class="part">
 	<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
 	<div class="log" bind:this={logBox} role="log" aria-label="Redis replies" tabindex="0">
 		{#if !log.length}
@@ -141,12 +152,7 @@
 			Runs in your browser. Break whatever you like.
 		{/if}
 	</p>
-	{#if !toy}
-		<p class="links">
-			<a class="btn small" href="{base}/projects/redisgo">Full story</a>
-			<a class="link" href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
-		</p>
-	{/if}
+	</div>
 </div>
 
 <style>
@@ -165,6 +171,8 @@
 	/* One long switch with four positions. */
 	.lessons {
 		flex-wrap: nowrap;
+		width: 100%;
+		margin-top: 10px;
 		gap: 4px;
 		padding: 4px;
 		border-radius: calc(var(--round) + 4px);
@@ -188,8 +196,8 @@
 	}
 
 	.lessons button[aria-pressed="true"] {
-		background: #54249e;
-		box-shadow: inset 0 0 0 1.5px #cf9bff;
+		background: var(--chosen);
+		box-shadow: inset 0 0 0 1.5px var(--light);
 		color: #fff;
 	}
 
@@ -212,7 +220,7 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		border-radius: 12px;
-		background: #0b0517;
+		background: var(--sunk);
 		box-shadow: inset 0 0 0 1px var(--edge);
 		font-size: 15px;
 		line-height: 1.5;
@@ -230,7 +238,7 @@
 
 	.command::before {
 		content: "> ";
-		color: #c98bff;
+		color: var(--hot);
 	}
 
 	.reply {
@@ -239,7 +247,7 @@
 	}
 
 	.reply.error {
-		color: #ff9fd6;
+		color: var(--second);
 	}
 
 	.reply.note {
@@ -258,7 +266,7 @@
 		height: 46px;
 		padding: 0 14px;
 		border-radius: var(--round);
-		background: #0b0517;
+		background: var(--sunk);
 		box-shadow: inset 0 0 0 1px var(--edge);
 		color: var(--ink);
 		font-size: 16px;
@@ -266,7 +274,7 @@
 	}
 
 	input:focus {
-		box-shadow: inset 0 0 0 1.5px #cf9bff, 0 0 22px -4px rgba(168, 85, 255, 0.8);
+		box-shadow: inset 0 0 0 1.5px var(--light), 0 0 22px -4px var(--aura);
 		outline: none;
 	}
 
@@ -291,6 +299,8 @@
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
 		.terminal {
+			display: flex;
+			flex-direction: column;
 			margin-top: 12px;
 		}
 
@@ -323,6 +333,10 @@
 			margin-top: 6px;
 			padding: 8px 12px;
 			font-size: 14px;
+		}
+
+		.links {
+			order: 1;
 		}
 
 		.wire {

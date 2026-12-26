@@ -5,9 +5,10 @@
 	import { onMount, tick } from "svelte";
 	import Card from "../Card.svelte";
 	import { calm, calmDown, playFull, readMotion } from "../motion.js";
-	import { certificates, floors } from "./content.js";
+	import { certificates, floors, records } from "./content.js";
 	import Film from "./Film.svelte";
 	import { frameName, STILLS } from "./film.js";
+	import { styleOf } from "./palettes.js";
 	import { content } from "./scenes.js";
 	import { skillGroups } from "./skills.js";
 	import { keepMachine } from "./start.js";
@@ -66,8 +67,9 @@
 		{ id: "contact", label: "Contact", part: Contact },
 	];
 	const about = { id: "about", label: "About", part: About };
-	// The cards with the most text need the most room.
-	const folded = (id, height) => height < (small ? 1000 : id === "quality" ? 1000 : id === "pupzy" || id === "sahsah" ? 850 : 800);
+	// Where there is little room the longer notes start folded.
+	$: compact = small || height <= 560;
+	$: folded = compact && height < 1000;
 	const stops = [
 		{ id: "home", label: "You" },
 		about,
@@ -292,10 +294,16 @@
 		<div class="pane">
 			<Card ride>
 			{#if flat}<img class="still" src={still("home")} alt="" />{/if}
+			<div class="part">
 			<p class="open"><i></i>Available for opportunities</p>
 			<h1>{name}</h1>
 			<p class="role">{title}. Can do full stack with Next.js.</p>
 			<p class="motto">{motto.charAt(0) + motto.slice(1).toLowerCase()}.</p>
+			</div>
+			<div class="part">
+			<ul class="records">
+				{#each records as [what, why]}<li><strong>{what}</strong> {why}</li>{/each}
+			</ul>
 			<div class="actions">
 				{#if $calm && !(trouble && small)}
 					<button class="btn go" type="button" on:click={playEverything}>Play the full ride</button>
@@ -320,24 +328,26 @@
 			{#if choseFull && !$calm}
 				<p class="note"><button class="link" type="button" on:click={calmDown}>Switch back to less motion</button></p>
 			{/if}
+			</div>
 			</Card>
 		</div>
 	</section>
 
-	<section class="stop" id="about" data-stop="about" aria-label={labels.about}>
+	<section class="stop" id="about" data-stop="about" style={styleOf("about")} aria-label={labels.about}>
 		<div class="pane">
 			<Card ride>
 				{#if flat}<img class="still" src={still("about")} alt="" loading="lazy" />{/if}
-				<About act={acts.about} small={folded("about", height)} bind:this={parts.about} />
+				<About act={acts.about} small={folded} bind:this={parts.about} />
 			</Card>
 		</div>
 	</section>
 
 	{#each skillGroups as group, i}
-		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id}>
+		<section class="stop" id={i ? group.id : "skills"} data-stop={group.id} style={styleOf(group.id)}>
 			<div class="pane">
 				<Card ride>
 				{#if flat}<img class="still" src={still(group.id)} alt="" loading="lazy" />{/if}
+				<div class="part">
 				<h2>{group.title}</h2>
 				{#if !flat}<p class="story">{group.line}</p>{/if}
 				{#if !flat}
@@ -349,6 +359,8 @@
 						{/each}
 					</div>
 				{/if}
+				</div>
+				<div class="part">
 				<div class="deck">
 					{#each group.skills as skill}
 						<div class="fact" hidden={!flat && picked[group.id] !== skill.id}>
@@ -360,18 +372,18 @@
 						</div>
 					{/each}
 				</div>
+				</div>
 				</Card>
 			</div>
 		</section>
 	{/each}
 
-	<section class="stop" id="redis" data-stop="redis" aria-label={labels.redis}>
+	<section class="stop" id="redis" data-stop="redis" style={styleOf("redis")} aria-label={labels.redis}>
 		<!-- Older links point at #projects, and Redis is the first of them. -->
 		<span id="projects"></span>
 		<div class="pane">
 			<Card ride world="memory">
 				{#if flat}<img class="still" src={still("redis")} alt="" loading="lazy" />{/if}
-				<h2>Redis, built from scratch in Go</h2>
 				<Terminal {machine} onKey={(key) => (tagText = key)} />
 			</Card>
 		</div>
@@ -384,7 +396,7 @@
 			id={stop.id}
 			data-stop={stop.id}
 			data-steps={stop.steps}
-			style:--steps={stop.steps}
+			style="{styleOf(stop.id)};--steps:{stop.steps ?? 1}"
 			aria-label={stop.label}
 		>
 			{#if stop.alias}<span id={stop.alias}></span>{/if}
@@ -406,14 +418,14 @@
 						{resumeUrl}
 						{linkedinUrl}
 						here={current === "contact"}
-						small={folded("contact", height)}
+						small={folded}
 						live={view === "live"}
 						bind:this={parts.contact}
 					/>
 				{:else if stop.id === "solving" || stop.id === "books"}
 					<svelte:component this={stop.part} act={acts[stop.id]} bind:this={parts[stop.id]} />
 				{:else}
-					<svelte:component this={stop.part} act={acts[stop.id]} small={folded(stop.id, height)} brief={small && !flat} bind:this={parts[stop.id]} />
+					<svelte:component this={stop.part} act={acts[stop.id]} small={folded} brief={compact && !flat} bind:this={parts[stop.id]} />
 				{/if}
 				</Card>
 			</div>

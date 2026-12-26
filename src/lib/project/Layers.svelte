@@ -37,11 +37,11 @@
 		margin-bottom: 7px;
 		padding: 0 20px;
 		border-radius: min(var(--round), 16px);
-		background: linear-gradient(90deg, #3a2168, #2b1750);
+		background: var(--key);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.22),
-			0 7px 0 #180c30,
-			0 7px 0 1px rgba(190, 140, 255, 0.35);
+			0 7px 0 var(--key-under),
+			0 7px 0 1px var(--edge);
 		color: var(--ink);
 		font-size: 16px;
 		font-weight: 500;
@@ -56,7 +56,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
-		background: linear-gradient(90deg, #9333ff, #d338b5);
+		background: var(--chosen);
 		opacity: 0;
 		transition: opacity 0.25s ease;
 		z-index: -1;

@@ -108,10 +108,10 @@
 	.view {
 		overflow: hidden;
 		border-radius: 16px;
-		background: #0b0517;
+		background: var(--night);
 		box-shadow:
-			0 0 0 1px rgba(220, 180, 255, 0.5),
-			0 0 90px -10px rgba(150, 60, 255, 0.8);
+			0 0 0 1px var(--edge),
+			0 0 90px -10px var(--aura);
 	}
 
 	img {

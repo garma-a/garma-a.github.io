@@ -5,7 +5,7 @@ import { ball, brick, cone, mold, post } from "../worlds/mold.js";
 const partyHat = (color) =>
 	mold(() => [
 		[cone(0.34, 0.72, 20), color, [0, 0.36, 0]],
-		[ball(0.09, 10, 8), "#fff0fa", [0, 0.74, 0], [0, 0, 0], 1, 1.6],
+		[ball(0.09, 10, 8), "#fff6e0", [0, 0.74, 0], [0, 0, 0], 1, 1.6],
 	]);
 
 const LIGHTS = 20;
@@ -47,10 +47,10 @@ export function sahsah(kit, group) {
 	you.look = 0.7;
 	rival.look = -0.7;
 	const points = [you, rival].map((c) =>
-		[0, 1, 2].map((i) => box(group, new MeshBasicMaterial({ color: "#3a2b55" }), 0.26, 0.12, 0.05, c.x + (i - 1) * 0.38, 0.27, 0.95))
+		[0, 1, 2].map((i) => box(group, new MeshBasicMaterial({ color: "#1c2a66" }), 0.26, 0.12, 0.05, c.x + (i - 1) * 0.38, 0.27, 0.95))
 	);
-	kit.shop.put(you.body, partyHat("#ff5fb4"), 0.12, 1.58, 0).rotation.z = -0.16;
-	kit.shop.put(rival.body, partyHat("#6f7dff"), -0.12, 1.58, 0).rotation.z = 0.16;
+	kit.shop.put(you.body, partyHat("#f2452f"), 0.12, 1.58, 0).rotation.z = -0.16;
+	kit.shop.put(rival.body, partyHat("#35cfd8"), -0.12, 1.58, 0).rotation.z = 0.16;
 	const dice = [kit.shop.put(group, die, -2.75, 0.32, 1.9, 0.5, 0.64), kit.shop.put(group, die, -1.95, 0.26, 2.35, 1.1, 0.52)];
 	const controls = kit.shop.put(group, pad, 2.35, 0.55, 2.1, -0.35, 0.5);
 	controls.rotation.x = -0.9;
@@ -62,12 +62,12 @@ export function sahsah(kit, group) {
 		group,
 		mold([
 			...[-1.85, 1.85].flatMap((x) => [
-				[post(0.07, 0.09, 4.9, 10), "#8a4cf0", [x, 2.45, -1.3]],
-				[brick(0.4, 0.16, 0.4, 0.05), "#3a1a70", [x, 0.08, -1.3]],
+				[post(0.07, 0.09, 4.9, 10), "#2563d8", [x, 2.45, -1.3]],
+				[brick(0.4, 0.16, 0.4, 0.05), "#14245f", [x, 0.08, -1.3]],
 			]),
-			[brick(3.9, 0.12, 0.12, 0.03), "#8a4cf0", [0, 4.8, -1.3]],
+			[brick(3.9, 0.12, 0.12, 0.03), "#2563d8", [0, 4.8, -1.3]],
 			// Lamps along the top, like at a fair.
-			...Array.from({ length: 11 }, (_, i) => [ball(0.075, 10, 8), i % 2 ? "#ffd98f" : "#ff5fc4", [(i - 5) * 0.34, 4.93, -1.24], [0, 0, 0], 1, 1.7]),
+			...Array.from({ length: 11 }, (_, i) => [ball(0.075, 10, 8), i % 2 ? "#ffd23c" : "#f2452f", [(i - 5) * 0.34, 4.93, -1.24], [0, 0, 0], 1, 1.7]),
 		])
 	);
 
@@ -78,7 +78,7 @@ export function sahsah(kit, group) {
 	const paper = new InstancedMesh(kit.flat, new MeshBasicMaterial({ side: 2 }), PAPER);
 	paper.frustumCulled = false;
 	const bits = Array.from({ length: PAPER }, (_, i) => {
-		paper.setColorAt(i, kit.color.set(["#ffffff", "#c3a8f0", "#a24bff"][i % 3]));
+		paper.setColorAt(i, kit.color.set(["#ffd23c", "#3fdce0", "#f2452f"][i % 3]));
 		return { x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, spin: kit.seeded(i) * 9 };
 	});
 	paper.visible = false;
@@ -160,4 +160,4 @@ export function sahsah(kit, group) {
 	};
 }
 
-sahsah.view = { width: 3.15, height: 1.85, middle: 2.15, eye: 2.2, dock: 3.9 };
+sahsah.view = { width: 3.15, height: 1.85, middle: 2.15, eye: 2.2, dock: 3.9, power: 24 };

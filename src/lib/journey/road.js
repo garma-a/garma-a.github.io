@@ -45,9 +45,9 @@ export function course(bends) {
 }
 
 /** A strip that follows the road. Every piece of the outline is flat and has its own corners. */
-function strip(at, from, to, outline, lane) {
+function strip(at, from, to, outline, lane, tones) {
 	const count = Math.max(1, Math.ceil((from - to) / STEP));
-	const [positions, normals, along, lanes, index] = [[], [], [], [], []];
+	const [positions, normals, along, lanes, colors, seconds, index] = [[], [], [], [], [], [], []];
 	for (let j = 0; j < outline.length - 1; j++) {
 		const [[ax, ay], [bx, by]] = [outline[j], outline[j + 1]];
 		const size = Math.hypot(bx - ax, by - ay);
@@ -57,11 +57,14 @@ function strip(at, from, to, outline, lane) {
 			const z = MathUtils.lerp(from, to, i / count);
 			const { x, y, turn } = at(z);
 			const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+			const { line, second } = tones(z);
 			for (const [px, py] of [[ax, ay], [bx, by]]) {
 				positions.push(x + px * cos, y + py, z - px * sin);
 				normals.push(nx * cos, ny, -nx * sin);
 				along.push(-z);
 				lanes.push(lane ?? 0);
+				colors.push(line.r, line.g, line.b);
+				seconds.push(second.r, second.g, second.b);
 			}
 			if (i < count) {
 				const k = first + i * 2;
@@ -74,22 +77,31 @@ function strip(at, from, to, outline, lane) {
 	geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
 	geometry.setAttribute("along", new Float32BufferAttribute(along, 1));
 	geometry.setAttribute("lane", new Float32BufferAttribute(lanes, 1));
+	geometry.setAttribute("first", new Float32BufferAttribute(colors, 3));
+	geometry.setAttribute("second", new Float32BufferAttribute(seconds, 3));
 	geometry.setIndex(index);
 	return geometry;
 }
 
-/** How the road looks. All of its pieces share this, so the light of the request runs from one to the next. */
-export function asphalt(accent) {
-	const surface = new MeshStandardMaterial({ color: "#1b1033", metalness: 0.66, roughness: 0.5, envMapIntensity: 1.2 });
+/**
+ * How the road looks. All of its pieces share this, so the light of the request runs from one to the next.
+ * `tones` tells which colours belong to a place, so the lights change while the road runs on.
+ */
+export function asphalt(tones) {
+	const surface = new MeshStandardMaterial({ color: "#1a2030", metalness: 0.6, roughness: 0.5, envMapIntensity: 1.2 });
 	const light = new ShaderMaterial({
 		transparent: true,
 		depthWrite: false,
 		blending: AdditiveBlending,
-		uniforms: { head: { value: 0 }, pulse: { value: -1 }, time: { value: 0 }, color: { value: accent }, second: { value: accent.clone().set("#ff3fb0") } },
+		uniforms: { head: { value: 0 }, pulse: { value: -1 }, time: { value: 0 } },
 		vertexShader: `
 			attribute float along, lane;
+			attribute vec3 first, second;
 			varying float way, side, far;
+			varying vec3 color, other;
 			void main() {
+				color = first;
+				other = second;
 				way = along;
 				side = lane;
 				vec4 place = modelViewMatrix * vec4(position, 1.0);
@@ -98,8 +110,8 @@ export function asphalt(accent) {
 			}`,
 		fragmentShader: `
 			uniform float head, pulse, time;
-			uniform vec3 color, second;
 			varying float way, side, far;
+			varying vec3 color, other;
 			float tail(float tip, float size) {
 				float behind = tip - way;
 				return smoothstep(-0.5, 0.5, behind) * exp(-abs(behind) / size);
@@ -114,7 +126,7 @@ export function asphalt(accent) {
 				} else {
 					float run = pow(0.5 + 0.5 * sin(way * 0.42 - time * 2.6), 14.0);
 					light = 0.3 + exp(-abs(way - head) / 4.5) * 0.75 + run * 0.55;
-					tint = mix(color, second, 0.28 + 0.28 * sin(way * 0.05));
+					tint = mix(color, other, 0.5 + 0.42 * sin(way * 0.09));
 				}
 				light *= smoothstep(74.0, 24.0, far);
 				gl_FragColor = vec4(tint * light * 2.2, light);
@@ -123,8 +135,8 @@ export function asphalt(accent) {
 	/** Builds the road from one place to another. */
 	const pave = (at, from, to) => {
 		const piece = new Group();
-		const bed = new Mesh(strip(at, from, to, PROFILE), surface);
-		const lines = LINES.map(([x, y, half, lane]) => new Mesh(strip(at, from, to, [[x - half, y], [x + half, y]], lane), light));
+		const bed = new Mesh(strip(at, from, to, PROFILE, 0, tones), surface);
+		const lines = LINES.map(([x, y, half, lane]) => new Mesh(strip(at, from, to, [[x - half, y], [x + half, y]], lane, tones), light));
 		piece.add(bed, ...lines);
 		return piece;
 	};

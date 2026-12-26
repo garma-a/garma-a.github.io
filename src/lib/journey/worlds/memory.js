@@ -4,66 +4,66 @@ import { ball, brick, cut, dome, lathe, mold, plateShape, post, ring } from "./m
 
 /* RedisGo: inside the memory. Racks of keys, a queue on a belt, a lock, and time running out. */
 
-const PURPLE = "#a24bff";
-const PINK = "#ff3d9a";
-const BLUE = "#8f7dff";
-const WHITE = "#eee6ff";
-const STEEL = "#a08cd0";
-const DARK = "#1d1440";
+const MAIN = "#ff4e3d";
+const PINK = "#ffb066";
+const BLUE = "#ff8a70";
+const WHITE = "#fff1ea";
+const STEEL = "#c79a90";
+const DARK = "#2a1013";
 
 const slots = (n, h, start) => Array.from({ length: n }, (_, i) => start + i * h);
 const server = mold(() => [
-	[brick(1.5, 3.4, 1.1, 0.06), "#3c2273", [0, 1.7, 0]],
+	[brick(1.5, 3.4, 1.1, 0.06), "#4a1d20", [0, 1.7, 0]],
 	...slots(8, 0.39, 0.34).flatMap((y, i) => [
-		[brick(1.32, 0.31, 0.05, 0.02), "#5a35a6", [0, y, 0.55]],
-		[brick(0.62, 0.035, 0.03, 0), [PURPLE, BLUE, PINK][i % 3], [-0.24, y, 0.59], [0, 0, 0], 1, 2],
-		[ball(0.035, 8, 6), i % 3 ? "#b9a6ff" : PINK, [0.42, y, 0.59], [0, 0, 0], 1, 2.6],
-		[ball(0.035, 8, 6), "#b9a6ff", [0.54, y, 0.59], [0, 0, 0], 1, 2.6],
+		[brick(1.32, 0.31, 0.05, 0.02), "#74302f", [0, y, 0.55]],
+		[brick(0.62, 0.035, 0.03, 0), [MAIN, BLUE, PINK][i % 3], [-0.24, y, 0.59], [0, 0, 0], 1, 2],
+		[ball(0.035, 8, 6), i % 3 ? "#ffd9a8" : PINK, [0.42, y, 0.59], [0, 0, 0], 1, 2.6],
+		[ball(0.035, 8, 6), "#ffd9a8", [0.54, y, 0.59], [0, 0, 0], 1, 2.6],
 	]),
 ]);
 const stick = mold(() => [
-	[brick(2.4, 0.62, 0.07, 0.02), "#6d33bb", [0, 0.4, 0]],
+	[brick(2.4, 0.62, 0.07, 0.02), "#2f6b4a", [0, 0.4, 0]],
 	...slots(6, 0.38, -0.95).map((x) => [brick(0.29, 0.36, 0.05, 0.01), DARK, [x, 0.46, 0.06]]),
-	...slots(14, 0.16, -1.04).map((x) => [brick(0.09, 0.14, 0.09, 0), "#ffd9a8", [x, 0.1, 0], [0, 0, 0], 1, 0.9]),
+	...slots(14, 0.16, -1.04).map((x) => [brick(0.09, 0.14, 0.09, 0), "#ffcf7a", [x, 0.1, 0], [0, 0, 0], 1, 0.9]),
 ]);
 const packet = mold(() => [
 	[brick(0.42, 0.42, 0.42, 0.06), "#ffffff"],
-	[brick(0.24, 0.24, 0.44, 0), PURPLE, [0, 0, 0], [0, 0, 0], 1, 1.8],
-	[brick(0.44, 0.24, 0.24, 0), PURPLE, [0, 0, 0], [0, 0, 0], 1, 1.8],
+	[brick(0.24, 0.24, 0.44, 0), MAIN, [0, 0, 0], [0, 0, 0], 1, 1.8],
+	[brick(0.44, 0.24, 0.24, 0), MAIN, [0, 0, 0], [0, 0, 0], 1, 1.8],
 ]);
 const chip = mold(() => [
-	[brick(2.5, 0.28, 2.5, 0.05), "#3c2273"],
-	[brick(1.6, 0.12, 1.6, 0.04), "#5a35a6", [0, 0.18, 0]],
-	[brick(1.1, 0.05, 1.1, 0.02), PURPLE, [0, 0.27, 0], [0, 0, 0], 1, 1.6],
+	[brick(2.5, 0.28, 2.5, 0.05), "#4a1d20"],
+	[brick(1.6, 0.12, 1.6, 0.04), "#74302f", [0, 0.18, 0]],
+	[brick(1.1, 0.05, 1.1, 0.02), MAIN, [0, 0.27, 0], [0, 0, 0], 1, 1.6],
 	...slots(8, 0.28, -0.98).flatMap((t) => [1.36, -1.36].flatMap((s) => [
-		[brick(0.24, 0.06, 0.1, 0), "#ffd9f0", [s, -0.04, t]],
-		[brick(0.1, 0.06, 0.24, 0), "#ffd9f0", [t, -0.04, s]],
+		[brick(0.24, 0.06, 0.1, 0), "#ffd9a0", [s, -0.04, t]],
+		[brick(0.1, 0.06, 0.24, 0), "#ffd9a0", [t, -0.04, s]],
 	])),
 ]);
 const disc = mold(() => [
-	[post(1.15, 1.15, 0.62, 40), "#6f3fcf"],
-	[ring(1.155, 0.035, Math.PI * 2, 44), PURPLE, [0, 0.31, 0], [Math.PI / 2, 0, 0], 1, 2],
-	[post(1.02, 1.02, 0.02, 40), "#a878ff", [0, 0.32, 0]],
+	[post(1.15, 1.15, 0.62, 40), "#c8392e"],
+	[ring(1.155, 0.035, Math.PI * 2, 44), MAIN, [0, 0.31, 0], [Math.PI / 2, 0, 0], 1, 2],
+	[post(1.02, 1.02, 0.02, 40), "#f0604c", [0, 0.32, 0]],
 	...[-0.25, 0, 0.25].map((a) => [ball(0.05, 8, 6), PINK, [Math.sin(a) * 1.15, -0.05, Math.cos(a) * 1.15], [0, 0, 0], 1, 2.6]),
 ]);
 const frame = mold(() => [
-	[post(1.05, 1.05, 0.16, 30), "#a878ff", [0, 1.62, 0]],
-	[post(1.05, 1.05, 0.16, 30), "#a878ff", [0, -1.62, 0]],
+	[post(1.05, 1.05, 0.16, 30), "#f0604c", [0, 1.62, 0]],
+	[post(1.05, 1.05, 0.16, 30), "#f0604c", [0, -1.62, 0]],
 	...[0, 1, 2].map((i) => [post(0.06, 0.06, 3.2, 10), WHITE, [Math.cos(i * 2.094) * 0.92, 0, Math.sin(i * 2.094) * 0.92]]),
 ]);
 const bulbs = mold(() => [[lathe([[0.02, -1.52], [0.74, -1.5], [0.78, -0.95], [0.42, -0.32], [0.09, 0], [0.42, 0.32], [0.78, 0.95], [0.74, 1.5], [0.02, 1.52]], 28), "#ffffff"]]);
 const sand = mold(() => [[post(0.68, 0.05, 1, 24), PINK, [0, 0.5, 0], [0, 0, 0], 1, 1.4]]);
 const heap = mold(() => [[dome(0.7), PINK, [0, 0, 0], [0, 0, 0], [1, 0.9, 1], 1.4]]);
-const grain = mold(() => [[ball(0.035, 6, 5), "#ff9ccb", [0, 0, 0], [0, 0, 0], 1, 2]]);
+const grain = mold(() => [[ball(0.035, 6, 5), "#ffc890", [0, 0, 0], [0, 0, 0], 1, 2]]);
 const belt = mold(() => [
-	[brick(5, 0.18, 0.95, 0.06), "#5a35a6", [0, 0.72, 0]],
-	...[-0.5, 0.5].map((z) => [brick(5, 0.05, 0.05, 0), PURPLE, [0, 0.84, z * 0.92], [0, 0, 0], 1, 2]),
-	...[-2, 0, 2].map((x) => [brick(0.16, 0.66, 0.7, 0.03), "#3c2273", [x, 0.33, 0]]),
+	[brick(5, 0.18, 0.95, 0.06), "#74302f", [0, 0.72, 0]],
+	...[-0.5, 0.5].map((z) => [brick(5, 0.05, 0.05, 0), MAIN, [0, 0.84, z * 0.92], [0, 0, 0], 1, 2]),
+	...[-2, 0, 2].map((x) => [brick(0.16, 0.66, 0.7, 0.03), "#4a1d20", [x, 0.33, 0]]),
 	...slots(9, 0.55, -2.2).map((x) => [post(0.08, 0.08, 1, 12), STEEL, [x, 0.66, 0], [Math.PI / 2, 0, 0]]),
 ]);
 const lockBody = mold(() => [
-	[brick(1.9, 1.6, 0.7, 0.16), "#7b42e4", [0, 0, 0]],
-	[brick(1.6, 1.3, 0.72, 0.1), "#a878ff", [0, 0, 0]],
+	[brick(1.9, 1.6, 0.7, 0.16), "#b8332a", [0, 0, 0]],
+	[brick(1.6, 1.3, 0.72, 0.1), "#f0604c", [0, 0, 0]],
 	[post(0.2, 0.2, 0.04, 22), PINK, [0, 0.12, 0.37], [Math.PI / 2, 0, 0], 1, 2],
 	[brick(0.15, 0.46, 0.04, 0), PINK, [0, -0.16, 0.37], [0, 0, 0], 1, 2],
 ]);
@@ -164,7 +164,7 @@ const heroes = [
 		};
 	},
 	function list(kit, spot) {
-		const colors = ["#c78bff", "#ff8fd0", "#8f9bff", "#e0c8ff", "#a86bff"];
+		const colors = ["#ff6a55", "#ffb066", "#ffd9a0", "#fff1ea", "#d8301f"];
 		const chain = kit.shop.plant(spot, link, colors.map((color, i) => ({ x: 0, y: 0, z: 0, i, color })));
 		const values = kit.shop.plant(spot, packet, [{ x: -1.9, y: 0.6, z: 0.9 }, { x: 0, y: 0.3, z: 1.3 }, { x: 1.9, y: 0.6, z: 0.8 }]);
 		return (clock) => {
@@ -177,11 +177,6 @@ const heroes = [
 ];
 
 export const memory = {
-	theme: "memory",
-	horizon: "#38196f",
-	sky: "#0c0520",
-	floor: "#160a2e",
-	key: "#e6d0ff",
 	heroes,
 
 	scatter(kit, group, { from, to, clear, dense }) {
@@ -202,7 +197,7 @@ export const memory = {
 		shop.plant(group, server, racks);
 		shop.plant(group, stick, sticks);
 		const cubes = shop.plant(group, packet, loose);
-		const lines = ground(group, "traces", kit.color.set("#9450ff").clone(), { width: 44, length: from - to + 20, z: (from + to) / 2 });
+		const lines = ground(group, "traces", kit.color.set("#ff5a3c").clone(), { width: 44, length: from - to + 20, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			cubes.spots.forEach((s, i) => cubes.move(i, { ...s, y: s.y + Math.sin(clock * s.speed + i) * 0.3, rx: clock * s.speed * 0.6, ry: clock * s.speed }));
@@ -213,7 +208,7 @@ export const memory = {
 	/** A packet on its way, wrapped as a present. It looks back while somebody reads. */
 	guide(kit, group) {
 		const spot = kit.shop.put(group, mold([
-			[brick(0.5, 0.46, 0.5, 0.09), "#e9deff", [0, 0.3, 0]],
+			[brick(0.5, 0.46, 0.5, 0.09), "#fff1ea", [0, 0.3, 0]],
 			[brick(0.515, 0.475, 0.1, 0), PINK, [0, 0.3, 0]],
 			[brick(0.1, 0.475, 0.515, 0), PINK, [0, 0.3, 0]],
 			...[-1, 1].map((s) => [ball(0.1, 12, 8), PINK, [0, 0.59, s * 0.1], [s * 0.35, 0, 0], [0.55, 0.6, 1.1]]),

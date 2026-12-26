@@ -58,12 +58,14 @@
 </script>
 
 {#if !toy}
+	<div class="part">
 	<h2>{projects.sahsah.title}</h2>
 	{#if brief}<p class="story">{projects.sahsah.short}</p>{/if}
 	<p class="story">Nobody gets past this one without playing a round.</p>
-	{#if !brief}<p class="body">{projects.sahsah.text}</p>{/if}
+	{#if !brief && !question}<p class="body">{projects.sahsah.text}</p>{/if}
+	</div>
 {/if}
-
+<div class="part">
 {#if question}
 	<div class="game">
 		<p class="ask">{question.ask}</p>
@@ -94,6 +96,7 @@
 {:else}
 	<div class="choices"><button class="btn go" type="button" on:click={next}>Hit the buzzer</button></div>
 {/if}
+</div>
 {#if !toy}<Notes project={projects.sahsah} {small} {brief} />{/if}
 
 <style>

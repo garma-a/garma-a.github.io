@@ -30,9 +30,11 @@ A beautiful, customizable Svelte component library for creating professional por
 | The 3D scene of one stop | `src/lib/journey/sets/` |
 | The road itself, how the camera rides on it, and in which order everything comes | `src/lib/journey/road.js`, `ride.js`, `trail.js` |
 | The gates over the road and the signs next to it | `src/lib/journey/gates.js`, `roadside.js` |
-| The characters along the road and what they do (what they say is in `content.js`) | `src/lib/journey/wayside/` |
+| The colors of every stop, its card and its buttons | `src/lib/journey/palettes.js` |
+| The logos of the tools in 3D | `src/lib/journey/logos/` |
+| The logos between two stops (what they say is in `content.js`) | `src/lib/journey/wayside/` |
 | Building the scene piece by piece, and every frame | `src/lib/journey/machine.js`, `start.js` |
-| Colors of the air, light, glow, quality levels | `src/lib/journey/air.js`, `screen.js` |
+| Air, light, glow, quality levels | `src/lib/journey/air.js`, `screen.js` |
 | The Redis engine and its terminal | `src/lib/journey/redis.js`, `Terminal.svelte` |
 | Project pages: facts | `src/routes/projects/[slug]/+page.server.js` |
 | Project pages: titles, layout, galleries | `src/lib/project/` |

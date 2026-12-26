@@ -18,7 +18,7 @@
 		align-items: center;
 		gap: 8px;
 		margin-bottom: 8px;
-		color: #d3a6ff;
+		color: var(--light);
 		font-size: 16px;
 		font-weight: 500;
 	}

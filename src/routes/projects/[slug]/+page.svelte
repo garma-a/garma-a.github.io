@@ -209,7 +209,7 @@
 		font-weight: 500;
 		letter-spacing: -0.03em;
 		line-height: 1.05;
-		background: linear-gradient(90deg, #fff, #c98bff 60%, #ff6ac1);
+		background: linear-gradient(90deg, #fff, var(--hot) 60%, var(--second));
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;
@@ -232,7 +232,7 @@
 		bottom: 40px;
 		width: 3px;
 		border-radius: 2px;
-		background: linear-gradient(#c98bff, #ff4fb4);
+		background: linear-gradient(var(--hot), var(--second));
 	}
 
 	.flow li {
@@ -255,11 +255,11 @@
 		width: 37px;
 		height: 37px;
 		border-radius: min(var(--round), 50%);
-		background: linear-gradient(160deg, #a03dff, #5a17b4);
+		background: var(--front);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.35),
-			0 3px 0 #35107a,
-			0 0 0 4px #1a0e31;
+			0 3px 0 var(--under),
+			0 0 0 4px var(--key-under);
 		color: #fff;
 		font-size: 17px;
 		font-weight: 600;
@@ -283,7 +283,7 @@
 
 	dt {
 		margin-top: 12px;
-		color: #d3a6ff;
+		color: var(--light);
 		font-size: 15px;
 		font-weight: 500;
 	}
@@ -304,7 +304,7 @@
 
 	.file {
 		margin-top: 2px;
-		color: #d3a6ff;
+		color: var(--light);
 		font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 		font-size: 14px;
 		overflow-wrap: anywhere;
@@ -321,9 +321,9 @@
 		padding: 16px 18px;
 		overflow: auto;
 		border-radius: min(var(--curve), 14px);
-		background: #0b0517;
+		background: var(--sunk);
 		box-shadow: inset 0 0 0 1px var(--edge);
-		color: #d9c9f2;
+		color: #dfe5ee;
 		font-size: 14px;
 		line-height: 1.55;
 		tab-size: 2;
@@ -335,20 +335,20 @@
 
 	/* The colours of the code, from the same purple light as everything else. */
 	pre :global(.hljs-comment) {
-		color: #9a88c4;
+		color: #8b97a8;
 		font-style: italic;
 	}
 
 	pre :global(:is(.hljs-keyword, .hljs-literal, .hljs-built_in)) {
-		color: #c98bff;
+		color: var(--hot);
 	}
 
 	pre :global(:is(.hljs-string, .hljs-regexp, .hljs-meta)) {
-		color: #ff9ed6;
+		color: var(--second);
 	}
 
 	pre :global(:is(.hljs-number, .hljs-type, .hljs-attr, .hljs-symbol)) {
-		color: #9db8ff;
+		color: #9cc4ff;
 	}
 
 	pre :global(.hljs-title) {

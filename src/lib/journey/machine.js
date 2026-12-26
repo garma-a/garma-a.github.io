@@ -30,6 +30,7 @@ import * as air from "./air.js";
 import { creatures } from "./creatures.js";
 import { ASIDE, flightPath, projectFlight, ZONE } from "./flight.js";
 import { gate } from "./gates.js";
+import { mix, paletteOf } from "./palettes.js";
 import { pictures } from "./pictures.js";
 import { framing, timeline } from "./ride.js";
 import { asphalt, course, HALF, RISE } from "./road.js";
@@ -41,11 +42,7 @@ import { wayside } from "./wayside/index.js";
 import { roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
-const ACCENT = "#a24bff";
 const FLOOR = -0.6;
-// The air along the road. Every project brings its own, close enough to belong together.
-const AIR = { horizon: "#25104a", sky: "#0a0518", floor: "#120a22", key: "#e6d8ff" };
-const HEIGHTS = { horizon: "#4b1b8c", sky: "#0a0420", floor: "#1a0d33", key: "#f0dcff" };
 
 // The request rolls this far ahead of the camera, and the camera rides this high above the road.
 const LEAD = 6;
@@ -103,7 +100,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	signal.throwIfAborted();
 
 	const scene = new Scene();
-	const home = only ? worlds[only] : AIR;
+	const home = paletteOf(only ?? "home");
 	scene.fog = new Fog(home.horizon, 12, 48);
 	const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
@@ -112,37 +109,54 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const environment = air.studio(renderer);
 	scene.environment = environment.texture;
 
-	const sun = new DirectionalLight("#e2d0ff", only ? 1.7 : 1.5);
+	const sun = new DirectionalLight("#fff6ec", only ? 1.7 : 1.5);
 	sun.position.set(-5, 9, 6);
-	scene.add(sun, new HemisphereLight("#b58aff", "#4a1a6e", 1.5));
+	const shade = new HemisphereLight("#ffffff", "#000000", 1.5);
+	scene.add(sun, shade);
 
 	const sky = air.sky(scene.fog.color, home.sky);
 	scene.add(sky);
 
-	const accent = new Color(ACCENT);
-	const hot = accent.clone().multiplyScalar(2.9);
-	const asleep = new Color("#3a2b55");
-	const expired = new Color("#5d4d78");
-
-	const metal = new MeshStandardMaterial({ color: "#432c78", metalness: 0.88, roughness: 0.34 });
-	const darkMetal = new MeshStandardMaterial({ color: "#1d1138", metalness: 0.8, roughness: 0.58 });
+	// Everything solid, clear or shining, in the colours of one place. Two stops with the same palette share it.
 	// The clear coat is lovely and expensive, so phones get plain glass.
 	const Glass = phone ? MeshStandardMaterial : MeshPhysicalMaterial;
-	const glass = new Glass({
-		color: "#cdb6ff",
-		roughness: 0.06,
-		...(phone ? { metalness: 0.2 } : { clearcoat: 1 }),
-		transparent: true,
-		opacity: 0.17,
-		depthWrite: false,
-		envMapIntensity: 1.7,
-	});
+	const outfits = new Map();
+	function outfitOf(palette) {
+		if (outfits.has(palette)) return outfits.get(palette);
+		const { line, second, metal, dark, frame, glass, sky, light } = palette;
+		const accent = new Color(line);
+		const outfit = {
+			palette,
+			accent,
+			hot: accent.clone().multiplyScalar(1.35),
+			second: new Color(second),
+			/** The other light of a place, as bright as `hot`. */
+			warm: new Color(second).multiplyScalar(1.35),
+			asleep: new Color(mix(metal, sky, 0.45)),
+			expired: new Color(mix(metal, "#8a8a8a", 0.3)),
+			ice: new Color(mix(light, line, 0.12)),
+			metal: new MeshStandardMaterial({ color: metal, metalness: 0.72, roughness: 0.36 }),
+			darkMetal: new MeshStandardMaterial({ color: dark, metalness: 0.7, roughness: 0.55 }),
+			glass: new Glass({
+				color: glass,
+				roughness: 0.06,
+				...(phone ? { metalness: 0.2 } : { clearcoat: 1 }),
+				transparent: true,
+				opacity: 0.17,
+				depthWrite: false,
+				envMapIntensity: 1.7,
+			}),
+			// The frames of the gates are lit from within, so they are never black, not even in the shade.
+			frame: new MeshStandardMaterial({ color: frame, metalness: 0.6, roughness: 0.36, emissive: frame, emissiveIntensity: 0.12 }),
+		};
+		outfit.glow = air.gentle(new MeshBasicMaterial({ color: outfit.hot }));
+		outfits.set(palette, outfit);
+		return outfit;
+	}
 	const shop = workshop();
-	const dimLight = new MeshBasicMaterial({ vertexColors: true, color: "#8a7f99" });
-	const glow = air.gentle(new MeshBasicMaterial({ color: hot }));
-	const eyeWhite = air.gentle(new MeshBasicMaterial({ color: new Color(1.02, 0.9, 1.35) }));
-	const black = new MeshBasicMaterial({ color: "#0d0718" });
-	const ice = new Color("#ddcdf5");
+	const dimLight = new MeshBasicMaterial({ vertexColors: true, color: "#85858f" });
+	const eyeWhite = air.gentle(new MeshBasicMaterial({ color: new Color(1.15, 1.15, 1.2) }));
+	const black = new MeshBasicMaterial({ color: "#0b0d14" });
 	const cube = roundBox(1, 1, 1, 0.07, 3);
 	const roughCube = roundBox(1, 1, 1, 0.07, 1);
 	const flat = new PlaneGeometry(1, 1);
@@ -189,6 +203,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	});
 	const paved = course(bends);
 	const start = 36;
+
+	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
+	const tone = { horizon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
+	const inks = stops.map(({ id }) => Object.fromEntries(Object.keys(tone).map((name) => [name, new Color(paletteOf(id)[name])])));
+	/** The colours at `z`. The answer is only valid until the next call. */
+	function tones(z) {
+		let i = 0;
+		while (i < stops.length - 2 && z < stops[i + 1].z) i++;
+		const [a, b] = [stops[i], stops[i + 1]];
+		const from = a.z - (a.long ?? 0);
+		const part = b ? MathUtils.smoothstep((from - z) / (from - b.z), 0.24, 0.62) : 0;
+		for (const name in tone) tone[name].copy(inks[i][name]).lerp(inks[b ? i + 1 : i][name], part);
+		return tone;
+	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
 
 	/** The road at `z`, elevator included. The answer is only valid until the next call. */
@@ -198,7 +226,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		return spot;
 	}
 
-	const { light: lines, pave } = asphalt(accent);
+	const { light: lines, pave } = asphalt(tones);
 	const platform = new Group();
 	if (lift) {
 		add(pave(paved, start, lift.from)).position.y = FLOOR + RISE;
@@ -207,23 +235,23 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		add(platform);
 	} else add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
-	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, accent, {
+	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), {
 		lights: !only,
-		glow: only ? 0.3 : 0.16,
-		metalness: only && only !== "redis" && only !== "sahsah" ? 0.1 : 0.62,
+		glow: only ? 0.3 : 0.2,
+		metalness: only && only !== "redis" && only !== "sahsah" ? 0.1 : 0.5,
 	});
 	floor.position.y = FLOOR - 0.02;
 	add(floor);
 
-	// The request: a small sun, so bright that it is almost white, with light in the air around it.
-	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), new MeshBasicMaterial({ color: new Color(3.2, 2.2, 4) })));
-	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: ACCENT, blending: AdditiveBlending, depthWrite: false, fog: false }));
+	// The request: a small sun, so bright that it is almost white, in the colours of wherever it is.
+	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), new MeshBasicMaterial({ color: new Color(3, 3, 3) })));
+	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: home.line, blending: AdditiveBlending, depthWrite: false, fog: false }));
 	halo.scale.setScalar(2.3);
 	request.add(halo);
-	const lamp = add(new PointLight(ACCENT, 60, 12, 1.7));
+	const lamp = add(new PointLight(home.line, 60, 12, 1.7));
 
 	// A bright light that waits at whichever stop is on screen.
-	const key = add(new PointLight(home.key, 0, 28, 1.6));
+	const key = add(new PointLight(home.light, 0, 28, 1.6));
 
 	/* ───────── What everything is made of ───────── */
 
@@ -231,7 +259,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const { sheet, foil, pixel } = paint;
 	let clock = 0;
 	const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-	const people = creatures({ cube, flat, metal, darkMetal, glass, eyeWhite, asleep, seeded, pointer: mouse });
+	const people = creatures({ cube, flat, eyeWhite, seeded, pointer: mouse });
 
 	let speaker = null;
 	/** Lets something in the scene talk. `who` needs a `body` in the scene and a `height`, and may want its words `aside`. */
@@ -248,19 +276,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		return slabs.get(name);
 	}
 
-	// The frames of the gates are lit from within, so they are never black, not even in the shade.
-	const frame = metal.clone();
-	frame.color.set("#4a28a0");
-	frame.emissive.set("#5a12a6");
-	frame.emissiveIntensity = 0.34;
-
 	const base = {
-		phone, frame, cube, roughCube, flat, metal, darkMetal, glass, glow, black, eyeWhite,
-		hot, accent, asleep, expired, ice, color, seeded, place, stand, sheet, foil,
+		phone, cube, roughCube, flat, black, eyeWhite, color, seeded, place, stand, sheet, foil,
 		eyeShape: people.eyeShape,
 		barShape: people.barShape,
 		sign: people.sign,
-		creature: people.creature,
 		hop: people.hop,
 		move: (creature, dt, ease) => people.move(creature, dt, ease, clock),
 		pointer: mouse,
@@ -269,13 +289,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		eye: { x: 0, y: 0, z: 0 },
 		road,
 		shop, dimLight,
-		/** Clear glass around things that are cast in one piece. */
-		pane: (cast, spots) => {
-			const mesh = new InstancedMesh(cast.matte, glass, spots.length);
-			spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
-			mesh.renderOrder = 3;
-			return [mesh];
-		},
 		say,
 		poke: (id) => onPoke(id),
 		shake: (amount) => (trembling = amount),
@@ -293,6 +306,28 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			mesh.setMatrixAt(i, matrix.compose(v1.set(x, y, z), quarter.setFromEuler(turned.set(rx, ry, 0)), v2.set(w, h, 1)));
 		},
 	};
+
+	const kits = new Map();
+	/** The same tools for everybody, in the colours of one place. */
+	function kitOf(id) {
+		const palette = paletteOf(id);
+		if (!kits.has(palette)) {
+			const outfit = outfitOf(palette);
+			kits.set(palette, {
+				...base,
+				...outfit,
+				creature: (...details) => people.creature(outfit, ...details),
+			/** Clear glass around things that are cast in one piece. */
+				pane: (cast, spots) => {
+				const mesh = new InstancedMesh(cast.matte, outfit.glass, spots.length);
+				spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
+				mesh.renderOrder = 3;
+				return [mesh];
+			},
+			});
+		}
+		return kits.get(palette);
+	}
 
 	/* ───────── The stops ───────── */
 
@@ -315,8 +350,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		stop.waiting = [];
 		const lazy = (job) => stop.waiting.push(job);
 		const texture = (url, across, ready, rank = () => 0) => paint.load(url, across, ready, () => Math.abs(stop.z - camera.position.z) + rank());
+		const own = kitOf(stop.id);
 		stop.kit = {
-			...base,
+			...own,
 			data: content[stop.id],
 			lazy,
 			/** `rank` puts the pictures of one stop in order. The lowest one loads first. */
@@ -328,12 +364,12 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			tell: (name, detail) => onSet(stop.id, name, detail),
 			/** A framed picture that only downloads once the visitor gets close. `whole` shows all of it, `light` is for dark ones. */
 			picture(parent, url, w, h, x, y, z, { whole = false, light = 0.86 } = {}) {
-				const material = new MeshBasicMaterial({ color: "#1d1233", map: pixel });
+				const material = new MeshBasicMaterial({ color: own.palette.dark, map: pixel });
 				const mesh = new Mesh(flat, material);
 				mesh.scale.set(w, h, 1);
 				mesh.position.set(x, y, z);
 				if (!whole) {
-					const back = new Mesh(cube, darkMetal);
+					const back = new Mesh(cube, own.darkMetal);
 					back.scale.set(1.05, 1.08, 0.08);
 					back.position.z = -0.06;
 					mesh.add(back);
@@ -388,75 +424,78 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	};
 	if (only) {
 		const world = worlds[only];
+		const own = kitOf(only);
 		const { z } = stops[0];
-		part(z + 14, z - 9, (group) => world.scatter(base, group, { from: z + 11, to: z - 7, clear: 4.6, dense: false }));
+		part(z + 14, z - 9, (group) => world.scatter(own, group, { from: z + 11, to: z - 7, clear: 4.6, dense: false }));
 		const stride = ZONE * 2;
 		for (let from = z - 7; from > worldEnd - 26; from -= stride) {
-			part(from, from - stride, (group) => world.scatter(base, group, { from, to: from - stride, clear: 5.2, dense: !phone }));
+			part(from, from - stride, (group) => world.scatter(own, group, { from, to: from - stride, clear: 5.2, dense: !phone }));
 		}
 		zones.forEach((zone, i) => {
 			part(zone.z + 3, zone.z - 3, (group) => {
 				group.position.set(zone.side * ASIDE, FLOOR, zone.z);
 				group.rotation.y = -zone.side * 0.12;
-				return world.heroes[i % world.heroes.length](base, group);
+				return world.heroes[i % world.heroes.length](own, group);
 			});
 		});
 	} else {
 		// The worlds are drawn along a straight line. Here they follow the bends of the road.
-		const along = {
-			...base,
+		const along = (own) => ({
+			...own,
 			middle: (z) => paved(z).x,
 			shop: {
 				...shop,
-				plant(parent, cast, spots) {
+				plant(parent, cast, spots, paint) {
 					const shift = (spot) => ({ ...spot, x: spot.x + paved(spot.z).x });
-					const planted = shop.plant(parent, cast, spots.map(shift));
+					const planted = shop.plant(parent, cast, spots.map(shift), paint);
 					return { spots, move: (i, spot) => planted.move(i, shift(spot)), done: planted.done };
 				},
 			},
-		};
+		});
 		stops.forEach((stop, i) => {
 			const { id, z, y, x, long = 0 } = stop;
 			const before = stops[i - 1];
+			const own = kitOf(id);
 			if (stop.gate) {
-				const { at = 7, gap = 1.9, count = 4 } = stop.gate;
+				// Where logos stand on both sides of the road, the gate ends behind the camera.
+				const { at = 7, gap = 1.9, count = 4 } = stop.gate.open ? { at: 12.6, gap: 1.3, count: 2 } : stop.gate;
 				const from = stop.gate.from ?? z + at + (count - 1) * gap;
-				part(from + 1, from - count * gap, (group) => gate(base, group, paved, { ...stop.gate, gap, count, from }));
+				part(from + 1, from - count * gap, (group) => gate(own, group, paved, { ...stop.gate, gap, count, from }));
 			}
 			const advice = content.signs[before?.id];
 			if (advice) {
 				const at = before.z - (before.long ?? 0) - (before.advice ?? 9.5);
-				part(at + 1, at - 1, (group) => roadside(base, group, paved, { z: at, lines: advice }));
+				part(at + 1, at - 1, (group) => roadside(own, group, paved, { z: at, lines: advice }));
 			}
 			const world = worlds[id];
 			if (world) {
-				part(z + 10, z - 15, (group) => world.scatter(along, group, { from: z + 9, to: z - 14, clear: 4, dense: false }));
+				part(z + 10, z - 15, (group) => world.scatter(along(own), group, { from: z + 9, to: z - 14, clear: 4, dense: false }));
 				const side = x > 0 ? 1 : -1;
 				// Something large to pass on the way out.
 				if (id !== "redis")
 					part(z - 7, z - 14, (group) => {
 						group.position.set(paved(z - 10.5).x + side * 4.4, FLOOR, z - 10.5);
-						return world.heroes[id === "pupzy" ? 1 : 0](base, group);
+						return world.heroes[id === "pupzy" ? 1 : 0](own, group);
 					});
 			} else if (y === 0) {
 				const close = before && before.z - z < 20;
-				part(z + (close ? 8 : 15), z - 9, (group) => skyline(base, group, paved, { from: z + (close ? 7 : 14), to: z - 8, clear: 4.6, columns: phone ? 1 : 2 }));
+				part(z + (close ? 8 : 15), z - 9, (group) => skyline(own, group, paved, { from: z + (close ? 7 : 14), to: z - 8, clear: stop.gate?.open && !phone ? 7.4 : 4.6, columns: phone ? 1 : 2 }));
 			} else {
 				// The road is in the sky now, and the city lies below.
-				part(z + 16, z - long - 12, (group) => skyline(base, group, paved, { from: z + 15, to: z - long - 11, clear: 5.4, gap: 3, low: 0, tall: TOP * 1.15, columns: 2 }));
+				part(z + 16, z - long - 12, (group) => skyline(own, group, paved, { from: z + 15, to: z - long - 11, clear: 5.4, gap: 3, low: 0, tall: TOP * 1.15, columns: 2 }));
 			}
 		});
-		for (const { id, z, around = 5, build } of wayside) {
+		for (const { id, z, around = 5, build, like, ...rest } of wayside) {
 			part(z + around, z - around, (group) => {
 				const { x, y, turn } = paved(z);
 				group.position.set(x, FLOOR + y, z);
 				group.rotation.y = turn;
-				const act = build(base, group, content.shouts[id]);
+				const act = build(kitOf(like), group, content.shouts[id], rest);
 				return (clock, dt) => act(clock, dt, base.ball.z - z);
 			});
 		}
 	}
-	const guide = only ? worlds[only].guide(base, scene) : null;
+	const guide = only ? worlds[only].guide(kitOf(only), scene) : null;
 	if (guide) request.visible = false;
 
 	// Low lamps on both sides that light up when the request comes by.
@@ -465,7 +504,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		if (lift && z < lift.from + 0.5 && z > lift.to - 0.5) continue;
 		if (stops.some((stop) => builders[stop.id] && Math.abs(stop.z - z) < 3.4)) continue;
 		const { x, y, turn } = paved(z);
-		for (const side of [-1, 1]) posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: z - side * (HALF + 0.42) * Math.sin(turn), lit: 0 });
+		for (const side of [-1, 1]) {
+			const at = z - side * (HALF + 0.42) * Math.sin(turn);
+			const { line, second, dark } = tones(at);
+			posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: at, lit: 0, asleep: dark.clone().multiplyScalar(1.6), hot: (side < 0 ? line : second).clone().multiplyScalar(1.35) });
+		}
 	}
 	const stick = new BoxGeometry(1, 1, 1);
 	const planted = (material) => {
@@ -473,18 +516,18 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		mesh.frustumCulled = false;
 		return mesh;
 	};
-	const poles = planted(darkMetal);
+	const poles = planted(kitOf(only ?? "home").darkMetal);
 	const lamps = planted(new MeshBasicMaterial());
 	posts.forEach((p, i) => {
 		place(poles, i, p.x, FLOOR + p.y + 0.2, p.z, 0.05, 0.4, 0.05);
 		place(lamps, i, p.x, FLOOR + p.y + 0.42, p.z, 0.09, 0.05, 0.09);
-		lamps.setColorAt(i, asleep);
+		lamps.setColorAt(i, p.asleep);
 	});
 
 	/* ───────── The ride ───────── */
 
-	// `fov` is for looking at a stop, `ride` for the way there. The text sits on the left on wide
-	// screens and at the bottom on phones. The same rule as in journey.css.
+	// `fov` is for looking at a stop, `ride` for the way there. The text is always at the bottom, and
+	// the scene gets whatever is left above it. The same rule as in journey.css.
 	const wide = { tall: false, fov: 38, ride: 47 };
 	const tall = { tall: true, fov: 54, ride: 62 };
 	const viewNow = () => (stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95 ? tall : wide);
@@ -497,8 +540,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	let ballAt = () => 0; // Where the request is.
 	let shotAt = null; // On project pages the camera has a path of its own.
 	const HEADER = 68;
-	const CARD = 492; // The width of a card, as in journey.css.
-	let textEnd = 0;
+	let textEnd = 0; // How much of the width a card on the left takes.
 	let arrival = only ? 0 : 1;
 
 	function measure() {
@@ -508,8 +550,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		view = viewNow();
 		camera.aspect = width / height;
 		const lens = { ...view, aspect: camera.aspect };
-		// Text covers the left side of wide screens. Everything has to fit in what is left.
-		textEnd = view.tall ? 0 : Math.min(0.62, (Math.max(20, width * 0.06) + CARD + 26) / width);
 
 		total = Math.max(1, root.offsetHeight - height);
 		for (const element of root.querySelectorAll("[data-stop]")) {
@@ -518,13 +558,14 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			stop.from = MathUtils.clamp(element.offsetTop / total, 0, 1);
 			stop.to = MathUtils.clamp((element.offsetTop + element.offsetHeight - height) / total, 0, 1);
 			stop.pages = Number(element.dataset.steps ?? 1);
-			// On phones the card is at the bottom, and the scene gets whatever is left above it.
 			const cut = Math.max(0, pane.offsetHeight - height);
-			const card = MathUtils.clamp(pane.firstElementChild.offsetTop - cut - 10, height * 0.32, height * 0.62);
-			stop.floor = view.tall ? card : height;
-			stop.free = view.tall
-				? { left: 0, right: 1, top: HEADER / height, bottom: card / height }
-				: { left: textEnd, right: 1 - 40 / width, top: HEADER / height, bottom: 0.97 };
+			const { offsetTop, offsetLeft, offsetWidth } = pane.firstElementChild;
+			const card = MathUtils.clamp(offsetTop - cut - 10, height * 0.32, height * 0.62);
+			// Phones on their side are too low for that. There the card stands on the left.
+			const beside = !view.tall && height <= 560;
+			textEnd = beside ? Math.min(0.62, (offsetLeft + offsetWidth + 16) / width) : 0;
+			stop.floor = beside ? height : card;
+			stop.free = beside ? { left: textEnd, right: 1, top: HEADER / height, bottom: 0.97 } : { left: 0, right: 1, top: HEADER / height, bottom: card / height };
 			Object.assign(stop.view, { rise: 0 }, stop.framed, !view.tall && stop.framed.wide);
 			stop.rest = framing(stop.view, stop.free, lens);
 		}
@@ -725,8 +766,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	};
 	const seen = (from, to = from) => camera.position.z > to - 3 && camera.position.z < from + SIGHT;
 
-	const airs = { horizon: new Color(), sky: new Color(), floor: new Color(), key: new Color() };
-	const airOf = (stop) => worlds[stop.id] ?? (stop.y || (lift && stop === tower && lift.height > 6) ? HEIGHTS : AIR);
+	let settled = false;
 
 	function tick(now) {
 		handle = requestAnimationFrame(tick);
@@ -783,20 +823,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
 		} else {
 			lamp.position.copy(request.position).setY(ball.y + 0.5 + rise);
-			halo.material.opacity = 0.62 + Math.sin(clock * 3) * 0.08;
+			halo.material.opacity = 0.4 + Math.sin(clock * 3) * 0.05;
 		}
 		lines.uniforms.head.value = -depth;
 		lines.uniforms.time.value = clock;
 		// A small pulse runs ahead of the request, again and again.
 		lines.uniforms.pulse.value = -depth + ((clock * 9) % 60) - 26;
-		lamp.intensity = guide ? 13 : 34 + Math.sin(clock * 3) * 5;
+		lamp.intensity = guide ? 11 : 17 + Math.sin(clock * 3) * 2;
 
 		posts.forEach((p, n) => {
 			if (Math.abs(p.z - depth) > 24) return;
 			const near = Math.max(0, 1 - Math.hypot(p.x - ball.x, p.z - depth) / 5);
 			const wish = Math.abs(p.z - depth) > 16 ? 0 : Math.max(near * 1.5, depth < p.z ? 0.3 : 0.08);
 			p.lit += (wish - p.lit) * ease(8);
-			lamps.setColorAt(n, color.copy(asleep).lerp(hot, Math.min(1, p.lit)));
+			lamps.setColorAt(n, color.copy(p.asleep).lerp(p.hot, Math.min(1, p.lit)));
 		});
 		if (posts.length) lamps.instanceColor.needsUpdate = true;
 
@@ -836,18 +876,26 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			show(group, ready && seen(from, to));
 			if (group.parent) update(clock, dt);
 		}
-		// The air changes with the place.
+		// The air and the light change with the place.
+		const local = tones(depth);
+		const fade = settled ? ease(3.2) : 1;
+		settled = true;
+		scene.fog.color.lerp(local.horizon, fade);
+		sky.material.uniforms.top.value.lerp(local.sky, fade);
+		floor.material.color.lerp(local.floor, fade);
+		key.color.lerp(local.light, fade);
+		// Hardly tinted: whatever it shines on keeps its own colour.
+		lamp.color.lerp(color.copy(local.line).lerp(local.light, 0.6), fade);
+		halo.material.color.lerp(local.line, fade);
+		ripples.tint.value.lerp(local.line, fade);
+		shade.color.lerp(color.copy(local.horizon).lerp(local.light, 0.55), fade);
+		shade.groundColor.lerp(local.metal, fade);
 		if (!only) {
-			const themed = shine > 0.02 ? airOf(brightest) : depth < lift.to ? HEIGHTS : AIR;
-			const fade = ease(2.2);
-			scene.fog.color.lerp(airs.horizon.set(themed.horizon), fade);
-			sky.material.uniforms.top.value.lerp(airs.sky.set(themed.sky), fade);
-			floor.material.color.lerp(airs.floor.set(themed.floor), fade);
-			key.color.lerp(airs.key.set(themed.key), fade);
 			// The worlds of the projects draw their own lines on the floor.
+			const plain = shine < 0.02 || !worlds[brightest.id];
 			ripples.time.value = clock;
 			ripples.spot.value.set(ball.x, ball.z);
-			ripples.strength.value += ((themed === AIR || themed === HEIGHTS ? 1 : 0) - ripples.strength.value) * ease(3);
+			ripples.strength.value += ((plain ? 1 : 0) - ripples.strength.value) * ease(3);
 		}
 
 		if (!calm && leap) {
@@ -974,7 +1022,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			speaker = { body: one.body, height: one.height, left: 4.6 };
 			reached = false;
 			one.mood = 1.6;
-			people.hop(one, 3.6);
+			one.hop(3.6);
 		},
 		/** Plays something at one of the stops. */
 		act: (stop, action, detail = {}) => call(stop, "act", action, detail),
@@ -1002,8 +1050,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 function disposeTree(tree) {
 	tree.traverse((object) => {
 		object.geometry?.dispose();
-		object.material?.map?.dispose();
-		object.material?.dispose();
+		// The pages of a book are made of more than one material.
+		for (const material of [object.material ?? []].flat()) {
+			material.map?.dispose();
+			material.dispose();
+		}
 		if (object.isInstancedMesh) object.dispose();
 	});
 }

@@ -1,4 +1,5 @@
 import { InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
+import { mix } from "./palettes.js";
 import { RISE } from "./road.js";
 import { brick, mold, post } from "./worlds/mold.js";
 
@@ -12,15 +13,15 @@ export function roadside(kit, group, at, { z, lines }) {
 		group,
 		mold([
 			...[-2.05, 2.05].flatMap((side) => [
-				[post(0.07, 0.09, 5.1, 10), "#6a49a8", [side, 2.55, -0.12]],
-				[brick(0.34, 0.14, 0.34, 0.04), "#33204f", [side, 0.05, -0.12]],
+				[post(0.07, 0.09, 5.1, 10), "#8b95a5", [side, 2.55, -0.12]],
+				[brick(0.34, 0.14, 0.34, 0.04), "#3a4150", [side, 0.05, -0.12]],
 			]),
-			[brick(4.3, 0.09, 0.09, 0.02), "#6a49a8", [0, 5.02, -0.12]],
-			[brick(3.95, 1.55, 0.12, 0.05), "#7b46dd", [0, 4.08, 0]],
+			[brick(4.3, 0.09, 0.09, 0.02), "#8b95a5", [0, 5.02, -0.12]],
+			[brick(3.95, 1.55, 0.12, 0.05), kit.palette.frame, [0, 4.08, 0]],
 			// Two lamps that light the board from above.
 			...[-1.1, 1.1].flatMap((side) => [
-				[brick(0.05, 0.05, 0.5, 0), "#6a49a8", [side, 5.1, 0.12]],
-				[brick(0.4, 0.06, 0.12, 0.02), "#ffd9f3", [side, 5.05, 0.38], [0.4, 0, 0], 1, 2.2],
+				[brick(0.05, 0.05, 0.5, 0), "#8b95a5", [side, 5.1, 0.12]],
+				[brick(0.4, 0.06, 0.12, 0.02), "#fff3df", [side, 5.05, 0.38], [0.4, 0, 0], 1, 2.2],
 			]),
 		]),
 		x,
@@ -29,9 +30,9 @@ export function roadside(kit, group, at, { z, lines }) {
 		turn
 	);
 	const texture = kit.sheet(1024, 380, (pen, done) => {
-		pen.fillStyle = "#1b0f38";
+		pen.fillStyle = mix(kit.palette.dark, kit.palette.frame, 0.35);
 		pen.fillRect(0, 0, 1024, 380);
-		pen.strokeStyle = "#f0dcff";
+		pen.strokeStyle = "#ffffff";
 		pen.lineWidth = 9;
 		pen.beginPath();
 		pen.roundRect(20, 20, 984, 340, 34);
@@ -41,7 +42,7 @@ export function roadside(kit, group, at, { z, lines }) {
 			let size = n ? 84 : 104;
 			do pen.font = `${n ? 500 : 600} ${(size -= 2)}px "Space Grotesk", system-ui, sans-serif`;
 			while (pen.measureText(line).width > 890);
-			pen.fillStyle = n ? "#d8c4f7" : "#ffffff";
+			pen.fillStyle = n ? "#e4eaf4" : "#ffffff";
 			pen.fillText(line, 512, n ? 288 : 172);
 		});
 		done();
@@ -86,7 +87,7 @@ export function skyline(kit, group, at, { from, to, clear, gap = 2, columns = 2,
 		blocks.forEach((b, i) => {
 			const warm = Math.max(0, 1 - Math.hypot(b.x - x, b.z - z) / 6);
 			b.lit += (Math.max(warm, z < b.z ? 0.12 : 0) - b.lit) * ease;
-			bars.setColorAt(i, kit.color.copy(kit.asleep).lerp(kit.hot, Math.min(1, b.lit * 1.4)));
+			bars.setColorAt(i, kit.color.copy(kit.asleep).lerp(i % 3 ? kit.hot : kit.warm, Math.min(1, b.lit * 1.4)));
 		});
 		bars.instanceColor.needsUpdate = true;
 	};
