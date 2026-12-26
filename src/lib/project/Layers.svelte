@@ -41,7 +41,7 @@
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.22),
 			0 7px 0 var(--key-under),
-			0 7px 0 1px rgba(190, 140, 255, 0.35);
+			0 7px 0 1px var(--edge);
 		color: var(--ink);
 		font-size: 16px;
 		font-weight: 500;

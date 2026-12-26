@@ -933,6 +933,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026. It covers emergency rescue reports, lost and found alerts, adoption and a marketplace in all 27 governorates, in Arabic and English. Garma built the backend as a freelancer for the company behind it. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
 		year: "2026",
 		liveLink: "https://join.pupzy.net",
+		liveLabel: "Get the app",
 		githubUrl: "https://github.com/GARMA-A/pupzy",
 		videos: [
 			{

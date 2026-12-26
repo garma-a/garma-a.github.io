@@ -160,4 +160,4 @@ export function sahsah(kit, group) {
 	};
 }
 
-sahsah.view = { width: 3.15, height: 1.85, middle: 2.15, eye: 2.2, dock: 3.9 };
+sahsah.view = { width: 3.15, height: 1.85, middle: 2.15, eye: 2.2, dock: 3.9, power: 24 };

@@ -198,8 +198,8 @@
 		border-radius: 24px;
 		background: linear-gradient(150deg, var(--chosen), var(--key-under) 45%, var(--chosen));
 		box-shadow:
-			inset 0 0 0 1px rgba(220, 180, 255, 0.45),
-			0 0 60px -8px rgba(150, 60, 255, 0.6),
+			inset 0 0 0 1px var(--edge),
+			0 0 60px -14px var(--aura),
 			0 36px 50px -22px rgba(4, 0, 12, 0.9);
 	}
 
@@ -390,7 +390,7 @@
 	[data-world="arcade"] .top {
 		inset: 11px 26px auto;
 		height: 16px;
-		background: radial-gradient(circle, #fff 0 3px, rgba(255, 180, 240, 0.7) 4px, transparent 7px) 0 0 / 34px 16px round;
+		background: radial-gradient(circle, #fff 0 3px, rgba(255, 220, 140, 0.7) 4px, transparent 7px) 0 0 / 34px 16px round;
 	}
 
 	[data-world="arcade"] .bottom {
@@ -478,7 +478,7 @@
 	[data-world="memory"] .top {
 		inset: 13px 34px auto;
 		height: 9px;
-		background: repeating-linear-gradient(90deg, rgba(220, 190, 255, 0.35) 0 14px, transparent 14px 20px) 78px 0 / calc(100% - 78px) 100% no-repeat;
+		background: repeating-linear-gradient(90deg, rgba(255, 210, 150, 0.35) 0 14px, transparent 14px 20px) 78px 0 / calc(100% - 78px) 100% no-repeat;
 	}
 
 	[data-world="memory"] .top i {
@@ -534,8 +534,8 @@
 			padding: 9px;
 			border-radius: 18px;
 			box-shadow:
-				inset 0 0 0 1px rgba(220, 180, 255, 0.45),
-				0 0 30px -4px rgba(150, 60, 255, 0.6);
+				inset 0 0 0 1px var(--edge),
+				0 0 30px -8px var(--aura);
 		}
 
 		.closer {

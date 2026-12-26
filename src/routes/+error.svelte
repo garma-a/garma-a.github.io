@@ -42,7 +42,7 @@
 		min-height: 100svh;
 		padding: 90px 14px 40px;
 		background:
-			radial-gradient(60vmax 22vmax at 50% 72%, rgba(150, 60, 255, 0.45), transparent 70%),
+			radial-gradient(60vmax 22vmax at 50% 72%, rgba(80, 110, 230, 0.45), transparent 70%),
 			linear-gradient(#070b1f, #24346f 60%, #101834);
 		color: var(--ink);
 		font-size: 17px;
@@ -54,11 +54,11 @@
 		width: 150px;
 		height: 170px;
 		border-radius: 26px;
-		background: linear-gradient(160deg, rgba(214, 186, 255, 0.5), rgba(120, 60, 220, 0.35) 40%, rgba(50, 20, 110, 0.7));
+		background: linear-gradient(160deg, rgba(190, 205, 255, 0.5), rgba(70, 95, 210, 0.35) 40%, rgba(20, 30, 90, 0.7));
 		box-shadow:
-			inset 0 0 0 2px rgba(224, 200, 255, 0.5),
-			inset 0 0 40px rgba(170, 100, 255, 0.5),
-			0 40px 60px -20px rgba(150, 60, 255, 0.7);
+			inset 0 0 0 2px rgba(210, 220, 255, 0.5),
+			inset 0 0 40px rgba(110, 140, 255, 0.5),
+			0 40px 60px -20px rgba(80, 110, 230, 0.6);
 		transform-origin: bottom;
 		animation: breath 3.4s ease-in-out infinite alternate;
 	}

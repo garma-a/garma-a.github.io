@@ -9,7 +9,7 @@
 	code {
 		padding: 1px 6px;
 		border-radius: 6px;
-		background: rgba(190, 130, 255, 0.16);
+		background: rgba(255, 255, 255, 0.1);
 		color: var(--light);
 		font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 		font-size: 0.88em;

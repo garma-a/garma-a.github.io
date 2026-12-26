@@ -147,7 +147,7 @@
 		inset: 0;
 		background:
 			linear-gradient(90deg, transparent, #ff3d86 30%, #7f63ff 65%, transparent) bottom / 100% 1px no-repeat,
-			rgba(15, 8, 29, 0.94);
+			rgba(11, 14, 28, 0.95);
 		opacity: 0;
 		transition: opacity 0.35s ease;
 		will-change: opacity;
@@ -155,6 +155,16 @@
 
 	.header.sticky::before {
 		opacity: 1;
+	}
+
+	/* At the top of the page only a soft shadow, so the words can be read in front of any sky. */
+	.header::after {
+		content: "";
+		position: absolute;
+		inset: 0 0 -40px;
+		background: linear-gradient(rgba(6, 10, 24, 0.72), rgba(6, 10, 24, 0.45) 55%, transparent);
+		pointer-events: none;
+		z-index: -1;
 	}
 
 	.header-inner {

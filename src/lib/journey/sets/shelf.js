@@ -143,7 +143,8 @@ export function shelf(kit, group) {
 		},
 		act(action, { index, says }) {
 			pulled = index;
-			if (index >= 0) kit.say(says, { ...speaker, body: known[index].body });
+			// On phones the bubble would cover the book, and its card says the same.
+			if (index >= 0 && !kit.phone) kit.say(says, { ...speaker, body: known[index].body });
 		},
 		update(dt, ease, clock) {
 			// Nobody can drive through an open book.

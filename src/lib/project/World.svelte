@@ -84,7 +84,7 @@
 				<p class="story">{project.subtitle}, {project.year}</p>
 				<p class="stack">{project.stack.join(", ")}</p>
 				<p class="links">
-					{#if project.liveLink}<a class="btn go small" href={project.liveLink} target="_blank" rel="noopener noreferrer">Open it live</a>{/if}
+					{#if project.liveLink}<a class="btn go small" href={project.liveLink} target="_blank" rel="noopener noreferrer">{project.liveLabel ?? "Open it live"}</a>{/if}
 					{#if project.githubUrl}<a class="btn small" href={project.githubUrl} target="_blank" rel="noopener noreferrer">Code on GitHub</a>{/if}
 				</p>
 				</div>
