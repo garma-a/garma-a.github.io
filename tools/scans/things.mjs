@@ -34,7 +34,32 @@ function house(ground, up) {
 	return { parts, sheets: ["objects", "plaster", "trim_01", "trim_02"], pale: ["plaster", "trim_01"], kinds: { plaster: 1, trim_01: 1, glass: 2 }, fine: 1024, size: 2048, wide, high: high + 0.75, deep: DEEP };
 }
 
+/* What stands around in a street. All of it shares one sheet of sixteen pictures, so a new thing costs only its shape. */
+const STREET = [
+	"rollershutter_window_01", "exterior_aircon_unit_01", "fire_hydrant", "metal_trash_can",
+	"metal_trash_can_rust", "utility_box_02", "modular_electricity_poles_pieces", "modular_electricity_poles",
+	"security_light", "trashbag", "cardboard_box_01", "concrete_road_barrier",
+	"plastic_monobloc_chair_01", "old_tyre", "barrel_03", "wooden_crate_02",
+];
+const stands = (parts, corners, more) => ({ parts: [parts].flat(), sheets: STREET, strict: true, size: 2048, sheet: "shutter", corners, ...more });
+
 export const THINGS = {
+	shutter: stands({ model: "rollershutter_window_01", only: /window_01$/ }, [552, 552], { sheet: undefined, quality: [72, 58] }),
+	// Behind the fan it is dark.
+	cooler: stands([{ model: "exterior_aircon_unit", only: /unit$/, x: 0.5, y: 0.32, z: 0.22 }, { panel: [[-0.37, 0.44, 0.08], [0.64, 0, 0], [0, 0.48, 0]], sheet: "old_tyre" }], [1500, 700]),
+	hydrant: stands({ model: "fire_hydrant", only: /^(?!.*aged)/, x: 0.3 }, [1800, 800]),
+	bin: stands({ model: "metal_trash_can", only: /^(?!.*rust)/, x: -0.5 }, [1500, 420]),
+	oldbin: stands({ model: "metal_trash_can", only: /rust/, x: 0.5 }, [1500, 420]),
+	cabinet: stands({ model: "utility_box_02" }, [1200, 640]),
+	pole: stands({ model: "modular_electricity_poles", only: /^preset_02/, whole: /pole$/, x: 4.5 }, [4200, 800], { fine: 4096 }),
+	walllight: stands({ model: "security_light" }, [900, 260], { kinds: { bulb: 3, glass: 3 } }),
+	rubbish: stands({ model: "trashbag" }, [900, 300]),
+	box: stands({ model: "cardboard_box_01", y: 0 }, [900, 220]),
+	barrier: stands({ model: "concrete_road_barrier" }, [1200, 260]),
+	chair: stands({ model: "plastic_monobloc_chair_01" }, [1500, 480]),
+	tyre: stands({ model: "old_tyre", y: 0.3 }, [900, 260]),
+	drum: stands({ model: "barrel_03" }, [700, 420]),
+	crate: stands({ model: "wooden_crate_02" }, [900, 240]),
 	flats: { ...house(["large", "door"], [["centered_double", "centered_large"], ["centered_double", "centered_large"], ["centered_double", "centered_large"]]), corners: [9000], flat: true },
 	corner: { ...house(["double", "back", "large"], [["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"]]), corners: [12500], sheet: "flats", flat: true },
 	narrow: { ...house(["door"], [["centered_double"], ["centered_large"], ["centered_large"], ["centered_double"]]), corners: [6000], sheet: "flats", flat: true },

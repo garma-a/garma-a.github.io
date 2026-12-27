@@ -28,12 +28,12 @@ function placed(world, { x = 0, y = 0, z = 0, turn = 0, size = 1 }) {
 const kindOf = (material, kinds = {}) => Object.entries(kinds).find(([name]) => material.endsWith(name))?.[1] ?? 0;
 
 /** All pieces of a thing in one list of corners, and its pictures side by side on one sheet. */
-export async function gather({ parts, kinds, sheets: wanted }, small) {
+export async function gather({ parts, kinds, sheets: wanted, strict }, small) {
 	const [positions, normals, places, made, solid, loose, pieces] = [[], [], [], [], [], [], []];
 	const sheets = [];
 	const slotOf = (model, material) => {
 		// Every thing that shares a sheet needs the same pictures at the same place, so those are named.
-		const name = wanted?.find((one) => material.getName().endsWith(one)) ?? (wanted ? wanted[0] : material.getName());
+		const name = wanted?.find((one) => (strict ? material.getName() === one : material.getName().endsWith(one))) ?? (wanted ? wanted[0] : material.getName());
 		let at = sheets.findIndex((sheet) => sheet?.key === model + name);
 		if (at < 0) sheets[(at = wanted ? wanted.indexOf(name) : sheets.length)] = { key: model + name, material };
 		return at;
@@ -51,12 +51,14 @@ export async function gather({ parts, kinds, sheets: wanted }, small) {
 			// The pieces of a kit lie side by side in the file.
 			if (part.piece) own.splice(12, 3, 0, 0, 0);
 			const world = placed(own, part);
-			for (const piece of node.getMesh().listPrimitives()) pieces.push({ piece, world, sheet: slotOf(part.model, piece.getMaterial()), kind: kindOf(piece.getMaterial().getName(), kinds), keep: part.keep });
+			// On a shared sheet there is no room for the odd small part that has a picture of its own.
+			const known = (material) => !strict || wanted.includes(material) || kindOf(material, kinds);
+			for (const piece of node.getMesh().listPrimitives()) if (known(piece.getMaterial().getName())) pieces.push({ piece, world, sheet: slotOf(part.model, piece.getMaterial()), kind: kindOf(piece.getMaterial().getName(), kinds), keep: part.keep, whole: part.whole?.test(name) });
 		}
 	}
-	const grid = Math.ceil(Math.sqrt(sheets.length));
+	const grid = Math.ceil(Math.sqrt((wanted ?? sheets).length));
 	const margin = 1 / 256;
-	for (const { piece, world, sheet, kind, keep, panel } of pieces) {
+	for (const { piece, world, sheet, kind, keep, panel, whole } of pieces) {
 		if (panel) {
 			// A plain wall: one corner, and the way to the right and up.
 			const [at, right, up] = panel;
@@ -97,7 +99,7 @@ export async function gather({ parts, kinds, sheets: wanted }, small) {
 		}
 		const corners = Array.from(piece.getIndices().getArray());
 		if (kind === 4) for (const i of leaves(positions, base, corners, keep?.[+small] ?? 1)) loose.push(i);
-		else for (const i of corners) solid.push(base + i);
+		else for (const i of corners) (whole ? loose : solid).push(base + i);
 	}
 	return { positions: new Float32Array(positions), normals, places, made, solid: new Uint32Array(solid), loose, sheets, grid };
 }
@@ -226,6 +228,11 @@ async function bake(name, thing) {
 		}
 		index = new Uint32Array([...index, ...loose]);
 		const shape = pack(name, { index, positions, normals, places, made }, thing.fine);
+		// The sheet also holds the pictures of everything else that uses it.
+		if (thing.strict && !thing.sheet) for (const other of Object.values(THINGS)) {
+			if (other.sheet !== name) continue;
+			(await gather(other, small)).sheets.forEach((one, i) => (sheets[i] ??= one));
+		}
 		const picture = (texture, empty) => sheetOf({ sheets, grid, size, pale: thing.pale }, texture, empty);
 		const colours = await picture((m) => m.getBaseColorTexture(), [128, 128, 129, 255]);
 		const [bumps, shine] = [await picture((m) => m.getNormalTexture(), [128, 128, 255, 255]), await picture((m) => m.getMetallicRoughnessTexture(), [0, 200, 0, 255])];
@@ -234,8 +241,8 @@ async function bake(name, thing) {
 		const files = { ".bin": shape };
 		// Several things can share one sheet, and then the first one brings it.
 		if (!thing.sheet) Object.assign(files, {
-			"-c.webp": await sharp(colours, { raw: { width: size, height: size, channels: 4 } }).webp({ quality: 82, alphaQuality: 70, effort: 6 }).toBuffer(),
-			"-n.webp": await sharp(relief, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: 80, effort: 6 }).toBuffer(),
+			"-c.webp": await sharp(colours, { raw: { width: size, height: size, channels: 4 } }).webp({ quality: thing.quality?.[0] ?? 82, alphaQuality: 70, effort: 6 }).toBuffer(),
+			"-n.webp": await sharp(relief, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: thing.quality?.[1] ?? 80, effort: 6 }).toBuffer(),
 		});
 		for (const [end, data] of Object.entries(files)) writeFileSync(`${out}/${small ? "small/" : ""}${name}${end}`, data);
 		report.push(`${index.length / 3} triangles, ${Object.values(files).map((data) => Math.round(data.length / 1024)).join(" + ")} KB`);

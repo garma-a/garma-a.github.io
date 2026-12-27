@@ -5,7 +5,7 @@ import { unzip } from "./clay.js";
    colours, and one the relief and how much it shines. Phones get a lighter copy of all three. */
 
 /** Goes up when a file in static/people or static/scans changes, so that nobody gets an old one from their browser. */
-const EDITION = 4;
+const EDITION = 5;
 
 const pixel = (...colour) => {
 	const texture = new DataTexture(new Uint8Array(colour), 1, 1);
@@ -111,6 +111,8 @@ export const load = (path, material, build) => Promise.all([form(path, build), p
 const LEAVES = new Set(["pot", "rubber", "planter", "tree"]);
 /** Every house uses the pictures of the first one. */
 const SHEETS = { corner: "flats", narrow: "flats" };
+/** And everything that stands around in the street uses those of the shutter, see STREET in tools/scans/things.mjs. */
+for (const name of ["cooler", "hydrant", "bin", "oldbin", "cabinet", "pole", "walllight", "rubbish", "box", "barrier", "chair", "tyre", "drum", "crate"]) SHEETS[name] = "shutter";
 
 /**
  * Keeps one copy of every photographed thing.

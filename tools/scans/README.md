@@ -14,6 +14,20 @@ models of [Poly Haven](https://polyhaven.com), all CC0. Nothing here runs on the
 | cafe | outdoor_table_chair_set_01 | James Ray Cock |
 | bench | painted_wooden_bench | Kirill Sannikov |
 | sofa | sofa_02 | Kirill Sannikov |
+| shutter | rollershutter_window_01 | MP |
+| cooler | exterior_aircon_unit | Monsta3D |
+| hydrant | fire_hydrant | Gonçalo Felício |
+| bin, oldbin | metal_trash_can | GurJas Studios |
+| cabinet | utility_box_02 | James Ray Cock |
+| pole | modular_electricity_poles | James Ray Cock |
+| walllight | security_light | Maximilian Schuster |
+| rubbish | trashbag | Benny Weimer |
+| box | cardboard_box_01 | Rahul Chaudhary |
+| barrier | concrete_road_barrier | Amal Kumar |
+| chair | plastic_monobloc_chair_01 | Kuutti Siitonen |
+| tyre | old_tyre | MP |
+| drum | barrel_03 | Serhii Khromov |
+| crate | wooden_crate_02 | James Ray Cock, Jurita Burger |
 
 The plants, benches and tables were taken from the npm package `fitout-assets`, which holds lighter copies of the
 Poly Haven models under other names. Those names are used in `things.mjs`.
