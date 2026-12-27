@@ -310,12 +310,15 @@ function room({ matte }, { x, y = 0, z, ry = 0, s = 1 }) {
 	// Leaves and the ends of a roof may touch, so the outermost bit does not count.
 	const [cx, cz, hx, hz] = [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) * 0.45, (max.z - min.z) * 0.45];
 	const corners = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([a, b]) => [x + (cx + a) * cos + (cz + b) * sin, z - (cx + a) * sin + (cz + b) * cos]);
-	return { corners, low: y + min.y * s, high: y + max.y * s, wide: Math.max(hx, hz) * 2.2 * s };
+	return { corners, low: y + min.y * s, high: y + max.y * s, at: [(corners[0][0] + corners[2][0]) / 2, (corners[0][1] + corners[2][1]) / 2], wide: Math.max(hx, hz) * 2.2 * s };
 }
 
 /** How far two props stand in each other, 0 if they do not. */
 function overlap(a, b) {
 	if (Math.min(a.high, b.high) - Math.max(a.low, b.low) < 0.1) return 0;
+	// Most props are far from each other, and that is quick to see.
+	const reachable = (a.wide + b.wide) * 0.75;
+	if (Math.abs(a.at[1] - b.at[1]) > reachable || Math.abs(a.at[0] - b.at[0]) > reachable) return 0;
 	let least = Infinity;
 	for (const { corners } of [a, b]) for (let i = 0; i < 4; i++) {
 		const [[x0, z0], [x1, z1]] = [corners[i], corners[(i + 1) % 4]];
@@ -338,7 +341,7 @@ const STEPS = [0.7, -0.7, 1.4, -1.4, 2.1, -2.1];
  */
 function apart(list, road = () => ({ x: 0 }), standing = []) {
 	const all = list.flatMap(([cast, spots], row) => spots.map((spot) => ({ cast, spot, row, stays: true })));
-	const taken = [...standing];
+	const taken = [];
 	const later = [];
 	for (const one of all) {
 		if (one.spot.along || one.spot.rx || one.spot.rz) continue;
@@ -348,6 +351,10 @@ function apart(list, road = () => ({ x: 0 }), standing = []) {
 		if (one.spot.firm) taken.push(one.room);
 		else later.push(one);
 	}
+	const [near, far] = [Math.max(...later.map(({ room: { at } }) => at[1])), Math.min(...later.map(({ room: { at } }) => at[1]))];
+	const fresh = taken.length;
+	taken.unshift(...standing.filter(({ at }) => at[1] < near + 12 && at[1] > far - 12));
+	const first = taken.length - fresh;
 	const hits = (own, others, most) => others.some((other) => overlap(own, other) > most);
 	// A house is several props on the same spot, so all of them go or all of them stay.
 	const landmarks = [...taken];
@@ -377,7 +384,7 @@ function apart(list, road = () => ({ x: 0 }), standing = []) {
 		if (!under.stays) one.stays = false;
 		else if (under.moved) Object.assign(one, { moved: under.moved, spot: { ...one.spot, x: x + under.moved[0], z: z + under.moved[1] } });
 	}
-	standing.push(...taken.slice(standing.length));
+	standing.push(...taken.slice(first));
 	return list.map(([cast], row) => [cast, all.filter((one) => one.row === row && one.stays).map(({ spot }) => spot)]);
 }
 
