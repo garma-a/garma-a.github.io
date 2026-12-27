@@ -71,6 +71,19 @@ const dish = (x, z, color, inside, finish) => [
 	[post(0.094, 0.09, 0.012, 16), inside, [x, 0.058, z], flat, 1, 0, finish],
 ];
 
+/** The bench of every old park and street: cast iron, green slats, and a newspaper. */
+export const bench = mold(() => [
+	...[-0.68, 0.68].flatMap((x) => [
+		tube([[x, 0.02, 0.24], [x, 0.24, 0.2], [x, 0.4, 0.22], [x, 0.42, 0.02], [x, 0.4, -0.18], [x, 0.62, -0.26], [x, 0.88, -0.33]], 0.022, IRON, "enamel", 18),
+		tube([[x, 0.02, -0.3], [x, 0.2, -0.22], [x, 0.4, -0.17]], 0.022, IRON, "enamel", 8),
+		tube([[x, 0.42, 0.21], [x, 0.6, 0.22], [x, 0.65, 0.06], [x, 0.64, -0.26]], 0.018, IRON, "enamel", 12),
+	]),
+	...[0.2, 0.1, 0, -0.1].map((z, i) => [brick(1.56, 0.032, 0.085, 0.006), mix(GREEN, "#6f7f6a", dice(i) * 0.5), [0, 0.445, z], flat, 1, 0, "wood"]),
+	...[0.56, 0.68, 0.8].map((y, i) => [brick(1.56, 0.085, 0.03, 0.006), mix(GREEN, "#6f7f6a", dice(i + 5) * 0.5), [0, y, -0.225 - i * 0.035], [-0.28, 0, 0], 1, 0, "wood"]),
+	[brick(0.3, 0.014, 0.21, 0), "#d3cdbd", [0.36, 0.47, 0.08], [0, 0.35, 0], 1, 0, "paper"],
+	...[0, 1, 2, 3].map((i) => [brick(0.24 - (i % 2) * 0.05, 0.002, 0.012, 0), "#77736a", [0.36, 0.4785, 0.02 + i * 0.035], [0, 0.35, 0], 1, 0, "paper"]),
+]);
+
 const railing = (rich) => {
 	const n = rich ? 132 : 56;
 	return [
@@ -95,18 +108,7 @@ const build = (rich) => ({
 	tuft: mold(() => tuft(rich ? 26 : 9, 0.26, 1)),
 	tall: mold(() => tuft(rich ? 34 : 12, 0.52, 5)),
 	fallen: mold(() => Array.from({ length: rich ? 14 : 6 }, (_, i) => [brick(0.05 + dice(i) * 0.03, 0.003, 0.028, 0), ["#8a6a34", "#6b4a2a", "#a3843f"][i % 3], [(dice(i * 3) - 0.5) * 0.9, 0.062, (dice(i * 7) - 0.5) * 0.9], [dice(i) * 0.3, i * 2.2, 0.15], 1, 0, "leaf"])),
-	/** The bench of every old park: cast iron, green slats, and a newspaper. */
-	bench: mold(() => [
-		...[-0.68, 0.68].flatMap((x) => [
-			tube([[x, 0.02, 0.24], [x, 0.24, 0.2], [x, 0.4, 0.22], [x, 0.42, 0.02], [x, 0.4, -0.18], [x, 0.62, -0.26], [x, 0.88, -0.33]], 0.022, IRON, "enamel", 18),
-			tube([[x, 0.02, -0.3], [x, 0.2, -0.22], [x, 0.4, -0.17]], 0.022, IRON, "enamel", 8),
-			tube([[x, 0.42, 0.21], [x, 0.6, 0.22], [x, 0.65, 0.06], [x, 0.64, -0.26]], 0.018, IRON, "enamel", 12),
-		]),
-		...[0.2, 0.1, 0, -0.1].map((z, i) => [brick(1.56, 0.032, 0.085, 0.006), mix(GREEN, "#6f7f6a", dice(i) * 0.5), [0, 0.445, z], flat, 1, 0, "wood"]),
-		...[0.56, 0.68, 0.8].map((y, i) => [brick(1.56, 0.085, 0.03, 0.006), mix(GREEN, "#6f7f6a", dice(i + 5) * 0.5), [0, y, -0.225 - i * 0.035], [-0.28, 0, 0], 1, 0, "wood"]),
-		[brick(0.3, 0.014, 0.21, 0), "#d3cdbd", [0.36, 0.47, 0.08], [0, 0.35, 0], 1, 0, "paper"],
-		...[0, 1, 2, 3].map((i) => [brick(0.24 - (i % 2) * 0.05, 0.002, 0.012, 0), "#77736a", [0.36, 0.4785, 0.02 + i * 0.035], [0, 0.35, 0], 1, 0, "paper"]),
-	]),
+	bench,
 	/** A board with a roof, full of paper: who is missing, who was found. */
 	board: mold(() => [
 		...[-0.72, 0.72].map((x) => [brick(0.09, 2.05, 0.09, 0), WOOD, [x, 1.02, 0], flat, 1, 0, "wood"]),

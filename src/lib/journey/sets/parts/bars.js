@@ -19,7 +19,7 @@ export function bars(kit, parent, { from, to, unit }) {
 		const steel = "#6f7376";
 		// A frame of steel angles that shows how high it could get, with a scale on its front.
 		kit.shop.put(body, mold([
-			...plinth(wide + 0.3, 0.42, 1.04, { stone: "#8b8984", trim: "#5d6063", light: palette.line }),
+			...plinth(wide + 0.3, 0.42, 1.04, { stone: "#8b8984", trim: "#5d6063" }),
 			...[-1, 1].flatMap((s) => [
 				...[-0.36, 0.36].flatMap((z) => [
 					[brick(0.05, high + 0.1, 0.012, 0.002), steel, [s * (wide / 2 + 0.045), 0.42 + high / 2, z], [0, 0, 0], 1, 0, "metal"],

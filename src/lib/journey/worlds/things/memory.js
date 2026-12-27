@@ -266,3 +266,79 @@ export const casts = (rich) => ({
 
 /** One bay with an open door, for the people who work on it, see scenes.js. 2.34 wide, 2.27 high. */
 export const server = mold(() => bay(8, true, 1.9));
+
+/** A workbench of steel with a blue mat, tools in a box, and a lamp on an arm. The top is 0.96 high. */
+export const table = mold(() => [
+	[brick(1.9, 0.045, 0.78, 0.008), "#b08c62", [0, 0.935, 0], flat, 1, 0, "wood"],
+	[brick(1.2, 0.006, 0.6, 0), "#35607a", [0, 0.961, 0.03], flat, 1, 0, "rubber"],
+	...[-0.88, 0.88].flatMap((x) => [
+		...[-0.32, 0.32].map((z) => [brick(0.05, 0.92, 0.05, 0.004), GREY, [x, 0.46, z], flat, 1, 0, "enamel"]),
+		[brick(0.04, 0.04, 0.6, 0), GREY, [x, 0.2, 0], flat, 1, 0, "enamel"],
+	]),
+	[brick(1.72, 0.03, 0.6, 0.004), STEEL, [0, 0.24, 0], flat, 1, 0, "metal"],
+	[brick(0.5, 0.3, 0.42, 0.01), "#8a6a48", [-0.5, 0.41, 0], [0, 0.1, 0], 1, 0, "paper"],
+	[brick(0.4, 0.09, 0.45, 0.004), "#4a4e52", [0.35, 0.3, 0], flat, 1, 0, "metal"],
+	[brick(0.4, 0.09, 0.45, 0.004), "#5a5e62", [0.37, 0.395, 0.01], [0, 0.04, 0], 1, 0, "metal"],
+	// Drawers for screws, with a small label on each.
+	[brick(0.4, 0.34, 0.18, 0.006), "#3a4a56", [0.72, 1.13, -0.27], flat, 1, 0, "plastic"],
+	...Array.from({ length: 12 }, (_, i) => [brick(0.11, 0.07, 0.02, 0.003), i % 5 ? "#9fb4bd" : ORANGE, [0.6 + (i % 3) * 0.12, 1.01 + Math.floor(i / 3) * 0.08, -0.175], flat, 1, 0, "plastic"]),
+	// Two screwdrivers and a roll of tape.
+	...[0, 1].flatMap((i) => [
+		[post(0.014, 0.012, 0.1, 8), i ? YELLOW : "#a4342a", [0.72, 0.978, 0.1 + i * 0.07], [0, 0.3 + i * 0.2, Math.PI / 2], 1, 0, "plastic"],
+		[post(0.004, 0.004, 0.14, 6), STEEL, [0.84, 0.975, 0.066 + i * 0.05], [0, 0.3 + i * 0.2, Math.PI / 2], 1, 0, "metal"],
+	]),
+	[ring(0.045, 0.016, Math.PI * 2, 18, 6), INK, [0.55, 0.972, 0.27], [Math.PI / 2, 0, 0], 1, 0, "rubber"],
+	[post(0.05, 0.06, 0.03, 16), INK, [-0.82, 0.972, -0.28], flat, 1, 0, "metal"],
+	[post(0.01, 0.01, 0.5, 8), STEEL, [-0.78, 1.22, -0.27], [0, 0, -0.17], 1, 0, "metal"],
+	[post(0.01, 0.01, 0.5, 8), STEEL, [-0.53, 1.53, -0.2], [0.25, 0, -1.15], 1, 0, "metal"],
+	[lathe([[0.02, 0.09], [0.035, 0.07], [0.09, 0], [0.082, 0]], 18), COAT, [-0.3, 1.57, -0.14], [0.2, 0, 0], 1, 0, "enamel"],
+	[ball(0.04, 10, 6), "#fff1d8", [-0.3, 1.585, -0.14], flat, 1, 1.6],
+]);
+
+/** An open server: fans, two heat sinks, and the memory, twelve sticks of it. 0.9 wide, stands on y = 0. */
+export const board = mold(() => [
+	[brick(0.92, 0.012, 0.62, 0), "#8d9296", [0, 0.012, 0], flat, 1, 0, "metal"],
+	...[-0.455, 0.455].map((x) => [brick(0.012, 0.1, 0.62, 0), "#a2a7ab", [x, 0.06, 0], flat, 1, 0, "metal"]),
+	[brick(0.92, 0.1, 0.012, 0), "#a2a7ab", [0, 0.06, -0.305], flat, 1, 0, "metal"],
+	[brick(0.92, 0.1, 0.03, 0.004), "#33373a", [0, 0.06, 0.305], flat, 1, 0, "metal"],
+	...Array.from({ length: 6 }, (_, i) => [brick(0.12, 0.07, 0.01, 0), i === 4 ? "#6a6f73" : "#232628", [-0.35 + i * 0.13, 0.06, 0.323], flat, 1, 0, "metal"]),
+	[brick(0.86, 0.006, 0.44, 0), "#2c5a44", [0, 0.022, -0.06], flat, 1, 0, "plastic"],
+	...Array.from({ length: 5 }, (_, i) => [
+		[brick(0.15, 0.09, 0.05, 0.004), INK, [-0.34 + i * 0.17, 0.065, 0.21], flat, 1, 0, "plastic"],
+		[ring(0.036, 0.004, Math.PI * 2, 16, 5), STEEL, [-0.34 + i * 0.17, 0.065, 0.237], flat, 1, 0, "metal"],
+	]).flat(),
+	...[-0.2, 0.2].flatMap((x) => [
+		[brick(0.13, 0.02, 0.15, 0), "#b5763e", [x, 0.035, -0.04], flat, 1, 0, "metal"],
+		...Array.from({ length: 11 }, (_, i) => [brick(0.004, 0.055, 0.15, 0), "#c3c8cc", [x - 0.06 + i * 0.012, 0.07, -0.04], flat, 1, 0, "metal"]),
+	]),
+	...Array.from({ length: 12 }, (_, i) => {
+		const x = -0.4 + (i % 6) * 0.018 + (i > 5 ? 0.36 : 0);
+		// One of them is half out. That is why the machine is open.
+		const up = i === 8 ? 0.05 : 0;
+		return [
+			[brick(0.005, 0.05, 0.27, 0), "#2f6b4a", [x, 0.055 + up, -0.04], flat, 1, 0, "plastic"],
+			[brick(0.007, 0.024, 0.24, 0), "#1c2022", [x, 0.06 + up, -0.04], flat, 1, 0, "plastic"],
+			[brick(0.006, 0.006, 0.26, 0), "#d2a24a", [x, 0.031 + up, -0.04], flat, 1, 0, "gold"],
+		];
+	}).flat(),
+	...[[0.36, -0.2, 0.12, 0.05, 0.14], [0.05, -0.24, 0.2, 0.03, 0.06], [-0.32, -0.25, 0.1, 0.04, 0.05]].map(([x, z, w, h, d]) => [brick(w, h, d, 0.003), "#4a4f53", [x, 0.025 + h / 2, z], flat, 1, 0, "metal"]),
+	tube([[0.38, 0.05, 0.12], [0.33, 0.12, 0.02], [0.34, 0.08, -0.12]], 0.008, "#c9b23a"),
+	tube([[0.42, 0.05, 0.12], [0.38, 0.13, 0.03], [0.39, 0.08, -0.12]], 0.008, "#a4342a"),
+]);
+
+/** A trolley with four machines that wait for their place in a cabinet. */
+export const stack = mold(() => [
+	[brick(1.02, 0.04, 0.72, 0.008), GREY, [0, 0.16, 0], flat, 1, 0, "metal"],
+	...[-0.42, 0.42].flatMap((x) => [-0.27, 0.27].map((z) => [post(0.06, 0.06, 0.035, 14), INK, [x, 0.07, z], [0, 0, Math.PI / 2], 1, 0, "rubber"])),
+	...[-0.42, 0.42].map((x) => [post(0.016, 0.016, 0.9, 8), YELLOW, [x, 0.6, -0.38], [0.08, 0, 0], 1, 0, "enamel"]),
+	[post(0.016, 0.016, 0.86, 8), YELLOW, [0, 1.05, -0.415], [0, 0, Math.PI / 2], 1, 0, "enamel"],
+	...[0, 1, 2, 3].flatMap((i) => {
+		const [x, y, turn] = [(i % 2 ? 0.02 : -0.015), 0.25 + i * 0.125, (dice(i + 2) - 0.5) * 0.09];
+		return [
+			[brick(0.88, 0.115, 0.6, 0.004), mix("#4a4e52", "#6d7276", dice(i * 3)), [x, y, 0], [0, turn, 0], 1, 0, "metal"],
+			...Array.from({ length: 6 }, (_, k) => [brick(0.115, 0.08, 0.02, 0.002), "#23272a", [x - 0.33 + k * 0.13, y, 0.305 - turn * (-0.33 + k * 0.13)], [0, turn, 0], 1, 0, "metal"]),
+			...[-1, 1].map((s) => [brick(0.02, 0.09, 0.035, 0.003), STEEL, [x + s * 0.425, y, 0.31 - turn * s * 0.42], [0, turn, 0], 1, 0, "metal"]),
+		];
+	}),
+	[brick(0.24, 0.015, 0.3, 0.003), "#e6e1d2", [0.1, 0.695, 0.05], [0, 0.3, 0], 1, 0, "paper"],
+]);

@@ -1,31 +1,18 @@
-import { Group, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry } from "three";
-import { coin, die, mark, pad } from "../worlds/arcade.js";
-import { ball, brick, cone, lathe, mold, pill, post, ring } from "../worlds/mold.js";
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry } from "three";
+import { ball, brick, lathe, mold, pill, post, ring } from "../worlds/mold.js";
 import { actor } from "./parts/actor.js";
 import { around } from "./parts/furniture.js";
 import { framed, truss } from "./parts/signs.js";
 
-const partyHat = (color, dots) =>
-	mold(() => [
-		[cone(0.105, 0.27, 24), color, [0, 0.135, 0], [0, 0, 0], 1, 0, "paper"],
-		...around(9, (i) => {
-			const [y, a] = [0.03 + i * 0.022, i * 2.4];
-			const r = 0.105 * (1 - y / 0.27) + 0.002;
-			return [ball(0.0125, 8, 6), dots, [Math.sin(a) * r, y, Math.cos(a) * r], [0, a, 0], [1, 1, 0.4], 0, "paper"];
-		}),
-		...around(9, (i, a) => [ball(0.017, 7, 5), "#fff6e0", [Math.sin(a) * 0.018, 0.275 + Math.cos(a * 2) * 0.012, Math.cos(a) * 0.018], [0, 0, 0], 1, 0, "cloth"]),
-		[ring(0.105, 0.006, Math.PI * 2, 24, 5), dots, [0, 0.004, 0], [Math.PI / 2, 0, 0], 1, 0, "cloth"],
-	]);
-
 /** A desk for a contestant. Three lamps for the points sit in its front. */
 const lectern = (ink) => mold(() => [
-	[brick(1.18, 0.1, 0.72, 0.02), "#1a2560", [0, 0.05, 0], [0, 0, 0], 1, 0, "plastic"],
+	[brick(1.18, 0.1, 0.72, 0.02), "#22252e", [0, 0.05, 0], [0, 0, 0], 1, 0, "plastic"],
 	[brick(1.02, 0.86, 0.5, 0.05), ink, [0, 0.53, 0], [0, 0, 0], 1, 0, "enamel"],
 	[brick(0.9, 0.3, 0.02, 0.008), "#101a4d", [0, 0.73, 0.252], [0, 0, 0], 1, 0, "enamel"],
 	[brick(0.9, 0.24, 0.02, 0.008), "#101a4d", [0, 0.36, 0.252], [0, 0, 0], 1, 0, "enamel"],
 	[brick(1.22, 0.06, 0.64, 0.02), "#e9dcc0", [0, 0.99, 0.02], [0.06, 0, 0], 1, 0, "wood"],
-	...[-1, 1].map((s) => [brick(0.03, 0.8, 0.03, 0.006), "#e0b04a", [s * 0.52, 0.53, 0.24], [0, 0, 0], 1, 0, "gold"]),
-	...[-0.38, 0, 0.38].map((x) => [ring(0.095, 0.014, Math.PI * 2, 24, 7), "#e0b04a", [x * 0.76, 0.36, 0.266], [0, 0, 0], 1, 0, "gold"]),
+	...[-1, 1].map((s) => [brick(0.03, 0.8, 0.03, 0.006), "#a9adb3", [s * 0.52, 0.53, 0.24], [0, 0, 0], 1, 0, "metal"]),
+	...[-0.38, 0, 0.38].map((x) => [ring(0.095, 0.014, Math.PI * 2, 24, 7), "#a9adb3", [x * 0.76, 0.36, 0.266], [0, 0, 0], 1, 0, "metal"]),
 	// Cards with notes, a microphone, and a button of its own.
 	[brick(0.17, 0.012, 0.11, 0), "#f5efe0", [-0.3, 1.03, 0.08], [0.06, 0.3, 0], 1, 0, "paper"],
 	[brick(0.17, 0.012, 0.11, 0), "#e8e0cc", [-0.27, 1.024, 0.1], [0.06, 0.05, 0], 1, 0, "paper"],
@@ -35,23 +22,69 @@ const lectern = (ink) => mold(() => [
 	[ball(0.06, 16, 10), "#e8423a", [0.02, 1.045, 0.1], [0, 0, 0], [1, 0.6, 1], 0, "plastic"],
 ]);
 
-/** The housing of the big buzzer. The dome in its middle moves on its own. */
+/** The housing of the big buzzer: a drum of painted steel on a plate, with screws, a hatch, and a cable. The dome moves on its own. */
 const housing = mold(() => [
-	[lathe([[0.001, 0], [1.52, 0], [1.56, 0.05], [1.52, 0.12], [1.42, 0.16], [1.36, 0.4], [1.3, 0.5], [1.12, 0.56], [1.08, 0.62], [0.92, 0.62], [0.92, 0.7], [0.001, 0.7]], 56), "#22307c", [0, 0.02, 0], [0, 0, 0], 1, 0, "enamel"],
-	[ring(1.0, 0.045, Math.PI * 2, 60, 9), "#e0b04a", [0, 0.655, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-	[ring(1.5, 0.025, Math.PI * 2, 60, 6), "#e0b04a", [0, 0.15, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-	...around(16, (i, a) => [post(0.022, 0.022, 0.02, 6), "#c9ced8", [Math.sin(a) * 1.46, 0.165, Math.cos(a) * 1.46], [0, 0, 0], 1, 0, "metal"]),
-	// Stripes around its side.
-	...around(24, (i, a) => [brick(0.17, 0.2, 0.02, 0.004), i % 2 ? "#ffd23c" : "#19245f", [Math.sin(a) * 1.395, 0.3, Math.cos(a) * 1.395], [-0.25, a, 0], 1, 0, "enamel"]),
+	[post(1.5, 1.52, 0.05, 48), "#4b4f55", [0, 0.045, 0], [0, 0, 0], 1, 0, "metal"],
+	...around(12, (i, a) => [post(0.035, 0.035, 0.03, 6), "#b3b8be", [Math.sin(a) * 1.42, 0.08, Math.cos(a) * 1.42], [0, a, 0], 1, 0, "metal"]),
+	[lathe([[0.001, 0], [1.28, 0], [1.3, 0.03], [1.24, 0.07], [1.22, 0.42], [1.16, 0.5], [1.02, 0.56], [0.98, 0.62], [0.9, 0.62], [0.9, 0.7], [0.001, 0.7]], 56), "#8f3a30", [0, 0.06, 0], [0, 0, 0], 1, 0, "enamel"],
+	// The band that says: careful.
+	...around(32, (i, a) => [brick(0.125, 0.17, 0.012, 0.002), i % 2 ? "#d9a52c" : "#25262a", [Math.sin(a) * 1.232, 0.25, Math.cos(a) * 1.232], [-0.05, a, 0], 1, 0, "enamel"]),
+	[ring(0.96, 0.05, Math.PI * 2, 56, 9), "#7d8289", [0, 0.7, 0], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+	[ring(1.18, 0.02, Math.PI * 2, 56, 6), "#7d8289", [0, 0.545, 0], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+	[brick(0.36, 0.13, 0.012, 0.004), "#c9ccd0", [0, 0.44, 1.235], [-0.12, 0, 0], 1, 0, "metal"],
+	[pill(0.045, 1.5, 9), "#1d1f24", [-1.75, 0.05, -0.95], [0, 0.55, Math.PI / 2], 1, 0, "rubber"],
+	[brick(0.16, 0.14, 0.2, 0.02), "#2a2d33", [-1.16, 0.17, -0.62], [0, 0.55, 0], 1, 0, "plastic"],
+]);
+
+/** A curtain of heavy cloth on a rail, 1.9 wide. Every fold falls a little differently. */
+const curtain = mold(() => [
+	...around(19, (i) => [post(0.062, 0.075, 3.3, 10), ["#6e2528", "#7c2c2c", "#612024"][(i * 5) % 3], [(i - 9) * 0.1, 1.78, ((i * 7) % 3) * 0.035 - 0.03], [0, 0, (((i * 11) % 5) - 2) * 0.004], [1, 1, 0.8], 0, "cloth"]),
+	[post(0.03, 0.03, 2.05, 8), "#2a2d33", [0, 3.46, 0], [0, 0, Math.PI / 2], 1, 0, "metal"],
+	...[-0.98, 0.98].flatMap((x) => [
+		[post(0.035, 0.035, 3.5, 10), "#2a2d33", [x, 1.75, -0.12], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.5, 0.04, 0.5, 0.01), "#2a2d33", [x, 0.02, -0.12], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.24, 0.13, 0.3, 0.05), "#4a4038", [x, 0.1, -0.02], [0, 0.3, 0], 1, 0, "cloth"],
+	]),
+]);
+
+/** A lamp of a theatre with four flaps. It hangs on a truss and looks down to the front. */
+const spotlight = [
+	[ring(0.13, 0.012, Math.PI, 12, 6), "#25272c", [0, -0.12, 0], [0, 0, 0], 1, 0, "metal"],
+	[post(0.105, 0.125, 0.3, 18), "#25272c", [0, -0.16, 0.04], [1.05, 0, 0], 1, 0, "enamel"],
+	[post(0.112, 0.112, 0.012, 18), "#ffe9c4", [0, -0.238, 0.176], [1.05, 0, 0], 1, 2.1],
+	[brick(0.24, 0.012, 0.15, 0), "#1c1e22", [0, -0.125, 0.29], [0.1, 0, 0], 1, 0, "metal"],
+	[brick(0.24, 0.012, 0.15, 0), "#1c1e22", [0, -0.37, 0.2], [0.95, 0, 0], 1, 0, "metal"],
+];
+
+/** A camera on a tripod. The red lamp says that it is on. */
+const camera = mold(() => [
+	...around(3, (i, a) => [post(0.022, 0.016, 1.35, 8), "#2b2e33", [Math.sin(a + 0.5) * 0.26, 0.64, Math.cos(a + 0.5) * 0.26], [-Math.cos(a + 0.5) * 0.38, 0, Math.sin(a + 0.5) * 0.38], 1, 0, "metal"]),
+	[post(0.05, 0.06, 0.12, 14), "#1c1e22", [0, 1.31, 0], [0, 0, 0], 1, 0, "metal"],
+	[brick(0.2, 0.26, 0.5, 0.02), "#33363c", [0, 1.52, 0.04], [0, 0, 0], 1, 0, "plastic"],
+	[post(0.085, 0.1, 0.26, 18), "#1c1e22", [0, 1.53, -0.33], [Math.PI / 2, 0, 0], 1, 0, "rubber"],
+	[post(0.075, 0.075, 0.01, 18), "#1b2a44", [0, 1.53, -0.462], [Math.PI / 2, 0, 0], 1, 0, "glass"],
+	[brick(0.06, 0.05, 0.3, 0.012), "#1c1e22", [0, 1.7, 0.02], [0, 0, 0], 1, 0, "plastic"],
+	[brick(0.2, 0.13, 0.03, 0.006), "#22252a", [-0.15, 1.66, 0.2], [0.1, 0.5, 0], 1, 0, "plastic"],
+	[ball(0.013, 8, 6), "#ff3b30", [0.07, 1.67, -0.2], [0, 0, 0], 1, 2],
+	[pill(0.012, 0.42, 8), "#1c1e22", [0.12, 1.36, 0.36], [1.25, 0, 0.1], 1, 0, "rubber"],
+]);
+
+/** A loudspeaker on a stand. */
+const speaker = mold(() => [
+	...around(3, (i, a) => [post(0.016, 0.016, 0.7, 7), "#25272c", [Math.sin(a) * 0.2, 0.28, Math.cos(a) * 0.2], [-Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6], 1, 0, "metal"]),
+	[post(0.026, 0.026, 1.4, 10), "#25272c", [0, 0.95, 0], [0, 0, 0], 1, 0, "metal"],
+	[brick(0.46, 0.78, 0.4, 0.03), "#26282d", [0, 2, 0], [0.06, 0, 0], 1, 0, "leather"],
+	[brick(0.41, 0.72, 0.02, 0.004), "#3a3d43", [0, 1.99, 0.205], [0.06, 0, 0], 1, 0, "metal"],
+	[ring(0.15, 0.012, Math.PI * 2, 28, 6), "#17181b", [0, 1.86, 0.222], [0.06, 0, 0], 1, 0, "rubber"],
+	[ring(0.07, 0.01, Math.PI * 2, 22, 6), "#17181b", [0, 2.19, 0.205], [0.06, 0, 0], 1, 0, "rubber"],
 ]);
 
 const LIGHTS = 20;
 const PAPER = 70;
-const COINS = 8;
 // Where the buzzer is, in the middle of the road.
 const BUZZER = 1.15;
 
-/** Sahsah: a quiz show on both sides of the road, and a buzzer that blocks it until it is time to go. */
+/** Sahsah: the recording of a quiz show on both sides of the road, and a buzzer that blocks it until it is time to go. */
 export function sahsah(kit, group) {
 	const { palette } = kit;
 	const buzzer = new Group();
@@ -73,9 +106,9 @@ export function sahsah(kit, group) {
 	buzzer.add(lights);
 
 	const sides = [
-		{ name: "You", x: -2.3, ink: "#c93f36", hat: ["#f2452f", "#ffe9a8"], who: "player2" },
-		{ name: "Rivals", x: 2.3, ink: "#1f8f98", hat: ["#35cfd8", "#fff6e0"], who: "player1" },
-	].map(({ name, x, ink, hat, who: face }) => {
+		{ name: "You", x: -2.3, ink: "#c93f36", who: "player2" },
+		{ name: "Rivals", x: 2.3, ink: "#1f8f98", who: "player1" },
+	].map(({ name, x, ink, who: face }) => {
 		const spot = new Group();
 		spot.position.set(x, 0, 0.55);
 		spot.rotation.y = x < 0 ? 0.28 : -0.28;
@@ -85,8 +118,6 @@ export function sahsah(kit, group) {
 		text.position.set(0, 0.72, 0.27);
 		spot.add(text);
 		const who = actor(kit, spot, { z: -0.5, who: face });
-		const cap = kit.shop.put(who.person.head, partyHat(...hat), x < 0 ? 0.03 : -0.03, 0.37, -0.01);
-		cap.rotation.z = x < 0 ? -0.12 : 0.12;
 		const points = [-1, 0, 1].map((i) => {
 			const lamp = new Mesh(new SphereGeometry(0.075, 18, 12), new MeshBasicMaterial({ color: "#1c2a66" }));
 			lamp.scale.z = 0.4;
@@ -98,10 +129,10 @@ export function sahsah(kit, group) {
 	});
 	const [you, rival] = sides.map(({ who }) => who);
 	const points = sides.map((side) => side.points);
-	const dice = [kit.shop.put(group, die, -3.05, 0.32, 1.9, 0.5, 0.64), kit.shop.put(group, die, -2.25, 0.26, 2.35, 1.1, 0.52)];
-	const controls = kit.shop.put(group, pad, 2.35, 0.55, 2.1, -0.35, 0.5);
-	controls.rotation.x = -0.9;
-	const signs = [-1, 1].map((side) => kit.shop.put(group, mark, side * 2.75, 3.05, -1.1, 0, 0.85));
+	// What a studio needs around them.
+	kit.shop.plant(group, curtain, [-1, 1].map((side) => ({ x: side * 3.35, z: -1.15, ry: -side * 0.22 })));
+	kit.shop.plant(group, speaker, [-1, 1].map((side) => ({ x: side * 3.55, z: 0.75, ry: -side * 0.4 })));
+	kit.shop.put(group, camera, 3.15, 0, 2.75, 0.62, 1.05);
 
 	// The big screen hangs from a beam over the road.
 	const screen = kit.picture(group, kit.data.image, 3.1, 1.72, 0, 3.55, -1.1, { whole: true });
@@ -109,28 +140,16 @@ export function sahsah(kit, group) {
 		group,
 		mold([
 			...[-1, 1].flatMap((s) => [
-				...truss("y", 4.75, 0.26, 10, "#2f5fd0", [s * 2.15, 0.1, -1.3]),
+				...truss("y", 4.75, 0.26, 10, "#8d939b", [s * 2.15, 0.1, -1.3]),
 				[brick(0.6, 0.12, 0.6, 0.02), "#8b8a90", [s * 2.15, 0.06, -1.3], [0, 0, 0], 1, 0, "hewn"],
 				[brick(0.04, 0.2, 0.04, 0), "#aab2bf", [s * 1.2, 4.55, -1.24], [0, 0, 0], 1, 0, "metal"],
 			]),
-			...truss("x", 4.1, 0.28, 11, "#2f5fd0", [-2.05, 4.78, -1.3]),
-			...framed(3.1, 1.72, { frame: "#e0453c", face: palette.card, edge: 0.13, deep: 0.16 }).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y + 3.55, z - 1.11], ...rest]),
-			// Lamps all around it, like at a fair.
-			...around(40, (i) => {
-				const [w, h] = [3.23, 1.85];
-				let far = ((i + 0.5) / 40) * (w + h) * 2;
-				const spots = [[w, () => [far - w / 2, h / 2]], [h, () => [w / 2, h / 2 - far]], [w, () => [w / 2 - far, -h / 2]], [h, () => [-w / 2, far - h / 2]]];
-				for (const [long, at] of spots) {
-					if (far <= long) return [ball(0.028, 9, 7), "#ffe9a8", [at()[0], 3.55 + at()[1], -1.06], [0, 0, 0], 1, 1.8];
-					far -= long;
-				}
-			}),
+			...truss("x", 4.1, 0.28, 11, "#8d939b", [-2.05, 4.78, -1.3]),
+			...framed(3.1, 1.72, { frame: "#33363c", face: palette.card, edge: 0.13, deep: 0.16 }).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y + 3.55, z - 1.11], ...rest]),
+			...[-1.75, -0.6, 0.6, 1.75].flatMap((at) => spotlight.map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x + at, y + 4.72, z - 1.05], ...rest])),
 		])
 	);
 	screen.position.z = -1.105;
-
-	// Coins on the road. The request picks them up on its way out.
-	const money = kit.shop.plant(group, coin, Array.from({ length: COINS }, (_, i) => ({ x: 0, y: 0.62, z: -1.9 - i * 1.25, s: 0.86 })));
 
 	// Confetti
 	const paper = new InstancedMesh(kit.flat, new MeshBasicMaterial({ side: 2 }), PAPER);
@@ -183,18 +202,11 @@ export function sahsah(kit, group) {
 			const lit = Math.ceil(left * LIGHTS);
 			for (let i = 0; i < LIGHTS; i++) lights.setColorAt(i, kit.color.copy(i < lit ? (left < 0.34 ? kit.hot : kit.ice) : kit.asleep));
 			lights.instanceColor.needsUpdate = true;
-			signs.forEach((s, i) => s.rotation.set(0, Math.sin(clock * 0.9 + i * 2) * 0.7, 0));
 			// Whoever goes on gets a free road.
 			const rolling = kit.ball.z - group.position.z;
 			sunk += ((rolling < 3.4 ? 1 : 0) - sunk) * ease(9);
 			buzzer.position.y = -sunk * 1.15;
 			buzzer.visible = sunk < 0.98;
-			money.spots.forEach((s, i) => {
-				const taken = MathUtils.clamp((s.z - rolling + 0.25) / 1.3, 0, 1);
-				money.move(i, { ...s, y: s.y + Math.sin(clock * 2 + i) * 0.05 + taken * 1.5, ry: clock * 2 + i * 0.5 + taken * 9, s: s.s * (1 - taken * taken) + 0.001 });
-			});
-			money.done();
-			dice.forEach((d, i) => (d.position.y = 0.32 - i * 0.06 + Math.abs(Math.sin(clock * 3)) * press * 0.4));
 			for (const c of [you, rival]) c.update(dt, ease, clock);
 			party = Math.max(0, party - dt);
 			paper.visible = party > 0;

@@ -55,25 +55,23 @@ export const legs = (w, top, { colour, thick = 0.055, z = -0.14 }) =>
 	]);
 
 /** What a logo stands on: a plinth of stone with a step, a cap, and a plate for the name in front. */
-export const plinth = (w, h, d, { stone, trim, light }) => [
+export const plinth = (w, h, d, { stone, trim }) => [
 	[brick(w + 0.14, 0.09, d + 0.14, 0.018), stone, [0, 0.045, 0], flat, 1, 0, "hewn"],
 	[brick(w + 0.05, 0.07, d + 0.05, 0.018), stone, [0, 0.12, 0], flat, 1, 0, "hewn"],
 	[brick(w - 0.04, h - 0.16, d - 0.04, 0.02), stone, [0, h / 2 + 0.02, 0], flat, 1, 0, "hewn"],
 	[brick(w + 0.06, 0.06, d + 0.06, 0.018), stone, [0, h - 0.03, 0], flat, 1, 0, "hewn"],
-	[brick(w - 0.1, 0.018, 0.018, 0), light, [0, h - 0.078, d / 2 - 0.004], flat, 1, 1.5],
 	// The plate, held by four small bolts.
 	[brick(w * 0.94, Math.min(0.36, h * 0.62), 0.02, 0.008), trim, [0, Math.max(0.2, h - 0.29), d / 2 - 0.006], flat, 1, 0, "metal"],
 	[brick(w * 0.94 - 0.03, Math.min(0.36, h * 0.62) - 0.03, 0.02, 0.006), "#141a2e", [0, Math.max(0.2, h - 0.29), d / 2 - 0.002], flat, 1, 0, "enamel"],
 ];
 
 /** A monitor. The picture lies at z = 0.012. */
-export const monitor = (w, h, line) => [
+export const monitor = (w, h) => [
 	[brick(w + 0.07, h + 0.07, 0.045, 0.014), "#171a22", [0, 0, -0.018], flat, 1, 0, "plastic"],
 	[brick(w + 0.02, h * 0.86, 0.075, 0.03), "#262b37", [0, 0, -0.065], flat, 1, 0, "plastic"],
 	[brick(w * 0.56, h * 0.5, 0.05, 0.02), "#1d212b", [0, -h * 0.06, -0.115], flat, 1, 0, "plastic"],
-	// The chin with a small lamp, and a bar of light that glows on what stands below.
+	// The chin with a small lamp.
 	[brick(w + 0.07, 0.045, 0.05, 0.012), "#2c3240", [0, -h / 2 - 0.045, -0.018], flat, 1, 0, "metal"],
-	[brick(w * 0.9, 0.014, 0.02, 0), line, [0, -h / 2 - 0.072, -0.02], flat, 1, 1.3],
 	[brick(0.022, 0.007, 0.004, 0), "#8fe3b4", [w / 2 - 0.08, -h / 2 - 0.044, 0.009], flat, 1, 1.4],
 	...around(9, (i) => [brick(w * 0.3, 0.008, 0.01, 0), "#0e1016", [0, h * 0.34 - i * 0.022, -0.1035], flat, 1, 0, "plastic"]),
 ];
@@ -95,17 +93,16 @@ export const rack = (w, gap, y) => [
 	[brick(w * 0.62, 0.02, 0.02, 0.004), "#59616f", [0, -y / 2, -0.42], [0, 0, 0.42], 1, 0, "metal"],
 ];
 /** A phone, large enough for the whole street. The picture lies at z = 0.012. */
-export const handset = (w, h, line) => {
+export const handset = (w, h) => {
 	const round = 0.17;
 	return [
 		[cut(plateShape(w + 0.13, h + 0.13, round), 0.07, 0.018, 7), "#8f96a3", [0, 0, -0.07], flat, 1, 0, "metal"],
 		[cut(plateShape(w + 0.115, h + 0.115, round), 0.012, 0.004, 7), "#0b0d13", [0, 0, -0.012], flat, 1, 0, "glass"],
 		...[[0.5, 0.26], [0.27, 0.16]].map(([up, long]) => [brick(0.02, long, 0.045, 0.008), "#a5acb8", [w / 2 + 0.092, h * (up - 0.18), -0.07], flat, 1, 0, "metal"]),
 		[brick(0.02, 0.1, 0.045, 0.008), "#e0873f", [-w / 2 - 0.092, h * 0.34, -0.07], flat, 1, 0, "metal"],
-		// The camera on the back, and a thin line of light around the feet.
+		// The camera on the back.
 		[brick(w * 0.42, w * 0.42, 0.05, 0.06), "#7c838f", [w * 0.2, h / 2 - w * 0.3, -0.13], flat, 1, 0, "metal"],
 		...[[0.1, 0.22], [0.3, 0.38], [0.1, 0.38]].map(([x, y]) => [post(0.07, 0.07, 0.04, 18), "#11141b", [w * x, h / 2 - w * y, -0.16], [Math.PI / 2, 0, 0], 1, 0, "glass"]),
-		[brick(w * 0.7, 0.016, 0.03, 0), line, [0, -h / 2 - 0.095, -0.05], flat, 1, 1.2],
 	];
 };
 /** Two arms that hold a phone from below and behind. */

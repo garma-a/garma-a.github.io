@@ -351,13 +351,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				...base,
 				...outfit,
 				creature: (...details) => people.creature(outfit, ...details),
-				/** Clear glass around things that are cast in one piece. */
-				pane: (cast, spots) => {
-					const mesh = new InstancedMesh(cast.matte, outfit.glass, spots.length);
-					spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
-					mesh.renderOrder = 3;
-					return [mesh];
-				},
 			});
 		}
 		return kits.get(palette);
@@ -480,6 +473,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		// As long as the pavements of the worlds are.
 		const stride = PACE * 2;
 		part(z + 18, z - 9, (group) => world.scatter(own, group, { from: z - 7 + stride, to: z - 7, clear: 4.6, dense: false }), walk);
+		// A wide card pushes the camera back, and then more of the place is in the picture.
+		part(z - 7 + stride * 2, z + 18, (group) => world.scatter(own, group, { from: z - 7 + stride * 2, to: z - 7 + stride, clear: 5.2, dense: false }), walk);
 		for (let from = z - 7; from > worldEnd - 26; from -= stride) {
 			part(from, from - stride, (group) => world.scatter(own, group, { from, to: from - stride, clear: 5.2, dense: !phone }), walk);
 		}

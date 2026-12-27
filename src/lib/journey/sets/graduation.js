@@ -16,7 +16,6 @@ export function graduation(kit, group) {
 			[post(0.86, 0.86, 0.012, 44), "#7a2f42", [0, 0.303, 0], [0, 0, 0], 1, 0, "cloth"],
 			[ring(0.87, 0.012, Math.PI * 2, 48, 6), "#d8a94e", [0, 0.304, 0], [Math.PI / 2, 0, 0], [1, 1, 0.6], 0, "gold"],
 			[ring(1.045, 0.014, Math.PI * 2, 52, 6), "#d8a94e", [0, 0.29, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-			...around(phone ? 18 : 26, (i, a) => [post(0.017, 0.017, 0.012, 10), "#ffdf9a", [Math.sin(a) * 1.056, 0.225, Math.cos(a) * 1.056], [Math.PI / 2, 0, -a], 1, 1.4]),
 			...around(12, (i, a) => [brick(0.02, 0.1, 0.012, 0.003), "#8a5d44", [Math.sin(a) * 1.232, 0.08, Math.cos(a) * 1.232], [0, a, 0], 1, 0, "wood"]),
 		]),
 		-x,

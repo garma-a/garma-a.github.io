@@ -14,6 +14,9 @@ const POSES = {
 	kneel: { high: 0.96, back: -0.04, legs: [["thighL", -1.56], ["kneeL", 1.52], ["thighR", 0.06], ["kneeR", 1.5], ["footL", 0.04], ["footR", 0.95]] },
 };
 
+/** How far somebody gets with two steps. */
+const STRIDE = 1.62;
+
 /**
  * @param {object} kit
  * @param {Group} parent
@@ -90,6 +93,28 @@ export function person(kit, parent, { who, x = 0, y = 0, z = 0, turn = 0, size =
 		/** Turns the palms down, for keyboards and tables. */
 		palms(turned) {
 			for (const { hand, side } of arms) hand.rotation.y = side * turned;
+		},
+		/** One moment of a walk, `far` metres after its start. The lower foot always stands on the ground. */
+		walk(far) {
+			const phase = (far / size / STRIDE) * Math.PI * 2;
+			const [thigh, shin] = [places.thighL[1] - places.kneeL[1], places.kneeL[1] - places.footL[1]];
+			let reach = 0;
+			for (const [letter, late] of [["L", 0], ["R", Math.PI]]) {
+				const at = phase + late;
+				const hip = -0.06 - Math.sin(at) * 0.4;
+				// The knee gives way while the leg swings to the front, and a little when the weight lands on it.
+				const knee = 0.1 + Math.max(0, Math.cos(at)) ** 1.4 * 0.86 + Math.max(0, Math.sin(at + 0.5)) * 0.08;
+				bone(`thigh${letter}`).rotation.x = hip;
+				bone(`knee${letter}`).rotation.x = knee;
+				bone(`foot${letter}`).rotation.x = -(hip + knee) * 0.72 + Math.max(0, -Math.cos(at) * Math.sin(-at)) * 0.35;
+				reach = Math.max(reach, Math.cos(hip) * thigh + Math.cos(hip + knee) * shin);
+			}
+			bone("hips").position.y = places.hips[1] - (thigh + shin - reach);
+			bone("hips").rotation.y = -Math.sin(phase) * 0.07;
+			one.body.rotation.y = Math.sin(phase) * 0.12;
+			one.body.rotation.x = 0.03;
+			one.arm(one.left, -Math.sin(phase) * 0.36 + 0.02, 0.3 - Math.sin(phase) * 0.14, 0.07);
+			one.arm(one.right, Math.sin(phase) * 0.36 + 0.02, 0.3 + Math.sin(phase) * 0.14, 0.07);
 		},
 		/** Breathing, blinking and looking around, so nobody stands there like a statue. */
 		breathe(clock, seed = 0) {

@@ -86,7 +86,7 @@ export function quality(kit, group) {
 	// The dashboard on the right, and a cart with samples that still wait.
 	shop.put(group, cart, 2.35, 0, 1.95, -0.5, 1);
 	shop.put(group, rack, 2.3, 0.97, 1.95, -0.4, 0.95);
-	const shown = shop.put(group, mold([...monitor(1.9, 1.06, palette.line), ...monitorStand(1.06, 1.62)]), 2.72, 1.62, 0.72, -0.4);
+	const shown = shop.put(group, mold([...monitor(1.9, 1.06), ...monitorStand(1.06, 1.62)]), 2.72, 1.62, 0.72, -0.4);
 	kit.picture(shown, kit.data.image, 1.9, 1.06, 0, 0, 0.012, { whole: true });
 
 	let alarm = 0;

@@ -18,7 +18,6 @@ export function chapter(kit, group) {
 				...truss("y", top + 0.3, 0.34, 10, steel, [s * half, 0.12, 0.3]),
 				[brick(0.8, 0.14, 0.8, 0.02), "#8b8784", [s * half, 0.07, 0.3], [0, 0, 0], 1, 0, "hewn"],
 				[brick(0.46, 0.05, 0.46, 0.01), steel, [s * half, top + 0.44, 0.3], [0, 0, 0], 1, 0, "enamel"],
-				[brick(0.03, top - 1.1, 0.03, 0), s < 0 ? palette.line : palette.second, [s * half, top / 2 - 0.1, 0.52], [0, 0, 0], 1, 1.5],
 			]),
 			...truss("x", half * 2 - 0.3, 0.4, phone ? 14 : 24, steel, [-half + 0.15, top, 0.3]),
 			...marquee(w, h, top, 0.58, { frame: mix(palette.metal, "#e8e2d6", 0.24), face: palette.card, lamp: mix(palette.line, "#fff2dc", 0.6) }),
@@ -27,7 +26,7 @@ export function chapter(kit, group) {
 				return [
 					[post(0.018, 0.018, 0.2, 8), "#20232e", [x, top - 0.28, 0.4], [0, 0, 0], 1, 0, "metal"],
 					[lathe([[0.001, 0.11], [0.05, 0.1], [0.075, 0.05], [0.1, -0.1], [0.092, -0.1], [0.001, -0.06]], 18), "#20232e", [x, top - 0.45, 0.4], [-0.45, 0, 0], 1, 0, "plastic"],
-					[post(0.08, 0.08, 0.01, 18), mix(i ? palette.line : palette.second, "#ffffff", 0.55), [x, top - 0.525, 0.436], [-0.45, 0, 0], 1, 1.7],
+					[post(0.08, 0.08, 0.01, 18), "#ffe9c8", [x, top - 0.525, 0.436], [-0.45, 0, 0], 1, 1.7],
 				];
 			}))),
 		])

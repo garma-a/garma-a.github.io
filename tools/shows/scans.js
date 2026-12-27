@@ -1,7 +1,7 @@
 import { mold, scanned } from "../../src/lib/journey/worlds/mold.js";
 import { BoxGeometry } from "three";
 /* Everything that was photographed, next to each other. `one=2` shows one of them. */
-const names = ["bench", "planter", "pot", "rubber", "cafe", "sofa", "covered", "lantern", "tree", "flats", "corner", "narrow",
+const names = ["planter", "pot", "rubber", "cafe", "sofa", "covered", "lantern", "tree", "flats", "corner", "narrow",
 	"shutter", "cooler", "hydrant", "bin", "oldbin", "cabinet", "pole", "walllight", "rubbish", "box", "barrier", "chair", "tyre", "drum", "crate"];
 export default (kit, group) => {
 	const one = new URLSearchParams(location.search).get("one");

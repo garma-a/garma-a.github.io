@@ -66,7 +66,6 @@ export const THINGS = {
 	lantern: { parts: [{ model: "street_lamp_01" }], kinds: { glass: 3, bulb: 3 }, corners: [2600, 1200], fine: 7000 },
 	covered: { parts: [{ model: "covered_car" }], corners: [4200, 2400] },
 	tree: { parts: [{ model: "street_tree", keep: [1, 0.3] }], kinds: { leaves: 4 }, corners: [2600, 700], weld: true, fine: 3000 },
-	bench: { parts: [{ model: "bench.painted" }], corners: [630, 200] },
 	pot: { parts: [{ model: "plant.floor-02" }], corners: [3600, 900] },
 	rubber: { parts: [{ model: "plant.floor-tall" }], corners: [3600, 1500], prune: true },
 	cafe: { parts: [{ model: "outdoor.table-set" }], corners: [3000, 700] },

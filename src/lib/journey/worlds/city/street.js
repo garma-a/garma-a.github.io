@@ -48,25 +48,6 @@ export const traffic = mold(() => {
 	return parts;
 });
 
-export const bench = scanned("bench", mold(() => {
-	const iron = "#2c3038";
-	const wood = "#8a6248";
-	const parts = [];
-	for (const s of [-1, 1]) {
-		add(parts, brick(0.07, 0.08, 0.5, 0.02), iron, [s * 0.72, 0.06, 0], [0, 0, 0], 1, 0, "metal");
-		add(parts, brick(0.06, 0.4, 0.06, 0.015), iron, [s * 0.72, 0.26, 0.18], [0, 0, 0], 1, 0, "metal");
-		add(parts, brick(0.06, 0.52, 0.06, 0.015), iron, [s * 0.72, 0.58, -0.2], [0.18, 0, 0], 1, 0, "metal");
-		add(parts, ring(0.09, 0.014, Math.PI, 8, 5), iron, [s * 0.72, 0.4, 0.16], [0, Math.PI / 2, 0], 1, 0, "metal");
-		add(parts, thin(0.05, 0.05, 0.42), iron, [s * 0.72, 0.46, 0], [0, 0, 0], 1, 0, "metal");
-	}
-	for (let i = 0; i < 6; i++) {
-		const tone = i === 3 ? mix(wood, "#c4a070", 0.35) : wood;
-		add(parts, brick(1.5, 0.04, 0.075, 0.012), tone, [0, 0.46, -0.18 + i * 0.078], [0, 0, 0], 1, 0, "wood");
-	}
-	for (let i = 0; i < 3; i++) add(parts, brick(1.5, 0.038, 0.065, 0.012), wood, [0, 0.62 + i * 0.12, -0.24], [0.18, 0, 0], 1, 0, "wood");
-	return parts;
-}), 1.2);
-
 export const planter = scanned("planter", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.26, 0], [0.32, 0.04], [0.34, 0.26], [0.3, 0.32]], 10), "#8a7060", [0, 0, 0], [0, 0, 0], 1, 0, "stone");

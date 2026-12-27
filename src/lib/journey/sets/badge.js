@@ -75,7 +75,6 @@ export function badge(kit, group) {
 			[lathe([[0.001, 0], [0.05, 0], [0.05, 0.05], [0.03, 0.085], [0.001, 0.09]], 16), "#ffb347", [1.72, 1.04, 1.6], [0, 0, 0], 1, 1.4],
 		])
 	);
-	const scan = box(group, kit.glow, 4.2, 0.012, 0.012, 0, 1, 0.16);
 
 	const barrier = shop.put(
 		group,
@@ -187,7 +186,6 @@ export function badge(kit, group) {
 			card.rotation.y = turn + (swing * 0.5 + Math.sin(clock * 0.8) * 0.1) * (1 - flap);
 			card.rotation.z = swing * 0.12;
 			sides.forEach((m) => (m.uniforms.tilt.value = card.rotation.y * 0.9 + kit.pointer.x * 0.8 + clock * 0.04));
-			scan.position.y = 2.6 + Math.sin(clock * 1.3) * 2.2;
 			// A flat hand that says stop, and a salute as soon as the way is free.
 			annoyed = Math.max(0, annoyed - dt);
 			const greets = greeted > 1.7 && greeted < 4.6;

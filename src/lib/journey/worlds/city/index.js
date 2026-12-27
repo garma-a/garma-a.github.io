@@ -3,20 +3,22 @@ import { mix } from "../../palettes.js";
 import { finishOf } from "../paint.js";
 import { HALF } from "../../road.js";
 import { person } from "../../sets/parts/people.js";
+import { walker } from "./walkers.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
 import { carton, cooler, covered, crate, fuse, jersey, pick, sack, shutter, stool, tyre, wallLight } from "./photographed.js";
 import { dress, SHOPS as KINDS } from "./shops.js";
-import { birds, boats, cars, steam } from "./life.js";
+import { birds, cars, steam } from "./life.js";
 import {
 	barrier, bed, boulder, can, chair, column, compost, container, crane, drum, fence, flood,
 	forklift, greenhouse, guardHut, hedge, hospital, lighthouse, loft, marquee, nileWall, notice,
-	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop, river,
+	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop,
 } from "./places.js";
 import {
-	ahwa, bench, bin, bulbs, catSit, catSleep, crates, foldSign, hydrant, koshary,
+	ahwa, bin, bulbs, catSit, catSleep, crates, foldSign, hydrant, koshary,
 	lamp, newsstand, planter, pole, postbox, rack, traffic, weed, wirePole,
 } from "./street.js";
 import { bicycle, car, microbus, scooter, tuktuk } from "./vehicles.js";
+import { bench } from "../things/park.js";
 import { trees } from "../things/trees.js";
 
 /* The city along the road. One call fills 22 units on both sides. */
@@ -617,6 +619,14 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 	yield;
 
 	const ticks = [];
+	if (id === "home" && from > 0) {
+		// Garma goes ahead, and somebody else comes the other way.
+		const line = [[-0.34, 3.4], [-0.34, 14.6], [0.62, 14.6], [0.62, 3.4]].map(([side, far]) => [at(from - far).x + side * HALF, from - far]);
+		ticks.push(walker(kit, group, { who: "garma", line, ahead: 0.6 }));
+		yield;
+		if (rich) ticks.push(walker(kit, group, { who: "boss2", line, ahead: 16.5 }));
+		yield;
+	}
 	if (rich) {
 		const seat = (side, z, across, localX, localZ) => {
 			const spot = spotAt(at, side, z, across);
@@ -627,13 +637,22 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 		const folk = id === "home" || id === "experience"
 			? [
 				{ ...seat(id === "home" ? 1 : -1, from - (id === "home" ? 11.2 : 9.6), clear + 0.85, -0.58, 0.12), pose: "sit", who: "player4", seed: 1.2 },
-				{ ...spotAt(at, -1, from - 6.4, clear + 2.35), pose: "stand", turn: Math.PI, who: "finder", seed: 2.4 },
+				{ side: -1, who: "finder" },
 			]
 			: [
 				{ ...spotAt(at, -1, from - 5.6, clear + 2.4), pose: "stand", turn: Math.PI * 0.92, who: "player3", seed: 1.6 },
-				{ ...spotAt(at, 1, from - 9.4, clear + 2.15), pose: "stand", turn: -Math.PI * 0.85, who: "helper", seed: 3.1 },
+				{ side: 1, who: "helper" },
 			];
-		for (const one of folk.slice(0, 2)) {
+		for (const one of folk) {
+			if (one.side) {
+				// Between the kerb and the lamps, or next to the kerb where the pavement is full.
+				const lane = clear > 6 ? HALF + 0.62 : HALF - 0.75;
+				const way = [2.5, 6, 10, 14].filter((far) => from - far > to + 1);
+				const row = (list, across) => list.map((far) => [spotAt(at, one.side, from - far, across).x, from - far]);
+				if (id !== "stack" && way.length > 1) ticks.push(walker(kit, group, { who: one.who, line: [...row(way, lane), ...row(way.toReversed(), lane + 0.45)], ahead: 3 }));
+				yield;
+				continue;
+			}
 			const who = person(kit, group, {
 				x: one.x, y: one.pose === "sit" ? 0.02 : 0, z: one.z, turn: one.turn ?? one.ry ?? 0, size: 0.92,
 				pose: one.pose, who: one.who,

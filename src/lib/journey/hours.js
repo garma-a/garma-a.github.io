@@ -46,8 +46,8 @@ export const hours = {
 		lamp: "#ffe2b4", room: "bluehour", gloss: 0.27, near: 13, far: 54, day: 0.1, moon: "#fcf4e4", disc: [0.27, 0.2], warm: "#d78f5b",
 	},
 	hall: {
-		horizon: "#34373b", sky: "#111315", floor: "#65676a", sun: "#dfe8f2", power: 3.15, from: [-3, 10, 4], above: "#b9c4cf", below: "#46403c", fill: 1.47,
-		lamp: "#f4f7fa", room: "hall", gloss: 0.34, near: 12, far: 50, day: 0, moon: "#ccd3d9", disc: [2.8, 0.2], warm: "#5c4c42", indoors: 1,
+		horizon: "#34373b", sky: "#111315", floor: "#65676a", sun: "#e6edf4", power: 4.3, from: [-3, 10, 4], above: "#c4ced8", below: "#5a5550", fill: 2.3,
+		lamp: "#f4f7fa", room: "hall", gloss: 0.34, near: 20, far: 72, day: 0, moon: "#ccd3d9", disc: [2.8, 0.2], warm: "#5c4c42", indoors: 1,
 	},
 	overcast: {
 		horizon: "#9ca3a5", sky: "#79838b", floor: "#84867e", sun: "#eef2f5", power: 2.18, from: [-3, 10, 4], above: "#d3dbe0", below: "#77736a", fill: 1.43,
