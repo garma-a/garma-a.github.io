@@ -1,5 +1,8 @@
 import { Group } from "three";
-import { brick, mold } from "../../worlds/mold.js";
+import { mix } from "../../palettes.js";
+import { brick, mold, post } from "../../worlds/mold.js";
+import { around } from "./furniture.js";
+import { framed, plinth } from "./signs.js";
 
 const read = (n) => (n >= 1000 ? n.toLocaleString("en-US") : String(n));
 
@@ -13,16 +16,23 @@ export function bars(kit, parent, { from, to, unit }) {
 		const body = new Group();
 		body.position.set(side * x, phone ? 0.62 : 0, 0.4);
 		parent.add(body);
-		kit.box(body, kit.darkMetal, wide + 0.36, 0.42, 1.1, 0, 0.21, 0);
+		kit.shop.put(body, mold([
+			...plinth(wide + 0.3, 0.42, 1.04, { stone: mix(palette.dark, "#8a8c98", 0.42), trim: mix(palette.metal, "#c9a86a", 0.6), light: palette.line }),
+			// Two rails with marks, so the height can be read.
+			...[-1, 1].flatMap((s) => [
+				[post(0.02, 0.02, high + 0.12, 10), "#aab2bf", [s * (wide / 2 + 0.07), 0.42 + high / 2, 0.24], [0, 0, 0], 1, 0, "metal"],
+				...around(11, (k) => [brick(k % 5 ? 0.05 : 0.1, 0.012, 0.012, 0), k % 5 ? "#aab2bf" : "#f2ead8", [s * (wide / 2 + 0.07), 0.44 + (k / 10) * high, 0.262], [0, 0, 0], 1, 0, "metal"]),
+			]),
+		]));
 		const name = kit.sign(label, wide + 0.3);
-		name.position.set(0, 0.22, 0.57);
+		name.position.set(0, 0.2, 0.545);
 		body.add(name);
-		const column = kit.shop.put(body, mold([[brick(wide, 1, 0.7, 0.04), i ? palette.key : palette.metal, [0, 0.5, 0]], [brick(wide + 0.02, 0.03, 0.72, 0), i ? palette.line : palette.second, [0, 1, 0], [0, 0, 0], 1, 1.4]]), 0, 0.42, 0);
+		const column = kit.shop.put(body, mold([[brick(wide, 1, 0.7, 0.02), i ? palette.key : palette.metal, [0, 0.5, 0], [0, 0, 0], 1, 0, "enamel"], [brick(wide + 0.02, 0.03, 0.72, 0), i ? palette.line : palette.second, [0, 1, 0], [0, 0, 0], 1, 1.4]]), 0, 0.42, 0);
 		const number = new Group();
 		const digits = kit.sign(read(value), i ? 1.6 : 1.4);
 		digits.position.z = 0.08;
 		number.add(digits);
-		kit.box(number, kit.darkMetal, wide, 0.46, 0.1, 0, 0, 0);
+		kit.shop.put(number, mold(framed(wide - 0.08, 0.38, { frame: palette.metal, face: palette.card, edge: 0.045, deep: 0.07 })));
 		body.add(number);
 		return { column, number, tall: Math.max(0.12, (value / most) * high), grown: 0 };
 	});
@@ -30,7 +40,10 @@ export function bars(kit, parent, { from, to, unit }) {
 	const words = kit.sign(unit, phone ? 2.9 : 3.3);
 	words.position.z = 0.08;
 	what.add(words);
-	kit.box(what, kit.darkMetal, phone ? 3.2 : 3.7, 0.5, 0.1, 0, 0, 0);
+	kit.shop.put(what, mold([
+		...framed(phone ? 3.1 : 3.6, 0.42, { frame: palette.metal, face: palette.card, edge: 0.05, deep: 0.08 }),
+		...[-1, 1].map((s) => [post(0.009, 0.009, 5, 6), "#5a6172", [s * 1.2, 2.7, -0.03], [0, 0, 0], 1, 0, "metal"]),
+	]));
 	what.position.set(0, phone ? 3.72 : 3.95, -0.1);
 	what.visible = false;
 	parent.add(what);

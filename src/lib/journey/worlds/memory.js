@@ -1,6 +1,7 @@
 import { Group, Path, Shape } from "three";
-import { ground } from "./ground.js";
+import { mix } from "../palettes.js";
 import { ball, brick, cut, dome, lathe, mold, plateShape, post, ring } from "./mold.js";
+import { casts, server } from "./things/memory.js";
 
 /* RedisGo: inside the memory. Racks of keys, a queue on a belt, a lock, and time running out. */
 
@@ -12,15 +13,6 @@ const STEEL = "#c79a90";
 const DARK = "#2a1013";
 
 const slots = (n, h, start) => Array.from({ length: n }, (_, i) => start + i * h);
-const server = mold(() => [
-	[brick(1.5, 3.4, 1.1, 0.06), "#4a1d20", [0, 1.7, 0]],
-	...slots(8, 0.39, 0.34).flatMap((y, i) => [
-		[brick(1.32, 0.31, 0.05, 0.02), "#74302f", [0, y, 0.55]],
-		[brick(0.62, 0.035, 0.03, 0), [MAIN, BLUE, PINK][i % 3], [-0.24, y, 0.59], [0, 0, 0], 1, 2],
-		[ball(0.035, 8, 6), i % 3 ? "#ffd9a8" : PINK, [0.42, y, 0.59], [0, 0, 0], 1, 2.6],
-		[ball(0.035, 8, 6), "#ffd9a8", [0.54, y, 0.59], [0, 0, 0], 1, 2.6],
-	]),
-]);
 const stick = mold(() => [
 	[brick(2.4, 0.62, 0.07, 0.02), "#2f6b4a", [0, 0.4, 0]],
 	...slots(6, 0.38, -0.95).map((x) => [brick(0.29, 0.36, 0.05, 0.01), DARK, [x, 0.46, 0.06]]),
@@ -179,29 +171,105 @@ const heroes = [
 export const memory = {
 	heroes,
 
-	scatter(kit, group, { from, to, clear, dense, plain }) {
-		const { shop, seeded } = kit;
+	*scatter(kit, group, { from, to, clear, dense, plain }) {
+		const { shop, seeded, rich, phone } = kit;
+		const c = casts(rich);
+		yield;
+		const span = from - to;
+		const zMid = (from + to) / 2;
+		const mid = (z) => kit.middle?.(z) ?? 0;
+		const still = [];
+		const put = (cast, spots) => still.push([cast, spots]);
+		const path = clear < 5 ? c.floorPhone : c.floorDesk;
+		const pathW = clear < 5 ? 2.68 : 5.08;
+		for (const side of [-1, 1]) {
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+		}
+
 		const racks = [];
-		const sticks = [];
-		const loose = [];
-		const gap = dense ? 2.5 : 3;
-		for (let z = from; z > to; z -= gap) {
+		const opens = [];
+		const coolers = [];
+		const pipes = [];
+		const trays = [];
+		const beams = [];
+		const tiles = [];
+		const carts = [];
+		const ladders = [];
+		const trolleys = [];
+		const bottles = [];
+		const marks = [];
+		const lamps = [];
+
+		for (let z = from - 0.7, n = 0; z > to + 0.4; z -= 1.85 + seeded(z * 1.5) * 0.55, n++) {
 			for (const side of [-1, 1]) {
-				const chance = seeded(z * 1.3 + side * 9);
-				racks.push({ x: side * (clear + 2.5 + (chance > 0.6 ? 0.8 : 0)), z, ry: -side * (Math.PI / 2 - 0.35), s: 0.95 + chance * 0.45 });
-				if (dense) racks.push({ x: side * (clear + 6), z: z - 1.2, ry: -side * 1.2, s: 1.3 + chance * 0.6 });
-				if (chance > 0.55) sticks.push({ x: side * (clear + 0.5), z: z - 0.9, ry: side * (0.7 + chance), s: 0.8 });
-				loose.push({ x: side * (clear + 0.2 + chance * 2.2), y: 1.6 + chance * 3, z: z - chance * 2, s: 0.6 + chance * 0.7, speed: 0.3 + chance });
+				const chance = seeded(z * 1.7 + side * 8);
+				if (chance < 0.1) continue;
+				const x = side * (clear + 1.55 + (chance > 0.7 ? 0.35 : 0));
+				const spot = { x: x + mid(z), z: z + (chance - 0.5) * 0.35, ry: -side * (Math.PI / 2 - 0.08), s: 0.96 + chance * 0.06 };
+				if (chance > 0.72) opens.push(spot);
+				else racks.push(spot);
+				lamps.push({ x: spot.x - side * 0.62, y: 2.95, z: spot.z + side * 0.08, ry: spot.ry, s: 1, phase: n * 1.7 + side });
+				if (n % 3 === (side > 0 ? 1 : 0)) beams.push({ x: side * (clear + 2.4) + mid(z), z: z - 0.4, ry: side * Math.PI / 2 });
+				if (rich && chance > 0.55) marks.push({ x: side * (clear + 0.7) + mid(z), z: z - 0.8, ry: side * 0.1 });
 			}
 		}
-		shop.plant(group, server, racks);
-		const lines = ground(group, "traces", kit.color.set("#ff5a3c").clone(), { width: 44, length: from - to + (plain ? 0 : 20), z: (from + to) / 2 });
-		if (plain) return lines;
-		shop.plant(group, stick, sticks);
+
+		const once = (list, z, side, extra = {}) => {
+			if (z > to && z < from) list.push({ x: side * (clear + (extra.dx ?? 1.4)) + mid(z), z, ry: extra.ry ?? -side * 0.2, s: extra.s ?? 1, y: extra.y });
+		};
+		once(coolers, from - 2.8, -1, { dx: 0.85, ry: Math.PI / 2 });
+		once(coolers, from - 12.8, 1, { dx: 3.4, ry: -Math.PI / 2, s: 0.95 });
+		once(pipes, from - 5.8, 1, { dx: 3.6, ry: 0 });
+		once(pipes, from - 14.6, -1, { dx: 3.8, ry: 0.05 });
+		once(trays, from - 2.6, -1, { dx: 2.15, ry: 0 });
+		once(trays, from - 8.4, 1, { dx: 2.2, ry: 0.04 });
+		once(tiles, from - 6.6, -1, { dx: 0.9, ry: 0.2 });
+		once(carts, from - 4.2, 1, { dx: 0.75, ry: -0.55 });
+		once(ladders, from - 9.6, -1, { dx: 2.5, ry: 0.35 });
+		once(trolleys, from - 7.4, 1, { dx: 0.8, ry: -0.35 });
+		once(bottles, from - 2.2, -1, { dx: 0.7, ry: 0.2 });
+		once(bottles, from - 10.4, 1, { dx: 0.75, ry: -0.3 });
+		if (dense) {
+			once(coolers, from - 8.8, 1, { dx: 4.2, ry: -Math.PI / 2 });
+			once(ladders, from - 6.8, 1, { dx: 2.8, ry: -0.4 });
+			once(carts, from - 14.8, -1, { dx: 1.4, ry: 0.3 });
+		}
+
+		put(c.rack, racks);
+		put(c.rackOpen, opens);
+		put(c.cooler, coolers);
+		put(c.pipe, pipes);
+		put(c.tray, trays);
+		put(c.beam, beams);
+		put(c.openTile, tiles);
+		put(c.cart, carts);
+		put(c.ladder, ladders);
+		put(c.trolley, trolleys);
+		put(c.extinguisher, bottles);
+		put(c.mark, marks);
+		yield* shop.spread(group, still, kit.road);
+		yield;
+
+		const blink = lamps.length ? shop.plant(group, c.lamp, lamps) : null;
+		const pulse = (clock) => {
+			if (!blink) return;
+			blink.spots.forEach((s, i) => {
+				const on = 0.55 + 0.45 * Math.max(0, Math.sin(clock * 1.4 + s.phase));
+				blink.move(i, { ...s, s: on });
+			});
+			blink.done();
+		};
+		if (plain || phone) return pulse;
+
+		const loose = [];
+		for (let i = 0; i < (dense ? 8 : 5); i++) {
+			const side = i % 2 ? 1 : -1;
+			loose.push({ x: side * (clear + 0.55) + mid(from - 2 - i * 2.4), y: 1.5 + (i % 3) * 0.4, z: from - 2 - i * 2.6, s: 0.55, speed: 0.3 + i * 0.05 });
+		}
 		const cubes = shop.plant(group, packet, loose);
 		return (clock) => {
-			lines(clock);
-			cubes.spots.forEach((s, i) => cubes.move(i, { ...s, y: s.y + Math.sin(clock * s.speed + i) * 0.3, rx: clock * s.speed * 0.6, ry: clock * s.speed }));
+			pulse(clock);
+			cubes.spots.forEach((s, i) => cubes.move(i, { ...s, y: s.y + Math.sin(clock * s.speed + i) * 0.12, ry: clock * s.speed }));
 			cubes.done();
 		};
 	},
@@ -209,21 +277,30 @@ export const memory = {
 	/** A packet on its way, wrapped as a present. It looks back while somebody reads. */
 	guide(kit, group) {
 		const spot = kit.shop.put(group, mold([
-			[brick(0.5, 0.46, 0.5, 0.09), "#fff1ea", [0, 0.3, 0]],
-			[brick(0.515, 0.475, 0.1, 0), PINK, [0, 0.3, 0]],
-			[brick(0.1, 0.475, 0.515, 0), PINK, [0, 0.3, 0]],
-			...[-1, 1].map((s) => [ball(0.1, 12, 8), PINK, [0, 0.59, s * 0.1], [s * 0.35, 0, 0], [0.55, 0.6, 1.1]]),
-			[brick(0.05, 0.25, 0.42, 0.02), DARK, [0.245, 0.34, 0]],
-			...[-1, 1].map((s) => [cut(plateShape(0.075, 0.13, 0.034), 0.02, 0, 4), "#ffffff", [0.275, 0.345, s * 0.095], [0, Math.PI / 2, 0], 1, 1.25]),
-		]), 0, 0, 0, 0, 1.15);
+			[brick(0.42, 0.38, 0.32, 0.06), "#fff1ea", [0, 0.52, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.44, 0.08, 0.34, 0.02), PINK, [0, 0.52, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.08, 0.4, 0.34, 0.02), PINK, [0, 0.52, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.36, 0.28, 0.28, 0.05), STEEL, [0, 0.92, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.28, 0.18, 0.04, 0.012), DARK, [0.17, 0.94, 0], [0, Math.PI / 2, 0], 1, 0, "glass"],
+			[brick(0.18, 0.08, 0.02, 0.006), "#ffd2a4", [0.195, 0.95, 0], [0, Math.PI / 2, 0], 1, 1.15, "glass"],
+			...[-1, 1].map((s) => [ball(0.026, 8, 6), WHITE, [0.2, 0.96, s * 0.05], [0, 0, 0], [0.7, 1.15, 1], 1.25]),
+			[brick(0.18, 0.22, 0.14, 0.03), mix(PINK, DARK, 0.15), [-0.2, 0.9, 0], [0, 0, 0], 1, 0, "plastic"],
+			[post(0.025, 0.025, 0.12, 6), STEEL, [0.02, 1.12, 0], [0, 0, 0], 1, 0, "metal"],
+			[ball(0.03, 6, 5), MAIN, [0.02, 1.2, 0], [0, 0, 0], 1, 1.3, "glass"],
+			...[-1, 1].flatMap((s) => [
+				[post(0.03, 0.035, 0.16, 8), STEEL, [0, 0.7, s * 0.22], [0.3, 0, s * 0.4], 1, 0, "metal"],
+				[ball(0.04, 8, 6), PINK, [0.02, 0.58, s * 0.28], [0, 0, 0], 1, 0, "enamel"],
+				[post(0.035, 0.04, 0.16, 8), STEEL, [0.02, 0.28, s * 0.1], [0, 0, 0], 1, 0, "metal"],
+				[brick(0.12, 0.05, 0.08, 0.012), DARK, [0.04, 0.04, s * 0.1], [0, 0, 0], 1, 0, "rubber"],
+				[ball(0.028, 6, 5), STEEL, [0, 0.7, s * 0.18], [0, 0, 0], 1, 0, "metal"],
+			]),
+		]), 0, 0, 0, 0, 1.05);
 		return {
 			spot,
 			update(clock, speed) {
 				const hop = Math.abs(Math.sin(clock * 7)) * Math.min(1, speed * 1.6);
-				for (const part of spot.children) {
-					part.position.y = hop * 0.4 + Math.sin(clock * 2) * 0.012 + 0.012;
-					part.rotation.z = -speed * 0.25;
-				}
+				spot.position.y = hop * 0.22;
+				spot.rotation.z = -speed * 0.22;
 			},
 		};
 	},

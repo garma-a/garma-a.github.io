@@ -27,9 +27,12 @@ A beautiful, customizable Svelte component library for creating professional por
 | All the texts, numbers, links and screenshots of the road | `src/lib/journey/content.js` |
 | The cards. `Steps.svelte` is the one with tabs: experience, tech stack and every project | `src/lib/journey/stops/` |
 | The 3D scenes of the road | `src/lib/journey/sets/` |
-| What the scenes are made of: screens, people, system diagrams, bars | `src/lib/journey/sets/parts/` |
+| What the scenes are made of: screens, signs, people, furniture, system diagrams, bars | `src/lib/journey/sets/parts/` |
 | The road itself, how the camera rides on it, and in which order everything comes | `src/lib/journey/road.js`, `ride.js`, `trail.js` |
-| The gates over the road and the city next to it | `src/lib/journey/gates.js`, `skyline.js` |
+| The entrances over the road | `src/lib/journey/gates.js` |
+| The Cairo streets next to the road: houses, shops, street life | `src/lib/journey/worlds/city/` |
+| The surroundings of the projects, and the props in them | `src/lib/journey/worlds/`, `worlds/things/` |
+| How a prop is made, and what it is made of: wood, brick, cloth, metal | `src/lib/journey/worlds/mold.js`, `paint.js` |
 | The colors of every stop, its card and its buttons | `src/lib/journey/palettes.js` |
 | The logos of the tools in 3D | `src/lib/journey/logos/` |
 | Building the scene piece by piece, and every frame | `src/lib/journey/machine.js`, `start.js` |
@@ -37,7 +40,7 @@ A beautiful, customizable Svelte component library for creating professional por
 | The Redis engine and its terminal | `src/lib/journey/redis.js`, `Terminal.svelte` |
 | Project pages: facts | `src/routes/projects/[slug]/+page.server.js` |
 | Project pages: titles, layout, galleries | `src/lib/project/` |
-| Project pages: the 3D worlds and the camera in them | `src/lib/journey/worlds/`, `flight.js` |
+| Project pages: the camera in their worlds | `src/lib/journey/flight.js` |
 | Cards, buttons, logo | `src/lib/Card.svelte`, `site.css` and `press.js`, `Logo.svelte` |
 | Pictures for shared links, one per page, 1200 x 630 | `static/imgs/share/` |
 
@@ -45,6 +48,31 @@ A stop works without its 3D scene: the component holds the logic and only tells 
 
 Slow devices lose sharpness and glow one level at a time. Browsers without WebGL get a recording of the same ride
 (`Film.svelte`, which has to be filmed again when the road changes), and phones without WebGL a plain page. Visitors who ask for less motion get a camera that cuts instead of flying.
+
+## Working on the 3D props
+
+There is a workbench that shows one prop, one person or one street at a time, with the light of the site:
+
+```bash
+npx vite --config tools/vite.config.js        # then open localhost:4180/tools/bench.html?show=people
+node tools/shoot.cjs out.jpg 1400x800 "show=people&one=0&far=1.3&high=1.75&at=1.6"
+```
+
+Every file in `tools/shows/` is a show. `turn`, `high`, `far` and `at` place the camera, `phone=1` builds the light version.
+
+People, animals, vehicles and a few soft things are sculpted in code (`tools/sculpt/models/`) and baked into `static/models/`.
+After a change, bake them again and raise `EDITION` in `src/lib/journey/worlds/clay.js`, or visitors keep the old file:
+
+```bash
+node tools/sculpt/bake.mjs people   # or animals, things, vehicles
+```
+
+Trees grow in `src/lib/journey/worlds/things/trees.js`, leaf by leaf, for the park and the city.
+
+Nothing beside the road may stand in anything else. `shop.spread(group, list, road)` sees to that: small props step aside
+or stay away, and a spot with `firm: true` (a landmark) keeps its place.
+
+`node tools/speed.cjs 1440x810 /` rides the page on the graphics card of your own machine and prints the frame times.
 
 ## Installation
 

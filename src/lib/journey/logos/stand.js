@@ -1,5 +1,7 @@
 import { Group, Mesh } from "three";
-import { brick, melt, post } from "../worlds/mold.js";
+import { mix } from "../palettes.js";
+import { plinth } from "../sets/parts/signs.js";
+import { brick, melt, mold, post } from "../worlds/mold.js";
 import { logo } from "./index.js";
 
 /* A logo on a pedestal with its name on it. It sleeps in the dark with its back half turned, and
@@ -34,10 +36,10 @@ export function stand(kit, parent, name, { x, z, size = 1.5, turn = 0, tall = 0.
 	parent.add(body);
 
 	const wide = size * 1.02;
-	const base = kit.box(body, kit.darkMetal, wide, tall, 0.92, 0, tall / 2, 0);
-	const rim = kit.box(body, kit.glow, wide * 0.94, 0.035, 0.05, 0, tall - 0.05, 0.45);
+	const { dark, line, metal } = kit.palette;
+	const base = kit.shop.put(body, mold(plinth(wide, tall, 0.92, { stone: mix(dark, "#8a8c98", 0.42), trim: mix(metal, "#c9a86a", 0.6), light: line })));
 	const sign = kit.sign(text, Math.min(1.5, wide * 0.94));
-	sign.position.set(0, Math.max(0.2, tall - 0.29), 0.475);
+	sign.position.set(0, Math.max(0.2, tall - 0.29), 0.482);
 	body.add(sign);
 	const paint = kit.shop.brand(0.1);
 	const mark = new Mesh(made.matte, paint);
@@ -47,7 +49,7 @@ export function stand(kit, parent, name, { x, z, size = 1.5, turn = 0, tall = 0.
 	const seed = kit.seeded(x * 3.7 + z);
 	const height = tall + size * made.high + 0.14;
 	const one = {
-		body, base, rim, mark, height,
+		body, base, mark, height,
 		name: text, awake: false, open: 0, lit: 0.1, up: 0, speed: 0, mood: 0, spin: 0,
 		/** `clock` runs on, `ease` turns a speed into the part of the way to go in this frame. */
 		update(dt, ease, clock) {

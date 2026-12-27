@@ -1,60 +1,113 @@
 import { Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from "three";
-import { ball, brick, mold, post } from "../worlds/mold.js";
+import { mix } from "../palettes.js";
+import { ball, brick, cut, lathe, mold, pill, post, ring, starShape } from "../worlds/mold.js";
+import { around, mug, notebook } from "./parts/furniture.js";
+import { person } from "./parts/people.js";
+import { bolts, truss } from "./parts/signs.js";
 
-const STRAP = 1;
+const STRAP = 0.95;
 const SIZE = 0.9;
 const TOP = 5.05;
 
-const pillar = (x) => [
-	[brick(0.42, 5.2, 0.5, 0.08), "#3a52b4", [x, 2.6, 0]],
-	[brick(0.5, 0.3, 0.62, 0.08), "#171f3f", [x, 0.15, 0]],
-	[brick(0.035, 4.3, 0.035, 0), "#ff3d86", [x - Math.sign(x) * 0.22, 2.65, 0.24], [0, 0, 0], 1, 2.2],
-];
-
+/** What the guard wears on the head. */
 const cap = mold(() => [
-	[post(0.62, 0.5, 0.2, 28), "#2c45a0", [0, 0.24, 0], [0, 0, 0], [1, 1, 0.86]],
-	[post(0.5, 0.52, 0.16, 28), "#141c40", [0, 0.09, 0], [0, 0, 0], [1, 1, 0.86]],
-	[brick(0.86, 0.045, 0.34, 0.02), "#0d1330", [0, 0.03, 0.5], [0.22, 0, 0]],
-	[ball(0.1, 12, 9), "#ffd36b", [0, 0.21, 0.46], [0, 0, 0], [1, 1.1, 0.5], 1.3],
+	[lathe([[0.001, 0.13], [0.09, 0.128], [0.17, 0.1], [0.176, 0.082], [0.13, 0.055], [0.128, 0], [0.001, 0]], 30), "#2c3f86", [0, 0, 0], [0.05, 0, 0], [1, 1, 1.08], 0, "cloth"],
+	[post(0.1315, 0.131, 0.034, 30), "#141c40", [0, 0.018, 0], [0, 0, 0], [1, 1, 1.07], 0, "leather"],
+	[lathe([[0.001, 0.02], [0.05, 0.018], [0.1, 0.008], [0.135, -0.012], [0.133, -0.017], [0.001, 0.012]], 26), "#0d1330", [0, 0, 0.066], [0.3, 0, 0], [0.9, 1, 1.05], 0, "plastic"],
+	[pill(0.006, 0.2, 6), "#d8a94e", [0, 0.034, 0.138], [0, 0, Math.PI / 2], 1, 0, "gold"],
+	[cut(starShape(0.032), 0.008, 0.002, 1), "#d8a94e", [0, 0.078, 0.158], [-0.35, 0, 0], 1, 0, "gold"],
 ]);
 
-/** About: a checkpoint. Security stops the request, prints a badge and opens the barrier. */
+/** The little house of the guard: a counter with a window, a roof, and everything somebody needs for a night. */
+const booth = ({ frame, metal, line }) => {
+	const [wall, trim] = [mix(frame, "#c9d0ea", 0.2), "#e4e2ea"];
+	return mold([
+		[brick(1.34, 0.1, 1.14, 0.015), "#8b8a90", [0, 0.05, 0], [0, 0, 0], 1, 0, "hewn"],
+		[brick(1.24, 0.96, 1.04, 0.02), wall, [0, 0.58, 0], [0, 0, 0], 1, 0, "enamel"],
+		...around(6, (i) => [brick(0.012, 0.86, 0.012, 0), mix(wall, "#10163a", 0.4), [-0.5 + i * 0.2, 0.58, 0.522], [0, 0, 0], 1, 0, "enamel"]),
+		[brick(1.38, 0.045, 1.22, 0.012), trim, [0, 1.08, 0.03], [0, 0, 0], 1, 0, "wood"],
+		...[-1, 1].flatMap((a) => [-1, 1].map((b) => [brick(0.07, 1.2, 0.07, 0.01), trim, [a * 0.58, 1.68, b * 0.48], [0, 0, 0], 1, 0, "enamel"])),
+		// Light behind the back window, a calendar and a shelf with a radio.
+		[brick(1.1, 1.14, 0.02, 0), mix("#ffd9a0", metal, 0.35), [0, 1.68, -0.47], [0, 0, 0], 1, 0, "plaster"],
+		[brick(0.2, 0.26, 0.01, 0), "#f4efe2", [-0.3, 1.95, -0.45], [0, 0, 0.02], 1, 0, "paper"],
+		[brick(0.2, 0.06, 0.012, 0), "#c8434f", [-0.3, 2.05, -0.449], [0, 0, 0.02], 1, 0, "paper"],
+		...around(12, (i) => [brick(0.022, 0.018, 0.012, 0), "#8c93a8", [-0.366 + (i % 4) * 0.044, 1.97 - Math.floor(i / 4) * 0.04, -0.449], [0, 0, 0.02]]),
+		[brick(0.6, 0.03, 0.18, 0.006), "#8a6242", [0.2, 1.62, -0.37], [0, 0, 0], 1, 0, "wood"],
+		[brick(0.24, 0.14, 0.08, 0.02), "#b0573f", [0.28, 1.705, -0.36], [0, 0, 0], 1, 0, "plastic"],
+		[post(0.04, 0.04, 0.012, 16), "#2a2328", [0.22, 1.7, -0.317], [Math.PI / 2, 0, 0], 1, 0, "plastic"],
+		[pill(0.004, 0.24, 5), "#c7ced8", [0.38, 1.88, -0.38], [0, 0, -0.3], 1, 0, "metal"],
+		...mug(0.06, 1.635, -0.34, "#e8e2d4"),
+		...mug(0.42, 1.1, 0.4, "#c94f5c", -0.6),
+		...notebook(-0.2, 1.1, 0.4, "#2a3570", 0.2),
+		// The roof with its gutter, and a lamp under it.
+		[brick(1.56, 0.1, 1.36, 0.03), trim, [0, 2.33, 0.02], [0, 0, 0], 1, 0, "enamel"],
+		[brick(1.4, 0.07, 1.2, 0.03), wall, [0, 2.41, 0.02], [0, 0, 0], 1, 0, "enamel"],
+		[brick(0.6, 0.02, 0.14, 0), "#ffe6b8", [0, 2.27, 0.1], [0, 0, 0], 1, 1.6],
+		[brick(1.5, 0.018, 0.018, 0), line, [0, 2.3, 0.7], [0, 0, 0], 1, 1.2],
+		[ring(0.16, 0.012, Math.PI * 2, 24, 6), "#aab2bf", [0.4, 2.62, -0.2], [0.5, 0.5, 0], 1, 0, "metal"],
+		[lathe([[0.001, 0], [0.09, 0.015], [0.16, 0.055], [0.155, 0.06], [0.001, 0.012]], 24), "#dfe3ea", [0.4, 2.62, -0.2], [1.1, 0.5, 0], 1, 0, "enamel"],
+		[post(0.014, 0.014, 0.26, 8), "#aab2bf", [0.4, 2.5, -0.23], [0, 0, 0], 1, 0, "metal"],
+	]);
+};
+
+/** About: a checkpoint. Somebody from security stops the request, checks a badge and opens the barrier. */
 export function badge(kit, group) {
-	const { box, metal, glass, shop } = kit;
+	const { box, metal, glass, shop, palette, phone } = kit;
+	const steel = mix(palette.frame, palette.metal, 0.5);
+	const grey = "#aab2bf";
 
 	shop.put(
 		group,
 		mold([
-			...pillar(-2.1),
-			...pillar(2.1),
-			[brick(4.9, 0.36, 0.6, 0.1), "#3a52b4", [0, 5.25, 0]],
-			// What carries the barrier.
-			[brick(0.34, 1.05, 0.4, 0.08), "#26336a", [1.62, 0.52, 1.6]],
-			[ball(0.12, 14, 10), "#ffe3ec", [1.62, 1.14, 1.6], [0, 0, 0], 1, 1.8],
+			...[-1, 1].flatMap((s) => [
+				...truss("y", 5.1, 0.28, 11, steel, [s * 2.3, 0.12, 0]),
+				[brick(0.56, 0.14, 0.56, 0.02), "#8b8a90", [s * 2.3, 0.07, 0], [0, 0, 0], 1, 0, "hewn"],
+			]),
+			...truss("x", 4.32, 0.32, 11, steel, [-2.16, 5.2, 0]),
+			// The motor of the barrier: a cabinet with a door, a lock and stripes.
+			[brick(0.42, 0.08, 0.5, 0.012), "#8b8a90", [1.72, 0.04, 1.6], [0, 0, 0], 1, 0, "hewn"],
+			[brick(0.34, 0.96, 0.42, 0.03), "#e2e4ec", [1.72, 0.56, 1.6], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.27, 0.6, 0.012, 0.004), "#cfd3de", [1.72, 0.5, 1.812], [0, 0, 0], 1, 0, "enamel"],
+			[post(0.014, 0.014, 0.012, 10), "#2a2d38", [1.81, 0.55, 1.822], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+			...around(4, (i) => [brick(0.2, 0.01, 0.006, 0), "#6d7383", [1.72, 0.3 + i * 0.025, 1.82], [0, 0, 0], 1, 0, "metal"]),
+			[brick(0.35, 0.07, 0.43, 0.01), "#d8405a", [1.72, 0.94, 1.6], [0, 0, 0], 1, 0, "enamel"],
+			[post(0.07, 0.07, 0.34, 18), "#6d7383", [1.68, 0.86, 1.86], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+			[lathe([[0.001, 0], [0.05, 0], [0.05, 0.05], [0.03, 0.085], [0.001, 0.09]], 16), "#ffb347", [1.72, 1.04, 1.6], [0, 0, 0], 1, 1.4],
 		])
 	);
-	const scan = box(group, kit.glow, 3.75, 0.025, 0.025, 0, 1, 0.02);
+	const scan = box(group, kit.glow, 4.2, 0.012, 0.012, 0, 1, 0.16);
 
 	const barrier = shop.put(
 		group,
 		mold([
-			...Array.from({ length: 7 }, (_, i) => [brick(0.43, 0.17, 0.08, 0.02), i % 2 ? "#ffffff" : "#ff3d5a", [-0.24 - i * 0.42, 0, 0], [0, 0, 0], 1, i % 2 ? 0.95 : 1.25]),
-			[brick(0.5, 0.24, 0.16, 0.05), "#5a74d8", [0.22, 0, 0]],
-			[ball(0.09, 12, 9), "#ff3d86", [-3.02, 0, 0], [0, 0, 0], 1, 2.2],
+			[pill(0.052, 3.05, 12), "#f2eee6", [-1.62, 0, 0], [0, 0, Math.PI / 2], [1.25, 1, 0.8], 0, "enamel"],
+			...around(6, (i) => [post(0.0545, 0.0545, 0.27, 12), "#d8405a", [-0.5 - i * 0.48, 0, 0], [0, 0, Math.PI / 2], [1.25, 1, 0.8], 0, "enamel"]),
+			...around(4, (i) => [ball(0.022, 8, 6), "#ff4d5e", [-0.74 - i * 0.72, 0.062, 0.02], [0, 0, 0], 1, 1.8]),
+			// The weight on its other end.
+			[brick(0.36, 0.2, 0.12, 0.03), "#3a4152", [0.26, 0, 0], [0, 0, 0], 1, 0, "metal"],
+			[brick(0.3, 0.14, 0.09, 0.02), steel, [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
+			...bolts(0.2, 0.08, 0.05, 0.012),
 		]),
-		1.62,
+		1.68,
 		0.86,
-		1.84
+		2.02
 	);
-	// Red, and a moment later green.
-	shop.put(group, mold([[brick(0.42, 0.86, 0.3, 0.1), "#10172f", [2.1, 3.1, 0.42]]]));
-	const signals = [["#ff3b4a", 0.2], ["#4dffb0", -0.2]].map(([tint, y]) => {
-		const lens = new Mesh(new SphereGeometry(0.13, 16, 12), new MeshBasicMaterial({ color: tint }));
-		lens.position.set(2.1, 3.1 + y, 0.56);
+	// Red, and a moment later green. Every lens hides under a small hood.
+	shop.put(group, mold([
+		[brick(0.3, 0.72, 0.2, 0.05), "#1a1e2e", [2.3, 3.1, 0.34], [0, 0, 0], 1, 0, "plastic"],
+		[brick(0.36, 0.78, 0.02, 0.01), "#10131f", [2.3, 3.1, 0.26], [0, 0, 0], 1, 0, "plastic"],
+		...[0.18, -0.18].map((y) => [post(0.125, 0.125, 0.15, 20, true), "#1a1e2e", [2.3, 3.1 + y, 0.5], [Math.PI / 2, 0, 0], 1, 0, "plastic"]),
+		...[-1, 1].map((s) => [brick(0.06, 0.04, 0.2, 0.006), grey, [2.3, 3.1 + s * 0.26, 0.18], [0, 0, 0], 1, 0, "metal"]),
+	]));
+	const signals = [["#ff3b4a", 0.18], ["#4dffb0", -0.18]].map(([tint, y]) => {
+		const lens = new Mesh(new SphereGeometry(0.105, 18, 12), new MeshBasicMaterial({ color: tint }));
+		lens.scale.z = 0.4;
+		lens.position.set(2.3, 3.1 + y, 0.45);
 		lens.userData.tint = tint;
 		group.add(lens);
 		return lens;
 	});
+	shop.put(group, booth(palette), phone ? -3.05 : -3.35, 0, 0.75, 0.32);
 
 	const arm = new Group();
 	arm.position.set(0, TOP, 0.1);
@@ -77,9 +130,14 @@ export function badge(kit, group) {
 		return material;
 	});
 
-	const guard = kit.creature(group, "Security", -2.2, 1.25, 1.5);
-	guard.look = 0.8;
-	shop.put(guard.body, cap, 0, guard.height, 0.06);
+	const guard = person(kit, group, { x: phone ? -1.95 : -2.2, z: 1.7, turn: 0.42, size: phone ? 1.12 : 1.2, hair: "neat", beard: true, skin: 1, wear: "shirt", top: "#c9d4f0", trim: "#26336a", legs: "#1d2750", shoes: "#1a1a22", sole: "#15151b", tint: "#17110f", card: true, accent: "#ff3d86" });
+	shop.put(guard.head, cap, 0, 0.318, 0.008, 0, 1.2);
+	const talks = { body: guard.head, height: 0.62 };
+	// Somebody to click on, without asking every finger of the hand.
+	const reach = new Mesh(kit.cube, new MeshBasicMaterial({ visible: false }));
+	reach.scale.set(0.8, 2, 0.6);
+	reach.position.y = 1;
+	guard.root.add(reach);
 
 	let swing = 0.5;
 	let speed = 0;
@@ -88,14 +146,16 @@ export function badge(kit, group) {
 	let greeted = 0;
 	let open = 0;
 	let pointer = 0;
+	let annoyed = 0;
+	let stop = 0;
+	let salute = 0;
 
 	return {
-		targets: [slab, guard.shell],
+		targets: [slab, reach],
 		click(hit) {
-			if (hit.object === guard.shell) {
-				kit.hop(guard, 3);
-				guard.mood = 1.4;
-				kit.say("Hands off the security. That is literally my job.", guard);
+			if (hit.object === reach) {
+				annoyed = 2.6;
+				kit.say("Hands off the security. That is literally my job.", talks);
 			} else kit.tell("flip");
 		},
 		act() {
@@ -105,8 +165,7 @@ export function badge(kit, group) {
 		update(dt, ease, clock) {
 			if (kit.near() && !greeted) {
 				speed = 2.4;
-				kit.hop(guard, 3.2);
-				kit.say("Halt! Who is this request for? ...Oh, Garma. Go ahead.", guard);
+				kit.say("Halt! Who is this request for? ...Oh, Garma. Go ahead.", talks);
 			}
 			if (greeted || kit.near()) greeted += dt;
 			// Whoever goes on goes through, even in a hurry.
@@ -129,9 +188,17 @@ export function badge(kit, group) {
 			card.rotation.z = swing * 0.12;
 			sides.forEach((m) => (m.uniforms.tilt.value = card.rotation.y * 0.9 + kit.pointer.x * 0.8 + clock * 0.04));
 			scan.position.y = 2.6 + Math.sin(clock * 1.3) * 2.2;
-			guard.awake = kit.near();
-			guard.bar.material.color.copy(kit.asleep).lerp(kit.hot, 0.35);
-			kit.move(guard, dt, ease);
+			// A flat hand that says stop, and a salute as soon as the way is free.
+			annoyed = Math.max(0, annoyed - dt);
+			const greets = greeted > 1.7 && greeted < 4.6;
+			stop += ((greeted > 0 && greeted <= 1.7 ? 1 : 0) - stop) * ease(7);
+			salute += ((greets ? 1 : 0) - salute) * ease(6);
+			guard.cross += ((annoyed ? 1 : 0) - guard.cross) * ease(6);
+			guard.arm(guard.right, 0.06 + stop * 1.35 + salute * 1.05, 0.28 + salute * 1.95 - stop * 0.1, 0.06 + salute * 0.75);
+			guard.right.hand.rotation.x = -stop * 1.25;
+			guard.arm(guard.left, 0.03 + Math.min(1, annoyed) * 0.2, 0.2 + Math.min(1, annoyed) * 1.3, 0.07 + Math.min(1, annoyed) * 0.4);
+			guard.head.rotation.set(salute * -0.04, -0.3 + Math.sin(clock * 0.5) * 0.12, 0);
+			guard.breathe(clock);
 		},
 	};
 }

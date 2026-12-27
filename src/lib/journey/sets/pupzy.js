@@ -1,6 +1,8 @@
-import { ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, SphereGeometry } from "three";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Shape } from "three";
 import { herd } from "../worlds/animals.js";
-import { ball, brick, mold, post } from "../worlds/mold.js";
+import { ball, brick, cut, lathe, mold, post, ring } from "../worlds/mold.js";
+import { around } from "./parts/furniture.js";
+import { framed } from "./parts/signs.js";
 
 // The two halves of the town, one on each side of the road.
 const NEAR = 1.42;
@@ -8,29 +10,72 @@ const FAR = 4.7;
 const [BACK, FRONT] = [-3.3, 2.5];
 const GROUND = 0.1;
 
+const roofed = (w, ridge, eave, deep, rows) => {
+	const lean = Math.atan2(ridge - eave, w);
+	const long = Math.hypot(ridge - eave, w);
+	return [-1, 1].flatMap((s) =>
+		around(rows, (i) => {
+			const t = (i + 0.5) / rows;
+			return [brick(long / rows + 0.012, 0.014, deep, 0.002), i % 2 ? "#c9603f" : "#d8714d", [s * w * (1 - t), eave + (ridge - eave) * t + 0.012, 0], [0, 0, -s * (lean - 0.09)], 1, 0, "paper"];
+		})
+	);
+};
+/** A house as large as a shoe box: walls, a roof with rows of tiles, windows with frames, and a path. */
 const cottage = mold(() => [
-	[brick(0.42, 0.34, 0.42, 0.03), "#ffffff", [0, 0.17, 0]],
-	[post(0, 0.36, 0.26, 4), "#d9694a", [0, 0.46, 0], [0, Math.PI / 4, 0]],
-	[brick(0.055, 0.2, 0.055, 0), "#e9d9c0", [0.12, 0.5, -0.06]],
-	[brick(0.1, 0.17, 0.012, 0), "#1f6b62", [0, 0.085, 0.212]],
-	[brick(0.08, 0.09, 0.01, 0), "#ffe2a0", [0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
-	[brick(0.08, 0.09, 0.01, 0), "#ffe2a0", [-0.13, 0.2, 0.213], [0, 0, 0], 1, 2],
+	[brick(0.42, 0.33, 0.4, 0.008), "#ffffff", [0, 0.165, 0], [0, 0, 0], 1, 0, "plaster"],
+	[cut(new Shape().moveTo(-0.21, 0).lineTo(0.21, 0).lineTo(0, 0.19).closePath(), 0.4, 0, 1), "#ffffff", [0, 0.33, -0.2], [0, 0, 0], 1, 0, "plaster"],
+	[brick(0.44, 0.04, 0.42, 0.006), "#8f8078", [0, 0.02, 0], [0, 0, 0], 1, 0, "hewn"],
+	...roofed(0.255, 0.535, 0.305, 0.47, 6),
+	[post(0.016, 0.016, 0.48, 8), "#a84a30", [0, 0.548, 0], [Math.PI / 2, 0, 0], 1, 0, "paper"],
+	...[-1, 1].flatMap((s) => [[brick(0.345, 0.022, 0.014, 0.003), "#f7efe0", [s * 0.128, 0.418, 0.238], [0, 0, -s * 0.734], 1, 0, "wood"]]),
+	// The chimney.
+	[brick(0.062, 0.2, 0.062, 0.003), "#b5674c", [0.12, 0.52, -0.08], [0, 0, 0], 1, 0, "bricks"],
+	[brick(0.076, 0.018, 0.076, 0.004), "#8a4a38", [0.12, 0.62, -0.08], [0, 0, 0], 1, 0, "hewn"],
+	// The door with a step, a knob, and a flap for whoever has four legs.
+	[brick(0.115, 0.19, 0.014, 0.003), "#f7efe0", [0, 0.125, 0.202], [0, 0, 0], 1, 0, "wood"],
+	[brick(0.09, 0.17, 0.016, 0.003), "#1f6b62", [0, 0.12, 0.206], [0, 0, 0], 1, 0, "wood"],
+	[brick(0.04, 0.05, 0.004, 0.001), "#154b45", [0, 0.065, 0.216], [0, 0, 0], 1, 0, "leather"],
+	[ball(0.007, 7, 5), "#e0b04a", [0.03, 0.12, 0.219], [0, 0, 0], 1, 0, "gold"],
+	[brick(0.14, 0.022, 0.07, 0.004), "#a39a92", [0, 0.036, 0.235], [0, 0, 0], 1, 0, "hewn"],
+	...[-0.135, 0.135].flatMap((x) => [
+		[brick(0.094, 0.104, 0.012, 0.003), "#f7efe0", [x, 0.2, 0.202], [0, 0, 0], 1, 0, "wood"],
+		[brick(0.074, 0.084, 0.012, 0), "#ffd99a", [x, 0.2, 0.2045], [0, 0, 0], 1, 1.25],
+		[brick(0.006, 0.084, 0.008, 0), "#f7efe0", [x, 0.2, 0.209], [0, 0, 0], 1, 0, "wood"],
+		[brick(0.074, 0.006, 0.008, 0), "#f7efe0", [x, 0.205, 0.209], [0, 0, 0], 1, 0, "wood"],
+		...[-1, 1].map((s) => [brick(0.03, 0.096, 0.008, 0.002), "#5f8f86", [x + s * 0.061, 0.2, 0.207], [0, 0, 0], 1, 0, "wood"]),
+		[brick(0.1, 0.024, 0.026, 0.004), "#8a5f3c", [x, 0.14, 0.218], [0, 0, 0], 1, 0, "wood"],
+		...around(5, (i) => [ball(0.012, 6, 4), ["#e8604a", "#f7c9b0", "#ffd98c"][i % 3], [x - 0.036 + i * 0.018, 0.158 + (i % 2) * 0.004, 0.219], [0, 0, 0], 1, 0, "cloth"]),
+	]),
+	...around(3, (i) => [post(0.03 - i * 0.003, 0.032 - i * 0.003, 0.008, 9), "#b8aea2", [Math.sin(i * 2) * 0.012, 0.006, 0.3 + i * 0.062], [0, i, 0], 1, 0, "hewn"]),
 ]);
+/** A young tree with a stake. Its crown is a pile of leaves, not a ball. */
 const sapling = mold(() => [
-	[post(0.025, 0.035, 0.2, 6), "#5b4030", [0, 0.1, 0]],
-	[ball(0.17, 9, 7), "#4a9a62", [0, 0.32, 0], [0, 0, 0], [1, 1.1, 1]],
-	[ball(0.11, 8, 6), "#7cc078", [0.07, 0.42, 0.04]],
+	[post(0.014, 0.026, 0.26, 8), "#5b4030", [0, 0.13, 0], [0, 0, 0.05], 1, 0, "bark"],
+	[post(0.007, 0.007, 0.24, 5), "#a98a5c", [0.05, 0.12, 0.02], [0, 0, 0], 1, 0, "wood"],
+	...around(15, (i, a) => {
+		const h = i / 15;
+		const r = 0.115 * Math.sin(0.5 + h * 2.3);
+		return [ball(0.062 + ((i * 7) % 5) * 0.008, 7, 5), ["#4a8f58", "#5fa665", "#3f8050", "#7cb870"][(i * 3) % 4], [Math.cos(a * 5.3) * r, 0.24 + h * 0.23, Math.sin(a * 5.3) * r], [a, a * 2, 0], [1, 0.8, 1], 0, "leaf"];
+	}),
+]);
+/** One field of a white fence. */
+const fence = mold(() => [
+	...[0.05, 0.115].map((y) => [brick(0.5, 0.016, 0.01, 0.002), "#efe6d4", [0, y, 0], [0, 0, 0], 1, 0, "wood"]),
+	...around(6, (i) => [cut(new Shape().moveTo(-0.017, 0).lineTo(0.017, 0).lineTo(0.017, 0.14).lineTo(0, 0.165).lineTo(-0.017, 0.14).closePath(), 0.01, 0, 1), "#fbf4e6", [(i - 2.5) * 0.083, 0, 0.004], [0, 0, ((i * 5) % 3 - 1) * 0.02], 1, 0, "wood"]),
 ]);
 
 /** Pupzy: a small town with the road as its main street. Drop a pin and the nearest dogs run to it. */
 export function pupzy(kit, group) {
-	const { box, darkMetal, seeded, shop } = kit;
-	const lawn = new MeshStandardMaterial({ color: "#3a8058", roughness: 0.85 });
+	const { seeded, shop, palette } = kit;
 	const middle = (NEAR + FAR) / 2;
-	const tiles = [-1, 1].map((side) => {
-		box(group, darkMetal, FAR - NEAR + 0.2, 0.1, FRONT - BACK + 0.2, side * middle, 0, (FRONT + BACK) / 2);
-		return box(group, lawn, FAR - NEAR, 0.16, FRONT - BACK, side * middle, GROUND - 0.08, (FRONT + BACK) / 2);
-	});
+	const [wide, long] = [FAR - NEAR, FRONT - BACK];
+	// A piece of land on each side: a wall of stones, a lawn, and a fence to the road.
+	const land = mold([
+		[brick(wide + 0.16, 0.13, long + 0.16, 0.02), "#a3978a", [0, 0.02, 0], [0, 0, 0], 1, 0, "hewn"],
+		[brick(wide, 0.09, long, 0.01), "#4c9463", [0, GROUND - 0.045, 0], [0, 0, 0], 1, 0, "grass"],
+	]);
+	const tiles = [-1, 1].map((side) => shop.put(group, land, side * middle, 0, (FRONT + BACK) / 2)).map((one) => one.children[0]);
+	shop.plant(group, fence, [-1, 1].flatMap((side) => around(Math.floor(long / 0.52), (i) => (i % 4 === 2 ? [] : [{ x: side * (NEAR + 0.07), y: GROUND, z: BACK + 0.3 + i * 0.52, ry: (side * Math.PI) / 2, s: 1.02 }]))));
 
 	// Houses in rows, and every row stands a little higher than the one in front of it.
 	const homes = [];
@@ -50,12 +95,11 @@ export function pupzy(kit, group) {
 	shop.plant(group, sapling, green);
 
 	const pin = new Group();
-	const head = new Mesh(new SphereGeometry(0.17, 20, 14), kit.glow);
-	head.position.y = 0.62;
-	const tip = new Mesh(new ConeGeometry(0.11, 0.5, 16), kit.glow);
-	tip.rotation.x = Math.PI;
-	tip.position.y = 0.27;
-	pin.add(head, tip);
+	const head = shop.put(pin, mold([
+		[lathe([[0.001, 0], [0.012, 0.01], [0.1, 0.3], [0.17, 0.46], [0.19, 0.57], [0.17, 0.68], [0.11, 0.755], [0.001, 0.78]], 28), palette.key, [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
+		[ring(0.1, 0.022, Math.PI * 2, 26, 8), "#fff6e6", [0, 0.57, 0.155], [0, 0, 0], 1, 0, "enamel"],
+		[ball(0.085, 16, 10), "#fff6e6", [0, 0.57, 0.15], [0, 0, 0], [1, 1, 0.4], 0, "enamel"],
+	]));
 	pin.scale.setScalar(1.7);
 	pin.visible = false;
 	group.add(pin);
@@ -81,8 +125,16 @@ export function pupzy(kit, group) {
 	billboard.position.set(3.1, 0, -1.7);
 	billboard.rotation.y = -0.3;
 	group.add(billboard);
-	shop.put(billboard, mold([-1.15, 1.15].map((x) => [post(0.06, 0.07, 3.2, 10), "#7a5a42", [x, 1.6, -0.12]])));
-	kit.picture(billboard, kit.data.image, 3, 1.68, 0, 3.45, 0);
+	shop.put(billboard, mold([
+		...framed(3, 1.68, { frame: "#8a5f3c", face: palette.card, edge: 0.1, deep: 0.14, finish: "wood" }).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y + 3.45, z - 0.01], ...rest]),
+		...[-1, 1].flatMap((s) => [
+			[brick(0.13, 4.2, 0.13, 0.012), "#7a5236", [s * 1.15, 2.1, -0.2], [0, 0, 0], 1, 0, "wood"],
+			[brick(0.09, 1.5, 0.07, 0.01), "#7a5236", [s * 1.15, 0.7, -0.5], [0.42, 0, 0], 1, 0, "wood"],
+			[brick(0.3, 0.12, 0.3, 0.02), "#a3978a", [s * 1.15, 0.06, -0.2], [0, 0, 0], 1, 0, "hewn"],
+		]),
+		[brick(2.3, 0.08, 0.05, 0.01), "#8a5f3c", [0, 1.7, -0.2], [0, 0, 0.09], 1, 0, "wood"],
+	]));
+	kit.picture(billboard, kit.data.image, 3, 1.68, 0, 3.45, 0.005, { whole: true });
 
 	let pulse = -1;
 
@@ -108,7 +160,8 @@ export function pupzy(kit, group) {
 		update(dt, ease, clock) {
 			const floor = heightAt(pin.position.x);
 			if (pin.visible) pin.position.y += (floor - pin.position.y) * ease(8);
-			head.position.y = 0.62 + Math.sin(clock * 3) * 0.03;
+			head.position.y = 0.05 + Math.sin(clock * 3) * 0.03;
+			head.rotation.y = Math.sin(clock * 1.2) * 0.5;
 			if (pulse >= 0) pulse = (pulse + dt * 0.55) % 2;
 			rings.forEach((ring, i) => {
 				const t = ((pulse + i) % 2) / 2;

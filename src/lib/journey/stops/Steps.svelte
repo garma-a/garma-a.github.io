@@ -47,6 +47,7 @@
 					<ul class="numbers">
 						{#each one.numbers as [value, what]}<li><strong>{value}</strong> {what}</li>{/each}
 					</ul>
+					{#if entry.team}<p class="shows"><span>Team work:</span> {entry.team}</p>{/if}
 					<p class="shows"><span>What it shows:</span> {entry.shows}</p>
 				{/if}
 				{#if one.points}

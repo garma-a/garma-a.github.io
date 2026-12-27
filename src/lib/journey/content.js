@@ -44,7 +44,7 @@ export const experience = {
 			head: "Backend Engineer",
 			when: "2026. Pupzy and Sahsah, both live.",
 			points: [
-				"Pupzy: the whole backend, 42 tables and 79 GraphQL operations, now on both app stores",
+				"Pupzy: the backend, 42 tables and 79 GraphQL operations. Mathew built the mobile app",
 				"Sahsah: game server, web app and admin panel for a live quiz, 53 tables and 60 endpoints",
 			],
 			screens: ["/imgs/pupzy/home.webp", "/imgs/Sahsah/001_home.webp"],
@@ -195,8 +195,9 @@ export const projects = {
 		kind: "Startup app, I built the backend",
 		title: "Pupzy",
 		name: "Pupzy",
-		lead: "Pet rescue, adoption and a marketplace for Egypt, live on Google Play and the App Store.",
-		shows: "I can own the backend of a product alone, up to both app stores.",
+		lead: "Pet rescue, adoption and a marketplace for Egypt, live in both app stores.",
+		team: "Mathew built the Flutter app, I built the backend. I don't write Flutter.",
+		shows: "I can own a real backend and work well with an app developer.",
 		slug: "pupzy",
 		image: "/imgs/projects/pupzy.webp",
 		links: [["Get the app", "https://join.pupzy.net"]],
@@ -204,12 +205,12 @@ export const projects = {
 			{
 				tab: "Overview",
 				scene: "rescue",
-				numbers: [["2", "app stores"], ["27", "governorates covered"], ["3,100+", "automated tests"]],
+				numbers: [["2", "app stores"], ["27", "governorates"], ["3,100+", "tests"]],
 				screens: ["/imgs/pupzy/home.webp", "/imgs/pupzy/rescue.webp"],
 			},
 			{
 				tab: "What I built",
-				head: "The whole backend, alone",
+				head: "The backend behind Mathew's app",
 				points: [
 					"One GraphQL API with 79 operations on 42 tables",
 					"Rescue reports, adoption, lost and found, marketplace, vets nearby",
@@ -221,14 +222,14 @@ export const projects = {
 				tab: "System design",
 				head: "One API, one database, no spare parts",
 				flow: [
-					"The app asks one GraphQL API, signed in through Firebase",
+					"Mathew's app asks one GraphQL API, signed in through Firebase",
 					"PostGIS finds reports and vets nearby, by real distance",
 					"A push is stored with the notification and checked again before it goes out",
 				],
 				design: {
 					base: "Docker, tested before every release",
 					nodes: {
-						app: ["flutter", "Mobile app", "left"],
+						app: ["flutter", "App by Mathew", "left"],
 						api: ["graphql", "NestJS API", "middle"],
 						db: ["pg", "PostGIS", "right"],
 						files: ["cloudflare", "Images", "low right"],

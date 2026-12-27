@@ -1,21 +1,23 @@
 import { Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { stand } from "../logos/stand.js";
 import { mix } from "../palettes.js";
-import { brick, mold, post } from "../worlds/mold.js";
+import { mold } from "../worlds/mold.js";
 import { office } from "./parts/scenes.js";
 import { screens } from "./parts/screens.js";
+import { framed, legs, signLamps } from "./parts/signs.js";
 
 const GUESTS = [
-	{ hair: "neat", top: "#ffffff", legs: "#3a4660", skin: 1 },
-	{ hair: "bun", top: "#6fd6a8", legs: "#40305c", tint: "#4a2b1e" },
-	{ hair: "long", top: "#ffc46b", legs: "#26345e", tint: "#3a2418", skin: 1 },
-	{ hair: "scarf", tint: "#4aa9c4", coat: "#ffffff", top: "#5cc0d8", legs: "#2b5f78", stethoscope: true, badge: "#f0455c" },
+	{ hair: "neat", wear: "shirt", top: "#dfe3ea", trim: "#8d6a44", legs: "#3a4660", skin: 1, beard: true, shoes: "#5a3d2a" },
+	{ hair: "bun", wear: "jumper", top: "#5f9c86", trim: "#3f7463", legs: "#40305c", tint: "#4a2b1e", glasses: "#7a3d52" },
+	{ hair: "long", wear: "shirt", top: "#d9a45c", trim: "#fff0d8", legs: "#2c3a66", tint: "#3a2418", skin: 1, card: true, accent: "#3f86c4" },
+	{ hair: "scarf", tint: "#3f8aa3", coat: "#dfe4e6", top: "#4f97ad", legs: "#2b4a5c", stethoscope: true },
 ];
 
 /** Experience: one place of work after the other. A sign says where, and there is always somebody at work. */
-export function career(kit, group) {
+export function* career(kit, group) {
 	const { phone, palette } = kit;
-	const parts = kit.data.steps.map((step, i) => {
+	const parts = [];
+	for (const [i, step] of kit.data.steps.entries()) {
 		const spot = new Group();
 		spot.position.z = -i * kit.pace;
 		group.add(spot);
@@ -25,7 +27,13 @@ export function career(kit, group) {
 		board.position.set(home, phone ? 3.1 : 2.95, -0.9);
 		board.rotation.y = 0.18;
 		spot.add(board);
-		kit.shop.put(board, mold([[brick(w + 0.16, h + 0.16, 0.14, 0.06), palette.frame, [0, 0, -0.09]], ...[-1, 1].map((s) => [post(0.06, 0.07, 4, 10), "#e9cdbb", [s * w * 0.36, -1.2, -0.22]])]));
+		const up = board.position.y;
+		kit.shop.put(board, mold([
+			...framed(w, h, { frame: mix(palette.frame, "#5a2a34", 0.45), face: palette.card }),
+			// Upright screens have the sign half above the road, so both legs stand under its outer half.
+			...legs(phone ? 1.1 : w * 0.72, up + h / 2 - 0.1, { colour: "#d8c3b2", z: -0.19 }).map(([shape, ink, [px, py, pz], ...rest]) => [shape, ink, [px - (phone ? 0.43 : 0), py - up, pz], ...rest]),
+			...signLamps(w * 0.96, h / 2 + 0.1, phone ? 2 : 3, "#3a2230"),
+		]));
 		const paper = kit.sheet(768, 400, (pen, done) => {
 			pen.fillStyle = mix(palette.card, palette.frame, 0.12);
 			pen.fillRect(0, 0, 768, 400);
@@ -44,6 +52,7 @@ export function career(kit, group) {
 		});
 		const face = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: paper }));
 		board.add(face);
+		yield;
 
 		const all = [];
 		const faces = [];
@@ -61,7 +70,8 @@ export function career(kit, group) {
 			one.home = one.body.position.x;
 			return one;
 		});
-		const work = office(kit, spot, { guest: GUESTS[i] });
+		yield;
+		const work = yield* office(kit, spot, { guest: GUESTS[i] });
 		all.push((left, clock, ease, dt) => {
 			work(clock);
 			const go = MathUtils.smoothstep(-left, 1.5, 7) * 2.6;
@@ -69,8 +79,10 @@ export function career(kit, group) {
 			logos.forEach((one) => (one.body.position.x = one.home + go));
 			for (const one of logos) one.update(dt, ease, clock);
 		});
-		return { spot, all, faces, z: spot.position.z };
-	});
+		kit.shop.settle(spot);
+		parts.push({ spot, all, faces, z: spot.position.z });
+		yield;
+	}
 	return {
 		get along() {
 			return Math.max(0, Math.min(-parts.at(-1).z, kit.away() - (kit.eye.z - group.position.z)));

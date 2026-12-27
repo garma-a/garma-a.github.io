@@ -1,133 +1,44 @@
 import { Group } from "three";
 import { herd } from "./animals.js";
-import { ground } from "./ground.js";
-import { ball, brick, cone, crossShape, cut, dome, mold, pill, post, ring } from "./mold.js";
+import { ball, brick, mold, post } from "./mold.js";
+import { bone, casts, house, lampPost, pin, toyBall, van } from "./things/park.js";
 
-/* Pupzy: a park in the evening sun. Trees, doghouses, a lot of animals and one rescue van. */
+/* Pupzy: a city park in the late afternoon. */
 
-const MAIN = "#1f9c8c";
-const PINK = "#f5694a";
-const WINDOW = "#ffd98f";
-
-const tree = mold(() => [
-	[post(0.1, 0.16, 1.2, 8), "#5b4030", [0, 0.6, 0]],
-	[ball(0.72, 12, 9), "#3f8f5c", [0, 1.75, 0], [0, 0, 0], [1, 0.92, 1]],
-	[ball(0.5, 11, 8), "#63b06f", [0.42, 1.42, 0.2]],
-	[ball(0.46, 11, 8), "#2f7550", [-0.42, 1.38, -0.12]],
-	[ball(0.38, 10, 7), "#8cca80", [0.08, 2.25, 0.1]],
-]);
-const pine = mold(() => [
-	[post(0.08, 0.12, 0.6, 7), "#5b4030", [0, 0.3, 0]],
-	[cone(0.72, 1.05, 9), "#225c48", [0, 0.95, 0]],
-	[cone(0.56, 0.95, 9), "#2f7757", [0, 1.55, 0]],
-	[cone(0.38, 0.8, 9), "#489468", [0, 2.1, 0]],
-]);
-const bush = mold(() => [
-	[ball(0.36, 10, 7), "#2f7550", [0, 0.2, 0], [0, 0, 0], [1.2, 0.8, 1]],
-	[ball(0.26, 9, 6), "#3f8f5c", [0.32, 0.16, 0.12]],
-	[ball(0.05, 6, 5), PINK, [0.1, 0.45, 0.2], [0, 0, 0], 1, 1.8],
-	[ball(0.05, 6, 5), PINK, [0.42, 0.34, 0.24], [0, 0, 0], 1, 1.8],
-	[ball(0.05, 6, 5), PINK, [-0.24, 0.34, 0.26], [0, 0, 0], 1, 1.8],
-]);
-const tuft = mold(() => [-0.5, 0, 0.5].map((lean) => [cone(0.035, 0.3, 4), "#5fa865", [lean * 0.14, 0.14, lean * 0.04], [0, 0, -lean * 0.7]]));
-const lampPost = mold(() => [
-	[post(0.035, 0.06, 1.9, 8), "#2b3b3a", [0, 0.95, 0]],
-	[brick(0.3, 0.05, 0.3), "#2b3b3a", [0, 2.18, 0]],
-	[ball(0.13, 12, 9), WINDOW, [0, 2.02, 0], [0, 0, 0], 1, 1.5],
-]);
-const fence = mold(() => [
-	...[-0.6, -0.2, 0.2, 0.6].flatMap((x) => [[brick(0.09, 0.62, 0.05, 0.02), "#f3e6cf", [x, 0.31, 0]]]),
-	[brick(1.6, 0.07, 0.04, 0.01), "#d9c3a0", [0, 0.2, -0.03]],
-	[brick(1.6, 0.07, 0.04, 0.01), "#d9c3a0", [0, 0.45, -0.03]],
-]);
-const pawPads = (color, glow, thick = 0.03) => [
-	[post(0.17, 0.17, thick, 18), color, [0, 0, 0.03], [0, 0, 0], [1.12, 1, 0.92], glow],
-	...[[-0.2, -0.12], [-0.075, -0.235], [0.075, -0.235], [0.2, -0.12]].map(([x, z]) => [post(0.066, 0.066, thick, 12), color, [x, 0, z], [0, 0, 0], [1, 1, 1.3], glow]),
-];
-const pawPrint = mold(() => pawPads("#ffe2b8", 0.9, 0.012));
-const bone = mold(() => [
-	[pill(0.055, 0.3), "#fff6e6", [0, 0, 0], [0, 0, Math.PI / 2]],
-	...[-1, 1].flatMap((s) => [-1, 1].map((t) => [ball(0.085, 10, 8), "#fff6e6", [s * 0.2, t * 0.06, 0]])),
-]);
-const toyBall = mold(() => [
-	[ball(0.17), "#d9694a", [0, 0, 0]],
-	[ring(0.171, 0.014, Math.PI * 2, 22), "#fff1de", [0, 0, 0], [0.5, 0.4, 0], 1, 1.3],
-]);
-
-const house = mold(() => {
-	const wall = "#f2dfc0";
-	const roof = "#d9694a";
-	return [
-		[brick(2, 0.14, 1.7, 0.04), "#5b4030", [0, 0.07, 0]],
-		[brick(1.7, 1.25, 1.4, 0.05), wall, [0, 0.75, 0]],
-		[post(0, 1.18, 0.62, 4), wall, [0, 1.62, 0], [0, Math.PI / 4, 0], [1, 1, 0.84]],
-		...[-1, 1].map((s) => [brick(1.42, 0.1, 1.85, 0.04), roof, [s * 0.52, 1.78, 0], [0, 0, -s * 0.72]]),
-		[post(0.4, 0.4, 0.06, 26), WINDOW, [0, 0.82, 0.69], [Math.PI / 2, 0, 0], 1, 1.35],
-		[brick(0.8, 0.68, 0.06, 0), WINDOW, [0, 0.48, 0.69], [0, 0, 0], 1, 1.35],
-		[brick(0.78, 0.2, 0.06, 0.02), "#fff6e6", [0, 1.48, 0.73]],
-		...pawPads(MAIN, 2.4, 0.03).map(([g, c, [x, y, z], , s, glow]) => [g, c, [x * 0.38, 1.48 - z * 0.38, 0.77 + y], [Math.PI / 2, 0, 0], (Array.isArray(s) ? s : [s, s, s]).map((k) => k * 0.38), glow]),
-		[post(0.26, 0.32, 0.16, 20), PINK, [1.35, 0.08, 0.95]],
-		[post(0.23, 0.23, 0.02, 20), "#5a3a2e", [1.35, 0.17, 0.95]],
-	];
-});
-
-const van = mold(() => {
-	const cross = cut(crossShape(0.24), 0.04, 0);
-	const wheel = [[-0.85, 0.3, 0.62], [0.95, 0.3, 0.62], [-0.85, 0.3, -0.62], [0.95, 0.3, -0.62]];
-	return [
-		[brick(2.5, 1.35, 1.3, 0.14), "#fbf7ee", [-0.35, 1.1, 0]],
-		[brick(1.1, 0.85, 1.26, 0.16), "#fbf7ee", [1.2, 0.82, 0]],
-		[brick(3.3, 0.16, 1.34, 0.05), MAIN, [0.05, 0.62, 0], [0, 0, 0], 1, 1.1],
-		[brick(0.66, 0.42, 1.28, 0.08), "#1d3a3f", [1.18, 1.18, 0], [0, 0, -0.16]],
-		[cross, PINK, [-0.45, 1.2, 0.68], [0, 0, 0], 1.35, 2],
-		[ball(0.11), PINK, [-0.2, 1.88, 0.28], [0, 0, 0], [1.2, 0.8, 1], 3],
-		[ball(0.11), MAIN, [-0.2, 1.88, -0.28], [0, 0, 0], [1.2, 0.8, 1], 3],
-		[ball(0.1), "#fff8ea", [1.75, 0.72, 0.42], [0, 0, 0], [0.5, 1, 1], 2.4],
-		[ball(0.1), "#fff8ea", [1.75, 0.72, -0.42], [0, 0, 0], [0.5, 1, 1], 2.4],
-		...wheel.flatMap((at) => [
-			[post(0.3, 0.3, 0.2, 20), "#20242a", at, [Math.PI / 2, 0, 0]],
-			[post(0.13, 0.13, 0.22, 12), "#c9ced2", at, [Math.PI / 2, 0, 0]],
-		]),
-	];
-});
+const richCasts = casts(true);
+const tree = richCasts.ficus;
+const pine = richCasts.cypress;
+const bush = richCasts.bush;
 
 const tower = mold(() => [
-	[brick(2.3, 0.16, 1.5, 0.06), "#7a5a42", [0, 0.08, 0]],
-	[post(0.16, 0.16, 1.5, 14), "#f3e6cf", [-0.6, 0.85, 0]],
-	[post(0.16, 0.16, 2.5, 14), "#f3e6cf", [0.55, 1.35, -0.1]],
-	...[0.4, 0.8, 1.2].map((y) => [ring(0.165, 0.028, Math.PI * 2, 16), MAIN, [-0.6, y, 0], [Math.PI / 2, 0, 0], 1, 1.2]),
-	...[0.5, 1, 1.5, 2].map((y) => [ring(0.165, 0.028, Math.PI * 2, 16), MAIN, [0.55, y, -0.1], [Math.PI / 2, 0, 0], 1, 1.2]),
-	[post(0.55, 0.55, 0.14, 24), "#f2dfc0", [-0.6, 1.62, 0]],
-	[post(0.6, 0.6, 0.14, 24), "#f2dfc0", [0.55, 2.62, -0.1]],
-	[ball(0.42, 18, 12), "#225c48", [0.62, 0.52, 0.2]],
-	[post(0.24, 0.24, 0.05, 20), WINDOW, [0.62, 0.52, 0.61], [Math.PI / 2, 0, 0], 1, 1.2],
-	[post(0.008, 0.008, 0.6, 4), "#fff6e6", [1, 2.3, 0.2]],
-	[ball(0.09), PINK, [1, 1.96, 0.2], [0, 0, 0], 1, 2],
+	[brick(2.3, 0.16, 1.5, 0.06), "#7a5a42", [0, 0.08, 0], [0, 0, 0], 1, 0, "wood"],
+	[post(0.16, 0.16, 1.5, 12), "#e8d3b0", [-0.6, 0.85, 0], [0, 0, 0], 1, 0, "wood"],
+	[post(0.16, 0.16, 2.5, 12), "#e8d3b0", [0.55, 1.35, -0.1], [0, 0, 0], 1, 0, "wood"],
+	...[0.4, 0.8, 1.2].map((y) => [brick(0.08, 0.04, 0.08, 0.01), "#1f7a6c", [-0.6, y, 0.16], [0, 0, 0], 1, 0, "enamel"]),
+	...[0.5, 1, 1.5, 2].map((y) => [brick(0.08, 0.04, 0.08, 0.01), "#1f7a6c", [0.55, y, 0.06], [0, 0, 0], 1, 0, "enamel"]),
+	[post(0.55, 0.55, 0.12, 16), "#e8d3b0", [-0.6, 1.62, 0], [0, 0, 0], 1, 0, "wood"],
+	[post(0.6, 0.6, 0.12, 16), "#e8d3b0", [0.55, 2.62, -0.1], [0, 0, 0], 1, 0, "wood"],
+	[ball(0.38, 12, 9), "#2c5f42", [0.62, 0.48, 0.2], [0, 0, 0], [1.1, 0.7, 1], 0, "leaf"],
+	[post(0.22, 0.22, 0.04, 14), "#ffe2b0", [0.62, 0.52, 0.55], [Math.PI / 2, 0, 0], 1, 1.1, "glass"],
+	[post(0.012, 0.012, 0.55, 5), "#f1ece2", [1, 2.28, 0.2], [0, 0, 0], 1, 0, "cloth"],
+	[ball(0.08, 8, 6), "#c45a42", [1, 1.96, 0.2], [0, 0, 0], 1, 1.6, "cloth"],
 ]);
 
-const pin = mold(() => [
-	[ball(0.62, 24, 18), PINK, [0, 2.3, 0], [0, 0, 0], 1, 0.8],
-	[cone(0.52, 1.45, 24), PINK, [0, 1.32, 0], [Math.PI, 0, 0], 1, 0.8],
-	...pawPads("#fff8ee", 0.95, 0.06).map(([g, c, [x, y, z], , s, glow]) => [g, c, [x * 1.3, 2.32 - z * 1.3, 0.58 + y], [Math.PI / 2, 0, 0], (Array.isArray(s) ? s : [s, s, s]).map((k) => k * 1.3), glow]),
-]);
 const mound = mold(() => [
-	[dome(1.9), "#3f9160", [0, -0.05, 0], [0, 0, 0], [1, 0.34, 1]],
-	// Flowers, and grass between them.
-	...Array.from({ length: 16 }, (_, i) => {
-		const [a, r] = [i * 2.4, 0.55 + (i % 5) * 0.26];
-		const y = 0.34 * Math.sqrt(1.9 ** 2 - r ** 2) - 0.05;
-		return i % 3 ? [ball(0.055, 8, 6), i % 2 ? "#ffb3a0" : "#ffe08a", [Math.cos(a) * r, y + 0.03, Math.sin(a) * r], [0, 0, 0], [1, 0.7, 1], 1] : [cone(0.05, 0.34, 4), "#5fb06a", [Math.cos(a) * r, y + 0.12, Math.sin(a) * r], [0.1, 0, 0.12]];
+	[ball(1.7, 14, 8), "#3f7a52", [0, -0.15, 0], [0, 0, 0], [1.05, 0.32, 1], 0, "grass"],
+	...Array.from({ length: 12 }, (_, i) => {
+		const [a, r] = [i * 2.4, 0.5 + (i % 5) * 0.22];
+		const y = 0.28 * Math.sqrt(Math.max(0, 1 - (r / 1.7) ** 2));
+		return i % 3 ? [ball(0.045, 7, 5), i % 2 ? "#c45a42" : "#d4b04a", [Math.cos(a) * r, y + 0.04, Math.sin(a) * r], [0, 0, 0], [1, 0.7, 1], 0, "leaf"] : [post(0.02, 0.025, 0.28, 5), "#5a9a56", [Math.cos(a) * r, y + 0.12, Math.sin(a) * r], [0.1, 0, 0.12], 1, 0, "grass"];
 	}),
 ]);
 
 const statue = mold(() => [
-	[ring(1.42, 0.07, Math.PI * 2, 48), MAIN, [0, 1.9, 0], [0, 0, 0], 1, 2.1],
-	...[[0, -0.28, 0.62, 0.5]].map(([x, y, w, h]) => [ball(1), "#f7a27a", [x, 1.9 + y, 0], [0, 0, 0], [w, h, 0.22], 0.9]),
-	...[[-0.72, 0.18], [-0.27, 0.62], [0.27, 0.62], [0.72, 0.18]].map(([x, y]) => [ball(1), "#f7a27a", [x, 1.95 + y, 0], [0, 0, -x * 0.35], [0.22, 0.32, 0.18], 0.9]),
-	[brick(1.5, 0.3, 0.8, 0.08), "#7a5a42", [0, 0.15, 0]],
+	[brick(1.5, 0.28, 0.8, 0.06), "#6a4e3c", [0, 0.14, 0], [0, 0, 0], 1, 0, "stone"],
+	[ball(0.55, 14, 10), "#c48a62", [0, 1.55, 0], [0, 0, 0], [1.05, 0.85, 0.4], 0, "stone"],
+	...[[-0.55, 0.22], [-0.2, 0.55], [0.2, 0.55], [0.55, 0.22]].map(([x, y]) => [ball(0.2, 10, 8), "#c48a62", [x, 1.7 + y, 0], [0, 0, -x * 0.3], [0.9, 1.2, 0.7], 0, "stone"]),
 ]);
 
-/* What can stand next to a card. Each hero gets a group whose origin is on the floor. */
 const heroes = [
 	function doghouse(kit, spot) {
 		kit.shop.put(spot, house, 0, 0, -0.3);
@@ -179,7 +90,6 @@ const heroes = [
 				const a = -clock * 1.1 + i * 0.75;
 				m.x = Math.cos(a) * 2.15;
 				m.z = Math.sin(a) * 1.8;
-				m.yaw = -a + Math.PI / 2 + Math.PI;
 				m.yaw = Math.atan2(Math.cos(a) * 1.8, Math.sin(a) * 2.15);
 			});
 			chase.update(clock);
@@ -202,7 +112,7 @@ const heroes = [
 		const pack = herd(spot, kit.shop, "dog", [0, 1, 2, 3].map((i) => ({ x: 0, z: 0, s: 1.2, seed: i, happy: 1 })));
 		const toy = kit.shop.put(spot, toyBall, 0, 0.3, 0, 0, 1.3);
 		kit.shop.plant(spot, tree, [{ x: -1.9, z: -1.6, s: 1.25 }, { x: 1.9, z: -1.9, s: 1.05, ry: 2 }]);
-		kit.shop.plant(spot, fence, [-1.7, 0, 1.7].map((x) => ({ x, z: -1.1 })));
+		kit.shop.plant(spot, richCasts.fence, [-1.7, 0, 1.7].map((x) => ({ x, z: -1.1 })));
 		return (clock) => {
 			const t = (clock * 0.32) % 1;
 			const side = Math.floor(clock * 0.32) % 2 ? -1 : 1;
@@ -220,68 +130,160 @@ const heroes = [
 	},
 ];
 
+const mid = (kit, z) => kit.middle?.(z) ?? 0;
+
 export const park = {
 	heroes,
 
-	/** Fills both sides of a road from `from` back to `to`. `clear` is how far from the middle nothing may stand. */
-	scatter(kit, group, { from, to, clear, dense, plain }) {
-		const { shop, seeded } = kit;
-		const trees = [];
-		const pines = [];
-		const low = [];
+	*scatter(kit, group, { from, to, clear, dense, plain }) {
+		const { shop, seeded, rich, phone } = kit;
+		const c = casts(rich);
+		yield;
+		const span = from - to;
+		const zMid = (from + to) / 2;
+		const still = [];
+		const put = (cast, spots) => still.push([cast, spots]);
+		const path = clear < 5 ? c.gravelPhone : c.gravelDesk;
+		const pathW = clear < 5 ? 2.68 : 5.08;
+		for (const side of [-1, 1]) {
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+			put(c.lawn, [{ x: side * (clear + 5.15), z: zMid, along: kit.road, from, to }]);
+			put(c.border, [{ x: side * (1.32 + pathW + 0.08), z: zMid, along: kit.road, from, to }]);
+			put(c.mow, [{ x: side * (clear + 1.8), z: zMid, along: kit.road, from, to }]);
+			put(c.mow, [{ x: side * (clear + 3.7), z: zMid, along: kit.road, from, to }]);
+			if (dense) put(c.mow, [{ x: side * (clear + 5.9), z: zMid, along: kit.road, from, to }]);
+		}
+
+		const ficus = [];
+		const palms = [];
+		const cypress = [];
+		const bushes = [];
 		const grass = [];
+		const flowers = [];
+		const leaves = [];
 		const lamps = [];
-		const prints = [];
-		const gap = dense ? 2 : 2.7;
-		for (let z = from, n = 0; z > to; z -= gap, n++) {
+		const stones = [];
+		const benches = [];
+		const extras = { fountain: [], bags: [], sign: [], fence: [], gate: [], picnic: [], pond: [], hoop: [], tunnel: [], seesaw: [], slalom: [], kiosk: [], bed: [], sand: [], house: [], kite: [], bird: [], swing: [], tower: [], far: [], van: [] };
+		const clover = [];
+		const birds = [];
+
+		for (let z = from - 0.6, n = 0; z > to + 0.5; z -= 2.05 + seeded(z * 1.7) * 1.35, n++) {
 			for (const side of [-1, 1]) {
 				const chance = seeded(z * 1.9 + side * 7);
-				const x = side * (clear + 1.6 + chance * 6);
-				(chance > 0.55 ? trees : pines).push({ x, z: z + chance, ry: chance * 9, s: 1 + chance * 0.9 });
-				if (dense) pines.push({ x: side * (clear + 8 + chance * 6), z: z - chance, s: 1.5 + chance });
-				if (chance > 0.3) low.push({ x: side * (clear + 0.5 + chance * 2), z: z - 0.8, ry: chance * 7, s: 0.8 + chance * 0.6 });
-				for (let k = 0; k < (dense ? 4 : 2); k++) grass.push({ x: side * (clear * 0.6 + seeded(z + k * 3.1 + side) * 5), z: z + seeded(z * 3 + k) * gap, ry: k * 2, s: 0.8 + seeded(k + z) * 0.8 });
-				if (n % 3 === 0) lamps.push({ x: side * (clear + 0.2), z: z - 1.2 });
+				if (chance < 0.08) continue;
+				const x = side * (clear + 1.2 + chance * (dense ? 6.2 : 4.4));
+				const kind = seeded(z * 3.1 + side * 2);
+				const spot = { x: x + mid(kit, z), z: z + (chance - 0.5) * 1.1, ry: chance * 9, s: 0.9 + chance * 0.28 };
+				if (kind > 0.58) ficus.push(spot);
+				else if (kind > 0.3) palms.push({ ...spot, s: 0.92 + chance * 0.2 });
+				else cypress.push(spot);
+				if (chance > 0.34) bushes.push({ x: side * (clear + 0.45 + chance * 1.6) + mid(kit, z), z: z - 0.85, ry: chance * 7, s: 0.82 + chance * 0.32 });
+				if (rich) {
+					const tufts = dense ? 3 : 2;
+					for (let k = 0; k < tufts; k++) {
+						const gx = clear + 0.35 + seeded(z + k * 3.1 + side) * (dense ? 7.5 : 5.4);
+						grass.push({ x: side * gx + mid(kit, z), z: z + seeded(z * 3 + k) * 1.8 - 0.6, ry: k * 2.1, s: 0.7 + seeded(k + z) * 0.7 });
+					}
+					if (chance > 0.22) {
+						const gx = side * (clear + 0.7 + chance * 2.2) + mid(kit, z);
+						const many = 6 + Math.floor(chance * 4);
+						for (let k = 0; k < many; k++) flowers.push({ x: gx + (seeded(z + k) - 0.5) * 1.45, z: z - 0.7 + seeded(z * 2 + k) * 1.35, s: 0.9 + seeded(k) * 0.45 });
+						for (let k = 0; k < 6; k++) clover.push({ x: gx + (seeded(z * 4 + k) - 0.5) * 1.15, z: z + seeded(k * 3 + z) * 1.0, s: 0.95 + seeded(k) * 0.35 });
+					}
+					if (chance > 0.36) leaves.push({ x: x + mid(kit, z + 0.4), z: z + 0.35, ry: chance * 5, s: 0.85 + chance * 0.2 });
+				}
+				if (n % 3 === (side > 0 ? 1 : 0) && chance > 0.25) lamps.push({ x: side * (clear + 0.22) + mid(kit, z), z: z - 0.5, ry: 0 });
+				if (chance > 0.72) stones.push({ x: side * (clear + 0.55 + chance * 0.4) + mid(kit, z), z: z - 0.4, ry: chance * 4, s: 0.85 + chance * 0.25 });
 			}
-			prints.push({ x: 0.75 + 0.2, z, ry: 0.15 }, { x: 0.75 - 0.2, z: z - gap / 2, ry: -0.15 });
 		}
-		shop.plant(group, tree, trees);
-		shop.plant(group, pine, pines);
-		shop.plant(group, bush, low);
-		shop.plant(group, tuft, grass);
-		shop.plant(group, lampPost, lamps);
-		const lines = ground(group, "meadow", kit.color.set("#4fae74").clone(), { width: 50, length: from - to + (plain ? 0 : 20), z: (from + to) / 2 });
-		if (plain) return lines;
-		shop.plant(group, pawPrint, prints.map((p) => ({ ...p, y: 0.075, s: 0.8 })));
 
-		// Fireflies.
-		const lights = shop.plant(group, mold([[ball(0.035, 6, 5), "#ffe9a0", [0, 0, 0], [0, 0, 0], 1, 3]]), Array.from({ length: dense ? 60 : 24 }, (_, i) => ({
-			x: (seeded(i * 3.3) - 0.5) * (clear * 2 + 8),
-			y: 0.5 + seeded(i * 7.1) * 2.6,
-			z: from + (to - from) * seeded(i * 1.3),
-		})));
-		// A few animals that mind their own business.
-		const walkers = [];
-		for (let i = 0; i < (dense ? 7 : 3); i++) {
-			const side = i % 2 ? 1 : -1;
-			walkers.push({ x: side * (clear + 0.4), z: from + ((to - from) * (i + 0.6)) / (dense ? 7 : 3), home: side * (clear + 1), s: 1.05, run: 0.3, seed: i * 3 });
+		const once = (list, z, side, extra = {}) => {
+			if (z > to && z < from) list.push({ x: side * (clear + 1.05 + (extra.dx ?? 0)) + mid(kit, z), z, ry: extra.ry ?? -side * 0.4, s: extra.s ?? 1, y: extra.y });
+		};
+		once(benches, from - 3.4, -1, { ry: 0.18 });
+		once(benches, from - 8.6, 1, { ry: Math.PI - 0.12, dx: 0.35 });
+		once(extras.fountain, from - 5.2, 1, { ry: -0.7 });
+		once(extras.bags, from - 4.6, -1, { dx: -0.25 });
+		once(extras.sign, from - 7.4, 1, { ry: -0.45 });
+		once(extras.fence, from - 2.4, -1, { ry: 0.04, dx: 2.5 });
+		once(extras.fence, from - 4.2, -1, { ry: -0.05, dx: 2.55 });
+		once(extras.gate, from - 5.8, -1, { ry: 0.08, dx: 2.35 });
+		once(extras.picnic, from - 3.6, 1, { ry: -0.55, dx: 0.85, s: 1.15 });
+		once(benches, from - 2.2, 1, { ry: Math.PI - 0.2, dx: 0.7 });
+		once(extras.pond, from - 14.6, 1, { dx: 2.4, s: 0.95 });
+		once(extras.hoop, from - 7.6, -1, { dx: 3.3, ry: 0.25 });
+		once(extras.tunnel, from - 8.9, -1, { dx: 3.5, ry: 1.15 });
+		once(extras.seesaw, from - 10.4, -1, { dx: 3.2, ry: 0.18 });
+		once(extras.slalom, from - 11.8, -1, { dx: 3.4, ry: 0.12 });
+		once(extras.kiosk, from - 16.8, -1, { dx: 2.5, ry: 0.5 });
+		once(extras.bed, from - 5.2, 1, { dx: 1.55, ry: -0.18 });
+		once(extras.sand, from - 13.1, 1, { dx: 2.1, ry: 0.22 });
+		once(extras.house, from - 9.6, 1, { dx: 2.3, ry: -0.65 });
+		once(extras.van, from - 8.4, -1, { dx: 2.7, ry: Math.PI / 2 + 0.1 });
+		if (ficus[0]) extras.bird.push({ ...ficus[0], y: 1.62, x: ficus[0].x + 0.12 });
+		if (ficus[1]) extras.swing.push({ ...ficus[1], y: 1.55, z: ficus[1].z + 0.15 });
+		if (palms[0]) extras.kite.push({ x: palms[0].x + 0.25, y: 2.55, z: palms[0].z, ry: 0.35 });
+		extras.kite.push({ x: (clear + 3.2) + mid(kit, from - 4.2), y: 3.1, z: from - 4.2, ry: -0.4 });
+		birds.push({ x: -(clear + 2.4) + mid(kit, from - 3.1), y: 3.4, z: from - 3.1, ry: 0.6, s: 1.1 });
+		birds.push({ x: clear + 3.6 + mid(kit, from - 6.5), y: 3.8, z: from - 6.5, ry: -0.8, s: 0.95 });
+		birds.push({ x: -(clear + 4.1) + mid(kit, from - 9.2), y: 4.2, z: from - 9.2, ry: 1.1, s: 1.05 });
+		once(extras.tower, from - span * 0.68, 1, { dx: 9.2, s: 0.88 });
+		once(extras.far, from - span * 0.42, -1, { dx: 10.2, s: 1.15, ry: 0.28 });
+		once(extras.far, from - span * 0.78, 1, { dx: 11.1, s: 0.98, ry: -0.35 });
+		if (dense) {
+			once(extras.far, from - span * 0.22, 1, { dx: 12, s: 1.05, ry: 0.5 });
+			once(benches, from - 7.2, 1, { ry: -0.3, dx: 0.8 });
 		}
-		const strays = herd(group, shop, "dog", walkers.filter((_, i) => i % 3 !== 2));
-		const strayCats = herd(group, shop, "cat", walkers.filter((_, i) => i % 3 === 2));
+
+		put(c.ficus, ficus);
+		put(c.palm, palms);
+		put(c.cypress, cypress);
+		put(c.bush, bushes);
+		put(c.tuft, grass);
+		put(c.daisy, flowers.filter((_, i) => i % 2 === 0));
+		put(c.dandelion, flowers.filter((_, i) => i % 2 === 1));
+		put(c.clover, clover);
+		put(c.bird, birds);
+		put(c.fallen, leaves);
+		put(lampPost, lamps);
+		put(c.stone, stones);
+		put(c.bench, benches);
+		for (const [name, spots] of Object.entries(extras)) {
+			const cast = { fountain: c.fountain, bags: c.bags, sign: c.pawSign, fence: c.fence, gate: c.gate, picnic: c.picnic, pond: c.pond, hoop: c.hoop, tunnel: c.tunnel, seesaw: c.seesaw, slalom: c.slalom, kiosk: c.kiosk, bed: c.bed, sand: c.sandpit, house, kite: c.kite, bird: c.birdhouse, swing: c.swing, tower: c.waterTower, far: c.farHouse, van }[name];
+			put(cast, spots);
+		}
+		yield* shop.spread(group, still, kit.road);
+		yield;
+
+		const ducks = [];
+		if (!phone && extras.pond[0]) {
+			const p = extras.pond[0];
+			for (let i = 0; i < 3; i++) ducks.push({ x: p.x + (i - 1) * 0.38, y: 0.09, z: p.z + (i % 2) * 0.22 - 0.08, ry: i * 1.3, s: 0.88 + i * 0.06, home: p });
+		}
+		const flock = ducks.length ? shop.plant(group, c.duck, ducks) : null;
+
+		const walkers = [];
+		const count = phone ? 2 : dense ? 4 : 3;
+		for (let i = 0; i < count; i++) {
+			const side = i % 2 ? 1 : -1;
+			const z = from + ((to - from) * (i + 0.55)) / count;
+			walkers.push({ x: side * (clear + 0.55), z, home: side * (clear + 1.15), s: 1.02, run: 0.22, seed: i * 3 });
+		}
+		const strays = herd(group, shop, "dog", walkers);
 		return (clock) => {
-			lines(clock);
-			lights.spots.forEach((p, i) => lights.move(i, { ...p, x: p.x + Math.sin(clock * 0.5 + i) * 0.7, y: p.y + Math.sin(clock * 0.9 + i * 2) * 0.4, s: 0.6 + Math.max(0, Math.sin(clock * 2 + i * 1.7)) }));
-			lights.done();
+			if (flock) {
+				flock.spots.forEach((p, i) => flock.move(i, { ...p, x: p.home.x + Math.sin(clock * 0.4 + i) * 0.32, z: p.home.z + Math.cos(clock * 0.35 + i * 1.4) * 0.26, ry: clock * 0.3 + i, y: 0.09 + Math.sin(clock * 1.4 + i) * 0.012 }));
+				flock.done();
+			}
 			for (const m of walkers) {
-				m.x = m.home + Math.sin(clock * 0.35 + m.seed) * 0.9;
+				m.x = m.home + Math.sin(clock * 0.35 + m.seed) * 0.7 + mid(kit, m.z);
 				m.yaw = Math.cos(clock * 0.35 + m.seed) > 0 ? 0 : Math.PI;
 			}
 			strays.update(clock);
-			strayCats.update(clock);
 		};
 	},
 
-	/** Runs next to the visitor. */
 	guide(kit, group) {
 		const spot = new Group();
 		group.add(spot);

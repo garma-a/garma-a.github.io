@@ -55,7 +55,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 	const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 });
 	const composer = new EffectComposer(renderer, target);
 	composer.addPass(new RenderPass(scene, camera));
-	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.26 : 0.3, 0.55, 1);
+	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.22 : 0.26, 0.5, 1.3);
 	// A reflection of the request can be a thousand times brighter than anything else. It must not flood the picture.
 	const filter = bloom.materialHighPassFilter;
 	filter.fragmentShader = filter.fragmentShader.replace("texture2D( tDiffuse, vUv )", "min( texture2D( tDiffuse, vUv ), vec4( 4.5 ) )");
@@ -125,8 +125,8 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 		resize,
 		draw: (dt) => composer.render(dt),
 
-		/** Looks at how long every frame takes, and simplifies the picture when they are slow. */
-		watch(seconds) {
+		/** Looks at how long every frame takes, and simplifies the picture when they are slow. While the road is `building`, some always are. */
+		watch(seconds, building = false) {
 			if (seconds > 1 || patience === 0) return;
 			watched += seconds;
 			if (watched < seconds) return;
@@ -143,7 +143,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 			}
 			if (!slow) return void (strikes = 0);
 			// One bad second can be anything. Two in a row, or a really bad one, cost a level.
-			if (++strikes < 2 && pace < 1 / 15) return;
+			if (++strikes < (building ? 4 : 2) && (building || pace < 1 / 15)) return;
 			strikes = 0;
 			tried.push({ quality, pace });
 			const before = tried.at(-3);

@@ -130,7 +130,7 @@
 		}
 	}
 
-	@media (max-width: 1000px) {
+	@media (max-width: 1099px) {
 		.logo {
 			--size: 36px;
 		}

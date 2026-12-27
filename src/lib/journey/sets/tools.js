@@ -1,19 +1,21 @@
 import { stand } from "../logos/stand.js";
 
 /** The tech stack: the logos of one group after the other, on both sides of the road. They wake up when the request comes by. */
-export function tools(kit, group) {
+export function* tools(kit, group) {
 	const { phone } = kit;
-	const all = kit.data.steps.flatMap(({ tools }, step) =>
-		tools.map(([id, name], i) => {
+	const all = [];
+	for (const [step, { tools }] of kit.data.steps.entries()) {
+		for (const [i, [id, name]] of tools.entries()) {
 			const side = i % 2 ? 1 : -1;
 			const outer = i > 1;
 			const spot = phone ? (outer ? { x: 2.28, z: 0.5, tall: 0.42 } : { x: 1.12, z: -1.7, tall: 0.95 }) : { x: outer ? 4.15 : 1.98, z: outer ? 0.1 : 0.3, tall: outer ? 0.95 : 0.62 };
 			const one = stand(kit, group, id, { ...spot, x: side * spot.x, z: spot.z - step * kit.pace, size: phone ? 1.12 : 1.7, turn: -side * 0.24, label: name });
 			one.at = spot.z - step * kit.pace;
 			for (const part of [one.mark, one.base]) part.userData.one = one;
-			return one;
-		})
-	);
+			all.push(one);
+			yield;
+		}
+	}
 	return {
 		get along() {
 			return Math.max(0, Math.min((kit.data.steps.length - 1) * kit.pace, kit.away() - (kit.eye.z - group.position.z)));

@@ -48,6 +48,7 @@ export function course(bends) {
 function strip(at, from, to, outline, lane, tones) {
 	const count = Math.max(1, Math.ceil((from - to) / STEP));
 	const [positions, normals, along, lanes, colors, seconds, index] = [[], [], [], [], [], [], []];
+	const across = [];
 	for (let j = 0; j < outline.length - 1; j++) {
 		const [[ax, ay], [bx, by]] = [outline[j], outline[j + 1]];
 		const size = Math.hypot(bx - ax, by - ay);
@@ -62,6 +63,7 @@ function strip(at, from, to, outline, lane, tones) {
 				positions.push(x + px * cos, y + py, z - px * sin);
 				normals.push(nx * cos, ny, -nx * sin);
 				along.push(-z);
+				across.push(px);
 				lanes.push(lane ?? 0);
 				colors.push(line.r, line.g, line.b);
 				seconds.push(second.r, second.g, second.b);
@@ -76,6 +78,7 @@ function strip(at, from, to, outline, lane, tones) {
 	geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
 	geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
 	geometry.setAttribute("along", new Float32BufferAttribute(along, 1));
+	geometry.setAttribute("across", new Float32BufferAttribute(across, 1));
 	geometry.setAttribute("lane", new Float32BufferAttribute(lanes, 1));
 	geometry.setAttribute("first", new Float32BufferAttribute(colors, 3));
 	geometry.setAttribute("second", new Float32BufferAttribute(seconds, 3));
@@ -85,10 +88,44 @@ function strip(at, from, to, outline, lane, tones) {
 
 /**
  * How the road looks. All of its pieces share this, so the light of the request runs from one to the next.
- * `tones` tells which colours belong to a place, so the lights change while the road runs on.
+ * `shared` holds the grain, see paint.js, and `tones` tells which colours belong to a place, so the lights change while the road runs on.
  */
-export function asphalt(tones) {
-	const surface = new MeshStandardMaterial({ color: "#1a2030", metalness: 0.6, roughness: 0.5, envMapIntensity: 1.2 });
+export function asphalt(tones, shared) {
+	const surface = new MeshStandardMaterial({ color: "#2b3040", metalness: 0, roughness: 0.8 });
+	surface.onBeforeCompile = (shader) => {
+		shader.uniforms.grain = shared.grain;
+		shader.vertexShader = shader.vertexShader
+			.replace("#include <common>", "#include <common>\nattribute float along, across;\nvarying vec2 lane2;\nvarying float high;")
+			.replace("#include <begin_vertex>", "#include <begin_vertex>\nlane2 = vec2(across, along);\nhigh = position.y;");
+		shader.fragmentShader = shader.fragmentShader
+			.replace("#include <common>", "#include <common>\nvarying vec2 lane2;\nvarying float high;\nuniform sampler2D grain;")
+			.replace(
+				"#include <color_fragment>",
+				`#include <color_fragment>
+				vec2 at = lane2;
+				float side = abs(at.x);
+				float near1 = smoothstep(26.0, 6.0, length(vViewPosition));
+				float stones = texture2D(grain, at * 1.3).a, broad = texture2D(grain, at * vec2(0.22, 0.05)).r;
+				float worn = smoothstep(0.24, 0.0, abs(side - 0.7)); // Where the wheels run.
+				float paint = 0.0, wet = smoothstep(0.56, 0.72, texture2D(grain, at * 0.09 + 0.15).r);
+				if (side < 1.155) {
+					diffuseColor.rgb *= 0.72 + broad * 0.6 + (stones - 0.5) * 0.5 * near1 - worn * 0.12;
+					// A patch where somebody opened the road, and a crack that got filled.
+					float patch1 = step(0.8, fract(sin(floor(at.y / 9.0) * 7.7) * 43.7)) * step(0.32, side) * step(side, 1.0) * step(abs(fract(at.y / 9.0) - 0.4), 0.09) * step(0.0, at.x);
+					diffuseColor.rgb *= 1.0 - patch1 * 0.14;
+					float crack = smoothstep(0.035, 0.0, abs(at.x - 0.75 * sin(at.y * 0.21) - (texture2D(grain, vec2(at.y * 0.11, 0.3)).r - 0.5) * 0.8)) * step(0.32, side);
+					diffuseColor.rgb *= 1.0 - crack * 0.5 * near1;
+					paint = smoothstep(0.02, 0.0, abs(side - 1.02) - 0.022) * smoothstep(0.28, 0.5, stones + broad * 0.4);
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.62, 0.58), paint * 0.75);
+				} else {
+					// Kerb stones, every one a little different.
+					float n = floor(at.y / 0.9), joint = smoothstep(0.03, 0.0, 0.5 - abs(fract(at.y / 0.9) - 0.5));
+					diffuseColor.rgb = vec3(0.17, 0.175, 0.2) * (0.8 + 0.35 * fract(sin(n * 91.7) * 437.5)) * (0.7 + stones * 0.6) * (1.0 - joint * 0.6);
+					wet = 0.0;
+				}`
+			)
+			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.66 + stones * 0.3, 0.2, wet * 0.75) - worn * 0.08;");
+	};
 	const light = new ShaderMaterial({
 		transparent: true,
 		depthWrite: false,
@@ -129,7 +166,7 @@ export function asphalt(tones) {
 					tint = mix(color, other, 0.5 + 0.42 * sin(way * 0.09));
 				}
 				light *= smoothstep(74.0, 24.0, far);
-				gl_FragColor = vec4(tint * light * 2.2, light);
+				gl_FragColor = vec4(tint * light * (abs(side) < 0.5 ? 1.5 : 1.05), light);
 			}`,
 	});
 	/** Builds the road from one place to another. */
@@ -137,6 +174,7 @@ export function asphalt(tones) {
 		const piece = new Group();
 		const bed = new Mesh(strip(at, from, to, PROFILE, 0, tones), surface);
 		const lines = LINES.map(([x, y, half, lane]) => new Mesh(strip(at, from, to, [[x - half, y], [x + half, y]], lane, tones), light));
+		bed.receiveShadow = true;
 		piece.add(bed, ...lines);
 		return piece;
 	};

@@ -1,5 +1,9 @@
 import { Group, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from "three";
-import { brick, mold } from "../worlds/mold.js";
+import { mix } from "../palettes.js";
+import { brick, mold, pill, post } from "../worlds/mold.js";
+import { actor } from "./parts/actor.js";
+import { around } from "./parts/furniture.js";
+import { marquee } from "./parts/signs.js";
 
 const COLS = 7;
 const ROWS = 6;
@@ -9,7 +13,7 @@ const inDoor = (col, row) => row < 3 && col > 1 && col < 5;
 
 /** Redis: a wall of memory with a door in it. Every command sends a light from the request to its cell, or back. */
 export function redis(kit, group) {
-	const { box, cube, glass, metal, accent, color } = kit;
+	const { cube, glass, metal, accent, color, palette, shop } = kit;
 	const cells = [];
 	for (let row = 0; row < ROWS; row++) {
 		for (let col = 0; col < COLS; col++) {
@@ -30,24 +34,41 @@ export function redis(kit, group) {
 		kit.place(fronts, i, pos.x, pos.y, pos.z, 0.94, 0.76, 0.9);
 		kit.place(backs, i, pos.x, pos.y, pos.z - 0.56, 0.96, 0.78, 0.2);
 	});
-	for (const x of [-3.72, 3.72]) box(group, metal, 0.2, 5.3, 1.5, x, 2.62, -0.1);
-	box(group, metal, 7.64, 0.2, 1.5, 0, 5.2, -0.1);
-	for (const x of [-1.5, 1.5]) box(group, metal, 0.12, 2.56, 1.5, x, 1.28, -0.1);
-	box(group, metal, 3.12, 0.12, 1.5, 0, 2.6, -0.1);
-	kit.shop.put(
+	// The housing: a rack of steel with rails, vents, screws and the cables that somebody tied together.
+	const [shell, rail] = [mix(palette.dark, palette.metal, 0.35), "#8b8794"];
+	shop.put(
 		group,
 		mold([
-			...[-1.42, 1.42].map((x) => [brick(0.035, 2.5, 0.035, 0), "#ffb066", [x, 1.27, 0.66], [0, 0, 0], 1, 2]),
-			[brick(2.87, 0.035, 0.035, 0), "#ffb066", [0, 2.51, 0.66], [0, 0, 0], 1, 2],
-			[brick(7.5, 0.035, 0.035, 0), "#ff4e3d", [0, 5.08, 0.66], [0, 0, 0], 1, 2.4],
+			...[-1, 1].flatMap((s) => [
+				[brick(0.24, 5.3, 1.5, 0.02), shell, [s * 3.74, 2.65, -0.1], [0, 0, 0], 1, 0, "enamel"],
+				[brick(0.05, 5.1, 0.05, 0.006), rail, [s * 3.6, 2.6, 0.64], [0, 0, 0], 1, 0, "metal"],
+				...around(24, (i) => [post(0.011, 0.011, 0.012, 6), "#3a3644", [s * 3.6, 0.18 + i * 0.212, 0.668], [Math.PI / 2, 0, 0], 1, 0, "metal"]),
+				...around(16, (i) => [brick(0.012, 0.03, 0.9, 0), "#17121d", [s * 3.862, 3.1 + i * 0.09, -0.1], [0, 0, 0], 1, 0, "plastic"]),
+				[brick(0.36, 0.14, 1.6, 0.02), "#4a4652", [s * 3.74, 0.05, -0.1], [0, 0, 0], 1, 0, "rubber"],
+				// The posts of the way through, with a strip of light.
+				[brick(0.16, 2.6, 1.5, 0.02), shell, [s * 1.51, 1.3, -0.1], [0, 0, 0], 1, 0, "enamel"],
+				[brick(0.03, 2.44, 0.03, 0), palette.second, [s * 1.415, 1.24, 0.66], [0, 0, 0], 1, 1.6],
+				...around(5, (i) => [pill(0.022, 4.9, 7), [palette.line, "#d8a94e", "#4c6fae", "#d9d3c8", "#3f3a48"][i], [s * (4.0 + (i % 2) * 0.045), 2.65, -0.62 + i * 0.06], [0, 0, 0], 1, 0, "rubber"]),
+				...around(6, (i) => [brick(0.16, 0.035, 0.36, 0.006), "#1b1720", [s * 4.01, 0.6 + i * 0.85, -0.5], [0, 0, 0], 1, 0, "plastic"]),
+			]),
+			[brick(7.72, 0.26, 1.5, 0.03), shell, [0, 5.24, -0.1], [0, 0, 0], 1, 0, "enamel"],
+			[brick(2.86, 0.14, 1.5, 0.02), shell, [0, 2.62, -0.1], [0, 0, 0], 1, 0, "enamel"],
+			[brick(2.8, 0.03, 0.03, 0), palette.second, [0, 2.53, 0.66], [0, 0, 0], 1, 1.6],
+			[brick(7.3, 0.03, 0.03, 0), palette.line, [0, 5.09, 0.66], [0, 0, 0], 1, 1.8],
+			...around(3, (i) => [post(0.32, 0.34, 0.1, 26), "#2a2431", [(i - 1) * 2.7 + (i === 1 ? 1.35 : 0), 5.4, -0.2], [0, 0, 0], 1, 0, "metal"]),
+			...marquee(3.2, 0.74, 5.78, 0.34, { frame: mix(palette.frame, "#e9d8c8", 0.12), face: palette.card, lamp: mix(palette.second, "#fff2dc", 0.6) }),
+			...[-1, 1].map((s) => [post(0.04, 0.04, 0.3, 10), rail, [s * 1.1, 5.42, 0.26], [0, 0, 0], 1, 0, "metal"]),
+			// A ladder for the top rows.
+			...[-1, 1].map((s) => [post(0.028, 0.028, 5.3, 10), "#c9a45c", [3.02 + s * 0.24, 2.55, 0.92], [-0.09, 0, 0], 1, 0, "metal"]),
+			...around(15, (i) => [post(0.02, 0.02, 0.48, 8), "#c9a45c", [3.02, 0.3 + i * 0.33, 1.125 - i * 0.0298], [0, 0, Math.PI / 2], 1, 0, "metal"]),
 		])
 	);
-	box(group, kit.darkMetal, 3.1, 0.72, 0.14, 0, 5.72, 0.4);
 	const name = kit.sign("Redis, in Go", 2.7);
-	name.position.set(0, 5.72, 0.49);
+	name.position.set(0, 5.75, 0.4);
 	group.add(name);
 
-	const worker = kit.creature(group, "Worker", -2.35, 2.9, 1.3);
+	const worker = actor(kit, group, { x: -2.35, z: 2.7, turn: 0.3, size: 1.12, hair: "bun", tint: "#4a2b1e", wear: "scrubs", top: "#b8463a", trim: "#7d2a26", legs: "#3a3140", shoes: "#2a2430", headset: "#ffb066", skin: 1 });
+	const hands = new Vector3(-2.2, 1.2, 3);
 	// Where the request waits. Commands leave from here.
 	const door = new Vector3(0, 0.42, 4.4);
 	const light = new SphereGeometry(0.1, 16, 12);
@@ -131,10 +152,9 @@ export function redis(kit, group) {
 	}
 
 	return {
-		targets: [worker.shell],
+		targets: [worker.reach],
 		click() {
-			kit.hop(worker, 3);
-			worker.mood = 1.4;
+			worker.mood = 1.8;
 			kit.say("I'm blocked on a BLPOP. Send me a job and I'll be happy.", worker);
 		},
 		get busy() {
@@ -155,12 +175,7 @@ export function redis(kit, group) {
 				if (trip.t === 1) finish(trip);
 			}
 			if (tagged) label.position.copy(tagged.pos).add(aboveCell);
-			if (worker.waiting && worker.up === 0 && (clock + 1) % 1.6 < dt) kit.hop(worker, 1.5);
-			worker.cheer = Math.max(0, (worker.cheer ?? 0) - dt);
-			worker.awake = worker.waiting || worker.cheer > 0 || worker.mood > 0;
-			if (worker.cheer > 0) kit.hop(worker, 3.4);
-			worker.bar.material.color.copy(kit.asleep).lerp(kit.hot, worker.cheer > 0 ? 1 : worker.waiting ? 0.3 : 0);
-			kit.move(worker, dt, ease, clock);
+			worker.update(dt, ease, clock);
 			drawMemory(dt, ease);
 		},
 		/** Shows memory without any animation. */
@@ -172,11 +187,11 @@ export function redis(kit, group) {
 		/** Plays the result of one command. */
 		send({ key, action, handoff }, snapshot) {
 			memory = snapshot;
-			if (action === "wait") worker.waiting = true;
+			if (action === "wait") worker.waits = true;
 			if (action === "handoff") {
-				travel(door, worker.body.position.clone().setY(0.9), null, () => {
-					worker.waiting = false;
-					worker.cheer = 1.8;
+				travel(door, hands, null, () => {
+					worker.waits = false;
+					worker.joy = 1.8;
 				});
 			}
 			const cell = key && ["write", "read", "purge"].includes(action) ? cellFor(key) : null;
@@ -196,7 +211,7 @@ export function redis(kit, group) {
 		},
 		/** The worker's BLPOP timed out. */
 		rest() {
-			worker.waiting = false;
+			worker.waits = false;
 		},
 	};
 }
