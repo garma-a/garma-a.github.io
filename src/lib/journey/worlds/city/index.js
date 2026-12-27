@@ -10,12 +10,16 @@ import {
 	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop, river,
 } from "./places.js";
 import {
-	ahwa, bench, bin, bulbs, catSit, catSleep, crates, ficus, foldSign, hydrant, koshary,
-	lamp, newsstand, palm, planter, pole, postbox, rack, traffic, weed,
+	ahwa, bench, bin, bulbs, catSit, catSleep, crates, foldSign, hydrant, koshary,
+	lamp, newsstand, planter, pole, postbox, rack, traffic, weed,
 } from "./street.js";
 import { bicycle, car, microbus, scooter, tuktuk } from "./vehicles.js";
+import { trees } from "../things/trees.js";
 
 /* The city along the road. One call fills 22 units on both sides. */
+
+// The same trees as in the park, with fewer leaves on phones and weak devices.
+const [fullTrees, lightTrees] = [trees(true), trees(false)];
 
 const TONES = {
 	home: HOME_TONES,
@@ -392,8 +396,9 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		putRow(bin, spotsAlong(kit, at, from, to, side, clear - 0.05, 9.2, 6, 0.4));
 		if (kit.seeded(from + side) > 0.42) putRow(bench, spotsAlong(kit, at, from, to, side, clear - 0.5, 12, 8, 0.2).slice(0, 1));
 		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, clear - 0.2, 10, 10, 0.45));
-		if (pits.length) putRow(palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 0.92 + kit.seeded(pit.z) * 0.16 })));
-		if (id === "experience" || id === "more") putRow(ficus, spotsAlong(kit, at, from, to, side, clear + 0.35, 9.5, 14, 0.3).slice(0, rich ? 2 : 1));
+		const wood = rich ? fullTrees : lightTrees;
+		if (pits.length) putRow(wood.palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 1.32 + kit.seeded(pit.z) * 0.22 })));
+		if (id === "experience" || id === "more") putRow(wood.ficus, spotsAlong(kit, at, from, to, side, clear + 0.6, 9.5, 14, 0.3).slice(0, rich ? 2 : 1));
 		if (rich && kit.seeded(from * side + 3) > 0.55) putRow(hydrant, spotsAlong(kit, at, from, to, side, clear + 0.15, 16, 16, 0.1).slice(0, 1));
 		if (rich && kit.seeded(from + side * 2) > 0.58) putRow(postbox, spotsAlong(kit, at, from, to, side, clear + 0.2, 17, 18, 0.1).slice(0, 1));
 

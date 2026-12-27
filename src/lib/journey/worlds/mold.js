@@ -217,6 +217,8 @@ export function melt(pile) {
 		const spots = geometry.attributes.position.array;
 		const ways = geometry.attributes.normal.array;
 		const count = pointsOf(geometry);
+		// Leaves bring a colour for every corner.
+		const inks = geometry.attributes.color?.array;
 		for (let i = 0, k = point * 3; i < count * 3; i += 3, k += 3) {
 			const [x, y, z] = [spots[i], spots[i + 1], spots[i + 2]];
 			positions[k] = m[0] * x + m[4] * y + m[8] * z + m[12];
@@ -230,9 +232,9 @@ export function melt(pile) {
 			normals[k] = u / long;
 			normals[k + 1] = v / long;
 			normals[k + 2] = w / long;
-			colors[k] = tint.r;
-			colors[k + 1] = tint.g;
-			colors[k + 2] = tint.b;
+			colors[k] = inks ? tint.r * inks[i] : tint.r;
+			colors[k + 1] = inks ? tint.g * inks[i + 1] : tint.g;
+			colors[k + 2] = inks ? tint.b * inks[i + 2] : tint.b;
 			const own = (point + i / 3) * 4;
 			stuff[own] = kind;
 			if (LIGHT.has(kind)) stuff[own + 2] = Math.max(0, Math.min(1, positions[k + 1] / 2.6)) * 255;

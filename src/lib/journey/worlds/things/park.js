@@ -1,6 +1,7 @@
 import { Euler, Quaternion, Shape, Vector2, Vector3 } from "three";
 import { mix } from "../../palettes.js";
 import { ball, brick, cone, crossShape, cut, dome, lathe, mold, pill, plateShape, post, ring } from "../mold.js";
+import { trees } from "./trees.js";
 
 /* Park props for Pupzy. Cast once, then planted or strewn. */
 
@@ -43,35 +44,6 @@ export function leaf(len = 0.22, wide = 0.09) {
 	return leafCache.get(key);
 }
 
-const frondCache = new Map();
-/** One palm frond: a midrib with leaflets cut as a single outline. */
-function frondShape(len = 1.35) {
-	const key = len.toFixed(3);
-	if (frondCache.has(key)) return frondCache.get(key);
-	const s = new Shape();
-	s.moveTo(0, 0);
-	const n = 13;
-	for (let i = 1; i <= n; i++) {
-		const t = i / n;
-		const y = t * len;
-		const w = 0.16 * Math.sin(t * Math.PI) * (1.12 - t * 0.45);
-		s.lineTo(w, y - 0.03);
-		s.lineTo(0.01, y);
-	}
-	s.lineTo(0, len + 0.04);
-	for (let i = n; i >= 1; i--) {
-		const t = i / n;
-		const y = t * len;
-		const w = 0.15 * Math.sin(t * Math.PI) * (1.08 - t * 0.4);
-		s.lineTo(-0.01, y);
-		s.lineTo(-w, y - 0.028);
-	}
-	s.closePath();
-	const geo = cut(s, 0.01, 0, 2);
-	frondCache.set(key, geo);
-	return geo;
-}
-
 const up = new Vector3(0, 1, 0);
 const aimQ = new Quaternion();
 const aimE = new Euler();
@@ -87,154 +59,6 @@ function aimY(dx, dy, dz) {
 }
 
 const tuftLeaf = () => leaf(0.32, 0.05);
-
-/** A cloud of overlapping leaves. The core stays inside so the outline is foliage, not a ball. */
-function cloud(parts, cx, cy, cz, r, seed, rich, toneShift = 0) {
-	const n = rich ? 28 : 14;
-	parts.push([ball(r * 0.28, 6, 5), LEAF[0], [cx, cy - r * 0.08, cz], [0, 0, 0], [1.15, 0.72, 1.05], 0, "leaf"]);
-	for (let i = 0; i < n; i++) {
-		const a = dice(seed + i * 1.7) * Math.PI * 2;
-		const b = (dice(seed + i * 2.9) - 0.35) * 1.45;
-		const d = r * (0.08 + dice(seed + i * 4.1) * 0.78);
-		const x = cx + Math.cos(a) * d;
-		const y = cy + Math.sin(b) * r * 0.82;
-		const z = cz + Math.sin(a) * d * 0.95;
-		const lit = x < cx - r * 0.05 && y > cy ? 3 : y > cy + r * 0.1 ? 2 : y < cy - r * 0.14 ? 0 : 1;
-		const tone = LEAF[Math.max(0, Math.min(3, lit + toneShift))];
-		const len = r * (0.38 + dice(seed + i) * 0.22);
-		const ox = x - cx + (dice(seed + i * 8) - 0.5) * 0.08;
-		const oy = y - cy + 0.12 + dice(seed + i * 9) * 0.2;
-		const oz = z - cz + (dice(seed + i * 7) - 0.5) * 0.08;
-		parts.push([leaf(len, len * 0.42), tone, [x, y, z], aimY(ox, oy, oz), 1, 0, "leaf"]);
-	}
-}
-
-function ficusParts(rich) {
-	const parts = [
-		[post(0.12, 0.22, 1.2, 8), BARK, [0.02, 0.58, -0.01], [0.04, 0.2, 0.03], 1, 0, "bark"],
-		[post(0.07, 0.11, 0.62, 7), BARK, [0.2, 1.28, 0.06], [0.2, 0.4, -0.7], 1, 0, "bark"],
-		[post(0.065, 0.1, 0.68, 7), BARK, [-0.18, 1.32, -0.04], [-0.22, -0.3, 0.72], 1, 0, "bark"],
-		[post(0.045, 0.07, 0.48, 6), BARK, [0.08, 1.62, -0.2], [0.62, 0.8, 0.15], 1, 0, "bark"],
-		[post(0.04, 0.06, 0.4, 6), BARK, [-0.06, 1.7, 0.22], [-0.5, -0.4, -0.2], 1, 0, "bark"],
-		// Roots that flatten into the lawn.
-		[post(0.03, 0.055, 0.42, 6), BARK, [0.22, 0.03, 0.1], [1.35, 0.25, 0.15], [1, 1, 0.45], 0, "bark"],
-		[post(0.028, 0.05, 0.36, 6), BARK, [-0.18, 0.03, 0.12], [1.38, -0.4, -0.1], [1, 1, 0.45], 0, "bark"],
-		[post(0.025, 0.045, 0.3, 5), BARK, [0.05, 0.025, -0.2], [1.4, 2.3, 0.1], [1, 1, 0.4], 0, "bark"],
-		[post(0.022, 0.04, 0.26, 5), BARK, [-0.1, 0.025, -0.14], [1.42, -2.1, 0.12], [1, 1, 0.4], 0, "bark"],
-	];
-	const clouds = rich
-		? [
-				[0.04, 1.72, 0.02, 0.62, 1],
-				[0.55, 1.48, 0.22, 0.44, 2],
-				[-0.52, 1.52, -0.16, 0.46, 3],
-				[0.12, 2.2, 0.1, 0.4, 4],
-				[-0.22, 2.06, 0.28, 0.36, 5],
-				[0.42, 1.94, -0.32, 0.34, 6],
-				[-0.36, 1.8, 0.36, 0.32, 7],
-				[0.26, 1.38, -0.36, 0.3, 8],
-				[-0.08, 2.4, -0.1, 0.3, 9],
-				[0.6, 1.7, -0.08, 0.28, 10],
-				[-0.56, 1.9, 0.14, 0.29, 11],
-				[0.2, 1.6, 0.44, 0.28, 12],
-			]
-		: [
-				[0.02, 1.76, 0.02, 0.66, 1],
-				[0.5, 1.5, 0.16, 0.46, 2],
-				[-0.48, 1.54, -0.1, 0.48, 3],
-				[0.1, 2.2, 0.06, 0.42, 4],
-				[-0.18, 2.02, 0.22, 0.34, 5],
-				[0.36, 1.9, -0.28, 0.32, 6],
-			];
-	clouds.forEach(([x, y, z, r, s], i) => cloud(parts, x, y, z, r, s * 11, rich, i % 3 === 0 ? -1 : 0));
-	return parts;
-}
-
-function palmParts(rich) {
-	const parts = [];
-	const rings = rich ? 14 : 9;
-	for (let i = 0; i < rings; i++) {
-		const y = 0.12 + i * (rich ? 0.16 : 0.24);
-		const r = 0.135 - i * 0.0032;
-		const lean = 0.018 * Math.sin(i * 0.45);
-		parts.push([post(r, r + 0.014, rich ? 0.15 : 0.22, 8), mix(BARK, "#8a6a4a", i / rings), [lean, y, 0.012 * Math.cos(i * 0.5)], [0.04, i * 0.18, 0.02], 1, 0, "bark"]);
-		if (rich) {
-			parts.push([ring(r + 0.012, 0.016, Math.PI * 2, 10, 5), mix(BARK, INK, 0.28), [lean, y + 0.055, 0], [Math.PI / 2, 0, 0], 1, 0, "bark"]);
-			if (i > 2) parts.push([cone(0.028, 0.07, 5), mix(BARK, INK, 0.15), [lean + Math.cos(i * 1.7) * (r + 0.02), y, Math.sin(i * 1.7) * (r + 0.02)], [1.2, i * 1.7, 0], 1, 0, "bark"]);
-		}
-	}
-	const top = rich ? 2.32 : 2.22;
-	parts.push([ball(0.12, 8, 6), BARK, [0.01, top, 0], [0, 0, 0], [1.2, 0.62, 1.15], 0, "bark"]);
-	const fronds = rich ? 9 : 6;
-	for (let i = 0; i < fronds; i++) {
-		const a = (i / fronds) * Math.PI * 2 + dice(i * 1.3) * 0.22;
-		const droop = 0.55 + dice(i * 3.1) * 0.5;
-		const len = 1.28 + dice(i * 5.7) * 0.28;
-		const rise = 0.28 + dice(i * 2.2) * 0.12;
-		// Three joined bends: up from the crown, out, then hanging.
-		const pts = [0, 1, 2, 3].map((s) => {
-			const t = s / 3;
-			const rad = t * len * 0.92;
-			const y = top + 0.04 + Math.sin(t * Math.PI * 0.62) * rise - droop * t * t * 0.95;
-			return [Math.cos(a) * rad, y, Math.sin(a) * rad];
-		});
-		for (let s = 0; s < 3; s++) {
-			const [x0, y0, z0] = pts[s];
-			const [x1, y1, z1] = pts[s + 1];
-			const dx = x1 - x0;
-			const dy = y1 - y0;
-			const dz = z1 - z0;
-			const slen = Math.hypot(dx, dy, dz);
-			parts.push([frondShape(slen * 1.08), LEAF[s === 0 ? 2 : s === 1 ? 1 : 0], [x0, y0, z0], aimY(dx, dy, dz), 1, 0, "leaf"]);
-		}
-	}
-	if (rich) {
-		for (const [dx, dz] of [[0.09, 0.05], [-0.08, 0.06]]) {
-			for (let k = 0; k < 8; k++) {
-				parts.push([ball(0.032, 6, 5), mix("#c4a05a", "#8a5a32", dice(k + dx * 10)), [dx + (dice(k * 2) - 0.5) * 0.09, top - 0.16 - k * 0.042, dz + (dice(k * 3) - 0.5) * 0.09], [0, 0, 0], [1, 1.25, 1], 0, "leaf"]);
-			}
-		}
-	}
-	return parts;
-}
-
-function cypressParts(rich) {
-	const parts = [
-		[post(0.07, 0.13, 0.5, 7), BARK, [0, 0.24, 0], [0, 0, 0], 1, 0, "bark"],
-		[post(0.028, 0.05, 0.28, 5), BARK, [0.12, 0.03, 0.04], [1.35, 0.3, 0], [1, 1, 0.4], 0, "bark"],
-		[post(0.024, 0.045, 0.24, 5), BARK, [-0.1, 0.028, -0.06], [1.38, -0.8, 0], [1, 1, 0.4], 0, "bark"],
-	];
-	const rings = rich ? 14 : 9;
-	for (let i = 0; i < rings; i++) {
-		const t = i / (rings - 1);
-		const y = 0.42 + t * 2.12;
-		const r = 0.34 * (1 - t * 0.78) + 0.05;
-		const tone = LEAF[t > 0.72 ? 2 : t > 0.38 ? 1 : 0];
-		parts.push([ball(r * 0.92, 7, 5), tone, [(dice(i) - 0.5) * 0.025, y, (dice(i + 3) - 0.5) * 0.025], [0, i * 0.4, 0], [1.08, 0.62, 1.05], 0, "leaf"]);
-		const needles = rich ? 16 : 9;
-		for (let k = 0; k < needles; k++) {
-			const a = (k / needles) * Math.PI * 2 + i * 0.41;
-			const len = 0.09 + (1 - t) * 0.06;
-			const reach = r * (0.55 + (k % 3) * 0.12);
-			parts.push([leaf(len, 0.022), k % 2 ? tone : LEAF[Math.min(3, 1 + (k % 2))], [Math.cos(a) * reach, y + 0.01, Math.sin(a) * reach], aimY(Math.cos(a), 0.55 + t * 0.15, Math.sin(a)), 1, 0, "leaf"]);
-		}
-	}
-	parts.push([ball(0.06, 6, 5), LEAF[3], [0, 2.64, 0], [0, 0, 0], [0.65, 1.35, 0.65], 0, "leaf"]);
-	return parts;
-}
-
-function bushParts(rich) {
-	const parts = [[ball(0.14, 7, 5), LEAF[0], [0.02, 0.12, -0.01], [0, 0, 0], [1.2, 0.62, 1.1], 0, "leaf"]];
-	const n = rich ? 42 : 22;
-	for (let i = 0; i < n; i++) {
-		const a = dice(i * 2.2) * Math.PI * 2;
-		const r = 0.02 + dice(i * 3.3) * 0.3;
-		const y = 0.03 + dice(i * 4.4) * 0.38;
-		const x = Math.cos(a) * r;
-		const z = Math.sin(a) * r * 0.92;
-		parts.push([leaf(0.12 + dice(i) * 0.08, 0.055), LEAF[y > 0.26 ? 2 : y > 0.14 ? 1 : 0], [x, y, z], aimY(x * 1.2, 0.45 + y, z * 1.2), 1, 0, "leaf"]);
-	}
-	return parts;
-}
 
 const pawPrint = (x, z, ry) => {
 	const c = Math.cos(ry);
@@ -321,10 +145,7 @@ const fieldStones = (rich) => {
 };
 
 export const casts = (rich) => ({
-	ficus: mold(() => ficusParts(rich)),
-	palm: mold(() => palmParts(rich)),
-	cypress: mold(() => cypressParts(rich)),
-	bush: mold(() => bushParts(rich)),
+	...trees(rich),
 	tuft: mold(() =>
 		[-0.7, -0.28, 0.08, 0.42, 0.78].map((lean, i) => [tuftLeaf(), LEAF[i % 2 ? 2 : 1], [lean * 0.1, 0.01, lean * 0.04], aimY(lean * 0.35, 1, lean * 0.12), 0.85 + (i % 3) * 0.12, 0, "grass"])
 	),
