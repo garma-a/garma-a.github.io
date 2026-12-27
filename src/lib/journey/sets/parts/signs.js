@@ -1,4 +1,4 @@
-import { brick, cut, lathe, mold, pill, plateShape, post, ring } from "../../worlds/mold.js";
+import { ball, brick, cut, lathe, mold, pill, plateShape, post, ring } from "../../worlds/mold.js";
 import { around } from "./furniture.js";
 
 /* Everything that carries a word or a picture next to the road: signs, plinths, monitors. Built the way
@@ -20,6 +20,19 @@ export const framed = (w, h, { frame, face, edge = 0.09, deep = 0.12, finish = "
 	...[-0.28, 0.28].map((y) => [brick(w * 0.96, 0.05, 0.05, 0.01), "#5a6172", [0, y * h, -deep * 0.6 - 0.03], flat, 1, 0, "metal"]),
 ];
 
+/** A board with a name, and small lamps all around it. */
+export const marquee = (w, h, y, z, { frame, face, lamp, every = 0.22 }) => {
+	const [across, up] = [Math.round(w / every), Math.max(2, Math.round(h / every))];
+	const dots = [
+		...around(across + 1, (i) => [-1, 1].map((s) => [(i / across - 0.5) * w, (s * h) / 2])).map(([x, dy]) => [x, dy]),
+		...around(up - 1, (i) => [-1, 1].map((s) => [(s * w) / 2, ((i + 1) / up - 0.5) * h])).map(([x, dy]) => [x, dy]),
+	];
+	return [
+		...framed(w - 0.13, h - 0.13, { frame, face, edge: 0.13, deep: 0.16 }).filter((_, i) => i < 5).map(([shape, ink, [x, dy, dz], ...rest]) => [shape, ink, [x, y + dy, z + dz], ...rest]),
+		...dots.map(([x, dy]) => [ball(0.026, 8, 6), lamp, [x, y + dy, z + 0.045], flat, 1, 1.7]),
+	];
+};
+
 /** A lamp on a bent arm that lights a sign from above. `w` is how wide the sign is. */
 export const signLamps = (w, y, count, colour) =>
 	around(count, (i) => {
@@ -36,17 +49,17 @@ export const signLamps = (w, y, count, colour) =>
 export const legs = (w, top, { colour, thick = 0.055, z = -0.14 }) =>
 	[-1, 1].flatMap((s) => [
 		[post(thick, thick * 1.12, top, 14), colour, [(s * w) / 2, top / 2, z], flat, 1, 0, "enamel"],
-		[post(thick * 2.1, thick * 2.5, 0.1, 18), "#8e8a86", [(s * w) / 2, 0.05, z], flat, 1, 0, "stone"],
+		[post(thick * 2.1, thick * 2.5, 0.1, 18), "#8e8a86", [(s * w) / 2, 0.05, z], flat, 1, 0, "hewn"],
 		[post(thick * 1.7, thick * 1.7, 0.022, 14), colour, [(s * w) / 2, 0.11, z], flat, 1, 0, "metal"],
 		...around(4, (i, a) => [post(0.012, 0.012, 0.03, 6), "#aab2bf", [(s * w) / 2 + Math.cos(a + 0.7) * thick * 1.4, 0.125, z + Math.sin(a + 0.7) * thick * 1.4], flat, 1, 0, "metal"]),
 	]);
 
 /** What a logo stands on: a plinth of stone with a step, a cap, and a plate for the name in front. */
 export const plinth = (w, h, d, { stone, trim, light }) => [
-	[brick(w + 0.14, 0.09, d + 0.14, 0.018), stone, [0, 0.045, 0], flat, 1, 0, "stone"],
-	[brick(w + 0.05, 0.07, d + 0.05, 0.018), stone, [0, 0.12, 0], flat, 1, 0, "stone"],
-	[brick(w - 0.04, h - 0.16, d - 0.04, 0.02), stone, [0, h / 2 + 0.02, 0], flat, 1, 0, "stone"],
-	[brick(w + 0.06, 0.06, d + 0.06, 0.018), stone, [0, h - 0.03, 0], flat, 1, 0, "stone"],
+	[brick(w + 0.14, 0.09, d + 0.14, 0.018), stone, [0, 0.045, 0], flat, 1, 0, "hewn"],
+	[brick(w + 0.05, 0.07, d + 0.05, 0.018), stone, [0, 0.12, 0], flat, 1, 0, "hewn"],
+	[brick(w - 0.04, h - 0.16, d - 0.04, 0.02), stone, [0, h / 2 + 0.02, 0], flat, 1, 0, "hewn"],
+	[brick(w + 0.06, 0.06, d + 0.06, 0.018), stone, [0, h - 0.03, 0], flat, 1, 0, "hewn"],
 	[brick(w - 0.1, 0.018, 0.018, 0), light, [0, h - 0.078, d / 2 - 0.004], flat, 1, 1.5],
 	// The plate, held by four small bolts.
 	[brick(w * 0.94, Math.min(0.36, h * 0.62), 0.02, 0.008), trim, [0, Math.max(0.2, h - 0.29), d / 2 - 0.006], flat, 1, 0, "metal"],
@@ -101,3 +114,29 @@ export const handsetStand = (w, h, y) => (y - h / 2 < 0.25 ? [] : [
 	[post(0.05, 0.06, y - h / 2, 14), "#7d8595", [0, -h / 2 - 0.1 - (y - h / 2) / 2, -0.1], flat, 1, 0, "metal"],
 	[lathe([[0.001, 0], [0.38, 0], [0.38, 0.03], [0.1, 0.07], [0.001, 0.07]], 28), "#4b5264", [0, -y, -0.1], flat, 1, 0, "metal"],
 ]);
+
+/** A beam of thin steel rods, `long` from `at` along `axis`, with `bays` crossed fields. */
+export function truss(axis, long, size, bays, colour, [x, y, z]) {
+	const upright = axis === "y";
+	const half = size / 2;
+	const step = long / bays;
+	const lean = Math.atan2(size, step);
+	const slant = Math.hypot(size, step);
+	/** From along the beam, up and to the front, to where it is in the scene. */
+	const spot = (along, a, b) => (upright ? [x + a, y + along, z + b] : [x + along, y + a, z + b]);
+	const rod = (r, l, at, turn, ink = colour) => [post(r, r, l, 7), ink, at, turn, 1, 0, "metal"];
+	const main = upright ? [0, 0, 0] : [0, 0, Math.PI / 2];
+	return [
+		...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod(size * 0.075, long, spot(long / 2, a * half, b * half), main))),
+		...around(bays, (i) => {
+			const middle = (i + 0.5) * step;
+			const way = i % 2 ? 1 : -1;
+			return [
+				// Front and back, then the two other sides.
+				...[-1, 1].map((b) => rod(size * 0.04, slant, spot(middle, 0, b * half), upright ? [0, 0, way * lean] : [0, 0, Math.PI / 2 + way * lean])),
+				...[-1, 1].map((a) => rod(size * 0.04, slant, spot(middle, a * half, 0), upright ? [way * lean, 0, 0] : [0, way * lean, Math.PI / 2])),
+				...[-1, 1].map((b) => rod(size * 0.045, size, spot(i * step, 0, b * half), upright ? [0, 0, Math.PI / 2] : [0, 0, 0])),
+			];
+		}),
+	];
+}

@@ -180,7 +180,7 @@ export function floor(color, horizon, accent, shared, { glow = 0.2 } = {}) {
 				`float reach = distance(ground, spot);
 				float ring = pow(0.5 + 0.5 * sin(reach * 0.9 - time * 2.2), 8.0) * exp(-reach * 0.13);
 				totalEmissiveRadiance *= 0.7 + broad * 0.6;
-				totalEmissiveRadiance += tint * strength * joint * (0.03 + ring * 0.5) * smoothstep(30.0, 8.0, far) * (1.0 - wild);`
+				totalEmissiveRadiance += tint * strength * joint * ring * 0.08 * smoothstep(20.0, 5.0, far) * (1.0 - wild);`
 			);
 	};
 	const mesh = new Mesh(new PlaneGeometry(150, 130), material);

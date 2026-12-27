@@ -2,6 +2,7 @@ import {
 	AdditiveBlending,
 	BoxGeometry,
 	Color,
+	CylinderGeometry,
 	DirectionalLight,
 	Euler,
 	Fog,
@@ -40,7 +41,7 @@ import { sets, toys } from "./sets/index.js";
 import { skyline } from "./skyline.js";
 import { PACE, trail } from "./trail.js";
 import { fetchModels, putAway } from "./worlds/clay.js";
-import { roundBox, tidy, workshop } from "./worlds/mold.js";
+import { lathe, mold, post, roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
 const FLOOR = -0.6;
@@ -59,6 +60,13 @@ const seeded = (n) => {
 	const v = Math.sin(n * 12.9898) * 43758.5453;
 	return v - Math.floor(v);
 };
+
+/** A low lamp next to the road, cast in iron. */
+const bollard = mold(() => [
+	[lathe([[0.001, 0], [0.1, 0], [0.1, 0.035], [0.07, 0.06], [0.06, 0.1], [0.05, 0.14], [0.046, 0.4], [0.062, 0.42], [0.062, 0.45], [0.05, 0.47], [0.05, 0.49], [0.001, 0.49]], 16), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
+	[lathe([[0.001, 0.56], [0.068, 0.56], [0.072, 0.575], [0.05, 0.61], [0.018, 0.63], [0.016, 0.65], [0.001, 0.655]], 16), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
+	...[0, 1, 2, 3].map((i) => [post(0.005, 0.005, 0.08, 5), "#dddddd", [Math.cos(i * 1.571 + 0.785) * 0.058, 0.525, Math.sin(i * 1.571 + 0.785) * 0.058], [0, 0, 0], 1, 0, "metal"]),
+]);
 
 /**
  * The 3D side of the journey: one request on one road.
@@ -492,21 +500,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const { x, y, turn } = paved(z);
 		for (const side of [-1, 1]) {
 			const at = z - side * (HALF + 0.42) * Math.sin(turn);
-			const { line, second, dark } = tones(at);
-			posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: at, lit: 0, asleep: dark.clone().multiplyScalar(1.6), hot: (side < 0 ? line : second).clone().multiplyScalar(1.35) });
+			const { line, second, metal, light } = tones(at);
+			posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: at, lit: 0, pole: metal.clone().lerp(light, 0.25), asleep: light.clone().lerp(side < 0 ? line : second, 0.4).multiplyScalar(0.55), hot: (side < 0 ? line : second).clone().lerp(light, 0.35).multiplyScalar(1.7) });
 		}
 	}
-	const stick = new BoxGeometry(1, 1, 1);
-	const planted = (material) => {
-		const mesh = add(new InstancedMesh(stick, material, posts.length));
-		mesh.frustumCulled = false;
-		return mesh;
-	};
-	const poles = planted(kitOf(only ?? "home").darkMetal);
-	const lamps = planted(new MeshBasicMaterial());
+	shop.plant(scene, bollard, posts.map((p) => ({ x: p.x, y: FLOOR + p.y, z: p.z, color: p.pole }))).done();
+	const lamps = add(new InstancedMesh(new CylinderGeometry(0.052, 0.052, 0.07, 14, 1, true), new MeshBasicMaterial(), posts.length));
+	lamps.frustumCulled = false;
 	posts.forEach((p, i) => {
-		place(poles, i, p.x, FLOOR + p.y + 0.2, p.z, 0.05, 0.4, 0.05);
-		place(lamps, i, p.x, FLOOR + p.y + 0.42, p.z, 0.09, 0.05, 0.09);
+		lamps.setMatrixAt(i, matrix.makeTranslation(p.x, FLOOR + p.y + 0.525, p.z));
 		lamps.setColorAt(i, p.asleep);
 	});
 

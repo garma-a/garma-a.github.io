@@ -226,19 +226,24 @@ export function melt(pile) {
 		corner += turns;
 	}
 	const whole = new BufferGeometry();
-	// What stands on the ground leaves a print there, and gets darker toward it.
-	const print = [Infinity, Infinity, -Infinity, -Infinity];
+	// What stands on the ground leaves a print there, and gets darker toward it. A gate leaves two of them.
+	const low = [];
 	let lowest = Infinity;
 	for (let i = 0; i < positions.length; i += 3) {
 		lowest = Math.min(lowest, positions[i + 1]);
-		if (positions[i + 1] > 0.3) continue;
-		print[0] = Math.min(print[0], positions[i]);
-		print[1] = Math.min(print[1], positions[i + 2]);
-		print[2] = Math.max(print[2], positions[i]);
-		print[3] = Math.max(print[3], positions[i + 2]);
+		if (positions[i + 1] <= 0.3) low.push([positions[i], positions[i + 2]]);
 	}
 	const stands = Math.abs(lowest) < 0.13;
-	if (stands) whole.userData.foot = [(print[0] + print[2]) / 2, (print[1] + print[3]) / 2, print[2] - print[0], print[3] - print[1]];
+	if (stands) {
+		const print = (spots) => {
+			const [left, back, right, front] = spots.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.min(b, z), Math.max(c, x), Math.max(d, z)], [Infinity, Infinity, -Infinity, -Infinity]);
+			return [(left + right) / 2, (back + front) / 2, right - left, front - back];
+		};
+		const all = print(low);
+		const [left, right] = [-1, 1].map((s) => low.filter(([x]) => (x - all[0]) * s >= 0));
+		const two = all[2] > 1.5 && left.length && right.length ? [print(left), print(right)] : null;
+		whole.userData.feet = two && two[0][2] + two[1][2] < all[2] * 0.6 ? two : [all];
+	}
 	if (!pile[0][5]) shaded(pile, frames, positions, normals, stuff, stands);
 	whole.setAttribute("position", new BufferAttribute(positions, 3));
 	whole.setAttribute("normal", new BufferAttribute(normals, 3));
@@ -360,7 +365,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 						mesh.setColorAt(one, tint.set(layer === "matte" && spot.color ? spot.color : "#ffffff"));
 					}
 				}
-				if (layer === "matte") mesh.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.foot, spots]);
+				if (layer === "matte") mesh.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.feet, spots]);
 				parent.add(mesh);
 			}
 		},

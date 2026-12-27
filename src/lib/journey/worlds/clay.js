@@ -158,7 +158,7 @@ export function cast(model, colours, name = "things") {
 	const matte = assemble(name, [model], colours);
 	matte.computeBoundingBox();
 	const { min, max } = matte.boundingBox;
-	if (min.y < 0.06) matte.userData.foot = [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) * 0.92, (max.z - min.z) * 0.92];
+	if (min.y < 0.06) matte.userData.feet = [[(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) * 0.92, (max.z - min.z) * 0.92]];
 	const made = { matte };
 	if (boxes.get(name)?.bytes) casts.set(key, made);
 	return made;

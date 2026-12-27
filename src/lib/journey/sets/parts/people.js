@@ -54,7 +54,7 @@ export function person(kit, parent, looks = {}) {
 	const bone = (name) => bones[name] ?? spare;
 	const body = bones.hips ? flesh(geometry, kit.shop.paint, bones, "hips") : spare;
 	// What the shade under somebody is made for: the two feet, or the knees.
-	geometry.userData.foot = pose === "kneel" ? [0, 0.05, 0.42, 0.8] : pose === "sit" ? [0, 0.25, 0.4, 0.5] : [0, 0.02, 0.38, 0.32];
+	geometry.userData.feet = [pose === "kneel" ? [0, 0.05, 0.42, 0.8] : pose === "sit" ? [0, 0.25, 0.4, 0.5] : [0, 0.02, 0.38, 0.32]];
 	root.add(body);
 
 	// A little larger than in life, so that faces can be read from far away.

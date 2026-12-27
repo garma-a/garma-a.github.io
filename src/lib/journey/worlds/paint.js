@@ -41,10 +41,12 @@ const FINISHES = {
 	metal: [0.32, 0.85, 0.9, 0.14, 0.05, 0],
 	enamel: [0.34, 0.1, 0.55, 0.09, 0.04, 0],
 	stone: [0.86, 0, 0.6, 0.2, 0.55, 3],
+	hewn: [0.84, 0, 0.42, 0.24, 0.17, 0],
 	plaster: [0.93, 0, 0.32, 0.16, 0.3, 0],
 	bricks: [0.9, 0, 0.5, 0.16, 0.4, 3],
 	asphalt: [0.82, 0, 0.8, 0.2, 0.5, 3],
 	leaf: [0.72, 0, 0.95, 0.42, 1.3, 2],
+	flag: [0.92, 0, 1.1, 0.1, 0.3, 0],
 	bark: [0.95, 0, 0.7, 0.34, 1.2, 1],
 	grass: [0.9, 0, 0.8, 0.3, 0.6, 1],
 	fur: [0.95, 0, 3.4, 0.11, 0.42, 1],
@@ -58,7 +60,7 @@ const FINISHES = {
 const names = Object.keys(FINISHES);
 export const finishOf = (name) => Math.max(0, names.indexOf(name));
 /** What the wind moves. */
-export const LIGHT = new Set(["leaf", "grass"].map(finishOf));
+export const LIGHT = new Set(["leaf", "grass", "flag"].map(finishOf));
 
 const DICE = "float dice(vec2 v) { vec3 q = fract(vec3(v.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }";
 
@@ -312,18 +314,19 @@ export function footprints(group) {
 	base.copy(group.matrixWorld).invert();
 	const { position, rotation } = new Object3D();
 	group.traverse((one) => {
-		for (const [foot, places] of one.userData.feet ?? []) {
-			if (!foot) continue;
+		for (const [feet, places] of one.userData.feet ?? []) {
+			if (!feet) continue;
 			for (const place of places) {
 				if ((place.y ?? 0) > 0.2) continue;
 				whole.multiplyMatrices(base, one.matrixWorld);
 				size.setScalar(place.s ?? 1);
 				own.compose(position.set(place.x, place.y ?? 0, place.z), spin.setFromEuler(rotation.set(0, place.ry ?? 0, 0)), size);
-				spots.push(under(whole.clone().multiply(own), foot, size));
+				whole.multiply(own);
+				for (const foot of feet) spots.push(under(whole.clone(), foot, size));
 			}
 		}
-		const foot = one.geometry?.userData.foot;
-		if (!foot || one.userData.free) return;
+		const feet = one.geometry?.userData.feet;
+		if (!feet || one.userData.free) return;
 		const copies = one.isInstancedMesh ? one.count : 1;
 		for (let i = 0; i < copies; i++) {
 			whole.multiplyMatrices(base, one.matrixWorld);
@@ -333,7 +336,7 @@ export function footprints(group) {
 			}
 			whole.decompose(spot, spin, size);
 			if (spot.y > 0.2 || spot.y < -0.2) continue;
-			spots.push(under(whole.clone(), foot, size));
+			for (const foot of feet) spots.push(under(whole.clone(), foot, size));
 		}
 	});
 	if (!spots.length) return null;

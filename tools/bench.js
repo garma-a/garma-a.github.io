@@ -1,7 +1,8 @@
 /* Workbench. bench.html?show=people&palette=garma&turn=0.6&high=1.6&far=7&at=1 shows tools/shows/people.js.
    A show is: export default (kit, scene) => (clock, dt) => {}. `turn`, `high`, `far`, `at` place the camera. phone=1 builds the light version. */
-import { Color, DirectionalLight, Fog, Group, HemisphereLight, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PointLight, Scene, WebGLRenderer } from "three";
+import { BoxGeometry, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Scene, WebGLRenderer } from "three";
 import * as air from "../src/lib/journey/air.js";
+import { creatures } from "../src/lib/journey/creatures.js";
 import { palettes } from "../src/lib/journey/palettes.js";
 import { pictures } from "../src/lib/journey/pictures.js";
 import { workshop } from "../src/lib/journey/worlds/mold.js";
@@ -46,7 +47,11 @@ camera.position.set(Math.sin(turn) * far, high, Math.cos(turn) * far);
 camera.lookAt(0, at, 0);
 const paint = pictures(renderer, scene.fog.color);
 const seeded = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
-const kit = { shop, phone, rich: !phone, seeded, palette, color: new Color(), sheet: paint.sheet, dimLight: new MeshStandardMaterial({ vertexColors: true, color: "#85858f" }), ball: { x: 0, y: 0, z: 0, speed: 0 }, eye: camera.position };
+const kit = { shop, phone, rich: !phone, seeded, palette, color: new Color(), sheet: paint.sheet, foil: paint.foil, pointer: { x: 0, y: 0 }, cube: new BoxGeometry(1, 1, 1), accent: new Color(palette.line), glow: new MeshBasicMaterial({ color: palette.line }), metal: new MeshStandardMaterial({ color: palette.metal }), glass: new MeshStandardMaterial({ color: palette.glass, transparent: true, opacity: 0.2 }), dimLight: new MeshStandardMaterial({ vertexColors: true, color: "#85858f" }), ball: { x: 0, y: 0, z: 0, speed: 0 }, eye: camera.position };
+kit.sign = creatures({ flat: new PlaneGeometry(1, 1), seeded }).sign;
+kit.box = (parent, material, w, h, d, x, y, z) => { const mesh = new Mesh(kit.cube, material); mesh.scale.set(w, h, d); mesh.position.set(x, y, z); parent.add(mesh); return mesh; };
+const dummy = new Object3D();
+kit.stand = (x, y, z, turn = 0, size = 1) => { dummy.position.set(x, y, z); dummy.rotation.y = turn; dummy.scale.setScalar(size); dummy.updateMatrix(); return dummy.matrix; };
 const group = new Group();
 scene.add(group);
 await Promise.all((ask.get("box") ?? "people,animals,things").split(",").map((name) => fetchBox(name, `/static/models/${name}.bin?${Date.now()}`)));
