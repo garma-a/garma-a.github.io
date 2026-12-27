@@ -24,7 +24,7 @@ async function get(url) {
 	throw new Error(url);
 }
 
-async function picture(url, space) {
+export async function picture(url, space) {
 	const texture = new Texture(await createImageBitmap(await get(url), { premultiplyAlpha: "none", colorSpaceConversion: "none" }));
 	texture.flipY = false;
 	texture.colorSpace = space;

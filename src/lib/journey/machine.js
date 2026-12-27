@@ -490,7 +490,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				if (world) {
 					part(from, to, (group) => world.scatter(along(own), group, { from, to, clear: upright ? 4 : 6.4, dense: false, plain: true }), walk);
 				} else {
-					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6 }), walk);
+					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6, goes: to > finish + 0.1 || Boolean(next && !worlds[next.id]) }), walk);
 				}
 			}
 		});

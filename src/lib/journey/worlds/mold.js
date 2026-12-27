@@ -557,7 +557,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false, phon
 			}
 		},
 		/** Like strew, but with a pause after every prop that has to be cast first, and nothing ends up in
-		    anything else. For builders that are generators. */
+		    anything else. For builders that are generators. Returns what found a place. */
 		*spread(parent, list, road) {
 			for (const [cast, spots] of list) {
 				if (!spots.length) continue;
@@ -567,6 +567,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false, phon
 			const free = apart(list, road, standing);
 			yield;
 			this.strew(parent, free);
+			return free;
 		},
 		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
 		plant(parent, cast, spots, own) {

@@ -270,6 +270,12 @@ export const pole = mold(() => {
 	return parts;
 });
 
+/** It carries the wires, see lines() in index.js. */
+export const wirePole = scanned("pole", mold(() => [
+	[post(0.09, 0.13, 6.1, 8), "#5a4a3c", [0, 3.05, 0], [0, 0, 0], 1, 0, "wood"],
+	[brick(1.2, 0.09, 0.09, 0.018), "#5a4a3c", [0, 5.6, 0], [0, 0, 0], 1, 0, "wood"],
+]));
+
 export const bulbs = mold(() => {
 	const parts = [];
 	for (let i = 0; i < 13; i++) {

@@ -5,6 +5,7 @@ import { HALF } from "../../road.js";
 import { person } from "../../sets/parts/people.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
 import { pick } from "./photographed.js";
+import { dress, SHOPS as KINDS } from "./shops.js";
 import { birds, boats, cars, steam } from "./life.js";
 import {
 	barrier, bed, boulder, can, chair, column, compost, container, crane, drum, fence, flood,
@@ -13,7 +14,7 @@ import {
 } from "./places.js";
 import {
 	ahwa, bench, bin, bulbs, catSit, catSleep, crates, foldSign, hydrant, koshary,
-	lamp, newsstand, planter, pole, postbox, rack, traffic, weed,
+	lamp, newsstand, planter, pole, postbox, rack, traffic, weed, wirePole,
 } from "./street.js";
 import { bicycle, car, microbus, scooter, tuktuk } from "./vehicles.js";
 import { trees } from "../things/trees.js";
@@ -281,9 +282,11 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 		let style = styles[Math.floor(kit.seeded(z + 13) * styles.length)];
 		// Most houses are photographed. Workshops, Nubian houses and here and there a shop are not.
 		if (!["workshop", "nubian"].includes(style) && (n % 3 !== 1 || id === "home")) {
-			const { cast, wide, size, color } = pick(n + (side > 0 ? 1 : 0), luck);
+			const { cast, wide, size, color, windows } = pick(n + (side > 0 ? 1 : 0), luck);
 			const mid = z - wide / 2;
-			list.push({ cast: [cast], spot: spotAt(at, side, mid, clear + 1.75, { s: size, color }), wide, z: mid, gap: 0.06 });
+			// Most windows on the ground floor belong to a shop, and next to each other they are all different.
+			const shops = windows.map((x, i) => ({ at: x, luck: kit.seeded(mid * 3.1 + x), kind: Math.abs(Math.floor(mid * 0.37) + i * 3 + (side > 0 ? 4 : 0)) % KINDS.length })).filter((one) => one.luck > 0.12);
+			list.push({ cast: [cast], spot: spotAt(at, side, mid, clear + 1.75, { s: size, color, shops }), wide, z: mid, gap: 0.06 });
 			z -= wide + (luck > 0.7 ? 1.2 : 0.06);
 			if (++n > 7) break;
 			continue;
@@ -355,8 +358,33 @@ function lampsInPairs(kit, at, from, to, side, clear) {
 	return spots;
 }
 
+/** Every so many metres stands a pole with wires, and the wires go on to the next one. */
+const SPAN = 11;
+function lines(kit, at, from, to, goes, packed) {
+	const wires = [];
+	const spots = [];
+	const poleAt = (z) => {
+		const { x, y, turn } = at(z);
+		const across = -(HALF + 0.85);
+		return { x: x + across * Math.cos(turn), y, z: z - across * Math.sin(turn), ry: turn };
+	};
+	const end = ({ x, y, z, ry }, reach, high) => [x + reach * Math.cos(ry), y + high, z - reach * Math.sin(ry)];
+	for (let z = Math.floor((from - 4) / SPAN) * SPAN + 4; z > to; z -= SPAN) {
+		const here = poleAt(z);
+		spots.push({ ...here, firm: true });
+		// Across the street, to the houses on the other side.
+		const over = at(z - 1.4);
+		wires.push([end(here, 0.2, 4.7), [over.x + (HALF + 2.9) * Math.cos(over.turn), over.y + 5.3, z - 1.4 - (HALF + 2.9) * Math.sin(over.turn)], 0.42, 0.013]);
+		if (!goes && z - SPAN < to) continue;
+		const next = poleAt(z - SPAN);
+		for (const [reach, high, sag, thick] of [[-0.5, 5.72, 0.34, 0.011], [0.5, 5.72, 0.38, 0.011], [0.12, 5.1, 0.46, 0.013], [0.06, 4.62, 0.6, 0.026]]) wires.push([end(here, reach, high), end(next, reach, high), sag * (0.85 + kit.seeded(z + reach) * 0.3), thick]);
+	}
+	if (spots.length) packed.push([wirePole, spots]);
+	return wires;
+}
+
 /** Fills both sides of the road from `from` back to `to`. */
-export function* district(kit, group, at, { id, from, to, clear }) {
+export function* district(kit, group, at, { id, from, to, clear, goes = false }) {
 	const rich = kit.rich && !kit.phone;
 	const tones = TONES[id] ?? HOME_TONES;
 	const casts = houseCasts(rich);
@@ -516,7 +544,11 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		}
 		byCast.get(cast).push(...spots);
 	}
-	yield* kit.shop.spread(group, packed, at);
+	const wires = lines(kit, at, from, to, goes, packed);
+	const kept = yield* kit.shop.spread(group, packed, at);
+	yield;
+	const shops = kept.flatMap(([, spots]) => spots.flatMap((spot) => (spot.shops ?? []).map((one) => ({ ...one, spot }))));
+	dress(kit, group, { shops, wires, papers: [] });
 	yield;
 
 	const ticks = [];
