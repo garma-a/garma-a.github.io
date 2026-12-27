@@ -3,7 +3,7 @@ import { herd } from "../../worlds/animals.js";
 import { microscope } from "../../worlds/clinic.js";
 import { server } from "../../worlds/memory.js";
 import { ball, mold, post, ring } from "../../worlds/mold.js";
-import { pin, van } from "../../worlds/park.js";
+import { sign, van } from "../../worlds/park.js";
 import { analyzer, backpack, bench, blanket, bowl, buzzer, cart, desk, handy, medkit, memory, monstera, rack, samples, sofa, vial } from "./furniture.js";
 import { person } from "./people.js";
 
@@ -90,7 +90,7 @@ function* rescue(kit, spot) {
 	shop.put(place, blanket(), -0.1, 0, 0.18, -0.12, 1.05);
 	shop.put(place, medkit(), 0.78, 0, 0.5, -0.5, 1.05);
 	shop.put(place, bowl(), -0.86, 0, 0.62, 0, 1);
-	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.3, sit: 1, happy: 0.5, color: "#d9a066" }]);
+	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.25, sit: 1, happy: 0.5, color: "#c99a62" }]);
 	// A fresh bandage around the front leg.
 	shop.put(place, mold([[post(0.079, 0.07, 0.15, 18), "#f3eee2", [0, 0, 0], [0, 0, 0], 1, 0, "cloth"], ...[0, 1, 2].map((i) => [ring(0.077 - i * 0.002, 0.006, Math.PI * 2, 18, 6), "#ddd5c4", [0, 0.045 - i * 0.045, 0], [Math.PI / 2, 0.12, 0], 1, 0, "cloth"])]), -0.245, 0.29, 0.471);
 	const vet = person(kit, place, { who: "vet", x: 0.36, z: -0.12, turn: -0.75, pose: "kneel" });
@@ -103,10 +103,10 @@ function* rescue(kit, spot) {
 	yield;
 	shop.put(other, backpack(), phone ? 0.62 : -0.98, 0, phone ? 0.25 : 0.5, 0.5, 0.95);
 	shop.put(finder.right.grip, handy("#8fe0cf"));
-	const marker = shop.put(other, pin, phone ? -0.75 : -1.2, 0, 0.1, 0.2, 0.42);
-	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.25, sit: 1, color: "#d3cabb" }]);
+	shop.put(other, sign, phone ? -0.75 : -1.25, 0, 0.1, 0.2);
+	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.1, sit: 1, color: "#b87a45" }]);
 	// Parked behind the finder. The screens hang at the same height, so it keeps away from them.
-	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, phone ? -0.5 : -0.62, phone ? 0.78 : 1);
+	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, Math.PI / 2 - (phone ? 0.5 : 0.62), phone ? 0.68 : 0.86);
 	return (clock) => {
 		patient.members[0].tilt = Math.sin(clock * 0.8) > 0.3 ? 0.25 : 0;
 		patient.update(clock);
@@ -124,7 +124,6 @@ function* rescue(kit, spot) {
 		finder.wave = (finder.wave ?? 0) + ((waves ? 1 : 0) - (finder.wave ?? 0)) * 0.08;
 		finder.arm(finder.left, 0.1 + finder.wave * 2.7, 0.25 + finder.wave * (0.25 + Math.sin(clock * 9) * 0.3), 0.15 + finder.wave * 0.25);
 		finder.head.rotation.set(0.24 * (1 - finder.wave), -finder.wave * 0.5, 0);
-		marker.position.y = Math.abs(Math.sin(clock * 2)) * 0.14;
 		car.position.y = Math.abs(Math.sin(clock * 9)) * 0.012;
 		car.children[1].material = Math.sin(clock * 7) > 0 ? shop.light : kit.dimLight;
 	};

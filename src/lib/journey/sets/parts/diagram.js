@@ -45,7 +45,6 @@ const gantry = (phone, lamp) => {
 	const beam = 5.2;
 	const steel = "#6a7076";
 	const dark = "#3a3f44";
-	const bags = phone ? 2 : 3;
 	return mold([
 		...[-1, 1].flatMap((s) => [
 			[brick(0.58, 0.12, 0.58, 0.016), "#8d8982", [s * kerb, 0.06, 0], flat, 1, 0, "concrete"],
@@ -53,8 +52,6 @@ const gantry = (phone, lamp) => {
 			...[-1, 1].flatMap((a) => [-1, 1].map((b) => [post(0.018, 0.018, 0.05, 6), "#c8ccd0", [s * kerb + a * 0.13, 0.16, b * 0.13], flat, 1, 0, "metal"])),
 			[post(0.085, 0.095, beam - 0.14, 16), steel, [s * kerb, (beam - 0.14) / 2 + 0.14, 0], flat, 1, 0, "metal"],
 			[brick(0.24, 0.12, 0.24, 0.016), dark, [s * kerb, beam, 0], flat, 1, 0, "metal"],
-			...around(bags, (i) => [brick(0.4, 0.16, 0.24, 0.04), i % 2 ? "#c4bfb4" : "#aea89c", [s * (kerb + 0.06), 0.14 + i * 0.145, 0.4], [0.05 * (i - 1), s * 0.18, 0.08 * (i % 2)], 1, 0, "cloth"]),
-			...around(bags, (i) => [brick(0.36, 0.15, 0.22, 0.038), i % 2 ? "#b7b1a6" : "#c8c2b6", [s * (kerb - 0.08), 0.13 + i * 0.14, 0.42], [-0.04 * i, s * -0.14, 0.05], 1, 0, "cloth"]),
 		]),
 		[brick(kerb * 2 + 0.2, 0.1, 0.1, 0.014), steel, [0, beam + 0.08, 0.06], flat, 1, 0, "metal"],
 		[brick(kerb * 2 + 0.2, 0.1, 0.1, 0.014), steel, [0, beam - 0.08, 0.06], flat, 1, 0, "metal"],

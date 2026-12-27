@@ -346,36 +346,6 @@ export const arcade = {
 		yield;
 		return () => {};
 	},
-
-	/** The visitor's own piece. It hops over the board. */
-	guide(kit, group) {
-		const spot = kit.shop.put(group, mold([
-			[lathe([[0, 0], [0.28, 0], [0.3, 0.06], [0.22, 0.14], [0.16, 0.28], [0.18, 0.4], [0.12, 0.46]], 14), PINK, [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
-			[brick(0.34, 0.28, 0.26, 0.06), mix(PINK, WHITE, 0.12), [0, 0.58, 0], [0, 0, 0], 1, 0, "enamel"],
-			[brick(0.26, 0.18, 0.04, 0.012), DARK, [0.16, 0.6, 0], [0, Math.PI / 2, 0], 1, 0, "glass"],
-			[brick(0.16, 0.08, 0.02, 0.006), "#7dffd2", [0.185, 0.61, 0], [0, Math.PI / 2, 0], 1, 1.2, "glass"],
-			...[-1, 1].map((s) => [ball(0.028, 8, 6), WHITE, [0.19, 0.62, s * 0.045], [0, 0, 0], [0.7, 1.1, 1], 1.3]),
-			[brick(0.16, 0.2, 0.12, 0.03), GOLD, [-0.16, 0.58, 0], [0, 0, 0], 1, 0, "enamel"],
-			[brick(0.04, 0.08, 0.08, 0.01), DARK, [-0.24, 0.62, 0], [0, 0, 0], 1, 0, "metal"],
-			...[-1, 1].flatMap((s) => [
-				[post(0.035, 0.04, 0.16, 8), mix(PINK, DARK, 0.15), [0, 0.42, s * 0.2], [0.4, 0, s * 0.5], 1, 0, "plastic"],
-				[ball(0.045, 8, 6), WHITE, [0.02, 0.32, s * 0.26], [0, 0, 0], 1, 0, "enamel"],
-				[post(0.03, 0.035, 0.14, 8), mix(PINK, DARK, 0.1), [0.02, 0.16, s * 0.1], [0, 0, 0], 1, 0, "plastic"],
-				[brick(0.1, 0.04, 0.08, 0.012), DARK, [0.04, 0.04, s * 0.1], [0, 0, 0], 1, 0, "rubber"],
-			]),
-			[post(0.02, 0.02, 0.08, 6), GOLD, [0.08, 0.74, 0], [0, 0, 0], 1, 0, "gold"],
-			[ball(0.03, 6, 5), GOLD, [0.08, 0.8, 0], [0, 0, 0], 1, 0.8, "gold"],
-		]), 0, 0, 0, 0, 1.05);
-		return {
-			spot,
-			update(clock, speed) {
-				const hop = Math.abs(Math.sin(clock * 7)) * Math.min(1, speed * 1.6);
-				spot.position.y = hop * 0.28;
-				spot.rotation.z = -speed * 0.2;
-				spot.scale.set(0.98 - hop * 0.04, 0.98 + hop * 0.08, 0.98 - hop * 0.04);
-			},
-		};
-	},
 };
 
 export { block, coin, cone, die, mark, pad, pawn };

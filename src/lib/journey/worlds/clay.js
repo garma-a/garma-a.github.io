@@ -13,7 +13,7 @@ export async function unzip(file) {
 }
 
 /** Goes up when a file in static/models changes, so that nobody gets an old one from their browser. */
-const EDITION = 1;
+const EDITION = 2;
 /** Everything that was sculpted. The website fetches these files while it builds the first piece of the road. */
 export const fetchModels = () => Promise.all(["animals", "things", "vehicles"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
 

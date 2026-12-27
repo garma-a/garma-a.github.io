@@ -515,8 +515,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			}
 		});
 	}
-	const guide = only ? worlds[only].guide(kitOf(only), scene) : null;
-	if (guide) request.visible = false;
 
 	/* ───────── The ride ───────── */
 
@@ -806,22 +804,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const { ball, eye } = base;
 		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth, speed });
 		request.position.set(ball.x, ball.y + 0.42 + Math.abs(Math.sin(clock * 2.4)) * 0.03, depth);
-		if (guide) {
-			const ahead = paved(depth - 0.6).x - ball.x;
-			guide.spot.position.set(ball.x + 0.75, ball.y, depth);
-			// It runs ahead, and turns around as soon as somebody stops to read.
-			const { x, z } = guide.spot.position;
-			const facing = quiet > 24 ? Math.atan2(z - camera.position.z, camera.position.x - x) : Math.atan2(0.6, ahead);
-			guide.spot.rotation.y += (facing - guide.spot.rotation.y) * ease(5);
-			guide.update(clock, speed);
-			// Above and behind the companion, so the light is a rim on its back and not a flood in its face.
-			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
-		} else {
-			lamp.position.copy(request.position).setY(ball.y + 0.55);
-			halo.material.opacity = 0.55 + Math.sin(clock * 3) * 0.04;
-		}
+		lamp.position.copy(request.position).setY(ball.y + 0.55);
+		halo.material.opacity = 0.55 + Math.sin(clock * 3) * 0.04;
 		lines.uniforms.head.value = -depth;
-		lamp.intensity = (guide ? 9 : 4.4 + Math.sin(clock * 3) * 0.3) * (1 - airs.day * 0.85);
+		lamp.intensity = (4.4 + Math.sin(clock * 3) * 0.3) * (1 - airs.day * 0.85);
 
 		// The stops. Each one wakes up as the request gets close.
 		const reach = (0.75 * stage.clientHeight) / total;
@@ -839,8 +825,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		key.intensity = shine ** 2 * brightest.view.power * 0.6 * (1 - airs.day * 0.93);
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
-			// The companion waits right in front of the toy, so there the light comes from further up.
-			const [x, y, z] = guide ? [-1, 9, 3.6] : brightest.view.lamp;
+			const [x, y, z] = brightest.view.lamp;
 			key.position.set(brightest.x + x, FLOOR + brightest.y + y, at + z);
 		}
 		if (only && !shine) {
