@@ -131,12 +131,21 @@
 	/* Cards come out of the depth of the road, stand still, and pass the visitor on the way on.
 	   `ahead`, `here` or `past`, and journey.css does the rest. */
 	let spans = [];
+	let place = null; // Which stop the visitor is at and how far through it, so turning a phone does not move them.
+	let measured = "";
 	function survey() {
+		const size = `${innerWidth} ${root.offsetHeight}`;
+		const turned = measured && measured !== size && !ride && place;
+		measured = size;
 		spans = [...root.querySelectorAll("[data-stop]")].map((element) => {
 			const top = element.getBoundingClientRect().top + scrollY;
 			const { id } = element;
 			return { element, id, top, bottom: top + element.offsetHeight, pages: Number(element.dataset.steps ?? 1), first: id === "home", last: id === "contact" };
 		});
+		if (turned && place.through > 0) {
+			const { top, bottom } = spans[place.stop];
+			scrollTo({ top: top + (bottom - top) * place.through, behavior: "instant" });
+		}
 		onScroll();
 	}
 
@@ -144,6 +153,11 @@
 	function onScroll() {
 		const y = scrollY;
 		const screen = innerHeight;
+		// While the page changes its shape the old measures say nothing, so the last good place stays.
+		if (spans.length && measured.startsWith(`${innerWidth} `)) {
+			const stop = Math.max(0, spans.findLastIndex(({ top }) => top <= y));
+			place = { stop, through: (y - spans[stop].top) / (spans[stop].bottom - spans[stop].top) };
+		}
 		for (const { element, id, top, bottom, pages, first, last } of spans) {
 			const leaving = first ? top + screen * 0.22 : last ? Infinity : bottom - screen * 0.93;
 			const at = y < top - screen * 0.12 ? "ahead" : y > leaving ? "past" : "here";
