@@ -5,6 +5,7 @@ import * as air from "../src/lib/journey/air.js";
 import { palettes } from "../src/lib/journey/palettes.js";
 import { pictures } from "../src/lib/journey/pictures.js";
 import { workshop } from "../src/lib/journey/worlds/mold.js";
+import { fetchBox } from "../src/lib/journey/worlds/clay.js";
 import { createScreen } from "../src/lib/journey/screen.js";
 
 const ask = new URLSearchParams(location.search);
@@ -48,6 +49,7 @@ const seeded = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v -
 const kit = { shop, phone, rich: !phone, seeded, palette, color: new Color(), sheet: paint.sheet, dimLight: new MeshStandardMaterial({ vertexColors: true, color: "#85858f" }), ball: { x: 0, y: 0, z: 0, speed: 0 }, eye: camera.position };
 const group = new Group();
 scene.add(group);
+await Promise.all((ask.get("box") ?? "people").split(",").map((name) => fetchBox(name, `/static/models/${name}.bin?${Date.now()}`)));
 const started = performance.now();
 const { default: show } = await import(`./shows/${ask.get("show")}.js`);
 let made = show(kit, group);

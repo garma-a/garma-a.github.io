@@ -49,7 +49,7 @@ function face({ jaw = 1, nose = 1, brow = 1, full = 0 } = {}) {
 	const nostrils = carve(0.005, nosed, mirror(egg([0.0095, 1.657, 0.157], [0.0045, 0.0045, 0.006])));
 	// The hollow under the nose, the corners of the mouth, and a soft shadow under the lower lip.
 	const mouth = carve(0.016, nostrils, egg([0, 1.6535, 0.1545], [0.0055, 0.0085, 0.008]), mirror(ball([0.0385, 1.633, 0.1265], 0.0055)), egg([0, 1.6055, 0.1395], [0.018, 0.006, 0.008]));
-	const lids = melt(0.007, mouth, mirror(strand([[0.029, 1.703, 0.135], [0.054, 1.688, 0.139], [0.082, 1.7, 0.122]], [0.004, 0.0058, 0.004])));
+	const lids = melt(0.011, mouth, mirror(strand([[0.029, 1.703, 0.135], [0.054, 1.688, 0.139], [0.082, 1.7, 0.122]], [0.003, 0.0038, 0.003])));
 	const ear = carve(0.008, egg([0.13, 1.702, -0.018], [0.018, 0.041, 0.028], [0, 0.35, -0.12]), egg([0.142, 1.706, -0.011], [0.0095, 0.026, 0.015], [0, 0.35, -0.12]), egg([0.14, 1.69, -0.004], [0.009, 0.012, 0.01]));
 	const throat = limb([0, 1.6, -0.022], [0, 1.44, -0.03], 0.053, 0.058);
 	const sinew = mirror(limb([0.05, 1.6, -0.03], [0.012, 1.452, 0.028], 0.012, 0.01));
@@ -74,23 +74,23 @@ const eyes = (lashes) => [
 		const bone = only(s < 0 ? "eyeL" : "eyeR");
 		const look = [s * 0.035, -0.02, 1];
 		return [
-			{ mesh: cap(at, 0.0328, look, 1.5, 7, 20), slot: "white", finish: "glass", bones: bone, shade: (x, y) => 0.9 - smooth(1.722, 1.745, y) * 0.35 },
-			{ mesh: cap(at, 0.0334, look, 0.5, 4, 22), slot: "iris", finish: "glass", bones: bone, shade: (x, y, z) => { const r = Math.hypot(x - at[0] - look[0] * 0.033, y - at[1] + 0.0007); return 0.62 + smooth(0.0145, 0.007, r) * 0.6 - smooth(1.712, 1.728, y) * 0.35; } },
-			{ mesh: cap(at, 0.0338, look, 0.235, 2, 16), slot: "black", finish: "glass", bones: bone },
-			{ mesh: cap(at, 0.0343, [s * 0.035 + 0.24, 0.26, 1], 0.12, 1, 10), slot: "glint", bones: bone, glow: 1.15 },
+			{ mesh: cap(at, 0.0328, look, 1.5, 4, 16), slot: "white", finish: "glass", bones: bone, shade: (x, y) => 0.9 - smooth(1.722, 1.745, y) * 0.35 },
+			{ mesh: cap(at, 0.0334, look, 0.5, 2, 16), slot: "iris", finish: "glass", bones: bone, shade: (x, y, z) => { const r = Math.hypot(x - at[0] - look[0] * 0.033, y - at[1] + 0.0007); return 0.62 + smooth(0.0145, 0.007, r) * 0.6 - smooth(1.712, 1.728, y) * 0.35; } },
+			{ mesh: cap(at, 0.0338, look, 0.235, 1, 12), slot: "black", finish: "glass", bones: bone },
+			{ mesh: cap(at, 0.0343, [s * 0.035 + 0.24, 0.26, 1], 0.12, 1, 7), slot: "glint", bones: bone, glow: 1.15 },
 		];
 	}),
 	// The upper lid is a bowl that rests on the eye. Turning it forward closes the eye.
-	{ shape: mirror(until(until(shell(ball(EYE, 0.0362), 0.0021), [0, EYE[1] + 0.0112, EYE[2] + 0.034], [0, -1, 0.02], 0.002), [0, 0, EYE[2] - 0.012], [0, 0, -1], 0.002)), cell: 0.0042, keep: 0.5, slot: "skin", finish: "skin", bones: only("lids") },
-	{ shape: mirror(strand([[0.0225, 1.7205, 0.1235], [0.036, 1.7255, 0.1385], [0.054, 1.727, 0.1425], [0.072, 1.7245, 0.137], [0.0875, 1.7175 + (lashes ? 0.004 : 0), 0.122]], lashes ? [0.0012, 0.0024, 0.003, 0.0028, 0.0014] : [0.0008, 0.0016, 0.0019, 0.0016, 0.0008])), cell: 0.0034, keep: 0.45, slot: "black", finish: "hair", bones: only("lids") },
+	{ shape: mirror(until(until(shell(ball(EYE, 0.0362), 0.0021), [0, EYE[1] + 0.0112, EYE[2] + 0.034], [0, -1, 0.02], 0.002), [0, 0, EYE[2] - 0.012], [0, 0, -1], 0.002)), cell: 0.0042, fine: 3, slot: "skin", finish: "skin", bones: only("lids") },
+	{ shape: mirror(strand([[0.0225, 1.7205, 0.1235], [0.036, 1.7255, 0.1385], [0.054, 1.727, 0.1425], [0.072, 1.7245, 0.137], [0.0875, 1.7175 + (lashes ? 0.004 : 0), 0.122]], lashes ? [0.0012, 0.0024, 0.003, 0.0028, 0.0014] : [0.0008, 0.0016, 0.0019, 0.0016, 0.0008])), cell: 0.0034, slot: "black", finish: "hair", bones: only("lids") },
 ];
 const brows = (thick, arch = 0) => ({
 	shape: mirror(dent(strand([[0.02, 1.7545, 0.1405], [0.044, 1.7605 + arch, 0.1365], [0.066, 1.7595 + arch, 0.1235], [0.087, 1.751, 0.1015]], [0.0045 * thick, 0.0062 * thick, 0.0054 * thick, 0.0018]), 0.001, (x, y, z) => noise(x * 420 + y * 300, y * 90, z * 90) * 0.001)),
-	cell: 0.0034, keep: 0.4, slot: "hair", finish: "hair", bones: only("head"),
+	cell: 0.0034, fine: 0.7, slot: "brow", finish: "hair", bones: only("head"),
 });
 const head = (shape, { thick, arch, full, smile, lashes }) => [
-	{ shape, cell: 0.0058, keep: 0.24, error: 0.0008, slot: "skin", finish: "skin", bones: onNeck, shade: blush },
-	{ shape: lips(full, smile), cell: 0.003, keep: 0.35, slot: "lips", finish: "leather", bones: only("head") },
+	{ shape, cell: 0.0052, fine: 0.75, bright: 0.72, slot: "skin", finish: "skin", bones: onNeck, shade: blush },
+	{ shape: lips(full, smile), cell: 0.003, fine: 0.45, slot: "lips", finish: "leather", bones: only("head") },
 	brows(thick, arch),
 	...eyes(lashes),
 ];
@@ -112,19 +112,19 @@ const strands = (deep, much = 1) => (x, y, z) => {
 	return (Math.sin(a * 46 * much + noise(x * 20, y * 14, z * 20) * 9) * 0.5 + (noise(a * 9, y * 16, 1) - 0.5) * 1.6) * deep;
 };
 const bonnet = (out) => egg([0, 1.768, -0.018], [0.13 + out, 0.147 + out, 0.153 + out]);
-const hair = (shape, more = {}) => ({ shape, cell: 0.0072, keep: 0.2, error: 0.0014, slot: "hair", finish: "hair", bones: only("head"), shade: (x, y, z) => 0.8 + noise(x * 46, y * 12, z * 46) * 0.42, ...more });
+const hair = (shape, more = {}) => ({ shape, cell: 0.0072, slot: "hair", finish: "hair", bones: only("head"), shade: (x, y, z) => 0.8 + noise(x * 46, y * 12, z * 46) * 0.42, ...more });
 
 /** Short curls: about a hundred small twisted locks. */
-const curls = () => {
+const curls = (puff = 1) => {
 	const locks = [];
 	for (let i = 0; i < 118; i++) {
 		const b = 1 - (i / 117) * 1.18;
 		const a = i * 2.39996;
 		const front = Math.cos(a) > 0.35;
-		if (front && b < 0.5) continue;
+		if (front && b < 0.34) continue;
 		if (b < -0.1 && Math.cos(a) > -0.25) continue;
-		const at = scalp(a, b, 0.012 + luck(i) * 0.012 + Math.max(0, b) * 0.012);
-		const up = scalp(a + 0.2, Math.min(0.99, b + 0.05), 0.04 + Math.max(0, b) * 0.012);
+		const at = scalp(a, b, 0.012 + (luck(i) * 0.012 + Math.max(0, b) * 0.012) * puff);
+		const up = scalp(a + 0.2, Math.min(0.99, b + 0.05), (0.04 + Math.max(0, b) * 0.012) * puff);
 		const s = 0.017 + luck(i + 9) * 0.008;
 		const turn = i * 1.7;
 		locks.push(strand([0, 1, 2, 3, 4].map((n) => {
@@ -156,13 +156,14 @@ const long = () => {
 		const s = i % 2 ? 1 : -1;
 		const t = Math.floor(i / 2) / 22;
 		const a = 0.62 + t * 2.45;
-		const root = [s * 0.012, 1.918 - (1 - t) * 0.03, 0.1 - t * 0.17];
-		const wave = 0.012 + luck(i) * 0.012;
-		const down = 1.42 + luck(i + 3) * 0.05 + (t < 0.2 ? 0.05 : 0);
+		const root = [-0.03 + s * 0.012, 1.926 - (1 - t) * 0.03, 0.1 - t * 0.17];
+		const wave = 0.008 + luck(i) * 0.012;
+		const down = 1.4 + luck(i + 3) * 0.06 + (t < 0.2 ? 0.06 : 0);
 		const p = (b, out, w = 0) => { const q = scalp(a, b, out); return [s * (Math.abs(q[0]) + w), q[1], q[2]]; };
-		locks.push(strand([root, p(0.72, 0.026), p(0.1, 0.036, wave * 0.4), [s * (0.128 + wave) * (0.35 + 0.65 * Math.sin(a)), 1.6, Math.cos(a) * 0.12 - 0.012], [s * (0.142 - wave) * (0.3 + 0.7 * Math.sin(a)), 1.51, Math.cos(a) * 0.125 - 0.024], [s * (0.128 + wave) * (0.3 + 0.7 * Math.sin(a)), down, Math.cos(a) * 0.105 - 0.012]], [0.012, 0.02, 0.023, 0.024, 0.02, 0.005], { steps: 4 }));
+		const wide = 0.08 + 0.92 * Math.sin(a);
+		locks.push(strand([root, p(0.72, 0.018), p(0.05, 0.02, wave * 0.3), [s * (0.112 + wave) * wide, 1.62, Math.cos(a) * 0.11 - 0.02], [s * (0.124 - wave) * wide, 1.53, Math.cos(a) * 0.112 - 0.032], [s * (0.1 + wave * 1.6) * wide, down, Math.cos(a) * 0.09 - 0.018]], [0.009, 0.0145, 0.0165, 0.0165, 0.015, 0.004], { steps: 5 }));
 	}
-	return melt(0.008, hairline(dent(bonnet(0.012), 0.004, strands(0.002)), { front: 1.81, neck: 1.6 }), ...locks);
+	return melt(0.005, hairline(dent(bonnet(0.012), 0.004, strands(0.002)), { front: 1.81, neck: 1.6 }), ...locks);
 };
 const tied = () => {
 	const locks = Array.from({ length: 34 }, (_, i) => {
@@ -185,7 +186,7 @@ const beard = () => {
 };
 /** A head scarf: a smooth layer around the face, folds that cross under the chin, and an end over the shoulder. */
 const scarf = () => {
-	const outer = melt(0.05, egg([0, 1.772, -0.022], [0.15, 0.163, 0.17]), egg([0, 1.62, 0.012], [0.122, 0.12, 0.115]), limb([0, 1.55, -0.012], [0, 1.45, -0.012], 0.098, 0.128), egg([0, 1.42, -0.01], [0.17, 0.065, 0.125]));
+	const outer = melt(0.05, egg([0, 1.772, -0.022], [0.15, 0.163, 0.17]), mirror(egg([0.13, 1.7, -0.012], [0.032, 0.066, 0.056])), egg([0, 1.62, 0.012], [0.122, 0.12, 0.115]), limb([0, 1.55, -0.012], [0, 1.45, -0.012], 0.098, 0.128), egg([0, 1.42, -0.01], [0.17, 0.065, 0.125]));
 	const folds = dent(outer, 0.014, (x, y, z) => {
 		const a = Math.atan2(x, z);
 		const low = smooth(1.66, 1.5, y);
@@ -204,7 +205,8 @@ const trunk = (wide = 1, deep = 1) =>
 	melt(
 		0.075,
 		egg([0, 1.3, -0.004], [0.156 * wide, 0.165, 0.103 * deep]),
-		mirror(limb([0.075, 1.418, -0.016], [0.17 * wide, 1.408, -0.012], 0.058, 0.055)),
+		mirror(limb([0.05, 1.436, -0.018], [0.168 * wide, 1.392, -0.012], 0.05, 0.05)),
+		egg([0, 0.9, 0], [0.15, 0.13, 0.107]),
 		egg([0, 1.12, 0.002], [0.137 * wide, 0.15, 0.094 * deep]),
 		egg([0, 0.975, 0], [0.148, 0.115, 0.102])
 	);
@@ -220,17 +222,17 @@ const loose = (deep = 0.011, seed = 0) => (x, y, z) => {
 const hem = (y, r = 0.0045) => (x, py) => Math.exp(-(((py - y) / 0.007) ** 2)) * r;
 const seams = (...folds) => (x, y, z) => folds.reduce((sum, fold) => sum + fold(x, y, z), 0);
 
-const cloth = (slot, more = {}) => ({ cell: 0.0095, keep: 0.2, error: 0.0016, slot, finish: "cloth", bones: onBody, shade: (x, y, z) => 0.93 + noise(x * 15, y * 11, z * 15) * 0.13, ...more });
+const cloth = (slot, more = {}) => ({ cell: 0.0095, slot, finish: "cloth", bones: onBody, shade: (x, y, z) => 0.93 + noise(x * 15, y * 11, z * 15) * 0.13, ...more });
 const sleeveOf = (r, end, folds) => {
-	const arm = melt(0.03, ball([0.182, 1.402, -0.01], 0.062 * r), limb([0.194, 1.38, -0.008], [0.212, 1.135, -0.008], 0.058 * r, 0.047 * r), limb([0.212, 1.135, -0.008], [0.222, 0.87, -0.002], 0.047 * r, 0.039 * r));
+	const arm = melt(0.03, ball([0.18, 1.388, -0.01], 0.056 * r), limb([0.194, 1.366, -0.008], [0.212, 1.135, -0.008], 0.055 * r, 0.047 * r), limb([0.212, 1.135, -0.008], [0.222, 0.87, -0.002], 0.047 * r, 0.039 * r));
 	return until(dent(arm, 0.014, folds), [0, end, 0], [0.05, -1, 0], 0.007);
 };
 const elbowFolds = seams(creases([0.212, 1.135, -0.008], [0.07, -1, 0], 0.075, 0.0125, 4, 1), creases([0.215, 0.95, 0], [0.04, -1, 0], 0.055, 0.009, 4, 5), creases([0.19, 1.34, 0], [0.2, -1, 0.2], 0.05, 0.0075, 3, 2));
-const forearm = { shape: melt(0.02, limb([0.205, 1.25, -0.008], [0.212, 1.135, -0.008], 0.038, 0.035), limb([0.212, 1.135, -0.008], [0.216, 1.06, -0.004], 0.036, 0.037), limb([0.216, 1.06, -0.004], [0.222, 0.872, -0.002], 0.037, 0.024)), cell: 0.009, keep: 0.22, slot: "skin", finish: "skin", bones: onArm, twin: true };
+const forearm = { shape: melt(0.02, limb([0.205, 1.25, -0.008], [0.212, 1.135, -0.008], 0.038, 0.035), limb([0.212, 1.135, -0.008], [0.216, 1.06, -0.004], 0.036, 0.037), limb([0.216, 1.06, -0.004], [0.222, 0.872, -0.002], 0.037, 0.024)), cell: 0.009, slot: "skin", finish: "skin", bones: onArm, twin: true };
 const tee = until(dent(grow(trunk(1.03, 1.04), 0.011), 0.014, seams(loose(0.012), hem(0.905))), [0, 0.892, 0], [0, -1, 0], 0.006);
-const neckBand = (r, slot, thick = 0.0085) => ({ shape: hoop([0, 1.4685, 0.001], r, thick, [0.2, 0, 0], [1, 1]), cell: 0.0062, keep: 0.25, slot, finish: "cloth", bones: only("body") });
+const neckBand = (r, slot, thick = 0.0085) => ({ shape: hoop([0, 1.4685, 0.001], r, thick, [0.2, 0, 0], [1, 1]), cell: 0.0062, slot, finish: "cloth", bones: only("body") });
 
-const button = (y, z, slot = "trim") => ({ shape: egg([0, y, z], [0.0062, 0.0062, 0.0036]), cell: 0.003, keep: 0.3, slot, bones: onBody });
+const button = (y, z, slot = "trim") => ({ shape: egg([0, y, z], [0.0062, 0.0062, 0.0036]), cell: 0.003, slot, bones: onBody });
 /** How far in front the chest is at a height. */
 const front = (shape, x, y) => { let z = 0.25; for (let i = 0; i < 40; i++) z -= Math.max(0.0008, shape.d(x, y, z) * 0.8); return z; };
 /** Lies on a shape like a patch: a pocket, a strap, a lapel. */
@@ -245,6 +247,11 @@ const wardrobe = {
 		{ ...cloth("top"), shape: sleeveOf(1.13, 1.215, seams(creases([0.2, 1.26, 0], [0.1, -1, 0], 0.05, 0.009, 3), (x, y) => Math.exp(-(((y - 1.225) / 0.006) ** 2)) * 0.003)), bones: onArm, twin: true },
 		forearm,
 	],
+	/** What can be seen of the shirt under an open coat. */
+	vest: () => [
+		{ shape: both(0.004, carve(0.008, tee, collarHole(0.066)), { box: [-0.1, 0.8, 0.02, 0.1, 1.6, 0.3], d: (x, y, z) => Math.max(Math.abs(x) - 0.092, 0.03 - z) }), ...cloth("top") },
+		neckBand(0.068, "trim"),
+	],
 	/** Long sleeves with ribbed ends. */
 	jumper: () => [
 		{ shape: carve(0.008, tee, collarHole(0.066)), ...cloth("top", { shade: (x, y, z) => 0.9 + noise(x * 15, y * 11, z * 15) * 0.16 - (Math.sin(y * 330) > 0.6 && y < 0.93 ? 0.1 : 0) }) },
@@ -258,8 +265,8 @@ const wardrobe = {
 			{ shape: carve(0.008, chest, collarHole(0.072)), ...cloth("top", { shade: (x, y, z) => 0.92 + noise(x * 15, y * 11, z * 15) * 0.14 - (y < 0.93 && Math.sin(Math.atan2(x, z) * 90) > 0.3 ? 0.1 : 0) }) },
 			// The hood lies on the shoulders, open in front.
 			{ ...cloth("top"), shape: dent(carve(0.02, melt(0.05, egg([0, 1.478, -0.062], [0.128, 0.058, 0.088]), mirror(limb([0.105, 1.478, -0.03], [0.034, 1.452, 0.098], 0.036, 0.024))), egg([0, 1.53, 0.002], [0.074, 0.078, 0.086])), 0.008, (x, y, z) => (Math.sin(y * 85 + noise(x * 10, y * 10, z * 10) * 6) * 0.5 + 0.5) * 0.007), bones: only("body") },
-			{ ...cloth("top", { keep: 0.24 }), shape: patch(chest, both(0.004, slabAt(0, 1.04, 0.2, 0.12, 0.012), join(slabAt(0, 1.0, 0.2, 0.07), slabAt(0, 1.06, 0.13, 0.1)))) },
-			{ shape: mirror(strand([[0.026, 1.455, 0.118], [0.032, 1.41, 0.13], [0.03, 1.35, 0.133], [0.033, 1.3, 0.134]], [0.0034, 0.0034, 0.0034, 0.005])), cell: 0.004, keep: 0.25, slot: "trim", finish: "cloth", bones: only("body") },
+			{ ...cloth("top"), shape: patch(chest, both(0.004, slabAt(0, 1.04, 0.2, 0.12, 0.012), join(slabAt(0, 1.0, 0.2, 0.07), slabAt(0, 1.06, 0.13, 0.1)))) },
+			{ shape: mirror(strand([[0.026, 1.455, 0.118], [0.032, 1.41, 0.13], [0.03, 1.35, 0.133], [0.033, 1.3, 0.134]], [0.0034, 0.0034, 0.0034, 0.005])), cell: 0.004, slot: "trim", finish: "cloth", bones: only("body") },
 			{ ...cloth("top"), shape: sleeveOf(1.16, 0.915, elbowFolds), bones: onArm, twin: true },
 			{ ...cloth("top"), shape: dent(until(until(limb([0.2205, 0.95, -0.003], [0.2225, 0.86, -0.002], 0.036, 0.034), [0, 0.876, 0], [0, -1, 0]), [0, 0.922, 0], [0, 1, 0]), 0.003, (x, y, z) => Math.sin(Math.atan2(x - 0.222, z) * 16) * 0.002), cell: 0.006, bones: onArm, twin: true },
 		];
@@ -270,8 +277,8 @@ const wardrobe = {
 		return [
 			{ shape: carve(0.008, tee, collarHole(0.066), limb([0, 1.5, 0.09], [0, 1.44, 0.125], 0.03, 0.004)), ...cloth("top") },
 			{ ...cloth("top"), cell: 0.006, shape: melt(0.008, carve(0.004, hoop([0, 1.488, -0.008], 0.066, 0.015, [0.2, 0, 0]), egg([0, 1.5, 0.09], [0.022, 0.05, 0.05])), carve(0.004, fold, egg([0, 1.5, 0.01], [0.06, 0.06, 0.075]))), bones: only("body") },
-			{ ...cloth("top", { keep: 0.25 }), shape: patch(tee, slabAt(0, 1.16, 0.026, 0.52), 0.003) },
-			{ ...cloth("top", { keep: 0.25 }), shape: patch(tee, slabAt(0.075, 1.31, 0.066, 0.07, 0.008), 0.004) },
+			{ ...cloth("top"), shape: patch(tee, slabAt(0, 1.16, 0.026, 0.52), 0.003) },
+			{ ...cloth("top"), shape: patch(tee, slabAt(0.075, 1.31, 0.066, 0.07, 0.008), 0.004) },
 			...[1.38, 1.29, 1.2, 1.11, 1.02].map((y) => button(y, front(tee, 0, y) + 0.003)),
 			{ ...cloth("top"), shape: melt(0.006, sleeveOf(1.08, 1.12, creases([0.2, 1.24, 0], [0.1, -1, 0], 0.09, 0.011, 5)), hoop([0.2125, 1.118, -0.008], 0.043, 0.0115, [0, 0, -0.06])), bones: onArm, twin: true },
 			forearm,
@@ -283,8 +290,8 @@ const wardrobe = {
 		return [
 			{ shape: carve(0.006, wide, collarHole(0.07), limb([0, 1.5, 0.1], [0, 1.395, 0.12], 0.045, 0.004)), ...cloth("top") },
 			{ ...cloth("trim"), cell: 0.0062, shape: mirror(strand([[0.07, 1.478, 0.0], [0.05, 1.462, 0.072], [0.002, 1.392, front(wide, 0, 1.392) + 0.001]], 0.0078)), bones: only("body") },
-			{ ...cloth("top", { keep: 0.25 }), shape: patch(wide, slabAt(0.078, 1.3, 0.074, 0.076, 0.008), 0.005) },
-			{ ...cloth("top", { keep: 0.25 }), shape: mirror(patch(wide, slabAt(0.088, 0.945, 0.092, 0.09, 0.008), 0.005)) },
+			{ ...cloth("top"), shape: patch(wide, slabAt(0.078, 1.3, 0.074, 0.076, 0.008), 0.005) },
+			{ ...cloth("top"), shape: mirror(patch(wide, slabAt(0.088, 0.945, 0.092, 0.09, 0.008), 0.005)) },
 			{ ...cloth("top"), shape: sleeveOf(1.2, 1.2, creases([0.2, 1.26, 0], [0.1, -1, 0], 0.05, 0.01, 3)), bones: onArm, twin: true },
 			forearm,
 		];
@@ -296,8 +303,8 @@ const wardrobe = {
 		const folds = dent(shaped, 0.016, seams(loose(0.008, 11), (x, y, z) => drape(0.012, 13, 2)(x, y, z) * smooth(1.0, 0.75, y), hem(0.585)));
 		const coat = until(folds, [0, 0.572, 0], [0, -1, 0], 0.006);
 		const gap = (y) => 0.012 + smooth(1.12, 1.46, y) * 0.05 + smooth(1.0, 0.6, y) * 0.03;
-		const open = { box: coat.box, d: (x, y, z) => Math.max(coat.d(x, y, z), -shell1.d(x, y, z), z > 0 ? (gap(y) - Math.abs(x)) * 0.9 : -1) };
-		const shell1 = grow(coat, -0.011);
+		// Open in front, down to the shirt. The rest is one solid piece, nobody can look into it.
+		const open = carve(0.005, coat, { box: coat.box, d: (x, y, z) => Math.max((Math.abs(x) - gap(y)) * 0.9, -0.02 - smooth(1, 0.9, y) * 0.02 - z) });
 		const onCoat = (x, y, z) => {
 			if (y > 0.96) return onBody(x, y);
 			const side = x < 0 ? "L" : "R";
@@ -305,15 +312,15 @@ const wardrobe = {
 			return follow < 0.01 ? [["hips", 1]] : [["hips", 1 - follow], [`thigh${side}`, follow]];
 		};
 		return [
-			{ ...cloth("coat", { cell: 0.0105, keep: 0.2 }), shape: carve(0.006, open, collarHole(0.074)), bones: onCoat },
+			{ ...cloth("coat", { cell: 0.0105 }), shape: carve(0.006, open, collarHole(0.074)), bones: onCoat },
 			// Lapels that fold back.
-			{ ...cloth("coat"), cell: 0.0068, keep: 0.22, shape: mirror(both(0.004, both(0.004, grow(coat, 0.0085), carve(0, block([0.068, 1.36, 0.1], [0.072, 0.235, 0.2], 0.01, [0, 0, 0.3]), block([0.112, 1.372, 0.1], [0.045, 0.012, 0.3], 0.002, [0, 0, 0.5]))), { box: [-1, 0, -1, 1, 2, 1], d: (x, y) => (gap(y) - 0.002 - Math.abs(x)) * 0.9 })), bones: onCoat },
+			{ ...cloth("coat"), cell: 0.0068, shape: mirror(both(0.004, both(0.004, grow(coat, 0.0085), carve(0, block([0.068, 1.36, 0.1], [0.072, 0.235, 0.2], 0.01, [0, 0, 0.3]), block([0.112, 1.372, 0.1], [0.045, 0.012, 0.3], 0.002, [0, 0, 0.5]))), { box: [-1, 0, -1, 1, 2, 1], d: (x, y) => (gap(y) - 0.002 - Math.abs(x)) * 0.9 })), bones: onCoat },
 			{ ...cloth("coat"), cell: 0.0075, shape: carve(0.004, hoop([0, 1.482, -0.02], 0.079, 0.0165, [0.28, 0, 0]), egg([0, 1.5, 0.09], [0.05, 0.08, 0.062])), bones: only("body") },
-			{ ...cloth("coat", { keep: 0.25 }), shape: mirror(patch(coat, slabAt(0.11, 0.9, 0.088, 0.105, 0.01), 0.006)), bones: onCoat },
-			{ ...cloth("coat", { keep: 0.25 }), shape: patch(coat, slabAt(0.092, 1.29, 0.064, 0.07, 0.008), 0.006), bones: onCoat },
-			{ shape: join(limb([0.082, 1.292, 0.142], [0.082, 1.352, 0.14], 0.0042), limb([0.082, 1.33, 0.146], [0.082, 1.35, 0.1455], 0.0018)), cell: 0.0036, keep: 0.25, slot: "accent", finish: "plastic", bones: only("body") },
-			{ shape: limb([0.097, 1.292, 0.139], [0.097, 1.347, 0.137], 0.004), cell: 0.0036, keep: 0.25, slot: "black", bones: only("body") },
-			...[1.06, 0.98, 0.9].map((y) => ({ shape: egg([-gap(y) - 0.014, y, front(coat, -gap(y) - 0.014, y) + 0.002], [0.0075, 0.0075, 0.004]), cell: 0.0034, keep: 0.3, slot: "trim", bones: onCoat })),
+			{ ...cloth("coat"), shape: mirror(patch(coat, slabAt(0.11, 0.9, 0.088, 0.105, 0.01), 0.006)), bones: onCoat },
+			{ ...cloth("coat"), shape: patch(coat, slabAt(0.092, 1.29, 0.064, 0.07, 0.008), 0.006), bones: onCoat },
+			{ shape: join(limb([0.082, 1.292, 0.142], [0.082, 1.352, 0.14], 0.0042), limb([0.082, 1.33, 0.146], [0.082, 1.35, 0.1455], 0.0018)), cell: 0.0036, slot: "accent", finish: "plastic", bones: only("body") },
+			{ shape: limb([0.097, 1.292, 0.139], [0.097, 1.347, 0.137], 0.004), cell: 0.0036, slot: "black", bones: only("body") },
+			...[1.06, 0.98, 0.9].map((y) => ({ shape: egg([-gap(y) - 0.014, y, front(coat, -gap(y) - 0.014, y) + 0.002], [0.0075, 0.0075, 0.004]), cell: 0.0034, slot: "trim", bones: onCoat })),
 			{ ...cloth("coat"), shape: sleeveOf(1.22, 0.892, elbowFolds), bones: onArm, twin: true },
 		];
 	},
@@ -327,8 +334,8 @@ const wardrobe = {
 			{ ...cloth("coat", { cell: 0.012 }), shape: carve(0.006, gown, collarHole(0.07), limb([0, 1.52, 0.1], [0, 1.4, 0.14], 0.036, 0.004)), bones: onGown },
 			{ ...cloth("top"), cell: 0.0075, shape: both(0.004, grow(trunk(), 0.014), egg([0, 1.45, 0.09], [0.06, 0.1, 0.09])), bones: only("body") },
 			{ ...cloth("top"), cell: 0.006, shape: carve(0.004, hoop([0, 1.49, -0.004], 0.064, 0.0145, [0.2, 0, 0]), egg([0, 1.49, 0.09], [0.014, 0.05, 0.05])), bones: only("body") },
-			{ shape: join(egg([0, 1.462, 0.077], [0.012, 0.012, 0.01]), limb([0, 1.45, 0.082], [0, 1.36, 0.116], 0.0085, 0.017)), cell: 0.0055, keep: 0.25, slot: "accent", finish: "cloth", bones: only("body") },
-			...[-1, 1].map((s) => ({ ...cloth("trim"), cell: 0.0075, keep: 0.24, shape: stole(s), bones: onGown, shade: (x, y) => (Math.abs(y - 0.93) < 0.006 || Math.abs(y - 0.948) < 0.004 ? 0.62 : 1) })),
+			{ shape: join(egg([0, 1.462, 0.077], [0.012, 0.012, 0.01]), limb([0, 1.45, 0.082], [0, 1.36, 0.116], 0.0085, 0.017)), cell: 0.0055, slot: "accent", finish: "cloth", bones: only("body") },
+			...[-1, 1].map((s) => ({ ...cloth("trim"), cell: 0.0075, shape: stole(s), bones: onGown, shade: (x, y) => (Math.abs(y - 0.93) < 0.006 || Math.abs(y - 0.948) < 0.004 ? 0.62 : 1) })),
 			{ ...cloth("trim"), cell: 0.0075, shape: both(0.004, hoop([0, 1.474, -0.022], 0.083, 0.021, [0.36, 0, 0]), half([0, 0, 0.034], [0, 0, 1])), bones: only("body") },
 			// Sleeves like bells.
 			{ ...cloth("coat"), twin: true, bones: onArm, shape: dent(until(melt(0.04, sleeveOf(1.25, 0.8, elbowFolds), limb([0.214, 1.12, -0.012], [0.222, 0.9, -0.03], 0.055, 0.088)), [0, 0.905, 0], [0.05, -1, 0], 0.006), 0.012, (x, y, z) => (Math.sin(Math.atan2(x - 0.22, z + 0.02) * 9) * 0.5 + 0.5) * 0.01 * smooth(1.1, 0.95, y)) },
@@ -341,13 +348,13 @@ const legsOf = (loose1, bottom, folds) => {
 	const shin = mirror(limb([0.097, 0.5, 0.006], [0.1, 0.1, -0.006], 0.06 * loose1, 0.05 * loose1));
 	return until(until(dent(melt(0.03, hip, shin), 0.014, folds), [0, 1.012, 0], [0, 1, 0], 0.005), [0, bottom, 0], [0, -1, 0.06], 0.006);
 };
-const kneeFolds = (x, y, z) => creases([0.097, 0.5, 0], [0, -1, 0.05], 0.085, 0.011, 4, 3)(Math.abs(x), y, z) * (z > 0 ? 0.7 : 1.2) + creases([0.1, 0.14, 0], [0, -1, 0], 0.075, 0.013, 5, 8)(Math.abs(x), y, z) + creases([0.03, 0.86, 0.05], [0.6, -0.8, 0], 0.05, 0.008, 3, 1)(Math.abs(x), y, z);
+const kneeFolds = (x, y, z) => creases([0.097, 0.5, 0], [0, -1, 0.05], 0.085, 0.0065, 4, 3)(Math.abs(x), y, z) * (z > 0 ? 0.7 : 1.2) + creases([0.1, 0.14, 0], [0, -1, 0], 0.075, 0.013, 5, 8)(Math.abs(x), y, z) + creases([0.03, 0.86, 0.05], [0.6, -0.8, 0], 0.05, 0.008, 3, 1)(Math.abs(x), y, z);
 const trousers = () => {
 	const shape = legsOf(1, 0.062, kneeFolds);
 	return [
-		{ shape, cell: 0.0098, keep: 0.2, error: 0.0016, slot: "legs", finish: "denim", bones: onLeg, shade: (x, y, z) => { const worn = Math.exp(-(((y - 0.62) / 0.16) ** 2)) * smooth(0.02, 0.07, z) * 0.2; const seam = Math.exp(-((z / 0.006) ** 2)) * smooth(0.08, 0.12, Math.abs(x)) * 0.25; return 0.86 + worn + noise(x * 20, y * 12, z * 20) * 0.16 - seam; } },
-		{ shape: until(until(shell(egg([0, 0.99, -0.004], [0.143, 0.1, 0.1055]), 0.0058), [0, 1.008, 0], [0, 1, 0]), [0, 0.972, 0], [0, -1, 0]), cell: 0.0066, keep: 0.2, slot: "belt", finish: "leather", bones: only("hips") },
-		{ shape: carve(0.001, block([0, 0.99, 0.106], [0.044, 0.034, 0.01], 0.003), block([0, 0.99, 0.106], [0.028, 0.019, 0.02], 0.002)), cell: 0.0042, keep: 0.35, slot: "metal", finish: "metal", bones: only("hips") },
+		{ shape, cell: 0.0098, slot: "legs", finish: "denim", bones: onLeg, shade: (x, y, z) => { const worn = Math.exp(-(((y - 0.62) / 0.16) ** 2)) * smooth(0.02, 0.07, z) * 0.2; const seam = Math.exp(-((z / 0.006) ** 2)) * smooth(0.08, 0.12, Math.abs(x)) * 0.25; return 0.86 + worn + noise(x * 20, y * 12, z * 20) * 0.16 - seam; } },
+		{ shape: until(until(shell(egg([0, 0.99, -0.004], [0.143, 0.1, 0.1055]), 0.0058), [0, 1.008, 0], [0, 1, 0]), [0, 0.972, 0], [0, -1, 0]), cell: 0.0066, slot: "belt", finish: "leather", bones: only("hips") },
+		{ shape: carve(0.001, block([0, 0.99, 0.106], [0.044, 0.034, 0.01], 0.003), block([0, 0.99, 0.106], [0.028, 0.019, 0.02], 0.002)), cell: 0.0042, slot: "metal", finish: "metal", bones: only("hips") },
 	];
 };
 const sneakers = () => {
@@ -357,10 +364,10 @@ const sneakers = () => {
 	const lace = [0.052, 0.068, 0.084].map((z, i) => strand([[0.081, 0.081 - i * 0.0065, z], [0.105, 0.097 - i * 0.0095, z + 0.005], [0.129, 0.08 - i * 0.0065, z]], 0.0034));
 	const on = (x, y) => mixed("footR", "kneeR", smooth(0.088, 0.13, y));
 	return [
-		{ shape: upper, cell: 0.0068, keep: 0.22, slot: "shoes", finish: "leather", bones: on, twin: true, shade: (x, y, z) => (z > 0.105 ? 0.9 : 1) * (0.94 + noise(x * 40, y * 40, z * 40) * 0.1) },
-		{ shape: sole, cell: 0.0062, keep: 0.2, slot: "sole", finish: "rubber", bones: on, twin: true, shade: (x, y) => 0.72 + smooth(0.004, 0.02, y) * 0.28 },
-		{ shape: join(...lace), cell: 0.0042, keep: 0.22, slot: "sole", finish: "cloth", bones: on, twin: true },
-		{ shape: dent(limb([0.1, 0.1, -0.01], [0.1, 0.16, -0.008], 0.03, 0.031), 0.002, (x, y, z) => Math.sin(Math.atan2(x - 0.1, z) * 14) * 0.0014), cell: 0.0075, keep: 0.2, slot: "socks", finish: "cloth", bones: on, twin: true },
+		{ shape: upper, cell: 0.0068, slot: "shoes", finish: "leather", bones: on, twin: true, shade: (x, y, z) => (z > 0.105 ? 0.9 : 1) * (0.94 + noise(x * 40, y * 40, z * 40) * 0.1) },
+		{ shape: sole, cell: 0.0062, slot: "sole", finish: "rubber", bones: on, twin: true, shade: (x, y) => 0.72 + smooth(0.004, 0.02, y) * 0.28 },
+		{ shape: join(...lace), cell: 0.0042, slot: "sole", finish: "cloth", bones: on, twin: true },
+		{ shape: dent(limb([0.1, 0.1, -0.01], [0.1, 0.16, -0.008], 0.03, 0.031), 0.002, (x, y, z) => Math.sin(Math.atan2(x - 0.1, z) * 14) * 0.0014), cell: 0.0075, slot: "socks", finish: "cloth", bones: on, twin: true },
 	];
 };
 const hands = () => {
@@ -370,35 +377,43 @@ const hands = () => {
 		return melt(0.004, limb([0.2235, 0.806, z], [0.2195, 0.806 - l * 0.55, z + spread], r, r * 0.94), limb([0.2195, 0.806 - l * 0.55, z + spread], [0.2085, 0.806 - l * 1.08, z + spread * 1.6], r * 0.94, r * 0.86), limb([0.2085, 0.806 - l * 1.08, z + spread * 1.6], [0.1945 - i * 0.001, 0.806 - l * 1.42, z + spread * 1.8], r * 0.86, r * 0.72));
 	});
 	const thumb = melt(0.005, limb([0.215, 0.856, 0.03], [0.206, 0.826, 0.051], 0.0135, 0.0112), limb([0.206, 0.826, 0.051], [0.1975, 0.797, 0.057], 0.0112, 0.0088));
-	const hand = { shape: melt(0.0085, palm, join(...fingers), thumb), cell: 0.0044, keep: 0.24, error: 0.0008, slot: "skin", finish: "skin", bones: (x, y) => mixed("handR", "elbowR", smooth(0.87, 0.9, y)), twin: true, shade: (x, y) => { const red = smooth(0.8, 0.74, y) * 0.5; return [1, 1 - red * 0.16, 1 - red * 0.12]; } };
+	const hand = { shape: melt(0.0085, palm, join(...fingers), thumb), cell: 0.0044, slot: "skin", finish: "skin", bones: (x, y) => mixed("handR", "elbowR", smooth(0.87, 0.9, y)), twin: true, shade: (x, y) => { const red = smooth(0.8, 0.74, y) * 0.5; return [1, 1 - red * 0.16, 1 - red * 0.12]; } };
 	return [hand];
 };
 
 /* ───────── What people carry ───────── */
 const glasses = () => {
 	const lens = move(hoop([0, 0, 0], 0.0365, 0.0034, [Math.PI / 2, 0, 0], [1.08, 0.95]), [0.055, 1.712, 0.1545], [0, 0.16, 0]);
-	return [{ shape: join(mirror(lens), strand([[-0.018, 1.719, 0.158], [0, 1.724, 0.162], [0.018, 1.719, 0.158]], 0.003), mirror(strand([[0.093, 1.719, 0.148], [0.128, 1.72, 0.09], [0.139, 1.722, 0.0], [0.142, 1.7, -0.036]], 0.0029))), cell: 0.0036, keep: 0.2, slot: "glasses", finish: "plastic", bones: only("head") }];
+	return [{ shape: join(mirror(lens), strand([[-0.018, 1.719, 0.158], [0, 1.724, 0.162], [0.018, 1.719, 0.158]], 0.003), mirror(strand([[0.093, 1.719, 0.148], [0.128, 1.72, 0.09], [0.139, 1.722, 0.0], [0.142, 1.7, -0.036]], 0.0029))), cell: 0.0036, slot: "glasses", finish: "plastic", bones: only("head") }];
 };
 const stethoscope = () => [
-	{ shape: strand([[0.055, 1.345, 0.152], [0.078, 1.43, 0.135], [0.092, 1.488, 0.03], [0.06, 1.5, -0.075], [-0.06, 1.5, -0.075], [-0.092, 1.488, 0.03], [-0.078, 1.43, 0.135], [-0.05, 1.33, 0.156], [-0.056, 1.255, 0.157]], 0.0052, { steps: 7 }), cell: 0.0052, keep: 0.16, slot: "black", finish: "rubber", bones: only("body") },
-	{ shape: join(until(until(ball([-0.056, 1.235, 0.15], 0.021), [0, 0, 0.158], [0, 0, 1]), [0, 0, 0.146], [0, 0, -1]), limb([0.055, 1.345, 0.152], [0.062, 1.31, 0.155], 0.0038)), cell: 0.0045, keep: 0.25, slot: "metal", finish: "metal", bones: only("body") },
+	{ shape: strand([[0.055, 1.345, 0.152], [0.078, 1.43, 0.135], [0.092, 1.488, 0.03], [0.06, 1.5, -0.075], [-0.06, 1.5, -0.075], [-0.092, 1.488, 0.03], [-0.078, 1.43, 0.135], [-0.05, 1.33, 0.156], [-0.056, 1.255, 0.157]], 0.0052, { steps: 7 }), cell: 0.0052, slot: "black", finish: "rubber", bones: only("body") },
+	{ shape: join(until(until(ball([-0.056, 1.235, 0.15], 0.021), [0, 0, 0.158], [0, 0, 1]), [0, 0, 0.146], [0, 0, -1]), limb([0.055, 1.345, 0.152], [0.062, 1.31, 0.155], 0.0038)), cell: 0.0045, slot: "metal", finish: "metal", bones: only("body") },
 ];
 const headset = () => [
-	{ shape: strand([[-0.148, 1.73, -0.012], [-0.142, 1.86, -0.012], [0, 1.958, -0.012], [0.142, 1.86, -0.012], [0.148, 1.73, -0.012]], [0.008, 0.0105, 0.012, 0.0105, 0.008]), cell: 0.0062, keep: 0.16, slot: "black", finish: "plastic", bones: only("head") },
-	{ shape: mirror(egg([0.153, 1.706, -0.01], [0.022, 0.046, 0.04])), cell: 0.006, keep: 0.2, slot: "accent", finish: "leather", bones: only("head") },
-	{ shape: join(strand([[-0.158, 1.69, 0.01], [-0.142, 1.64, 0.085], [-0.09, 1.612, 0.142]], 0.0032), egg([-0.082, 1.611, 0.147], [0.011, 0.0075, 0.0075])), cell: 0.0042, keep: 0.2, slot: "black", finish: "plastic", bones: only("head") },
+	{ shape: strand([[-0.148, 1.73, -0.012], [-0.142, 1.86, -0.012], [0, 1.958, -0.012], [0.142, 1.86, -0.012], [0.148, 1.73, -0.012]], [0.008, 0.0105, 0.012, 0.0105, 0.008]), cell: 0.0062, slot: "black", finish: "plastic", bones: only("head") },
+	{ shape: mirror(egg([0.153, 1.706, -0.01], [0.022, 0.046, 0.04])), cell: 0.006, slot: "accent", finish: "leather", bones: only("head") },
+	{ shape: join(strand([[-0.158, 1.69, 0.01], [-0.142, 1.64, 0.085], [-0.09, 1.612, 0.142]], 0.0032), egg([-0.082, 1.611, 0.147], [0.011, 0.0075, 0.0075])), cell: 0.0042, slot: "black", finish: "plastic", bones: only("head") },
 ];
 const card = () => [
-	{ shape: strand([[0.03, 1.27, 0.145], [0.07, 1.43, 0.128], [0.078, 1.49, 0.02], [0, 1.505, -0.075], [-0.078, 1.49, 0.02], [-0.07, 1.43, 0.128], [0.02, 1.27, 0.145]], 0.0032, { steps: 6 }), cell: 0.0045, keep: 0.14, slot: "accent", finish: "cloth", bones: only("body") },
-	{ shape: block([0.026, 1.225, 0.15], [0.05, 0.072, 0.005], 0.0022, [-0.08, 0, 0.03]), cell: 0.0042, keep: 0.2, slot: "white", finish: "paper", bones: only("body") },
-	{ shape: block([0.026, 1.236, 0.154], [0.026, 0.026, 0.003], 0.001, [-0.08, 0, 0.03]), cell: 0.0035, keep: 0.2, slot: "accent", finish: "paper", bones: only("body") },
+	{ shape: strand([[0.03, 1.27, 0.145], [0.07, 1.43, 0.128], [0.078, 1.49, 0.02], [0, 1.505, -0.075], [-0.078, 1.49, 0.02], [-0.07, 1.43, 0.128], [0.02, 1.27, 0.145]], 0.0032, { steps: 6 }), cell: 0.0045, slot: "accent", finish: "cloth", bones: only("body") },
+	{ shape: block([0.026, 1.225, 0.15], [0.05, 0.072, 0.005], 0.0022, [-0.08, 0, 0.03]), cell: 0.0042, slot: "white", finish: "paper", bones: only("body") },
+	{ shape: block([0.026, 1.236, 0.154], [0.026, 0.026, 0.003], 0.001, [-0.08, 0, 0.03]), cell: 0.0035, slot: "accent", finish: "paper", bones: only("body") },
 ];
 /** The cap of a graduate, with its tassel. */
 const cap2 = () => [
-	{ shape: until(grow(bonnet(0.008), 0.004), [0, 1.815, 0], [0, -1, -0.16], 0.004), cell: 0.008, keep: 0.2, slot: "coat", finish: "cloth", bones: only("head") },
-	{ shape: block([0, 1.935, -0.02], [0.35, 0.011, 0.35], 0.004, [0.07, 0.62, 0]), cell: 0.008, keep: 0.1, slot: "coat", finish: "cloth", bones: only("head") },
-	{ shape: join(egg([0, 1.946, -0.02], [0.012, 0.006, 0.012]), strand([[0, 1.947, -0.02], [0.1, 1.944, 0.05], [0.158, 1.936, 0.085], [0.166, 1.86, 0.09], [0.164, 1.8, 0.09]], 0.0033), limb([0.164, 1.795, 0.09], [0.165, 1.73, 0.092], 0.009, 0.0125)), cell: 0.005, keep: 0.18, slot: "gold", finish: "cloth", bones: only("head") },
+	{ shape: until(grow(bonnet(0.008), 0.004), [0, 1.815, 0], [0, -1, -0.16], 0.004), cell: 0.008, slot: "coat", finish: "cloth", bones: only("head") },
+	{ shape: block([0, 1.924, -0.02], [0.35, 0.011, 0.35], 0.004, [0.07, 0.62, 0]), cell: 0.008, slot: "coat", finish: "cloth", bones: only("head") },
+	{ shape: join(egg([0, 1.946, -0.02], [0.012, 0.006, 0.012]), strand([[0, 1.947, -0.02], [0.1, 1.944, 0.05], [0.158, 1.936, 0.085], [0.166, 1.86, 0.09], [0.164, 1.8, 0.09]], 0.0033), limb([0.164, 1.795, 0.09], [0.165, 1.73, 0.092], 0.009, 0.0125)), cell: 0.005, slot: "gold", finish: "cloth", bones: only("head") },
 ];
+
+/** How many triangles everything may have, on both sides together. */
+export const TRIANGLES = {
+	"head-man": 3300, "head-man-2": 3300, "head-woman": 3300,
+	"hair-short": 3000, "hair-neat": 2000, "hair-long": 3000, "hair-bun": 2200, "hair-scarf": 2100, "hair-cap": 2000, beard: 600,
+	tee: 1700, vest: 300, jumper: 1900, hoodie: 2500, shirt: 2500, scrubs: 2000, coat: 2700, gown: 2800,
+	legs: 1400, shoes: 1100, hands: 1100, glasses: 420, stethoscope: 420, headset: 420, card: 240,
+};
 
 export const people = {
 	"head-man": () => head(face(), { thick: 1.12, full: 0.9, smile: 1, lashes: false }),
@@ -408,8 +423,8 @@ export const people = {
 	"hair-neat": () => [hair(swept(parted(), 0.008, { front: 1.822, neck: 1.62 }))],
 	"hair-long": () => [hair(long())],
 	"hair-bun": () => [hair(tied())],
-	"hair-scarf": () => [{ ...cloth("hair"), cell: 0.0085, keep: 0.24, shape: scarf(), bones: (x, y) => mixed("body", "head", smooth(1.46, 1.6, y)) }],
-	"hair-cap": () => [hair(both(0.01, curls(), half([0, 1.835, 0], [0, 1, 0.12]))), ...cap2()],
+	"hair-scarf": () => [{ ...cloth("hair"), cell: 0.0085, shape: scarf(), bones: (x, y) => mixed("body", "head", smooth(1.46, 1.6, y)) }],
+	"hair-cap": () => [hair(both(0.006, swept([], 0.007, { front: 1.808, neck: 1.62 }), half([0, 1.83, 0], [0, 1, 0.12]))), ...cap2()],
 	beard: () => [hair(beard(), { cell: 0.006 })],
 	...wardrobe,
 	legs: trousers,

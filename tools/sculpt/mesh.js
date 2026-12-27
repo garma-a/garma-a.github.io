@@ -1,11 +1,11 @@
 /* From clay to triangles: a net of small squares is pulled tight around the shape, then every
    triangle that does not add anything is taken out again. */
-import { MeshoptSimplifier } from "meshoptimizer";
+import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
-await MeshoptSimplifier.ready;
+await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 
-/** @returns {{ positions: Float32Array, normals: Float32Array, index: Uint32Array }} */
-export function skin(shape, cell, { keep = 0.25, error = 0.004 } = {}) {
+/** The whole net, still far too fine. @returns {{ positions: Float32Array, normals: Float32Array, index: Uint32Array }} */
+export function skin(shape, cell) {
 	const { d } = shape;
 	const low = shape.box.slice(0, 3).map((v) => v - cell * 1.5);
 	const size = shape.box.slice(3).map((v, i) => Math.ceil((v + cell * 1.5 - low[i]) / cell) + 1);
@@ -22,7 +22,8 @@ export function skin(shape, cell, { keep = 0.25, error = 0.004 } = {}) {
 			field[a + nx * (b + ny * c)] = skip ? far : d(low[0] + a * cell, low[1] + b * cell, low[2] + c * cell);
 	}
 	const slope = (x, y, z) => {
-		const e = cell * 0.35;
+		// Not too close, or every tiny fold turns into a hard edge once most triangles are gone.
+		const e = cell * 0.75;
 		const g = [d(x + e, y, z) - d(x - e, y, z), d(x, y + e, z) - d(x, y - e, z), d(x, y, z + e) - d(x, y, z - e)];
 		const long = Math.hypot(...g) || 1;
 		return g.map((v) => v / long);
@@ -67,20 +68,44 @@ export function skin(shape, cell, { keep = 0.25, error = 0.004 } = {}) {
 		if (here !== field[at(i, j + 1, k)] < 0) quad(spots[at(i - 1, j, k - 1)], spots[at(i - 1, j, k)], spots[at(i, j, k)], spots[at(i, j, k - 1)], !here);
 		if (here !== field[at(i, j, k + 1)] < 0) quad(spots[at(i - 1, j - 1, k)], spots[at(i, j - 1, k)], spots[at(i, j, k)], spots[at(i - 1, j, k)], !here);
 	}
-	return thin({ positions: Float32Array.from(positions), normals: Float32Array.from(normals), index: Uint32Array.from(index) }, keep, error);
+	return { positions: Float32Array.from(positions), normals: Float32Array.from(normals), index: Uint32Array.from(index) };
 }
 
-/** Takes out triangles until only `keep` of them are left, or until the shape would change by more than `error` units. */
-export function thin({ positions, normals, index }, keep, error) {
+/** Takes out triangles, as long as the shape does not change by more than `error` units. A wrong light counts as well. */
+export function thin({ positions, normals, index }, error) {
 	const scale = MeshoptSimplifier.getScale(positions, 3);
-	const [fewer] = MeshoptSimplifier.simplifyWithAttributes(index, positions, 3, normals, 3, [0.35, 0.35, 0.35], null, Math.max(12, Math.floor((index.length * keep) / 3) * 3), error / scale, []);
-	return tidy({ positions, normals, index: fewer });
+	const light = 0.011 / scale;
+	const [fewer] = MeshoptSimplifier.simplifyWithAttributes(index, positions, 3, normals, 3, [light, light, light], null, 36, error / scale, []);
+	return { positions, normals, index: fewer };
+}
+
+/** Finds the one error with which all parts together stay under `most` triangles, so the detail goes where it is needed. */
+export function thinned(parts, most) {
+	const count = (made) => made.reduce((sum, { index }, i) => sum + (index.length / 3) * (parts[i].twin ? 2 : 1), 0);
+	const wide = parts.map(({ mesh: { positions } }) => {
+		const [low, high] = [[9, 9, 9], [-9, -9, -9]];
+		positions.forEach((v, i) => { low[i % 3] = Math.min(low[i % 3], v); high[i % 3] = Math.max(high[i % 3], v); });
+		return Math.hypot(...high.map((v, c) => v - low[c]));
+	});
+	const make = (error) => parts.map(({ mesh, done, fine = 1 }, i) => (done ? mesh : thin(mesh, Math.min(error * fine, wide[i] * 0.05))));
+	let [low, high] = [0.0002, 0.03];
+	for (let i = 0; i < 9; i++) {
+		const middle = Math.sqrt(low * high);
+		if (count(make(middle)) > most) low = middle;
+		else high = middle;
+	}
+	return { made: make(high).map(tidy), error: high };
 }
 
 /** Leaves out the corners nobody uses, and puts the others into the order they are needed in. */
 export function tidy({ positions, normals, index }) {
 	const names = new Map();
-	const order = Uint32Array.from(index, (i) => {
+	// Neighbours next to each other: that packs better, and graphics cards like it as well.
+	const near = Uint32Array.from(index);
+	const [places] = MeshoptEncoder.reorderMesh(near, true, true);
+	const back = new Map([...places].map((to, from) => [to, from]));
+	const order = Uint32Array.from(near, (n) => {
+		const i = back.get(n);
 		if (!names.has(i)) names.set(i, names.size);
 		return names.get(i);
 	});

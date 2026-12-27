@@ -9,7 +9,7 @@ export function graduation(kit, group) {
 	const stage = shop.put(group, mold([[post(1.05, 1.2, 0.3, 40), "#7a4a5e", [0, 0.15, 0]], [ring(1.08, 0.03, Math.PI * 2, 44), palette.line, [0, 0.3, 0], [Math.PI / 2, 0, 0], 1, 1.8]]), -x, 0, 0.5, 0, phone ? 0.95 : 1.1);
 	const graduate = person(kit, group, { x: -x, y: phone ? 0.29 : 0.33, z: 0.5, turn: 0.22, size: phone ? 1.3 : 1.62, hair: "cap", tint: "#27316e", glasses: "#ffe9c4", top: "#ffffff", coat: "#27316e", legs: "#1b2247", shoes: "#141828" });
 	shop.put(graduate.body, mold([[ring(0.2, 0.05, Math.PI * 1.2, 20, 6), "#ffc46b", [0, 0.4, 0.09], [-0.35, 0, Math.PI * 0.9]], ...[-1, 1].map((s) => [brick(0.09, 0.4, 0.03, 0.01), "#ffc46b", [s * 0.12, 0.13, 0.215]])]));
-	const scroll = shop.put(graduate.right.hand, mold([[pill(0.055, 0.42, 14), "#fff6e6", [0, 0, 0]], [post(0.062, 0.062, 0.07, 14), "#f0455c", [0, 0, 0]]]), 0, 0, 0.06);
+	const scroll = shop.put(graduate.right.grip, mold([[pill(0.055, 0.42, 14), "#fff6e6", [0, 0, 0]], [post(0.062, 0.062, 0.07, 14), "#f0455c", [0, 0, 0]]]), 0, 0, 0.06);
 	scroll.rotation.z = 0.5;
 
 	// Not a picture of the certificate: only a board with what it says.

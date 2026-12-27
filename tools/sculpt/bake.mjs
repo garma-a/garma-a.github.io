@@ -7,11 +7,11 @@
    two bones. All of it is written as the difference to the corner before, because that packs well. */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { openness, skin } from "./mesh.js";
+import { openness, skin, thinned } from "./mesh.js";
 import { join } from "./clay.js";
 
 const [, , pack, ...wanted] = process.argv;
-const { [pack]: models, BONES = [], JOINTS = null } = await import(`./models/${pack}.js`);
+const { [pack]: models, BONES = [], JOINTS = null, TRIANGLES } = await import(`./models/${pack}.js`);
 const cache = `/tmp/clay/${pack}`;
 mkdirSync(cache, { recursive: true });
 
@@ -22,24 +22,25 @@ for (const [name, make] of Object.entries(models)) {
 	const parts = make();
 	const solid = parts.filter(({ shape }) => shape).map(({ shape }) => shape);
 	const all = solid.length ? join(...solid) : null;
-	const done = parts.map(({ shape, mesh, cell, keep, error, slot, finish = "plastic", bones, shade, twin = false, glow = 0 }) => {
-		const { positions, normals, index } = mesh ?? skin(shape, cell, { keep, error });
+	const { made, error } = thinned(parts.map(({ shape, mesh, cell, twin, fine }) => ({ mesh: mesh ?? skin(shape, cell), done: Boolean(mesh), twin, fine })), TRIANGLES[name]);
+	const done = parts.map(({ slot, finish = "plastic", bones, shade, twin = false, glow = 0, bright = 0 }, part) => {
+		const { positions, normals, index } = made[part];
 		const count = positions.length / 3;
 		const [tones, open, joints, weights] = [[], [], [], []];
 		for (let i = 0; i < count; i++) {
 			const [x, y, z] = positions.subarray(i * 3, i * 3 + 3);
 			const n = normals.subarray(i * 3, i * 3 + 3);
 			const tone = shade?.(x, y, z) ?? 1;
-			tones.push(...(Array.isArray(tone) ? tone : [tone, tone, tone]).map((v) => Math.round(Math.max(0, Math.min(1.99, v)) * 127)));
-			open.push(all && !glow ? Math.round(openness(all.d, x, y, z, n, 0.07) * 255) : 255);
+			tones.push(...(Array.isArray(tone) ? tone : [tone, tone, tone]).map((v) => Math.round(Math.max(0, Math.min(1.98, v)) * 32) * 4));
+			open.push(all && !glow ? Math.min(255, Math.round(Math.max(bright, openness(all.d, x, y, z, n, 0.07)) * 32) * 8) : 255);
 			const pull = bones?.(x, y, z) ?? [["", 1]];
 			joints.push(Math.max(0, BONES.indexOf(pull[0][0])), Math.max(0, BONES.indexOf(pull[1]?.[0] ?? pull[0][0])));
-			weights.push(Math.round((pull[1]?.[1] ?? 0) * 255));
+			weights.push(Math.min(255, Math.round((pull[1]?.[1] ?? 0) * 32) * 8));
 		}
-		return { slot, finish, twin, glow, count, corners: index.length, positions: [...positions], normals: [...normals].map((v) => Math.round(v * 127)), tones, open, joints, weights, index: [...index] };
+		return { slot, finish, twin, glow, count, corners: index.length, positions: [...positions], normals: [...normals].map((v) => Math.round(v * 63) * 2), tones, open, joints, weights, index: [...index] };
 	});
 	writeFileSync(file, JSON.stringify(done));
-	console.log(`${name}: ${done.reduce((sum, { corners }) => sum + corners / 3, 0)} triangles, ${done.map((d) => `${d.slot} ${d.corners / 3}`).join(", ")}   ${((Date.now() - started) / 1000).toFixed(1)} s`);
+	console.log(`${name}: ${done.reduce((sum, { corners, twin }) => sum + (corners / 3) * (twin ? 2 : 1), 0)} triangles, ${done.map((d) => `${d.slot} ${d.corners / 3}`).join(", ")}   error ${(error * 1000).toFixed(1)} mm   ${((Date.now() - started) / 1000).toFixed(1)} s`);
 }
 
 /* ── Packing ── */

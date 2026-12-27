@@ -61,7 +61,7 @@ function lab(kit, spot) {
 	right.add(display);
 	const alarm = shop.put(right, mold([[ball(0.07, 12, 8), "#ff5a6e", [0, 0, 0], [0, 0, 0], 1, 1.8]]), 0.72, 1.54, 0);
 	const second = person(kit, right, { x: -0.42, z: -0.56, coat: "#ffffff", top: "#f0889a", legs: "#6a4a63", hair: "scarf", tint: "#4aa9c4", skin: 0, badge: "#f0455c" });
-	shop.put(second.right.hand, mold(tubeOf("#f0455c")), 0, 0.02, 0.06);
+	shop.put(second.right.grip, mold(tubeOf("#f0455c")), 0, 0.02, 0.06);
 
 	return (clock) => {
 		first.breathe(clock);
@@ -115,7 +115,7 @@ function rescue(kit, spot) {
 	other.position.set(-x, 0, 1.15);
 	spot.add(other);
 	const finder = person(kit, other, { x: phone ? 0.1 : -0.4, turn: 0.5, top: "#f5694a", legs: "#2c3f66", hair: "short", skin: 2, tint: "#1e1512" });
-	shop.put(finder.right.hand, mold([[brick(0.13, 0.25, 0.025, 0.012), "#10151f", [0, 0.05, 0.05]], [brick(0.11, 0.21, 0.004, 0), "#8ff0dc", [0, 0.05, 0.034], [0, 0, 0], 1, 1.4]]), 0, 0, 0.02);
+	shop.put(finder.right.grip, mold([[brick(0.13, 0.25, 0.025, 0.012), "#10151f", [0, 0.05, 0.05]], [brick(0.11, 0.21, 0.004, 0), "#8ff0dc", [0, 0.05, 0.034], [0, 0, 0], 1, 1.4]]), 0, 0, 0.02);
 	const marker = shop.put(other, pin, phone ? -0.75 : -1.2, 0, 0.1, 0.2, 0.42);
 	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.25, sit: 1, color: "#fbf7ee" }]);
 	// Parked behind the finder. The screens hang at the same height, so it keeps away from them.
@@ -169,7 +169,7 @@ function game(kit, spot) {
 			: [{ hair: "scarf", tint: "#2563d8", skin: 0 }, { hair: "neat", tint: "#2b1d17", skin: 2, glasses: "#ffe9c4" }];
 		const players = looks.map((look, i) => {
 			const one = person(kit, sofa, { ...look, x: (i ? 1 : -1) * 0.44, y: 0.02, z: 0.08, pose: "sit", top: i ? shirt : red ? "#ff8a5c" : "#6fd6ea", legs: "#1c2a66" });
-			shop.put(one.right.hand, handy);
+			shop.put(one.right.grip, handy);
 			return one;
 		});
 		return { sofa, players, joy: 0 };
@@ -220,7 +220,7 @@ function servers(kit, spot) {
 	);
 	const typist = person(kit, left, { hair: "short", glasses: "#ffe9c4", top: "#5a54e8", legs: "#26345e", tint: "#1e1512", headset: "#ff4e3d" });
 	const helper = person(kit, right, { turn: 0.55, hair: "long", tint: "#3a2418", top: "#ffb066", legs: "#40305c", skin: 1 });
-	const stick = shop.put(helper.right.hand, mold([[brick(0.42, 0.2, 0.05, 0.015), "#b63a32", [0, 0, 0.08]], ...[-0.13, 0, 0.13].map((dx) => [brick(0.09, 0.11, 0.02, 0), "#ffcfc4", [dx, 0.02, 0.112]]), [brick(0.4, 0.025, 0.055, 0), "#ffc46b", [0, -0.1, 0.08], [0, 0, 0], 1, 1.2]]));
+	const stick = shop.put(helper.right.grip, mold([[brick(0.42, 0.2, 0.05, 0.015), "#b63a32", [0, 0, 0.08]], ...[-0.13, 0, 0.13].map((dx) => [brick(0.09, 0.11, 0.02, 0), "#ffcfc4", [dx, 0.02, 0.112]]), [brick(0.4, 0.025, 0.055, 0), "#ffc46b", [0, -0.1, 0.08], [0, 0, 0], 1, 1.2]]));
 	return (clock) => {
 		typist.breathe(clock);
 		typist.arm(typist.left, 0.62, 1.05 + Math.sin(clock * 13) * 0.07, -0.12);
