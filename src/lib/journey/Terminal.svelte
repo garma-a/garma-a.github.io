@@ -10,7 +10,7 @@
 	const lessons = [
 		{
 			name: "Strings",
-			line: "SET stores a value and GET reads it back. Every glass cell is one key.",
+			line: "SET stores a value and GET reads it back. Every locker in the wall is one key.",
 			tries: ["SET city Aswan", "GET city", "TYPE city"],
 		},
 		{
