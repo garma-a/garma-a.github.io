@@ -46,6 +46,7 @@ const FINISHES = {
 	bricks: [0.9, 0, 0.5, 0.16, 0.4, 3],
 	asphalt: [0.82, 0, 0.8, 0.2, 0.5, 3],
 	leaf: [0.72, 0, 0.95, 0.42, 1.3, 2],
+	foliage: [0.78, 0, 1.6, 0.13, 0.16, 0],
 	flag: [0.92, 0, 1.1, 0.1, 0.3, 0],
 	bark: [0.95, 0, 0.7, 0.34, 1.2, 1],
 	grass: [0.9, 0, 0.8, 0.3, 0.6, 1],
@@ -60,7 +61,7 @@ const FINISHES = {
 const names = Object.keys(FINISHES);
 export const finishOf = (name) => Math.max(0, names.indexOf(name));
 /** What the wind moves. */
-export const LIGHT = new Set(["leaf", "grass", "flag"].map(finishOf));
+export const LIGHT = new Set(["leaf", "foliage", "grass", "flag"].map(finishOf));
 
 const DICE = "float dice(vec2 v) { vec3 q = fract(vec3(v.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }";
 
@@ -132,7 +133,7 @@ export function painted(shared, rich) {
 	const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, envMapIntensity: 1 });
 	const looks = names.map((name) => new Vector4(...FINISHES[name].slice(2)));
 	const shines = names.map((name) => new Vector2(...FINISHES[name]));
-	const [bricks, glazed, leaf, grass, skin] = ["bricks", "window", "leaf", "grass", "skin"].map(finishOf);
+	const [bricks, glazed, leaf, foliage, grass, skin] = ["bricks", "window", "leaf", "foliage", "grass", "skin"].map(finishOf);
 	material.onBeforeCompile = (shader) => {
 		Object.assign(shader.uniforms, shared, { looks: { value: looks }, shines: { value: shines } });
 		shader.vertexShader = shader.vertexShader
@@ -272,10 +273,10 @@ export function painted(shared, rich) {
 				"#include <emissivemap_fragment>",
 				`float edge1 = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
 				// The air shines around the edges of everything, which lifts it off the background.
-				totalEmissiveRadiance += air * edge1 * edge1 * edge1 * (0.35 + diffuseColor.rgb) * 0.55 * (1.0 - vStuff.y);
+				totalEmissiveRadiance += air * edge1 * edge1 * edge1 * (0.35 + diffuseColor.rgb) * 0.55 * (1.0 - vStuff.y) * (kind == ${foliage} ? 0.35 : 1.0);
 				totalEmissiveRadiance += inside;
 				if (kind == ${skin}) totalEmissiveRadiance += diffuseColor.rgb * vec3(0.13, 0.045, 0.03);
-				if (kind == ${leaf} || kind == ${grass}) totalEmissiveRadiance += diffuseColor.rgb * air * 0.22;`
+				if (kind == ${leaf} || kind == ${foliage} || kind == ${grass}) totalEmissiveRadiance += diffuseColor.rgb * air * 0.22;`
 			)
 			.replace(
 				"#include <aomap_fragment>",

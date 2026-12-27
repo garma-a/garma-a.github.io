@@ -113,8 +113,21 @@ function crown(clumps, { leaves, long, wide, flat = 0.82, seed = 1, rise = 0.25,
 	const [out, at, way] = [new Vector3(), new Vector3(), new Vector3()];
 	clumps.forEach((clump, k) => {
 		const [cx, cy, cz, r] = clump;
-		core(pile, [cx, cy, cz, r * 0.84], flat);
+		core(pile, [cx, cy, cz, r * 0.8], flat);
 		const count = Math.round((leaves * r * r) / skin);
+		const buried = (reach) => clumps.some(([x, y, z, rr], other) => other !== k && Math.hypot(at.x - x, (at.y - y) / flat, at.z - z) < rr * reach);
+		// Dark leaves lie on the core like shingles, so there is depth between the bright ones.
+		for (let i = 0; i < count * 0.8; i++) {
+			const y = 1 - ((i + 0.5) / (count * 0.8)) * 1.96;
+			const a = i * 2.39996 + k * 2;
+			const flatR = Math.sqrt(Math.max(0, 1 - y * y));
+			out.set(Math.cos(a) * flatR, y, Math.sin(a) * flatR);
+			at.set(cx + out.x * r * 0.8, cy + out.y * r * 0.8 * flat, cz + out.z * r * 0.8);
+			if (buried(0.78)) continue;
+			const luck = dice(i * 2.9 + k * 5 + seed);
+			way.set((luck - 0.5) * 1.6, -1, (dice(i * 1.1 + k) - 0.5) * 1.6).addScaledVector(out, -way.dot(out) + 0.22).normalize();
+			leaf(pile, at, way, out, long * (1.15 + luck * 0.4), wide * 1.35, [GREENS, 0.1 + ((at.y - low) / (high - low)) * 0.22 + luck * 0.14]);
+		}
 		for (let i = 0; i < count; i++) {
 			// Evenly over the ball, then shaken a little.
 			const y = 1 - ((i + 0.5) / count) * 1.86;
@@ -125,7 +138,7 @@ function crown(clumps, { leaves, long, wide, flat = 0.82, seed = 1, rise = 0.25,
 			const reach = r * (0.8 + luck * 0.26);
 			at.set(cx + out.x * reach, cy + out.y * reach * flat, cz + out.z * reach);
 			// What lies inside another clump is never seen.
-			if (clumps.some(([x, yy, z, rr], other) => other !== k && Math.hypot(at.x - x, (at.y - yy) / flat, at.z - z) < rr * 0.8)) continue;
+			if (buried(0.8)) continue;
 			const spin = dice(i * 3.3 + k) * Math.PI * 2;
 			way.set(Math.cos(spin), Math.sin(spin * 1.7) * 0.5 + rise, Math.sin(spin)).addScaledVector(out, 0.75).normalize();
 			const light = 0.16 + ((at.y - low) / (high - low)) * 0.36 + (out.y * 0.5 + 0.5) * 0.18 + (luck - 0.5) * 0.26;
@@ -204,14 +217,14 @@ function ficus(rich) {
 		branch([[0.01, 0.96, 0], [-0.22, 1.32, -0.04], [-0.5, 1.62, -0.08]], 0.085, 0.04),
 		branch([[0, 1.1, 0.02], [0.05, 1.4, 0.24], [0.08, 1.66, 0.46]], 0.07, 0.035),
 		branch([[0, 1.08, 0], [-0.03, 1.4, -0.22], [-0.05, 1.68, -0.46]], 0.07, 0.035),
-		[crown(clumps, rich ? { leaves: 900, long: 0.19, wide: 0.056, seed: 3, round: true } : { leaves: 420, long: 0.29, wide: 0.09, seed: 3 }), "#ffffff", flat, flat, 1, 0, "leaf"],
+		[crown(clumps, rich ? { leaves: 900, long: 0.19, wide: 0.056, seed: 3, round: true } : { leaves: 420, long: 0.29, wide: 0.09, seed: 3 }), "#ffffff", flat, flat, 1, 0, "foliage"],
 	];
 }
 
 /** One frond: a rib that rises, bends and hangs, with narrow leaflets down both sides. */
 function frond(pile, { from, angle, rise, long, droop, pairs, wide, row, light }) {
 	const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-	const pointAt = (t) => new Vector3(from.x + cos * long * t * (1 - t * 0.16 * droop), from.y + long * (rise * t - droop * t * t), from.z + sin * long * t * (1 - t * 0.16 * droop));
+	const pointAt = (t) => new Vector3(from.x + cos * long * t * (1 - t * 0.16 * droop), from.y + long * (rise * t - droop * t * t * (1.12 - t * 0.38)), from.z + sin * long * t * (1 - t * 0.16 * droop));
 	const side = new Vector3(-sin, 0, cos);
 	const [rib, along, over, out, way] = Array.from({ length: 5 }, () => new Vector3());
 	const wood = toneOf(row, light - 0.05).clone();
@@ -232,7 +245,7 @@ function frond(pile, { from, angle, rise, long, droop, pairs, wide, row, light }
 			last = now;
 		}
 		if (t < 0.1) continue;
-		const size = long * 0.34 * Math.sin(Math.min(1, t * 1.15 + 0.1) * Math.PI) ** 0.6 + 0.05;
+		const size = long * 0.34 * Math.sin(Math.min(1, t * 0.98 + 0.1) * Math.PI) ** 0.6 + 0.05;
 		for (const s of [-1, 1]) {
 			const luck = dice(i * 2.3 + s + angle * 7);
 			// Out and forward, a little up from the rib, and the tip gives in to its weight.
@@ -279,17 +292,27 @@ function palm(rich) {
 			const step = stepOf(t);
 			return 0.112 - t * 0.026 + Math.max(0, 1 - t * 9) ** 2 * 0.075 + step * 0.024 + Math.max(0, t - 0.9) * 0.4 + Math.sin(a * 6 + Math.floor(t * rings) * 2.1) * 0.005;
 		}, rich ? 14 : 9, cuts, (t) => 0.5 + stepOf(t) * 0.7), PALM_BARK, flat, flat, 1, 0, "bark"],
-		[leaves.pour(), "#ffffff", flat, flat, 1, 0, "leaf"],
+		[leaves.pour(), "#ffffff", flat, flat, 1, 0, "foliage"],
 	];
 	if (rich) {
+		// All dates are one piece, so that the shade under them is worked out only once.
+		const dates = heap();
+		const [seed, spot, way] = [ball(0.021, 6, 5), new Vector3(), new Vector3()];
+		const inks = ["#c9772c", "#a8521f", "#a8521f"].map((hex) => new Color(hex));
 		for (const [x, z] of [[0.2, 0.1], [-0.17, 0.14], [0.02, -0.21]]) {
 			parts.push([bough([[x * 0.3, top - 0.05, z * 0.3], [x, top - 0.08, z], [x * 1.12, top - 0.26, z * 1.12]], () => 0.008, 4, 4), "#c98a3a", flat, flat, 1, 0, "plastic"]);
 			for (let k = 0; k < 11; k++) {
 				const a = k * 2.4;
 				const wideAt = 0.05 * Math.sin(((k + 1) / 12) * Math.PI);
-				parts.push([ball(0.021, 6, 5), k % 3 ? "#a8521f" : "#c9772c", [x * 1.12 + Math.cos(a) * wideAt, top - 0.23 - k * 0.018, z * 1.12 + Math.sin(a) * wideAt], flat, [1, 1.3, 1], 0, "plastic"]);
+				const ids = Array.from({ length: seed.attributes.position.count }, (_, i) => {
+					spot.fromBufferAttribute(seed.attributes.position, i);
+					spot.set(spot.x + x * 1.12 + Math.cos(a) * wideAt, spot.y * 1.3 + top - 0.23 - k * 0.018, spot.z + z * 1.12 + Math.sin(a) * wideAt);
+					return dates.corner(spot, way.fromBufferAttribute(seed.attributes.normal, i), inks[k % 3]);
+				});
+				for (let i = 0; i < seed.index.count; i += 3) dates.side(...[0, 1, 2].map((n) => ids[seed.index.getX(i + n)]));
 			}
 		}
+		parts.push([dates.pour(), "#ffffff", flat, flat, 1, 0, "plastic"]);
 	}
 	return parts;
 }
@@ -326,12 +349,12 @@ function cypress(rich) {
 		way.set(out.x * 0.42 + (luck - 0.5) * 0.4, 1, out.z * 0.42 + (dice(i * 4.3) - 0.5) * 0.4).normalize();
 		leaf(pile, at, way, out, (rich ? 0.17 : 0.25) * (0.8 + luck * 0.4), rich ? 0.026 : 0.046, [GREENS, 0.12 + t * 0.32 + (tuft - 0.9) * 1.3 + (luck - 0.5) * 0.16]);
 	}
-	return [rooted([[0, -0.03, 0], [0, 0.25, 0], [0, 0.5, 0]], 0.075, 0.06, rich), [pile.pour(), "#ffffff", flat, flat, 1, 0, "leaf"]];
+	return [rooted([[0, -0.03, 0], [0, 0.25, 0], [0, 0.5, 0]], 0.075, 0.06, rich), [pile.pour(), "#ffffff", flat, flat, 1, 0, "foliage"]];
 }
 
 function bush(rich) {
 	const clumps = [[0, 0.2, 0, 0.24], [0.2, 0.16, 0.08, 0.19], [-0.19, 0.17, -0.05, 0.2], [0.03, 0.15, 0.17, 0.17], [-0.05, 0.14, -0.18, 0.16]];
-	return [[crown(clumps, rich ? { leaves: 380, long: 0.1, wide: 0.03, seed: 8 } : { leaves: 170, long: 0.14, wide: 0.044, seed: 8 }), "#ffffff", flat, flat, 1, 0, "leaf"]];
+	return [[crown(clumps, rich ? { leaves: 380, long: 0.1, wide: 0.03, seed: 8 } : { leaves: 170, long: 0.14, wide: 0.044, seed: 8 }), "#ffffff", flat, flat, 1, 0, "foliage"]];
 }
 
 /** @param {boolean} rich More and smaller leaves. */
