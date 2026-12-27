@@ -143,6 +143,12 @@ export function assemble(name, models, colours, painted) {
 	return whole;
 }
 
+/** Forgets what was unpacked, once everybody is dressed. The files themselves stay, in case the graphics have to start again. */
+export function putAway() {
+	casts.clear();
+	for (const { models } of boxes.values()) for (const part of Object.values(models).flat()) delete part.open;
+}
+
 const casts = new Map();
 /** A sculpted thing, ready for the workshop. The same thing in the same colours is only made once. */
 export function cast(model, colours, name = "things") {

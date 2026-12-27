@@ -1,20 +1,23 @@
 import { Group, MathUtils, Mesh, SphereGeometry } from "three";
 import { logo } from "../../logos/index.js";
 import { database } from "../../logos/stand.js";
+import { mix } from "../../palettes.js";
 import { ball, brick, lathe, mold, post, ring } from "../../worlds/mold.js";
+import { framed } from "./signs.js";
 
 /* How a system is built, as blocks over the road: the logo of every part, what it does there, and
    lights that travel the way the data does. */
 
 const shapes = {
 	bell: mold(() => [
-		[lathe([[0, 0.42], [0.1, 0.41], [0.2, 0.3], [0.25, 0.05], [0.3, -0.16], [0.4, -0.27], [0.4, -0.32], [0, -0.32]]), "#ffc93c"],
-		[ball(0.09, 12, 8), "#ff9a3c", [0, -0.38, 0]],
-		[ball(0.06, 10, 8), "#ffc93c", [0, 0.46, 0]],
+		[lathe([[0.001, -0.27], [0.33, -0.3], [0.4, -0.32], [0.41, -0.29], [0.4, -0.26], [0.32, -0.17], [0.27, 0.02], [0.22, 0.25], [0.15, 0.36], [0.07, 0.41], [0.001, 0.42]], 34), "#d9a53c", [0, 0, 0], [0, 0, 0], 1, 0, "gold"],
+		[ring(0.33, 0.014, Math.PI * 2, 34, 6), "#b8842a", [0, -0.2, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
+		[ball(0.075, 14, 10), "#a8702a", [0, -0.35, 0], [0, 0, 0], 1, 0, "gold"],
+		[ring(0.05, 0.02, Math.PI * 2, 18, 8), "#d9a53c", [0, 0.46, 0], [0, 0, 0], 1, 0, "gold"],
 	]),
 	gear: mold(() => [
-		[ring(0.27, 0.1, Math.PI * 2, 26), "#c9d3e2"],
-		...Array.from({ length: 8 }, (_, i) => [brick(0.15, 0.17, 0.18, 0.02), "#c9d3e2", [Math.cos((i * Math.PI) / 4) * 0.4, Math.sin((i * Math.PI) / 4) * 0.4, 0], [0, 0, (i * Math.PI) / 4 - Math.PI / 2]]),
+		[ring(0.27, 0.1, Math.PI * 2, 34, 10), "#c3cad6", [0, 0, 0], [0, 0, 0], [1, 1, 0.9], 0, "enamel"],
+		...Array.from({ length: 8 }, (_, i) => [brick(0.15, 0.17, 0.18, 0.02), "#c9d3e2", [Math.cos((i * Math.PI) / 4) * 0.4, Math.sin((i * Math.PI) / 4) * 0.4, 0], [0, 0, (i * Math.PI) / 4 - Math.PI / 2], 1, 0, "enamel"]),
 	]),
 	code: mold(() => [
 		...[-1, 1].flatMap((s) => [-1, 1].map((t) => [brick(0.36, 0.09, 0.12, 0.03), "#ffffff", [s * 0.36, t * 0.11, 0], [0, 0, s * t * -0.75]])),
@@ -34,8 +37,17 @@ export function diagram(kit, parent, { base, nodes, links }) {
 			const body = new Group();
 			body.position.set(x, y, 0);
 			parent.add(body);
-			kit.box(body, kit.darkMetal, w, h, 0.22, 0, 0, 0);
-			for (const side of [-1, 1]) kit.box(body, kit.glow, w * 0.9, 0.03, 0.03, 0, (side * h) / 2, 0.11);
+			// A lit panel in a steel frame. It hangs from two cables that go up into the dark.
+			const { card, metal, line } = kit.palette;
+			const panel = framed(w - 0.14, h - 0.14, { frame: mix(metal, "#8a8fa0", 0.25), face: mix(card, metal, 0.12), edge: 0.07, deep: 0.16 }).map(([shape, ink, [px, py, pz], ...rest]) => [shape, ink, [px, py, pz + 0.1], ...rest]);
+			kit.shop.put(body, mold([
+				...panel,
+				[brick(w - 0.24, 0.016, 0.016, 0), line, [0, -h * 0.17, 0.102], [0, 0, 0], 1, 1.1],
+				...[-1, 1].flatMap((s) => [
+					[post(0.0085, 0.0085, 6, 6), "#5a6172", [s * w * 0.36, h / 2 + 3, 0], [0, 0, 0], 1, 0, "metal"],
+					[ring(0.035, 0.01, Math.PI * 2, 12, 6), "#aab2bf", [s * w * 0.36, h / 2 + 0.03, 0], [0, 0, 0], 1, 0, "metal"],
+				]),
+			]));
 			const size = h * 0.55;
 			const at = h * 0.14;
 			let mark;
@@ -48,7 +60,7 @@ export function diagram(kit, parent, { base, nodes, links }) {
 				body.add(mark);
 			}
 			const text = kit.sign(label, w * 0.96);
-			text.position.set(0, -h * 0.35, 0.14);
+			text.position.set(0, -h * 0.34, 0.125);
 			body.add(text);
 			return [id, { body, mark, x, y, pop: 0 }];
 		})

@@ -39,6 +39,7 @@ import { createRenderer, createScreen } from "./screen.js";
 import { sets, toys } from "./sets/index.js";
 import { skyline } from "./skyline.js";
 import { PACE, trail } from "./trail.js";
+import { fetchModels, putAway } from "./worlds/clay.js";
 import { roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
@@ -988,6 +989,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		.then(() => {
 			if (gone) return;
 			tidy();
+			putAway();
 			performance.mark?.("The whole road is built");
 		});
 

@@ -1,5 +1,6 @@
 import { Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
-import { brick, cut, mold, plateShape, post } from "../../worlds/mold.js";
+import { mold } from "../../worlds/mold.js";
+import { handset, handsetStand, monitor, monitorStand, rack } from "./signs.js";
 
 /* The pictures of a project, on real screens left and right of the road. They face the visitor
    while they are close, and swing out of the way before anybody rides through. */
@@ -7,8 +8,8 @@ import { brick, cut, mold, plateShape, post } from "../../worlds/mold.js";
 /** How wide a picture is for every 1 of its height. The files are cut to these. */
 const shapeOf = (url) => (url.includes("/projects/") ? 1.79 : url.includes("/pupzy/") ? 0.461 : url.includes("/videos/") ? 1.636 : url.includes("/RedisGo/") ? 1 : url.includes("/Sahsah/") ? 1.778 : url.includes("codeForces") ? 2.757 : url.includes("leetCode") ? 1.866 : url.includes("my_name") ? 1.932 : 2.08);
 
-/** A monitor on a pole, or a phone for pictures that are taller than wide. */
-function screen(kit, parent, url, { x, y, z = 0, high, wide, pole = true }) {
+/** A monitor on a stand, or a phone for pictures that are taller than wide. `under` is how far above it another one hangs. */
+function screen(kit, parent, url, { x, y, z = 0, high, wide, pole = true, under }) {
 	const shape = shapeOf(url);
 	const h = Math.min(high, wide / shape);
 	const w = h * shape;
@@ -18,21 +19,7 @@ function screen(kit, parent, url, { x, y, z = 0, high, wide, pole = true }) {
 	const phone = shape < 0.7;
 	const edge = phone ? 0.07 : 0.09;
 	const { line } = kit.palette;
-	kit.shop.put(
-		body,
-		mold(
-			phone
-				? [
-						[cut(plateShape(w + edge * 2, h + edge * 2, 0.16), 0.1, 0.02, 6), "#10151f", [0, 0, -0.08]],
-						[cut(plateShape(w + edge * 2 + 0.05, h + edge * 2 + 0.05, 0.18), 0.05, 0.01, 6), line, [0, 0, -0.1], [0, 0, 0], 1, 0.9],
-					]
-				: [
-						[brick(w + edge * 2, h + edge * 2, 0.12, 0.05), "#10151f", [0, 0, -0.08]],
-						[brick(w * 0.96, 0.035, 0.04, 0), line, [0, -h / 2 - edge - 0.02, -0.03], [0, 0, 0], 1, 1.5],
-						...(pole ? [[post(0.05, 0.06, y, 10), "#8b98ab", [0, -y / 2 - 0.1, -0.16]], [brick(0.7, 0.07, 0.5, 0.03), "#5a667a", [0, -y + 0.03, -0.12]]] : []),
-					]
-		)
-	);
+	kit.shop.put(body, mold(phone ? [...handset(w, h, line), ...handsetStand(w, h, y)] : [...monitor(w, h, line), ...(under ? rack(w, under, y) : pole ? monitorStand(h, y) : [])]));
 	kit.picture(body, url, w, h, 0, 0, 0.012, { whole: true, light: url.includes("/Qc_") ? 1.5 : 1 });
 	// Something large to hit with a finger, bezel included.
 	const face = new Mesh(new PlaneGeometry(w + edge * 2, h + edge * 2), new MeshBasicMaterial({ visible: false }));
@@ -71,7 +58,7 @@ export function screens(kit, parent, urls, { high = false, beside = false, room 
 			return { x: side * (phone ? 2.2 : 4.4), y: 2.1, high: phone ? 2.6 : 3.7, wide: 9 };
 		}
 		if (high) return { x: side * (phone ? 1.54 : 3.85), y: phone ? 3.1 : 3.02, z: -1.2, high: phone ? 1.6 : 2.15, wide: phone ? 2.72 : 4.3 };
-		if (many) return { x: side * (phone ? 1.54 : 3.5), y: second ? (phone ? 1.42 : 1.12) : phone ? 3.1 : 3.18, z: second ? 0.25 : 0, high: phone ? 1.52 : 1.86, wide: phone ? 2.72 : 3.8, pole: false };
+		if (many) return { x: side * (phone ? 1.54 : 3.5), y: second ? (phone ? 1.42 : 1.12) : phone ? 3.1 : 3.18, z: second ? 0.25 : 0, high: phone ? 1.52 : 1.86, wide: phone ? 2.72 : 3.8, pole: false, under: second && (phone ? 1.68 : 2.06) };
 		if (aside) return { x: side * 4.95, y: 2.2, z: -0.2, high: 2.3, wide: 3.1 };
 		return { x: side * (phone ? 1.54 : 4.4), y: phone ? 3.1 : 2.2, z: phone ? -0.6 : 0, high: phone ? 1.6 : 2.3, wide: phone ? 2.72 : 3.7 };
 	});
