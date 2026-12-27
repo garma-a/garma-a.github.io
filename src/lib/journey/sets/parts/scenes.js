@@ -90,7 +90,7 @@ function* rescue(kit, spot) {
 	shop.put(place, blanket(), -0.1, 0, 0.18, -0.12, 1.05);
 	shop.put(place, medkit(), 0.78, 0, 0.5, -0.5, 1.05);
 	shop.put(place, bowl(), -0.86, 0, 0.62, 0, 1);
-	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.25, sit: 1, happy: 0.5, color: "#c99a62" }]);
+	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.25, sit: 1, happy: 0.5, color: "#9d7b59" }]);
 	// A fresh bandage around the front leg.
 	shop.put(place, mold([[post(0.079, 0.07, 0.15, 18), "#f3eee2", [0, 0, 0], [0, 0, 0], 1, 0, "cloth"], ...[0, 1, 2].map((i) => [ring(0.077 - i * 0.002, 0.006, Math.PI * 2, 18, 6), "#ddd5c4", [0, 0.045 - i * 0.045, 0], [Math.PI / 2, 0.12, 0], 1, 0, "cloth"])]), -0.245, 0.29, 0.471);
 	const vet = person(kit, place, { who: "vet", x: 0.36, z: -0.12, turn: -0.75, pose: "kneel" });
@@ -104,7 +104,7 @@ function* rescue(kit, spot) {
 	shop.put(other, backpack(), phone ? 0.62 : -0.98, 0, phone ? 0.25 : 0.5, 0.5, 0.95);
 	shop.put(finder.right.grip, handy("#8fe0cf"));
 	shop.put(other, sign, phone ? -0.75 : -1.25, 0, 0.1, 0.2);
-	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.1, sit: 1, color: "#b87a45" }]);
+	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.1, sit: 1, color: "#a07450" }]);
 	// Parked behind the finder. The screens hang at the same height, so it keeps away from them.
 	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, Math.PI / 2 - (phone ? 0.5 : 0.62), phone ? 0.68 : 0.86);
 	return (clock) => {
@@ -141,7 +141,7 @@ function* game(kit, spot) {
 		place.rotation.y = -s * 0.28;
 		spot.add(place);
 		const red = s < 0;
-		shop.put(place, red ? sofa("#a8503f", "#7d392e", "#e0b04a", "#efe2c8") : sofa("#3f8fa8", "#2c6a86", "#e6dcc6", "#d9a441"), 0, 0, 0, 0, phone ? 0.92 : 1);
+		shop.put(place, red ? sofa("#7a4034", "#552c25", "#b8944e", "#d3c8b2") : sofa("#4c666c", "#364a50", "#c9bfa8", "#a8864a"), 0, 0, 0, 0, phone ? 0.92 : 1);
 		const team = red ? ["player1", "player2"] : ["player4", "player3"];
 		const players = [];
 		for (const [i, who] of team.entries()) {

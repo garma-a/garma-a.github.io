@@ -37,6 +37,9 @@ const TONES = {
 	education: { wall: "#dcc0a4", wall2: "#c0a8b4", roof: "#6a5478", wood: "#9a6a44", accent: "#ffd98c" },
 };
 
+/** Who walks through which street. All of them have a part somewhere else as well, so they are here already. */
+const PASSERS = { about: "player1", projects: "helper", more: "player2", education: "player4", contact: "nurse" };
+
 const SHOPS = ["cafe", "door", "pharmacy", "books", "garage", "workshop"];
 const STYLES = {
 	home: ["cairo", "cairo", "cairo", "brick"],
@@ -641,7 +644,7 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 			]
 			: [
 				{ ...spotAt(at, -1, from - 5.6, clear + 2.4), pose: "stand", turn: Math.PI * 0.92, who: "player3", seed: 1.6 },
-				{ side: 1, who: "helper" },
+				{ side: 1, who: PASSERS[id] ?? "helper" },
 			];
 		for (const one of folk) {
 			if (one.side) {

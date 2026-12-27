@@ -936,7 +936,14 @@ html.calm .journey .deck > * {
 	.journey .choices,
 	.journey .actions {
 		gap: 8px 16px;
-		margin-top: 14px;
+		margin-top: 18px;
+	}
+
+	.journey .lead + .facts,
+	.journey .lead + .list,
+	.journey .words > * + .facts,
+	.journey .words > * + .list {
+		margin-top: 8px;
 	}
 
 	.journey .kind {
