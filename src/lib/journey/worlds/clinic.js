@@ -1,4 +1,5 @@
 import { CatmullRomCurve3, Group, Mesh, PlaneGeometry, TubeGeometry, Vector3 } from "three";
+import { mix } from "../palettes.js";
 import { screenMaterial } from "./ground.js";
 import { ball, brick, crossShape, cut, dome, heartShape, lathe, mold, pill, plateShape, post, puff, ring } from "./mold.js";
 import { casts, microscope } from "./things/clinic.js";
@@ -196,8 +197,8 @@ export const clinic = {
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
 			const mx = mid(kit, zMid);
-			put(path, [{ x: side * (1.32 + pathW / 2) + mx, z: zMid }]);
-			put(c.guide, [{ x: side * (clear - 0.42) + mx, z: zMid }]);
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
+			put(c.guide, [{ x: side * (clear - 0.42), z: zMid, along: kit.road }]);
 		}
 
 		const cabinets = [];

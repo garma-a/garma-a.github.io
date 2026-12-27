@@ -298,6 +298,19 @@ export function mold(parts) {
 	};
 }
 
+/** A long prop that was made straight, laid along the bends of the road. */
+function laid(geometry, { x = 0, z = 0, along }) {
+	const copy = geometry.clone();
+	const { array } = copy.attributes.position;
+	for (let i = 0; i < array.length; i += 3) {
+		const at = along(z + array[i + 2]);
+		// In a bend the road takes more room from left to right.
+		array[i] = (x + array[i]) / Math.cos(at.turn) - x + at.x;
+		array[i + 1] += at.y;
+	}
+	return copy;
+}
+
 /**
  * Materials and ways to place molds. One workshop per scene, so everything shares two materials.
  * `air` is the colour of the horizon, and `rich` is for devices that can take every detail.
@@ -364,19 +377,23 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 		dispose() {
 			sheet?.dispose();
 		},
-		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls. */
+		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls.
+		    A long prop with `along` in its spot, like a pavement, follows the road: along(z) says where that is. */
 		strew(parent, list) {
 			const wanted = list.filter(([, spots]) => spots.length);
 			for (const [layer, material] of [["matte", paint], ["glow", light]]) {
 				const casts = wanted.filter(([cast]) => cast[layer]);
 				if (!casts.length) continue;
 				const sum = (what) => casts.reduce((total, [cast, spots]) => total + what(cast[layer], spots), 0);
-				const mesh = new BatchedMesh(sum((_, spots) => spots.length), sum(({ attributes }) => attributes.position.count), sum(({ index }) => index.count), material);
+				const shapes = (spots) => Math.max(1, spots.filter(({ along }) => along).length);
+				const mesh = new BatchedMesh(sum((_, spots) => spots.length), sum(({ attributes }, spots) => attributes.position.count * shapes(spots)), sum(({ index }, spots) => index.count * shapes(spots)), material);
 				mesh.sortObjects = false;
 				mesh.castShadow = mesh.receiveShadow = layer === "matte";
 				for (const [cast, spots] of casts) {
-					const shape = mesh.addGeometry(cast[layer]);
+					let shape;
 					for (const spot of spots) {
+						if (spot.along) shape = mesh.addGeometry(laid(cast[layer], spot));
+						else shape ??= mesh.addGeometry(cast[layer]);
 						const one = mesh.addInstance(shape);
 						stand(spot);
 						mesh.setMatrixAt(one, dummy.matrix);

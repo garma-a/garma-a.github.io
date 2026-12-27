@@ -329,13 +329,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				...base,
 				...outfit,
 				creature: (...details) => people.creature(outfit, ...details),
-			/** Clear glass around things that are cast in one piece. */
+				/** Clear glass around things that are cast in one piece. */
 				pane: (cast, spots) => {
-				const mesh = new InstancedMesh(cast.matte, outfit.glass, spots.length);
-				spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
-				mesh.renderOrder = 3;
-				return [mesh];
-			},
+					const mesh = new InstancedMesh(cast.matte, outfit.glass, spots.length);
+					spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
+					mesh.renderOrder = 3;
+					return [mesh];
+				},
 			});
 		}
 		return kits.get(palette);
@@ -436,12 +436,27 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		group.position.y = FLOOR;
 		piece(group, from, to, () => build(group));
 	};
+	// The worlds are drawn along a straight line. Here they follow the bends of the road.
+	const along = (own) => ({
+		...own,
+		middle: (z) => paved(z).x,
+		road: paved,
+		shop: {
+			...shop,
+			plant(parent, cast, spots, paint) {
+				const shift = (spot) => ({ ...spot, x: spot.x + paved(spot.z).x });
+				const planted = shop.plant(parent, cast, spots.map(shift), paint);
+				return { spots, move: (i, spot) => planted.move(i, shift(spot)), done: planted.done };
+			},
+		},
+	});
 	if (only) {
 		const world = worlds[only];
-		const own = kitOf(only);
+		const own = along(kitOf(only));
 		const { z } = stops[0];
-		part(z + 14, z - 9, (group) => world.scatter(own, group, { from: z + 11, to: z - 7, clear: 4.6, dense: false }));
-		const stride = ZONE * 2;
+		// As long as the pavements of the worlds are.
+		const stride = PACE * 2;
+		part(z + 18, z - 9, (group) => world.scatter(own, group, { from: z - 7 + stride, to: z - 7, clear: 4.6, dense: false }));
 		for (let from = z - 7; from > worldEnd - 26; from -= stride) {
 			part(from, from - stride, (group) => world.scatter(own, group, { from, to: from - stride, clear: 5.2, dense: !phone }));
 		}
@@ -449,23 +464,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			part(zone.z + 3, zone.z - 3, (group) => {
 				group.position.set(zone.side * ASIDE, FLOOR, zone.z);
 				group.rotation.y = -zone.side * 0.12;
-				return world.heroes[i % world.heroes.length](own, group);
+				return world.heroes[i % world.heroes.length](kitOf(only), group);
 			});
 		});
 	} else {
-		// The worlds are drawn along a straight line. Here they follow the bends of the road.
-		const along = (own) => ({
-			...own,
-			middle: (z) => paved(z).x,
-			shop: {
-				...shop,
-				plant(parent, cast, spots, paint) {
-					const shift = (spot) => ({ ...spot, x: spot.x + paved(spot.z).x });
-					const planted = shop.plant(parent, cast, spots.map(shift), paint);
-					return { spots, move: (i, spot) => planted.move(i, shift(spot)), done: planted.done };
-				},
-			},
-		});
 		stops.forEach((stop, i) => {
 			const { id, z, long = 0 } = stop;
 			const before = stops[i - 1];

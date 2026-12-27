@@ -147,12 +147,12 @@ export const park = {
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
 			const mx = mid(kit, zMid);
-			put(path, [{ x: side * (1.32 + pathW / 2) + mx, z: zMid }]);
-			put(c.lawn, [{ x: side * (clear + 5.15) + mx, z: zMid }]);
-			put(c.border, [{ x: side * (1.32 + pathW + 0.08) + mx, z: zMid }]);
-			put(c.mow, [{ x: side * (clear + 1.8) + mx, z: zMid }]);
-			put(c.mow, [{ x: side * (clear + 3.7) + mx, z: zMid }]);
-			if (dense) put(c.mow, [{ x: side * (clear + 5.9) + mx, z: zMid }]);
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
+			put(c.lawn, [{ x: side * (clear + 5.15), z: zMid, along: kit.road }]);
+			put(c.border, [{ x: side * (1.32 + pathW + 0.08), z: zMid, along: kit.road }]);
+			put(c.mow, [{ x: side * (clear + 1.8), z: zMid, along: kit.road }]);
+			put(c.mow, [{ x: side * (clear + 3.7), z: zMid, along: kit.road }]);
+			if (dense) put(c.mow, [{ x: side * (clear + 5.9), z: zMid, along: kit.road }]);
 		}
 
 		const ficus = [];

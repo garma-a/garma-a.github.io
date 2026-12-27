@@ -1,4 +1,5 @@
 import { Group, Path, Shape } from "three";
+import { mix } from "../palettes.js";
 import { ball, brick, cut, dome, lathe, mold, plateShape, post, ring } from "./mold.js";
 import { casts, server } from "./things/memory.js";
 
@@ -182,7 +183,7 @@ export const memory = {
 		const path = clear < 5 ? c.floorPhone : c.floorDesk;
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
-			put(path, [{ x: side * (1.32 + pathW / 2) + mid(zMid), z: zMid }]);
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
 		}
 
 		const racks = [];
