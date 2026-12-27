@@ -152,7 +152,9 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 
 	return {
 		resize,
-		draw(dt) {
+		/** `day` is 1 in daylight, where a white wall is brighter than any lamp and must not glow. */
+		draw(dt, day = 0) {
+			bloom.threshold = 1.3 + day * 1.1;
 			film.uniforms.time.value = (film.uniforms.time.value + 17.3) % 997;
 			composer.render(dt);
 		},

@@ -16,18 +16,33 @@ export function bars(kit, parent, { from, to, unit }) {
 		const body = new Group();
 		body.position.set(side * x, phone ? 0.62 : 0, 0.4);
 		parent.add(body);
+		const steel = "#6f7376";
+		// A frame of steel angles that shows how high it could get, with a scale on its front.
 		kit.shop.put(body, mold([
-			...plinth(wide + 0.3, 0.42, 1.04, { stone: mix(palette.dark, "#8a8c98", 0.42), trim: mix(palette.metal, "#c9a86a", 0.6), light: palette.line }),
-			// Two rails with marks, so the height can be read.
+			...plinth(wide + 0.3, 0.42, 1.04, { stone: "#8b8984", trim: "#5d6063", light: palette.line }),
 			...[-1, 1].flatMap((s) => [
-				[post(0.02, 0.02, high + 0.12, 10), "#aab2bf", [s * (wide / 2 + 0.07), 0.42 + high / 2, 0.24], [0, 0, 0], 1, 0, "metal"],
-				...around(11, (k) => [brick(k % 5 ? 0.05 : 0.1, 0.012, 0.012, 0), k % 5 ? "#aab2bf" : "#f2ead8", [s * (wide / 2 + 0.07), 0.44 + (k / 10) * high, 0.262], [0, 0, 0], 1, 0, "metal"]),
+				...[-0.36, 0.36].flatMap((z) => [
+					[brick(0.05, high + 0.1, 0.012, 0.002), steel, [s * (wide / 2 + 0.045), 0.42 + high / 2, z], [0, 0, 0], 1, 0, "metal"],
+					[brick(0.012, high + 0.1, 0.05, 0.002), steel, [s * (wide / 2 + 0.066), 0.42 + high / 2, z - Math.sign(z) * 0.02], [0, 0, 0], 1, 0, "metal"],
+					[brick(0.14, 0.014, 0.12, 0.003), "#54585b", [s * (wide / 2 + 0.06), 0.43, z], [0, 0, 0], 1, 0, "metal"],
+					[post(0.011, 0.011, 0.03, 6), "#a9adaf", [s * (wide / 2 + 0.1), 0.44, z], [0, 0, 0], 1, 0, "metal"],
+				]),
+				[brick(0.012, 0.045, 0.72, 0.002), steel, [s * (wide / 2 + 0.066), 0.45 + high, 0], [0, 0, 0], 1, 0, "metal"],
+				...around(11, (k) => [brick(k % 5 ? 0.035 : 0.06, 0.01, 0.008, 0), "#e9e4d6", [s * (wide / 2 + 0.045), 0.44 + (k / 10) * high, 0.37], [0, 0, 0], 1, 0, "paper"]),
 			]),
+			[brick(wide + 0.14, 0.045, 0.012, 0.002), steel, [0, 0.45 + high, -0.36], [0, 0, 0], 1, 0, "metal"],
 		]));
 		const name = kit.sign(label, wide + 0.3);
 		name.position.set(0, 0.2, 0.545);
 		body.add(name);
-		const column = kit.shop.put(body, mold([[brick(wide, 1, 0.7, 0.02), i ? palette.key : palette.metal, [0, 0.5, 0], [0, 0, 0], 1, 0, "enamel"], [brick(wide + 0.02, 0.03, 0.72, 0), i ? palette.line : palette.second, [0, 1, 0], [0, 0, 0], 1, 1.4]]), 0, 0.42, 0);
+		// It fills up with boards of coloured sheet metal, one row on the other.
+		const ink = i ? mix(palette.key, "#77706a", 0.3) : "#85878a";
+		const rows = 12;
+		const column = kit.shop.put(body, mold([
+			[brick(wide - 0.05, 1, 0.6, 0), mix(ink, "#1b1c1e", 0.6), [0, 0.5, 0], [0, 0, 0], 1, 0, "metal"],
+			...around(rows, (k) => [brick(wide, 0.94 / rows, 0.68, 0), mix(ink, k % 3 ? "#3a3a3a" : "#e8e4da", 0.06), [0, (k + 0.5) / rows, 0], [0, 0, 0], 1, 0, "plastic"]),
+			[brick(wide + 0.02, 0.02, 0.7, 0), i ? palette.line : "#c9ccce", [0, 1, 0], [0, 0, 0], 1, i ? 1.1 : 0, "metal"],
+		]), 0, 0.42, 0);
 		const number = new Group();
 		const digits = kit.sign(read(value), i ? 1.6 : 1.4);
 		digits.position.z = 0.08;

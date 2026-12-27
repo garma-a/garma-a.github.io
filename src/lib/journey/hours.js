@@ -22,7 +22,7 @@ export const hours = {
 		lamp: "#ffdcb0", room: "bluehour", gloss: 0.28, near: 14, far: 58, day: 0.12, moon: "#f0f5ff", disc: [0.27, 0.2], warm: "#dc9f6e",
 	},
 	golden: {
-		horizon: "#bca794", sky: "#5d7a9b", floor: "#8a8276", sun: "#ffd6a6", power: 7.4, from: [-4.5, 6, 7], above: "#a9b4c8", below: "#6b5844", fill: 1.03,
+		horizon: "#bca794", sky: "#5d7a9b", floor: "#8a8276", sun: "#ffd6a6", power: 6.4, from: [-4.5, 6, 7], above: "#a9b4c8", below: "#6b5844", fill: 1.03,
 		lamp: "#ffe0b8", room: "golden", gloss: 0.31, near: 16, far: 76, day: 0.72, moon: "#efcb95", disc: [2.8, 0.2], warm: "#efbb86",
 	},
 	harbour: {
@@ -34,11 +34,11 @@ export const hours = {
 		lamp: "#fff0dc", room: "dusk", gloss: 0.3, near: 16, far: 70, day: 0.3, moon: "#ffe2c4", disc: [0.27, 0.12], warm: "#e59a68",
 	},
 	morning: {
-		horizon: "#aebdc4", sky: "#4679a6", floor: "#96978f", sun: "#fff7ec", power: 4.68, from: [5.5, 8, 6], above: "#c2d6e8", below: "#8a8478", fill: 1.01,
+		horizon: "#aebdc4", sky: "#4679a6", floor: "#96978f", sun: "#fff7ec", power: 4.0, from: [5.5, 8, 6], above: "#c2d6e8", below: "#8a8478", fill: 1.01,
 		lamp: "#fffaf0", room: "clear", gloss: 0.31, near: 24, far: 88, day: 1, moon: "#e5dccc", disc: [2.8, 0.4], warm: "#e5d8c5",
 	},
 	late: {
-		horizon: "#bfbbad", sky: "#608cb0", floor: "#7f8f58", sun: "#ffecce", power: 6.88, from: [-7, 7, 6], above: "#c0cbd0", below: "#7a7850", fill: 1.04,
+		horizon: "#bfbbad", sky: "#608cb0", floor: "#7f8f58", sun: "#ffecce", power: 5.6, from: [-7, 7, 6], above: "#c0cbd0", below: "#7a7850", fill: 1.04,
 		lamp: "#fff4e0", room: "late", gloss: 0.29, near: 22, far: 84, day: 1, moon: "#e7d3a6", disc: [2.8, 0.2], warm: "#e7c491",
 	},
 	fair: {
@@ -54,7 +54,7 @@ export const hours = {
 		lamp: "#fff6ea", room: "overcast", gloss: 0.42, near: 18, far: 76, day: 0.86, moon: "#d7dadc", disc: [2.8, 0.4], warm: "#b5b5b2",
 	},
 	campus: {
-		horizon: "#bdb5ac", sky: "#6385a8", floor: "#918a7e", sun: "#ffe4c4", power: 6.56, from: [-6.5, 7, 6], above: "#b8c3d3", below: "#7a6a58", fill: 1.07,
+		horizon: "#bdb5ac", sky: "#6385a8", floor: "#918a7e", sun: "#ffe4c4", power: 5.6, from: [-6.5, 7, 6], above: "#b8c3d3", below: "#7a6a58", fill: 1.07,
 		lamp: "#fff0da", room: "golden", gloss: 0.31, near: 20, far: 82, day: 0.86, moon: "#ead1a8", disc: [2.8, 0.2], warm: "#eabd8d",
 	},
 };

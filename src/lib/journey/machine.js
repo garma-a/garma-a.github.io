@@ -836,7 +836,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		}
 		const shine = brightest?.weight ?? 0;
 		// In daylight nobody needs a lamp.
-		key.intensity = shine ** 2 * brightest.view.power * 0.6 * (1 - airs.day * 0.8);
+		key.intensity = shine ** 2 * brightest.view.power * 0.6 * (1 - airs.day * 0.93);
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
@@ -845,7 +845,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		}
 		if (only && !shine) {
 			// Further on, the light walks along with the visitor.
-			key.intensity = 36 * (1 - airs.day * 0.75);
+			key.intensity = 36 * (1 - airs.day * 0.85);
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
 		}
 		for (const { group, from, to, ready, update } of pieces) {
@@ -946,7 +946,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		} else follow(tag, 0, 0, 0, false);
 
 		paint.work();
-		screen.draw(dt);
+		screen.draw(dt, airs.day);
 	}
 
 	function play(on) {

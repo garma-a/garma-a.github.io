@@ -111,7 +111,7 @@ export function asphalt(tones, shared, marks = {}) {
 		if (i < 12) gates[i] = z;
 	});
 	const clinic = marks.clinic ?? [1, 0];
-	const surface = new MeshStandardMaterial({ color: "#5a5956", metalness: 0.02, roughness: 0.86 });
+	const surface = new MeshStandardMaterial({ color: "#686763", metalness: 0.02, roughness: 0.86 });
 	const head = { value: 0 };
 	surface.onBeforeCompile = (shader) => {
 		Object.assign(shader.uniforms, {
