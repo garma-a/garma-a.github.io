@@ -762,10 +762,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const seen = (from, to = from) => camera.position.z > to - 3 && camera.position.z < from + SIGHT;
 
 	let settled = false;
+	let building = true;
 
 	function tick(now) {
 		handle = requestAnimationFrame(tick);
-		screen.watch(lastFrame ? (now - lastFrame) / 1000 : 0.016);
+		screen.watch(lastFrame ? (now - lastFrame) / 1000 : 0.016, building);
 		lastFrame = now;
 		// Nobody scrolls and nothing was touched: phones draw every other frame and stay cool.
 		const wanted = progress();
@@ -995,6 +996,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		.then(() => construct(Infinity))
 		.then(() => {
 			if (gone) return;
+			building = false;
 			tidy();
 			putAway();
 			performance.mark?.("The whole road is built");

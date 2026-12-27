@@ -125,8 +125,8 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 		resize,
 		draw: (dt) => composer.render(dt),
 
-		/** Looks at how long every frame takes, and simplifies the picture when they are slow. */
-		watch(seconds) {
+		/** Looks at how long every frame takes, and simplifies the picture when they are slow. While the road is `building`, some always are. */
+		watch(seconds, building = false) {
 			if (seconds > 1 || patience === 0) return;
 			watched += seconds;
 			if (watched < seconds) return;
@@ -143,7 +143,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 			}
 			if (!slow) return void (strikes = 0);
 			// One bad second can be anything. Two in a row, or a really bad one, cost a level.
-			if (++strikes < 2 && pace < 1 / 15) return;
+			if (++strikes < (building ? 4 : 2) && (building || pace < 1 / 15)) return;
 			strikes = 0;
 			tried.push({ quality, pace });
 			const before = tried.at(-3);
