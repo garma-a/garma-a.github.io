@@ -84,12 +84,12 @@ const tint = new Color();
  * Puts several models of a box together in one geometry.
  * @param {string} name The box.
  * @param {string[]} models
- * @param {Record<string, string>} colours By the slots of the models.
+ * @param {Record<string, string | null>} colours By the slots of the models. A slot that is null is left out.
  * @param {string[]} [painted] The slots that take the colour of every single copy, when there are many.
  */
 export function assemble(name, models, colours, painted) {
 	const box = boxes.get(name);
-	const parts = models.flatMap((model) => box?.models[model] ?? []).flatMap((part) => (part.twin ? [[part, 1], [part, -1]] : [[part, 1]]));
+	const parts = models.flatMap((model) => box?.models[model] ?? []).filter(({ slot }) => colours[slot] !== null).flatMap((part) => (part.twin ? [[part, 1], [part, -1]] : [[part, 1]]));
 	const boned = box?.bones?.length > 0;
 	const [points, corners] = parts.reduce(([a, b], [part]) => [a + part.count, b + part.corners], [0, 0]);
 	const [positions, normals, colors] = [0, 0, 0].map(() => new Float32Array(points * 3));

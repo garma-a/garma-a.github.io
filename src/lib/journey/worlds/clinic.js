@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, Group, Mesh, PlaneGeometry, TubeGeometry, Vector3 } from "three";
 import { mix } from "../palettes.js";
 import { screenMaterial } from "./ground.js";
+import { ambulance } from "./city/vehicles.js";
 import { ball, brick, crossShape, cut, dome, heartShape, lathe, mold, pill, plateShape, post, puff, ring } from "./mold.js";
 import { casts, microscope } from "./things/clinic.js";
 
@@ -250,14 +251,14 @@ export const clinic = {
 		once(wings, from - 3.8, -1, { dx: 2.7, ry: Math.PI / 2 });
 		once(walks, from - 8.8, -1, { dx: 3.6, ry: 0.08 });
 		if (from - 4.8 > to && from - 4.8 < from) bays.push({ x: 1.32 + pathW / 2 + mid(kit, from - 4.8), z: from - 4.8, ry: 0, s: 1 });
-		once(vans, from - 5.2, 1, { dx: 2.05, ry: Math.PI / 2 + 0.08 });
+		once(vans, from - 5.2, 1, { dx: 2.05, ry: 0.08, s: 0.86 });
 		once(benches, from - 5.4, 1, { dx: 1.7, ry: -Math.PI / 2 });
 		once(helis, from - 3.6, 1, { dx: 0.4, ry: -0.4 });
 		once(benches, from - 4.1, -1, { ry: 0.15 });
 		once(benches, from - 10.8, 1, { ry: Math.PI - 0.1, dx: 1.4 });
-		once(planters, from - 2.8, 1, { dx: 1.7 });
-		once(planters, from - 7.5, -1, { dx: 1.85, s: 0.92 });
-		once(planters, from - 15.2, 1, { dx: 1.6, s: 1.05 });
+		once(planters, from - 2.8, 1, { dx: 1.7, s: 1.7 });
+		once(planters, from - 7.5, -1, { dx: 1.85, s: 1.5 });
+		once(planters, from - 15.2, 1, { dx: 1.6, s: 1.8 });
 		once(fridges, from - 6.6, -1, { dx: 1.5, ry: 0.4 });
 		once(coolers, from - 9.2, 1, { dx: 1.15 });
 		once(racks, from - 7.1, -1, { dx: 2.1, ry: 0.5, s: 0.85 });
@@ -269,7 +270,7 @@ export const clinic = {
 		}
 		if (dense) {
 			once(hospitals, from - span * 0.18, -1, { dx: 9.4, ry: Math.PI / 2, s: 0.72 });
-			once(planters, from - 11.4, -1, { dx: 1.9 });
+			once(planters, from - 11.4, -1, { dx: 1.9, s: 1.6 });
 			once(benches, from - 16.2, -1, { dx: 1.3 });
 		}
 
@@ -278,10 +279,10 @@ export const clinic = {
 		put(c.labWing, wings);
 		put(c.walkway, walks);
 		put(c.bay, bays);
-		put(c.ambulance, vans);
+		put(ambulance, vans);
 		put(c.heli, helis);
 		put(c.bench, benches);
-		put(c.planter, planters);
+		put(c.planter, rich ? planters : planters.map((spot) => ({ ...spot, s: 1 })));
 		put(c.cabinet, cabinets);
 		put(c.bed, beds);
 		put(c.drip, drips);

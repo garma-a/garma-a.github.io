@@ -299,6 +299,10 @@ export const casts = (rich) => ({
 	]),
 	string: mold(() => {
 		const parts = [[brick(4.4, 0.014, 0.014, 0), mix(INK, CREAM, 0.15), [0, 3.2, 0], [0, 0, 0.08], 1, 0, "cloth"]];
+		for (const [s, tall] of [[-1, 3.08], [1, 3.42]]) {
+			parts.push([post(0.028, 0.036, tall, 8), mix(INK, WALL2, 0.12), [s * 2.2, tall / 2, 0], [0, 0, 0], 1, 0, "metal"]);
+			parts.push([post(0.13, 0.16, 0.07, 12), mix(INK, WALL2, 0.2), [s * 2.2, 0.035, 0], [0, 0, 0], 1, 0, "metal"]);
+		}
 		const n = rich ? 10 : 6;
 		for (let i = 0; i < n; i++) {
 			const t = i / (n - 1);

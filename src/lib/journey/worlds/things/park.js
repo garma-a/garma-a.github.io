@@ -1,4 +1,4 @@
-import { Euler, Quaternion, Shape, Vector3 } from "three";
+import { Euler, Quaternion, Shape, Vector2, Vector3 } from "three";
 import { mix } from "../../palettes.js";
 import { ball, brick, cone, crossShape, cut, dome, lathe, mold, pill, plateShape, post, ring } from "../mold.js";
 
@@ -457,11 +457,20 @@ export const casts = (rich) => ({
 		[ball(0.08, 8, 6), CORAL, [0.3, 0.12, 0.15], [0.2, 0.4, 0], 1, 0, "rubber"],
 		[brick(0.12, 0.04, 0.18, 0.01), TEAL, [-0.25, 0.12, -0.1], [0, 0.5, 0], 1, 0, "plastic"],
 	]),
-	kite: mold(() => [
-		[cut(plateShape(0.42, 0.55, 0.02), 0.015, 0, 2), CORAL, [0, 0, 0], [0.3, 0.4, 0.2], 1, 0, "cloth"],
-		[brick(0.02, 0.55, 0.015, 0), WOOD, [0, 0, 0.01], [0.3, 0.4, 0.2], 1, 0, "wood"],
-		[brick(0.42, 0.015, 0.015, 0), WOOD, [0, 0.05, 0.01], [0.3, 0.4, 0.2], 1, 0, "wood"],
-	]),
+	/** A diamond of two colours with a tail, on its way out of the hands of somebody. */
+	kite: mold(() => {
+		const kite = new Shape([[0, 0.42], [0.27, 0.08], [0, -0.42], [-0.27, 0.08]].map(([x, y]) => new Vector2(x, y)));
+		const half = new Shape([[0, 0.42], [0.27, 0.08], [0, -0.42]].map(([x, y]) => new Vector2(x, y)));
+		const tail = Array.from({ length: 6 }, (_, i) => [Math.sin(i * 1.1) * 0.09, -0.5 - i * 0.14]);
+		return [
+			[cut(kite, 0.008, 0, 1), CORAL, [0, 0, 0], [0.25, 0, 0], 1, 0, "flag"],
+			[cut(half, 0.01, 0, 1), "#f3d9a0", [0, 0, 0.004], [0.25, 0, 0], 1, 0, "flag"],
+			[brick(0.016, 0.84, 0.014, 0), WOOD, [0, 0, 0.018], [0.25, 0, 0], 1, 0, "wood"],
+			[brick(0.54, 0.014, 0.014, 0), WOOD, [0, 0.08, 0.036], [0.25, 0, 0], 1, 0, "wood"],
+			...tail.flatMap(([x, y], i) => [-1, 1].map((s) => [cone(0.032, 0.085, 4), i % 2 ? TEAL : CORAL, [x + s * 0.035, y, -0.1], [0, 0, s * 1.57], 1, 0, "flag"])),
+			...tail.slice(1).map(([x, y], i) => [post(0.004, 0.004, 0.17, 4), WOOD, [(x + tail[i][0]) / 2, y + 0.07, -0.1], [0, 0, (tail[i][0] - x) * -5], 1, 0, "cloth"]),
+		];
+	}),
 	birdhouse: mold(() => [
 		[brick(0.22, 0.28, 0.2, 0.02), WOOD, [0, 0.14, 0], [0, 0, 0], 1, 0, "wood"],
 		[brick(0.28, 0.04, 0.26, 0.015), ROOF, [0, 0.3, 0], [0.15, 0, 0], 1, 0, "wood"],

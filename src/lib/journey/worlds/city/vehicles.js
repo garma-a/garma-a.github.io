@@ -11,9 +11,10 @@ const RED = "#c43c3c";
 const AMBER = "#e39a3a";
 const WARM = "#ffe2b0";
 
-const driven = (model, colours, lamps) => {
+/** A sculpted car in its colours, with its lamps. A part whose colour is null is left out. */
+export const driven = (model, colours, lamps) => {
 	const lights = mold(() => lamps);
-	const paint = { dark: "#20232c", chrome: "#c9ccd2", tyre: "#191b21", rim: "#b4b7be", white: "#e9e4d6", glass: "#27394c", ...colours };
+	const paint = { dark: "#20232c", chrome: "#c9ccd2", rack: "#a9adb5", tyre: "#191b21", rim: "#b4b7be", white: "#e9e4d6", glass: "#27394c", ...colours };
 	return {
 		get matte() {
 			return cast(model, paint, "vehicles").matte;
@@ -25,7 +26,16 @@ const driven = (model, colours, lamps) => {
 };
 
 export const car = driven("car", { paint: "#c9b48c", gap: "#5d4f3a" }, [...lamp(0.55, 0.59, 1.915, 0.085, WARM, 1.1), ...lamp(0.71, 0.585, 1.84, 0.035, AMBER, 0.6), ...lamp(0.58, 0.68, -1.9, 0.07, RED, 0.7)]);
-export const microbus = driven("microbus", { paint: "#dcd8cd", gap: "#6f6c69", stripe: "#3a6aaa", bag: "#8a5a3c", sack: "#b79d72" }, [...lamp(0.61, 0.68, 2.165, 0.088, WARM, 1.1), ...lamp(0.75, 0.68, 2.1, 0.035, AMBER, 0.6), ...lamp(0.7, 0.86, -2.17, 0.06, RED, 0.7), ...lamp(0.7, 0.75, -2.17, 0.045, AMBER, 0.5)]);
+const busLamps = [...lamp(0.61, 0.68, 2.165, 0.088, WARM, 1.1), ...lamp(0.75, 0.68, 2.1, 0.035, AMBER, 0.6), ...lamp(0.7, 0.86, -2.17, 0.06, RED, 0.7), ...lamp(0.7, 0.75, -2.17, 0.045, AMBER, 0.5)];
+export const microbus = driven("microbus", { paint: "#dcd8cd", gap: "#6f6c69", stripe: "#3a6aaa", bag: "#8a5a3c", sack: "#b79d72" }, busLamps);
+/** The same bus, but nobody travels on its roof. */
+export const ambulance = driven("microbus", { paint: "#eceae4", gap: "#7b7b7c", stripe: "#cf4656", rack: null, bag: null, sack: null }, [
+	...busLamps,
+	[brick(0.96, 0.05, 0.2, 0.02), "#30343e", [0, 1.955, 1.05], [0, 0, 0], 1, 0.35, "plastic"],
+	...[-0.36, -0.12, 0.12, 0.36].map((x) => [brick(0.2, 0.1, 0.18, 0.035), x < 0 ? "#e0485a" : "#4a8ae0", [x, 2.02, 1.05], [0, 0, 0], 1, 1.5, "glass"]),
+	...[-1, 1].flatMap((s) => [[0.34, 0.11], [0.11, 0.34]].map(([w, h]) => [brick(0.012, h, w, 0.004), "#cf4656", [s * 0.853, 0.68, 0.1], [0, 0, 0], 1, 0.8, "enamel"])),
+	...[[0.3, 0.1], [0.1, 0.3]].map(([w, h]) => [brick(w, h, 0.012, 0.004), "#cf4656", [0, 0.9, 2.115], [0, 0, 0], 1, 0.8, "enamel"]),
+]);
 export const tuktuk = driven("tuktuk", { paint: "#d9a02f", cloth: "#272a35", seat: "#8c3b3b" }, [
 	[ball(0.078, 12, 8), WARM, [0, 0.7, 1.005], [-0.3, 0, 0], [1, 1, 0.42], 1.1, "glass"],
 	...lamp(0.5, 0.64, -1.135, 0.045, RED, 0.7),

@@ -227,6 +227,12 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 	return { geometry, cracks };
 }
 
+/** How high a prop is, for what is put on top of it. */
+function tallOf({ matte }) {
+	matte.boundingBox ?? matte.computeBoundingBox();
+	return matte.boundingBox.max.y;
+}
+
 function spotAt(at, side, z, across, extra = {}) {
 	const { x, y, turn } = at(z);
 	return {
@@ -435,7 +441,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		if (to < -8) landmark(hospital, [spotAt(at, 1, to + 3.2, clear + 1.4)]);
 	}
 	if (id === "stack") {
-		landmark(container, [spotAt(at, 1, from - 5.2, clear + 2.2, { s: 0.85 }), spotAt(at, 1, from - 5.4, clear + 2.3, { y: 2.05, s: 0.82, ry: 0.08 })]);
+		landmark(container, [spotAt(at, 1, from - 5.2, clear + 2.2, { s: 0.85 }), spotAt(at, 1, from - 5.4, clear + 2.3, { y: tallOf(container) * 0.85, s: 0.82, ry: 0.08 })]);
 		landmark(container, [spotAt(at, -1, from - 8.4, clear + 2.4, { s: 0.9, color: "#4d74a4" })]);
 		landmark(crane, [spotAt(at, -1, from - 4.6, clear + 3.4, { s: 0.92 })]);
 		if (rich) landmark(crane, [spotAt(at, 1, from - 11.2, clear + 3.6, { s: 0.88, ry: 0.2 })]);

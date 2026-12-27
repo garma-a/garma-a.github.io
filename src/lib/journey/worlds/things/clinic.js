@@ -1,4 +1,5 @@
 import { mix } from "../../palettes.js";
+import { cast } from "../clay.js";
 import { ball, brick, cone, crossShape, cut, dome, lathe, mold, pill, post, ring } from "../mold.js";
 
 /* Teaching-hospital props. Glass is not see-through, so the lab wing is open toward the road. */
@@ -184,14 +185,10 @@ export const casts = (rich) => ({
 		...[-0.9, 0.9].flatMap((x) => [-1.8, 1.8].map((z) => [post(0.07, 0.09, 2.5, 8), WALL2, [x, 1.25, z], [0, 0, 0], 1, 0, "metal"])),
 		[brick(2.3, 0.06, 4.5, 0.02), ROOF, [0, 2.68, 0], [0, 0, 0], 1, 0, "enamel"],
 	]),
-	planter: mold(() => [
-		[brick(0.85, 0.42, 0.85, 0.04), mix(STONE, TEAL, 0.12), [0, 0.21, 0], [0, 0, 0], 1, 0, "stone"],
-		[brick(0.7, 0.08, 0.7, 0.02), mix(WOOD, INK, 0.25), [0, 0.42, 0], [0, 0, 0], 1, 0, "bark"],
-		[post(0.07, 0.11, 1.35, 8), "#6a4e3c", [0.02, 1.05, 0], [0.04, 0.2, 0], 1, 0, "bark"],
-		...[0, 1, 2, 3, 4, 5, 6].map((i) => {
-			const a = i * 0.9;
-			return [brick(0.08, 0.02, 0.85, 0.006), LEAF[i % 2 ? 2 : 1], [Math.cos(a) * 0.28, 1.72, Math.sin(a) * 0.28], [0.55, a, 0.1], 1, 0, "leaf"];
-		}),
+	/** Rich gets the sculpted plant. The light one is a round bush. */
+	planter: rich ? cast("monstera", { leaf: "#4f8a5c", stem: "#5f8d58", pot: "#dfe6e6", soil: "#4a3a30" }) : mold(() => [
+		[brick(0.62, 0.42, 0.62, 0.04), mix(STONE, TEAL, 0.12), [0, 0.21, 0], [0, 0, 0], 1, 0, "stone"],
+		...[[0, 0.72, 0, 0.36], [0.2, 0.6, 0.12, 0.24], [-0.18, 0.62, -0.12, 0.26]].map(([x, y, z, r], i) => [ball(r, 9, 7), LEAF[i], [x, y, z], [0, i, 0], 1, 0, "leaf"]),
 	]),
 	heli: mold(() => [
 		[post(0.04, 0.05, 2.4, 8), STEEL, [0, 1.2, 0], [0, 0, 0], 1, 0, "metal"],
@@ -222,9 +219,11 @@ export const casts = (rich) => ({
 		[brick(0.05, 1.7, 0.04, 0.01), STEEL, [0.52, 1.2, 0.28], [0, 0, 0], 1, 0, "metal"],
 		[brick(1.08, 0.04, 0.04, 0.01), STEEL, [0, 2.04, 0.28], [0, 0, 0], 1, 0, "metal"],
 		[brick(1.08, 0.04, 0.04, 0.01), STEEL, [0, 0.36, 0.28], [0, 0, 0], 1, 0, "metal"],
-		[brick(0.04, 1.62, 0.42, 0.01), mix(GLASS, STEEL, 0.2), [-0.5, 1.2, 0.48], [0, 1.15, 0], 1, 0, "glass"],
-		[brick(0.03, 1.55, 0.03, 0.008), STEEL, [-0.68, 1.2, 0.62], [0, 1.15, 0], 1, 0, "metal"],
-		[brick(0.035, 0.16, 0.03, 0.008), BRASS, [-0.62, 1.18, 0.7], [0, 1.15, 0], 1, 0, "metal"],
+		// The left door stands open, turned around its hinges.
+		[brick(0.03, 1.62, 0.5, 0.01), mix(GLASS, STEEL, 0.2), [-0.678, 1.2, 0.489], [0, -0.583, 0], 1, 0, "glass"],
+		[brick(0.045, 1.7, 0.03, 0.008), STEEL, [-0.826, 1.2, 0.714], [0, -0.583, 0], 1, 0, "metal"],
+		...[0.55, 1.85].map((y) => [post(0.018, 0.018, 0.12, 8), STEEL, [-0.53, y, 0.29], [0, 0, 0], 1, 0, "metal"]),
+		[brick(0.09, 0.16, 0.03, 0.008), BRASS, [-0.8, 1.18, 0.675], [0, -0.583, 0], 1, 0, "metal"],
 		[brick(0.035, 0.16, 0.03, 0.008), BRASS, [0.46, 1.18, 0.3], [0, 0, 0], 1, 0, "metal"],
 		[post(0.026, 0.026, 0.035, 8), BRASS, [0.38, 0.28, 0.28], [Math.PI / 2, 0, 0], 1, 0, "metal"],
 		...[0.55, 0.95, 1.35, 1.75].map((y) => [brick(1.05, 0.025, 0.4, 0.006), mix(STEEL, WALL, 0.2), [0, y, 0.02], [0, 0, 0], 1, 0, "metal"]),
@@ -361,16 +360,6 @@ export const casts = (rich) => ({
 		[ball(0.16, 8, 6), LEAF[1], [0.02, 0.38, 0], [0, 0, 0], [1.1, 0.8, 1], 0, "leaf"],
 		[ball(0.12, 7, 5), LEAF[2], [-0.08, 0.48, 0.04], [0, 0, 0], 1, 0, "leaf"],
 		[ball(0.1, 7, 5), LEAF[0], [0.1, 0.46, -0.05], [0, 0, 0], 1, 0, "leaf"],
-	]),
-	ambulance: mold(() => [
-		[brick(2.6, 0.12, 1.15, 0.03), INK, [0, 0.28, 0], [0, 0, 0], 1, 0, "metal"],
-		[brick(1.7, 1.05, 1.2, 0.05), CREAM, [-0.35, 0.9, 0], [0, 0, 0], 1, 0, "enamel"],
-		[brick(0.85, 0.85, 1.18, 0.05), CREAM, [0.85, 0.8, 0], [0, 0, 0], 1, 0, "enamel"],
-		[brick(0.08, 0.4, 1.05, 0.02), GLASS, [1.22, 1.05, 0], [0, 0, -0.35], 1, 0, "glass"],
-		[brick(2.55, 0.08, 1.22, 0.02), ACCENT, [0, 0.62, 0], [0, 0, 0], 1, 0, "enamel"],
-		[cross(0.16), ACCENT, [-0.3, 1.05, 0.62], [0, 0, 0], 1, 0, "enamel"],
-		[pill(0.05, 0.18), ACCENT, [0.1, 1.48, 0], [0, 0, Math.PI / 2], 1, 2.1, "glass"],
-		...[-0.85, 0.9].flatMap((x) => [-0.58, 0.58].map((z) => [post(0.26, 0.26, 0.16, 12), INK, [x, 0.26, z], [Math.PI / 2, 0, 0], 1, 0, "rubber"])),
 	]),
 });
 

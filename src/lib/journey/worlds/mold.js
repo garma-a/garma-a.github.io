@@ -331,7 +331,7 @@ const STEPS = [0.7, -0.7, 1.4, -1.4, 2.1, -2.1];
 /**
  * Nothing stands in anything else. What has a `firm` spot always stays. Buildings make room for that, and
  * everything small walks along the road until there is a free place, or stays away.
- * What lies on something (y) or lies flat on the ground belongs there, and is left alone.
+ * What lies flat on the ground is left alone, and what lies on something (y) goes with it.
  */
 function apart(list, road = () => ({ x: 0 })) {
 	const all = list.flatMap(([cast, spots], row) => spots.map((spot) => ({ cast, spot, row, stays: true })));
@@ -339,7 +339,7 @@ function apart(list, road = () => ({ x: 0 })) {
 	const later = [];
 	for (const one of all) {
 		if (one.spot.along || one.spot.rx || one.spot.rz) continue;
-		one.room = room(one.cast, one.spot);
+		one.room = one.was = room(one.cast, one.spot);
 		one.free = one.spot.y > 0.15 || one.room.high - one.room.low < 0.14;
 		if (one.free) continue;
 		if (one.spot.firm) taken.push(one.room);
@@ -359,11 +359,20 @@ function apart(list, road = () => ({ x: 0 })) {
 				const moved = { ...spot, z: spot.z + step, x: spot.x + road(spot.z + step).x - road(spot.z).x };
 				const own = room(one.cast, moved);
 				if (hits(own, taken, 0.06)) return false;
-				Object.assign(one, { spot: moved, room: own });
+				Object.assign(one, { spot: moved, room: own, moved: [moved.x - spot.x, step] });
 				return true;
 			});
 		}
 		if (one.stays) taken.push(one.room);
+	}
+	// What lies on something goes where that goes. From the bottom to the top, because a pile has several floors.
+	const inside = ({ corners: [a, b, c] }, x, z) => Math.hypot(x - (a[0] + c[0]) / 2, z - (a[1] + c[1]) / 2) < Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.6;
+	for (const one of all.filter(({ free, spot }) => free && spot.y > 0.15).sort((a, b) => a.spot.y - b.spot.y)) {
+		const { x, y, z } = one.spot;
+		const under = all.find((other) => other !== one && other.was && Math.abs(other.was.high - y) < 0.2 && inside(other.was, x, z));
+		if (!under) continue;
+		if (!under.stays) one.stays = false;
+		else if (under.moved) Object.assign(one, { moved: under.moved, spot: { ...one.spot, x: x + under.moved[0], z: z + under.moved[1] } });
 	}
 	return list.map(([cast], row) => [cast, all.filter((one) => one.row === row && one.stays).map(({ spot }) => spot)]);
 }
