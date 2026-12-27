@@ -4,7 +4,7 @@ import { ball, mold, scanned } from "../mold.js";
 /* Trees with real leaves. Every leaf is its own small folded plate, but it is lit as if it belonged
    to one soft crown, because a leaf with a light of its own makes a tree look like confetti. */
 
-const GREENS = ["#1d4433", "#2f6a43", "#4d8c4c", "#86b058", "#b9c66a"].map((hex) => new Color(hex));
+const GREENS = ["#22351f", "#38512a", "#547037", "#7c8b45", "#a09f5a"].map((hex) => new Color(hex));
 const DRY = ["#5c4630", "#8a6a42", "#a98852"].map((hex) => new Color(hex));
 const BARK = "#6a4e3c";
 const PALM_BARK = "#7c6149";
