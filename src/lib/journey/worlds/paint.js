@@ -284,6 +284,13 @@ export function painted(shared, rich) {
 				reflectedLight.indirectSpecular *= open * open;
 				reflectedLight.directDiffuse *= 0.5 + 0.5 * open;
 				reflectedLight.directSpecular *= open;`
+			)
+			.replace(
+				"#include <opaque_fragment>",
+				`// One reflection that is too bright for the picture would leave a black hole in it.
+				outgoingLight = min(outgoingLight, vec3(40.0));
+				if (!(dot(outgoingLight, vec3(1.0)) >= 0.0)) outgoingLight = diffuseColor.rgb;
+				#include <opaque_fragment>`
 			);
 	};
 	material.customProgramCacheKey = () => (rich ? "painted, rich" : "painted");
@@ -307,13 +314,15 @@ const under = (place, [x, z, w, d], size) => {
 	return place.multiply(own.makeScale(w + reach / size.x, 1, d + reach / size.z).setPosition(x, 0.07 / size.y, z));
 };
 
-/** The soft shade under everything that stands on the ground, in one draw call for a whole group. */
+/** The soft shade under everything that stands on the ground, in one draw call for a whole group.
+    A part that comes and goes by itself gets its own first, and is left out here. */
 export function footprints(group) {
 	const spots = [];
 	group.updateMatrixWorld(true);
 	base.copy(group.matrixWorld).invert();
 	const { position, rotation } = new Object3D();
-	group.traverse((one) => {
+	const collect = (one) => {
+		for (const child of one.children) if (!child.userData.settled) collect(child);
 		for (const [feet, places] of one.userData.feet ?? []) {
 			if (!feet) continue;
 			for (const place of places) {
@@ -338,7 +347,9 @@ export function footprints(group) {
 			if (spot.y > 0.2 || spot.y < -0.2) continue;
 			for (const foot of feet) spots.push(under(whole.clone(), foot, size));
 		}
-	});
+	};
+	collect(group);
+	group.userData.settled = true;
 	if (!spots.length) return null;
 	const mesh = new InstancedMesh(
 		soft,

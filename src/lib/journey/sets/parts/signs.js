@@ -88,11 +88,11 @@ export const monitorStand = (h, y) => [
 /** Holds two monitors above each other, `gap` between their middles. */
 export const rack = (w, gap, y) => [
 	...[-1, 1].flatMap((s) => [
-		[brick(0.06, gap + y + 0.5, 0.06, 0.01), "#59616f", [s * w * 0.3, (gap - y) / 2 + 0.2, -0.2], flat, 1, 0, "metal"],
-		[brick(0.12, 0.05, 0.62, 0.012), "#3a4152", [s * w * 0.3, -y + 0.03, -0.2], flat, 1, 0, "metal"],
+		[brick(0.06, gap + y + 0.5, 0.06, 0.01), "#59616f", [s * w * 0.3, (gap - y) / 2 + 0.2, -0.42], flat, 1, 0, "metal"],
+		[brick(0.12, 0.05, 0.62, 0.012), "#3a4152", [s * w * 0.3, -y + 0.03, -0.42], flat, 1, 0, "metal"],
 	]),
-	...[0.15, gap / 2, gap].map((up) => [brick(w * 0.6, 0.045, 0.04, 0.008), "#59616f", [0, up, -0.2], flat, 1, 0, "metal"]),
-	[brick(w * 0.62, 0.02, 0.02, 0.004), "#59616f", [0, -y / 2, -0.2], [0, 0, 0.42], 1, 0, "metal"],
+	...[0.15, gap / 2, gap].map((up) => [brick(w * 0.6, 0.045, 0.04, 0.008), "#59616f", [0, up, -0.42], flat, 1, 0, "metal"]),
+	[brick(w * 0.62, 0.02, 0.02, 0.004), "#59616f", [0, -y / 2, -0.42], [0, 0, 0.42], 1, 0, "metal"],
 ];
 /** A phone, large enough for the whole street. The picture lies at z = 0.012. */
 export const handset = (w, h, line) => {

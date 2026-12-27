@@ -14,7 +14,7 @@ import { person } from "./people.js";
 export const GARMA = { hair: "short", tint: "#1e1512", glasses: "#2b2b33", wear: "hoodie", top: "#5a54c8", trim: "#e6e2f4", legs: "#2f3b5c", accent: "#e0408a" };
 
 /** Doctors at work: one at the microscope, one with a sample in front of the machine that measured it. */
-function lab(kit, spot) {
+function* lab(kit, spot) {
 	const { shop, phone } = kit;
 	const x = phone ? 1.98 : 2.75;
 	const left = new Group();
@@ -28,6 +28,7 @@ function lab(kit, spot) {
 	shop.put(left, rack, -0.55, 0.86, 0.1, 0.12);
 	shop.put(left, samples, -0.12, 0.86, 0.2, -0.2);
 	const first = person(kit, left, { x: 0.3, z: -0.56, coat: "#dfe4e6", top: "#4f97ad", legs: "#2f4a5a", hair: "neat", beard: true, glasses: "#22384a", stethoscope: true, shoes: "#4a4038" });
+	yield;
 
 	// The analyzer, with the chart of the day on its screen.
 	shop.put(right, bench, 0, 0, 0, 0, 1);
@@ -58,6 +59,7 @@ function lab(kit, spot) {
 	machine.add(display);
 	const alarm = shop.put(machine, mold([[ball(0.03, 12, 8), "#ff5a6e", [0, 0, 0], [0, 0, 0], [1, 1.25, 1], 1.5]]), 0.27, 0.625, -0.08);
 	const second = person(kit, right, { x: -0.42, z: -0.56, coat: "#dfe4e6", top: "#c9808c", legs: "#4f3d4c", hair: "scarf", tint: "#3f8aa3", card: true, accent: "#c8505a" });
+	yield;
 	shop.put(second.right.grip, vial, 0, 0, 0.02);
 	shop.put(left, monstera(), -1.15, 0, -0.35, 0.4, 1.25);
 
@@ -81,7 +83,7 @@ function lab(kit, spot) {
 }
 
 /** A rescue: somebody reported a hurt dog, a vet treats it, and the van is waiting. */
-function rescue(kit, spot) {
+function* rescue(kit, spot) {
 	const { shop, phone } = kit;
 	const x = phone ? 1.95 : 2.55;
 	// The patient on the right, with the vet beside it.
@@ -95,11 +97,13 @@ function rescue(kit, spot) {
 	// A fresh bandage around the front leg.
 	shop.put(place, mold([[post(0.079, 0.07, 0.15, 18), "#f3eee2", [0, 0, 0], [0, 0, 0], 1, 0, "cloth"], ...[0, 1, 2].map((i) => [ring(0.077 - i * 0.002, 0.006, Math.PI * 2, 18, 6), "#ddd5c4", [0, 0.045 - i * 0.045, 0], [Math.PI / 2, 0.12, 0], 1, 0, "cloth"])]), -0.245, 0.29, 0.471);
 	const vet = person(kit, place, { x: 0.36, z: -0.12, turn: -0.75, pose: "kneel", wear: "scrubs", top: "#2a8478", trim: "#1c625a", legs: "#235048", hair: "bun", tint: "#4a2b1e", stethoscope: true, skin: 1 });
+	yield;
 	// The person who found it, with the app in one hand.
 	const other = new Group();
 	other.position.set(-x, 0, 1.15);
 	spot.add(other);
 	const finder = person(kit, other, { x: phone ? 0.1 : -0.4, turn: 0.5, wear: "jumper", top: "#c8553d", trim: "#8f3a2b", legs: "#34466a", hair: "short", skin: 2, tint: "#1e1512" });
+	yield;
 	shop.put(other, backpack(), phone ? 0.62 : -0.98, 0, phone ? 0.25 : 0.5, 0.5, 0.95);
 	shop.put(finder.right.grip, handy("#8fe0cf"));
 	const marker = shop.put(other, pin, phone ? -0.75 : -1.2, 0, 0.1, 0.2, 0.42);
@@ -130,27 +134,30 @@ function rescue(kit, spot) {
 }
 
 /** Two teams on two sofas, everybody on their own phone. When one side scores, that side goes wild. */
-function game(kit, spot) {
+function* game(kit, spot) {
 	const { shop, phone } = kit;
 	const x = phone ? 2.05 : 2.75;
 	const lit = handy("#f0cf7a");
-	const teams = [-1, 1].map((s) => {
+	const teams = [];
+	for (const s of [-1, 1]) {
 		const place = new Group();
 		place.position.set(s * x, 0, 1.1);
 		place.rotation.y = -s * 0.28;
 		spot.add(place);
 		const red = s < 0;
 		shop.put(place, red ? sofa("#a8503f", "#7d392e", "#e0b04a", "#efe2c8") : sofa("#3f8fa8", "#2c6a86", "#e6dcc6", "#d9a441"), 0, 0, 0, 0, phone ? 0.92 : 1);
-				const looks = red
+		const looks = red
 			? [{ hair: "short", tint: "#1e1512", skin: 1, top: "#d9774a", legs: "#2f3d66", wear: "hoodie", trim: "#f0e2cc" }, { hair: "long", tint: "#5a3320", wear: "shirt", top: "#e0b04a", trim: "#fff3d8", legs: "#33405f" }]
 			: [{ hair: "scarf", tint: "#4a62b0", wear: "jumper", top: "#7fb8c9", trim: "#5b97a9", legs: "#3a3f5c" }, { hair: "neat", tint: "#2b1d17", skin: 2, wear: "tee", top: "#e6dcc6", trim: "#c94f5c", legs: "#2f3d66", glasses: "#2b2b33" }];
-		const players = looks.map((look, i) => {
+		const players = [];
+		for (const [i, look] of looks.entries()) {
 			const one = person(kit, place, { ...look, x: (i ? 1 : -1) * 0.42, y: 0.02, z: 0.1, pose: "sit" });
 			shop.put(one.right.grip, lit);
-			return one;
-		});
-		return { players, joy: 0 };
-	});
+			players.push(one);
+			yield;
+		}
+		teams.push({ players, joy: 0 });
+	}
 	shop.put(spot, buzzer.table, 0, 0, -0.6);
 	const button = shop.put(spot, buzzer.button, 0, 0.472, -0.6);
 	return (clock, dt) => {
@@ -176,7 +183,7 @@ function game(kit, spot) {
 }
 
 /** Two engineers and the machines: one types, one plugs in another block of memory. */
-function servers(kit, spot) {
+function* servers(kit, spot) {
 	const { shop, phone } = kit;
 	const x = phone ? 2 : 2.7;
 	shop.plant(spot, server, phone ? [{ x: -2.75, z: -0.3, ry: 0.4, s: 0.86 }, { x: 2.75, z: -0.3, ry: -0.4, s: 0.86 }] : [{ x: -4.2, z: 0.5, ry: 0.35, s: 0.66 }, { x: 4.2, z: 0.5, ry: -0.35, s: 0.66 }]);
@@ -187,7 +194,9 @@ function servers(kit, spot) {
 	spot.add(left, right);
 	shop.put(left, cart, 0, 0, 0.46);
 	const typist = person(kit, left, { ...GARMA, headset: "#c8402f" });
+	yield;
 	const helper = person(kit, right, { turn: 0.55, hair: "long", tint: "#3a2418", wear: "shirt", top: "#d99a55", trim: "#f6ead6", legs: "#463a5a", skin: 1 });
+	yield;
 	const stick = shop.put(helper.right.grip, memory, 0, 0, 0.03);
 	return (clock) => {
 		typist.breathe(clock);
@@ -204,7 +213,7 @@ function servers(kit, spot) {
 }
 
 /** Garma at a standing desk. `guest` is somebody from the company who has a look at the work. */
-export function office(kit, spot, { guest }) {
+export function* office(kit, spot, { guest }) {
 	const { shop, phone } = kit;
 	const place = new Group();
 	place.position.set(phone ? 1.75 : 2.6, 0, 1.2);
@@ -212,7 +221,9 @@ export function office(kit, spot, { guest }) {
 	spot.add(place);
 	shop.put(place, desk, 0, 0, 0.46);
 	const garma = person(kit, place, GARMA);
+	yield;
 	const visitor = guest && person(kit, spot, { x: phone ? -1.9 : -2.5, z: 1.1, turn: 0.45, ...guest });
+	yield;
 	return (clock) => {
 		garma.breathe(clock);
 		garma.arm(garma.left, 0.62, 1.05 + Math.sin(clock * 13) * 0.07, -0.12);

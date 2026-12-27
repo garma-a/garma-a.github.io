@@ -14,9 +14,10 @@ const GUESTS = [
 ];
 
 /** Experience: one place of work after the other. A sign says where, and there is always somebody at work. */
-export function career(kit, group) {
+export function* career(kit, group) {
 	const { phone, palette } = kit;
-	const parts = kit.data.steps.map((step, i) => {
+	const parts = [];
+	for (const [i, step] of kit.data.steps.entries()) {
 		const spot = new Group();
 		spot.position.z = -i * kit.pace;
 		group.add(spot);
@@ -50,6 +51,7 @@ export function career(kit, group) {
 		});
 		const face = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: paper }));
 		board.add(face);
+		yield;
 
 		const all = [];
 		const faces = [];
@@ -67,7 +69,8 @@ export function career(kit, group) {
 			one.home = one.body.position.x;
 			return one;
 		});
-		const work = office(kit, spot, { guest: GUESTS[i] });
+		yield;
+		const work = yield* office(kit, spot, { guest: GUESTS[i] });
 		all.push((left, clock, ease, dt) => {
 			work(clock);
 			const go = MathUtils.smoothstep(-left, 1.5, 7) * 2.6;
@@ -75,8 +78,10 @@ export function career(kit, group) {
 			logos.forEach((one) => (one.body.position.x = one.home + go));
 			for (const one of logos) one.update(dt, ease, clock);
 		});
-		return { spot, all, faces, z: spot.position.z };
-	});
+		kit.shop.settle(spot);
+		parts.push({ spot, all, faces, z: spot.position.z });
+		yield;
+	}
 	return {
 		get along() {
 			return Math.max(0, Math.min(-parts.at(-1).z, kit.away() - (kit.eye.z - group.position.z)));
