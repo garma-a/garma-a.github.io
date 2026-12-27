@@ -32,6 +32,7 @@ import * as air from "./air.js";
 import { creatures } from "./creatures.js";
 import { ASIDE, flightPath, projectFlight, ZONE } from "./flight.js";
 import { gate } from "./gates.js";
+import { skyLight, turnOf } from "./hours.js";
 import { mix, paletteOf } from "./palettes.js";
 import { pictures } from "./pictures.js";
 import { framing, timeline } from "./ride.js";
@@ -112,17 +113,29 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	const scene = new Scene();
 	const home = paletteOf(only ?? "home");
-	scene.fog = new Fog(home.horizon, 12, 48);
+	scene.fog = new Fog(home.horizon, home.near, home.far);
 	const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
 	/* ───────── Light and materials ───────── */
 
-	const environment = air.studio(renderer);
-	scene.environment = environment.texture;
+	// Lamps in a studio, until the light of the real sky is here.
+	const studio = air.studio(renderer);
+	scene.environment = studio.texture;
+	scene.environmentIntensity = 0.5;
+	const skies = new Map();
+	/** The light of one hour. Everything that shines mirrors it. */
+	function roomOf({ room }) {
+		if (!skies.has(room)) {
+			const sky = { texture: null, dispose() {} };
+			skies.set(room, sky);
+			skyLight(renderer, room).then((target) => (gone ? target.dispose() : Object.assign(sky, { texture: target.texture, dispose: () => target.dispose() })), () => {});
+		}
+		return skies.get(room).texture;
+	}
 
-	const sun = new DirectionalLight("#fff6ec", only ? 1.9 : 2);
-	sun.position.set(-5, 9, 6);
-	const shade = new HemisphereLight("#ffffff", "#000000", 1.5);
+	const sun = new DirectionalLight(home.sun, home.power);
+	const sunFrom = new Vector3(...home.from);
+	const shade = new HemisphereLight(home.above, home.below, home.fill);
 	scene.add(sun, shade);
 
 	const shop = workshop({ renderer, air: scene.fog.color, rich, phone });
@@ -226,9 +239,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const start = 36;
 
 	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
-	const plain = ["day", "land", "indoors"];
-	const tone = { horizon: new Color(), moon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
-	const airs = { day: 0, land: 0, indoors: 0 };
+	const plain = ["day", "land", "indoors", "power", "fill", "gloss", "near", "far", "open"];
+	const tone = Object.fromEntries(["horizon", "moon", "sky", "warm", "sun", "above", "below", "floor", "light", "line", "second"].map((name) => [name, new Color()]));
+	/** The numbers that go with them. `place` is whose sky it is, and `change` is 1 where one takes over from another. */
+	const airs = { ...Object.fromEntries(plain.map((name) => [name, 0])), from: new Vector3(), disc: [0, 0], place: home, change: 0 };
 	const inks = stops.map(({ id }) => Object.fromEntries(Object.keys(tone).map((name) => [name, new Color(paletteOf(id)[name])])));
 	/** The colours at `z`. The answer is only valid until the next call. */
 	function tones(z) {
@@ -238,7 +252,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const from = a.z - (a.long ?? 0);
 		const part = b ? MathUtils.smoothstep((from - z) / (from - b.z), 0.24, 0.62) : 0;
 		for (const name in tone) tone[name].copy(inks[i][name]).lerp(inks[b ? i + 1 : i][name], part);
-		for (const name of plain) airs[name] = MathUtils.lerp(paletteOf(a.id)[name] ?? 0, paletteOf((b ?? a).id)[name] ?? 0, part);
+		const [here, there] = [paletteOf(a.id), paletteOf((b ?? a).id)];
+		for (const name of plain) airs[name] = MathUtils.lerp(here[name] ?? 0, there[name] ?? 0, part);
+		airs.from.set(...here.from).normalize().lerp(v2.set(...there.from).normalize(), part).normalize();
+		airs.disc = [0, 1].map((k) => MathUtils.lerp(here.disc[k], there.disc[k], part));
+		airs.place = part < 0.5 ? here : there;
+		airs.next = there;
+		airs.change = here.room === there.room ? 0 : 1 - Math.abs(part - 0.5) * 2;
 		return tone;
 	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
@@ -254,7 +274,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const { light: lines, pave } = asphalt(tones, shop.shared, { gates: gateAt, clinic });
 	add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
-	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), shop.shared, { glow: only ? 0.3 : 0.2 });
+	const { mesh: floor, wild } = air.floor(home.floor, shop.shared);
 	floor.position.y = FLOOR - 0.02;
 	add(floor);
 
@@ -746,6 +766,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	let settled = false;
 	let building = true;
+	let exposure = home.open;
 
 	function tick(now) {
 		handle = requestAnimationFrame(tick);
@@ -801,7 +822,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			halo.material.opacity = 0.55 + Math.sin(clock * 3) * 0.04;
 		}
 		lines.uniforms.head.value = -depth;
-		lamp.intensity = guide ? 14 : 18 + Math.sin(clock * 3) * 1.5;
+		lamp.intensity = (guide ? 9 : 6 + Math.sin(clock * 3) * 0.5) * (1 - airs.day * 0.85);
 
 		// The stops. Each one wakes up as the request gets close.
 		const reach = (0.75 * stage.clientHeight) / total;
@@ -815,7 +836,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			if (!brightest || stop.weight > brightest.weight) brightest = stop;
 		}
 		const shine = brightest?.weight ?? 0;
-		key.intensity = shine ** 2 * brightest.view.power * 0.72;
+		// In daylight nobody needs a lamp.
+		key.intensity = shine ** 2 * brightest.view.power * 0.6 * (1 - airs.day * 0.8);
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
@@ -824,7 +846,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		}
 		if (only && !shine) {
 			// Further on, the light walks along with the visitor.
-			key.intensity = 44;
+			key.intensity = 36 * (1 - airs.day * 0.75);
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
 		}
 		for (const { group, from, to, ready, update } of pieces) {
@@ -836,29 +858,35 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const fade = settled ? ease(3.2) : 1;
 		settled = true;
 		scene.fog.color.lerp(local.horizon, fade);
+		scene.fog.near += (airs.near - scene.fog.near) * fade;
+		scene.fog.far += (airs.far - scene.fog.far) * fade;
+		sun.color.lerp(local.sun, fade);
+		sun.intensity += (airs.power - sun.intensity) * fade;
+		sunFrom.lerp(airs.from, fade).normalize();
+		shop.shared.evening.value += (1 - airs.day - shop.shared.evening.value) * fade;
+		roomOf(airs.next ?? airs.place);
+		const room = roomOf(airs.place);
+		if (room && scene.environment !== room) scene.environment = room;
+		scene.environmentRotation.y = turnOf([sunFrom.x, 0, sunFrom.z]);
+		// One sky cannot blend into another, so they trade places where hardly anybody sees them.
+		scene.environmentIntensity = airs.gloss * (1 - airs.change * 0.8);
+		exposure += (airs.open - exposure) * fade;
 		const far = sky.material.uniforms;
 		far.top.value.lerp(local.sky, fade);
 		far.moon.value.lerp(local.moon, fade);
 		far.land.value += (airs.land - far.land.value) * fade;
 		far.day.value += (airs.day - far.day.value) * fade;
-		ripples.wild.value += (Math.min(1, airs.land * 1.2) - ripples.wild.value) * fade;
+		far.warm.value.lerp(local.warm, fade);
+		far.disc.value.lerp(v2.set(airs.disc[0], airs.disc[1], 0), fade);
+		wild.value += (Math.min(1, airs.land * 1.2) - wild.value) * fade;
 		floor.material.color.lerp(local.floor, fade);
 		key.color.lerp(local.light, fade);
 		// Hardly tinted: whatever it shines on keeps its own colour.
 		lamp.color.lerp(color.set("#ffd2a0"), fade);
 		halo.material.color.lerp(color.set("#ffe2b0"), fade);
-		ripples.tint.value.lerp(local.line, fade);
-		shade.color.lerp(color.copy(local.horizon).lerp(local.light, 0.55), fade);
-		shade.groundColor.lerp(local.metal, fade);
-		// Between dark machines somebody has to switch on the ceiling lamps.
-		shade.intensity += (1.5 + airs.indoors * 1.3 - shade.intensity) * fade;
-		if (!only) {
-			// The worlds of the projects draw their own lines on the floor.
-			const plain = shine < 0.02 || !worlds[brightest.id];
-			ripples.time.value = clock;
-			ripples.spot.value.set(ball.x, ball.z);
-			ripples.strength.value += ((plain ? 1 : 0) - ripples.strength.value) * ease(3);
-		}
+		shade.color.lerp(local.above, fade);
+		shade.groundColor.lerp(local.below, fade);
+		shade.intensity += (airs.fill * (1 + airs.change * 0.25) - shade.intensity) * fade;
 
 		if (!calm && leap) {
 			veil = Math.min(1, veil + dt / 0.2);
@@ -868,7 +896,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				smooth = progress();
 			}
 		} else if (!calm && (veil < 1 || missing().way > 30)) veil = Math.max(0, veil - dt / 0.45);
-		renderer.toneMappingExposure = 1 - veil;
+		renderer.toneMappingExposure = exposure * (1 - veil);
 
 		// The camera.
 		const shot = shotAt ? shotAt(t) : onTheRoad(t, dt);
@@ -890,8 +918,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			// In steps as large as one dot of the shadow, or its edges would crawl.
 			const dot = 26 / 2048;
 			sun.target.position.set(Math.round(camera.position.x / dot) * dot, FLOOR, Math.round((camera.position.z - 10.5) / dot) * dot);
-			sun.position.set(-5, 9, 6).multiplyScalar(2.1).add(sun.target.position);
 		}
+		sun.position.copy(sunFrom).multiplyScalar(24).add(sun.target.position);
 		floor.position.set(camera.position.x, floor.position.y, camera.position.z - 40);
 
 		// Looking for something to click is not cheap, so do it once per frame at most.
@@ -944,7 +972,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		disposeTree(scene);
 		paint.close();
 		shop.dispose();
-		environment.dispose();
+		studio.dispose();
+		skies.forEach((sky) => sky.dispose());
 		screen.dispose();
 	};
 

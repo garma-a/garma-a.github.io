@@ -111,7 +111,7 @@ export function asphalt(tones, shared, marks = {}) {
 		if (i < 12) gates[i] = z;
 	});
 	const clinic = marks.clinic ?? [1, 0];
-	const surface = new MeshStandardMaterial({ color: "#3a3834", metalness: 0.02, roughness: 0.86 });
+	const surface = new MeshStandardMaterial({ color: "#5a5956", metalness: 0.02, roughness: 0.86 });
 	const head = { value: 0 };
 	surface.onBeforeCompile = (shader) => {
 		Object.assign(shader.uniforms, {
@@ -121,6 +121,7 @@ export function asphalt(tones, shared, marks = {}) {
 			photoMean: shared.photoMean,
 			fade: shared.fade,
 			head,
+			evening: shared.evening,
 			gates: { value: gates },
 			clinic: { value: clinic },
 			wide: { value: HALF },
@@ -129,22 +130,24 @@ export function asphalt(tones, shared, marks = {}) {
 			.replace("#include <common>", "#include <common>\nattribute float along, across, bend;\nvarying vec2 lane2;\nvarying float high, turn;\nvarying vec3 vRoad;")
 			.replace("#include <begin_vertex>", "#include <begin_vertex>\nlane2 = vec2(across, along);\nhigh = position.y;\nturn = bend;\nvRoad = (modelMatrix * vec4(position, 1.0)).xyz;");
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", `#include <common>\nvarying vec2 lane2;\nvarying float high, turn;\nvarying vec3 vRoad;\nuniform sampler2D grain;\nuniform float head, wide;\nuniform float gates[12];\nuniform vec2 clinic;\n${SURFACE}`)
+			.replace("#include <common>", `#include <common>\nvarying vec2 lane2;\nvarying float high, turn;\nvarying vec3 vRoad;\nuniform sampler2D grain;\nuniform float head, wide, evening;\nuniform float gates[12];\nuniform vec2 clinic;\n${SURFACE}`)
 			.replace(
 				"#include <color_fragment>",
 				`#include <color_fragment>
 				vec2 at = lane2;
 				float side = abs(at.x);
 				float near1 = 1.0 - smoothstep(5.0, 28.0, length(vViewPosition));
-				float stones = texture2D(grain, at * 1.3).a;
+				// The same noise twice, turned and at another size, so that nobody sees it repeat.
+				vec2 aslant = vec2(at.x * 0.81 - at.y * 0.59, at.x * 0.59 + at.y * 0.81);
+				float stones = mix(texture2D(grain, at * 1.3).a, texture2D(grain, aslant * 0.71).a, 0.5);
 				float broad = texture2D(grain, at * vec2(0.22, 0.05)).r;
-				float grit = texture2D(grain, at * 2.4).r;
+				float grit = texture2D(grain, aslant * 0.83).r;
 				// Two wheel tracks in each lane, broken so they do not read as painted bands.
 				float lane = wide * 0.5;
 				float worn = max(1.0 - smoothstep(0.02, 0.34, abs(side - lane * 0.55)), 1.0 - smoothstep(0.02, 0.34, abs(side - lane * 1.35)));
 				worn *= smoothstep(0.25, 0.7, texture2D(grain, at * vec2(0.05, 0.22)).g);
 				float paint = 0.0;
-				float hole = smoothstep(0.68, 0.84, grit) * near1;
+				float hole = smoothstep(0.7, 0.86, grit) * smoothstep(0.5, 0.66, texture2D(grain, at * 0.19 + 0.3).r) * near1;
 				float wet = 0.0;
 				float cover = 0.0;
 				float rim = 0.0;
@@ -172,25 +175,27 @@ export function asphalt(tones, shared, marks = {}) {
 					// Leaves and dust packed against the kerb.
 					float kerbDust = smoothstep(wide - 0.72, wide - 0.04, side);
 					float leaves = kerbDust * smoothstep(0.58, 0.84, texture2D(grain, at * vec2(1.7, 0.65)).b);
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), kerbDust * (0.2 + grit * 0.2) + leaves * 0.4);
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.175, 0.135), kerbDust * (0.2 + grit * 0.2) + leaves * 0.4);
 					// Worn paint: a double line, a crossing at every gate, and an arrow now and then.
-					float chip = smoothstep(0.3, 0.78, stones + broad * 0.45) * (1.0 - hole) * step(0.18, texture2D(grain, at * vec2(0.9, 0.15)).r);
-					float midline = (1.0 - smoothstep(0.006, 0.018, abs(side - 0.068) - 0.011)) * chip;
+					float chip = smoothstep(0.34, 0.6, stones * 0.6 + broad * 0.45) * (1.0 - hole) * step(0.18, texture2D(grain, at * vec2(0.9, 0.15)).r);
+					float midline = (1.0 - smoothstep(0.004, 0.016, abs(side - 0.095) - 0.04)) * chip;
 					float clinicHere = step(clinic.y, -at.y) * step(-at.y, clinic.x);
-					vec3 ink = mix(vec3(0.42, 0.36, 0.18), vec3(0.55, 0.55, 0.5), clinicHere);
+					vec3 ink = mix(vec3(0.46, 0.35, 0.11), vec3(0.46, 0.46, 0.43), clinicHere);
 					paint = midline;
 					for (int i = 0; i < 12; i++) {
 						float dz = abs(-at.y - gates[i]);
 						float zebra = step(dz, 0.92) * step(0.5, fract((at.x + wide) / 0.74)) * step(side, wide - 0.28);
 						float stopLine = step(1.4, dz) * step(dz, 1.68) * step(side, wide - 0.18);
-						paint = max(paint, max(zebra, stopLine) * chip * 0.72 * step(0.22, texture2D(grain, at * vec2(1.4, 0.4)).b));
+						float cross1 = max(zebra, stopLine);
+						ink = mix(ink, vec3(0.46, 0.46, 0.43), cross1);
+						paint = max(paint * (1.0 - cross1), cross1 * chip * 0.85);
 					}
 					float arrowAt = fract(at.y / 31.0) * 31.0;
 					float ax = abs(side - lane);
 					float shaft = step(0.4, arrowAt) * step(arrowAt, 1.7) * step(ax, 0.06);
 					float tip = step(1.55, arrowAt) * step(arrowAt, 2.25) * step(ax, (2.25 - arrowAt) * 0.32);
 					paint = max(paint, max(shaft, tip) * chip * step(10.0, at.y));
-					diffuseColor.rgb = mix(diffuseColor.rgb, ink, paint * 0.58);
+					diffuseColor.rgb = mix(diffuseColor.rgb, ink, paint * 0.86);
 					// Water sits where the crown falls toward the kerb.
 					float low = smoothstep(wide * 0.28, wide * 0.78, side);
 					wet = smoothstep(0.52, 0.68, texture2D(grain, at * vec2(0.11, 0.045) + 0.17).r) * low * (1.0 - paint) * (1.0 - cover) * (1.0 - rim);
@@ -204,13 +209,13 @@ export function asphalt(tones, shared, marks = {}) {
 						mapRough = mix(surfaceAt(reliefMap, vRoad.xz / 2.0, 0.0).b, surfaceAt(reliefMap, vRoad.xz / 2.0, 1.0).b, worn * 0.55);
 					}
 					float groove = cover * (1.0 - smoothstep(0.01, 0.028, abs(fract(d * 12.0) - 0.5) - 0.36));
-					vec3 iron = vec3(0.028, 0.026, 0.024) * (0.8 + grit * 0.3) * (1.0 - groove * 0.5);
+					vec3 iron = vec3(0.115, 0.11, 0.104) * (0.8 + grit * 0.3) * (1.0 - groove * 0.5);
 					diffuseColor.rgb = mix(diffuseColor.rgb, iron, cover);
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.075, 0.068), rim);
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.165, 0.155), rim);
 					// The request leaves a soft pool of light that dies after six metres.
 					float behind = head - at.y;
 					float trail = smoothstep(-0.4, 0.3, behind) * exp(-max(behind, 0.0) / 2.2) * (1.0 - smoothstep(1.2, 6.0, behind));
-					diffuseColor.rgb += vec3(1.0, 0.86, 0.62) * trail * 0.12 * (1.0 - cover);
+					diffuseColor.rgb += vec3(1.0, 0.86, 0.62) * trail * 0.12 * evening * (1.0 - cover);
 				} else {
 					// Single kerb stones, joints, a chipped corner, a drain every 11 m.
 					float n = floor(at.y / 0.72);
@@ -248,7 +253,7 @@ export function asphalt(tones, shared, marks = {}) {
 				"#include <metalnessmap_fragment>",
 				`#include <metalnessmap_fragment>
 				metalnessFactor = mix(metalnessFactor, 0.38, wet * 0.65);
-				metalnessFactor = mix(metalnessFactor, 0.72, cover);`
+				metalnessFactor = mix(metalnessFactor, 0.35, cover);`
 			);
 	};
 	/** Builds the road from one place to another. */

@@ -12,6 +12,7 @@ import {
 	ShaderMaterial,
 	SphereGeometry,
 	Vector2,
+	Vector3,
 } from "three";
 import { SURFACE } from "./surfaces.js";
 
@@ -57,7 +58,7 @@ export function sky(horizon, top, shared) {
 		new ShaderMaterial({
 			side: BackSide,
 			depthWrite: false,
-			uniforms: { ...shared, horizon: { value: horizon }, top: { value: new Color(top) }, moon: { value: new Color("#dfe6ff") }, land: { value: 0 }, day: { value: 0 } },
+			uniforms: { ...shared, horizon: { value: horizon }, top: { value: new Color(top) }, moon: { value: new Color("#dfe6ff") }, warm: { value: new Color("#d59a6a") }, disc: { value: new Vector3(0.27, 0.2, 0) }, land: { value: 0 }, day: { value: 0 } },
 			vertexShader: `
 				varying vec3 way;
 				void main() {
@@ -66,7 +67,7 @@ export function sky(horizon, top, shared) {
 				}`,
 			fragmentShader: `
 				precision highp float;
-				uniform vec3 horizon, top, moon;
+				uniform vec3 horizon, top, moon, warm, disc;
 				uniform float time, land, day;
 				uniform sampler2D grain;
 				varying vec3 way;
@@ -84,8 +85,11 @@ export function sky(horizon, top, shared) {
 					vec3 d = normalize(way);
 					float up = max(d.y, 0.0);
 					float a = atan(d.x, -d.z);
-					vec3 air = mix(horizon, top, smoothstep(0.0, 0.46, up));
-					air += horizon * 0.7 * smoothstep(-0.05, 0.1, d.y) * exp(-up * 6.5);
+					// Pale where one looks through a lot of air, deeper above, and warm around the place of the sun.
+					vec3 air = mix(horizon, top, 1.0 - exp(-up * 4.2));
+					float side = a - disc.x;
+					float dawn = exp(-side * side * 1.1) * exp(-up * 7.0);
+					air = mix(air, warm, dawn * mix(0.62, 0.5, day));
 
 					vec2 grid = vec2(a * 34.0, d.y * 46.0);
 					vec2 cell = floor(grid);
@@ -94,22 +98,22 @@ export function sky(horizon, top, shared) {
 					star *= 0.55 + 0.45 * sin(time * (0.6 + luck * 2.0) + luck * 90.0);
 
 					// The moon, or the sun just before it sets.
-					vec2 off = vec2(a - 0.27, d.y - mix(0.18, 0.1, day)) / mix(0.03, 0.052, day);
+					vec2 off = vec2(side, d.y - disc.y) / mix(0.022, 0.03, day);
 					float ring = length(off);
-					float disc = smoothstep(1.05, 0.95, ring);
+					float body1 = smoothstep(1.05, 0.95, ring);
 					float seas = texture2D(grain, off * 0.13 + 0.2).r;
-					vec3 body = moon * mix(0.72 + 0.5 * smoothstep(0.35, 0.62, seas), 1.25, day);
+					vec3 body = moon * mix(0.72 + 0.5 * smoothstep(0.35, 0.62, seas), 3.4, day);
 
 					// Two layers of clouds, lit from where the light is.
 					vec2 field = d.xz / (up + 0.16);
 					float thin = texture2D(grain, field * 0.05 + time * 0.0011).r;
 					float thick = texture2D(grain, field * vec2(0.021, 0.034) + vec2(time * 0.0006, 0.4)).r;
 					float cloud = smoothstep(0.5, 0.78, thick * 0.72 + thin * 0.36);
-					float lit = smoothstep(0.75, 0.0, length(vec2(a - 0.27, (d.y - 0.15) * 1.6)));
-					vec3 fluff = mix(air * 1.22 + horizon * 0.16, moon * 0.62 + horizon * 0.4, lit * 0.45);
+					float lit = smoothstep(0.75, 0.0, length(vec2(side, (d.y - disc.y) * 1.6)));
+					vec3 fluff = mix(air * mix(0.92, 1.12, day) + horizon * 0.1, moon * 0.6 + warm * 0.4, lit * 0.55);
 					air += vec3(0.9, 0.93, 1.0) * star * smoothstep(0.05, 0.3, up) * (1.0 - day) * (1.0 - cloud);
-					air += moon * (exp(-ring * 0.55) * 0.2 + exp(-ring * 0.16) * 0.075);
-					air = mix(air, body, disc);
+					air += moon * (exp(-ring * 0.55) * mix(0.2, 0.5, day) + exp(-ring * 0.1) * mix(0.06, 0.2, day));
+					air = mix(air, body, body1);
 					air = mix(air, fluff, cloud * smoothstep(0.02, 0.16, up) * 0.72);
 
 					// Land. The further away, the closer to the colour of the air.
@@ -124,7 +128,7 @@ export function sky(horizon, top, shared) {
 						float here = smoothstep(high + soft1, high - soft1, d.y);
 						vec2 pane = vec2(a * (190.0 + n * 40.0), d.y * 150.0);
 						float window1 = step(0.8, dice(floor(pane) + n * 31.0)) * step(abs(fract(pane.x) - 0.5), 0.26) * step(abs(fract(pane.y) - 0.5), 0.24);
-						tone += vec3(1.0, 0.7, 0.4) * window1 * 0.34 * (1.0 - land) * smoothstep(high, high - 0.02, d.y) * smoothstep(0.004, 0.02, d.y);
+						tone += vec3(1.0, 0.7, 0.4) * window1 * 0.5 * (1.0 - land) * (1.0 - day) * smoothstep(high, high - 0.02, d.y) * smoothstep(0.004, 0.02, d.y);
 						air = mix(air, mix(tone, horizon * 1.6, smoothstep(0.045, -0.02, d.y) * 0.75), here);
 					}
 					air += (dice(gl_FragCoord.xy) - 0.5) / 160.0;
@@ -139,25 +143,22 @@ export function sky(horizon, top, shared) {
 
 /**
  * The ground everything stands on: large worn slabs in the city, and earth with grass where `wild` is 1.
- * Rings of light run outwards from `spot` along the joints.
  *
  * @param {{ grain: { value: import("three").Texture } }} shared See paint.js.
  */
-export function floor(color, horizon, accent, shared, { glow = 0.2 } = {}) {
-	const material = new MeshStandardMaterial({ color, metalness: 0, roughness: 0.8, emissiveIntensity: glow });
-	material.emissive = horizon;
-	const ripples = { spot: { value: new Vector2() }, time: { value: 0 }, strength: { value: 0 }, tint: { value: accent }, wild: { value: 0 } };
+export function floor(color, shared) {
+	const material = new MeshStandardMaterial({ color, metalness: 0, roughness: 0.8 });
+	const wild = { value: 0 };
 	material.onBeforeCompile = (shader) => {
-		Object.assign(shader.uniforms, ripples, { grain: shared.grain, colourMap: shared.colourMap, reliefMap: shared.reliefMap, photoMean: shared.photoMean, fade: shared.fade });
+		Object.assign(shader.uniforms, { wild, grain: shared.grain, colourMap: shared.colourMap, reliefMap: shared.reliefMap, photoMean: shared.photoMean, fade: shared.fade });
 		shader.vertexShader = shader.vertexShader
 			.replace("#include <common>", "#include <common>\nvarying vec2 ground;")
 			.replace("#include <begin_vertex>", "#include <begin_vertex>\nground = (modelMatrix * vec4(position, 1.0)).xz;");
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", `#include <common>\nvarying vec2 ground;\nuniform vec2 spot;\nuniform float time, strength, wild;\nuniform vec3 tint;\nuniform sampler2D grain;\n${dice}\n${SURFACE}`)
+			.replace("#include <common>", `#include <common>\nvarying vec2 ground;\nuniform float wild;\nuniform sampler2D grain;\n${dice}\n${SURFACE}`)
 			.replace(
 				"#include <color_fragment>",
 				`#include <color_fragment>
-				float far = length(vViewPosition);
 				float broad = texture2D(grain, ground * 0.045).r;
 				float dust = texture2D(grain, ground * 0.4).a;
 				// Rows of slabs, each row shifted by a different length.
@@ -193,19 +194,12 @@ export function floor(color, horizon, accent, shared, { glow = 0.2 } = {}) {
 					vec3 mapped = normalize(vec3(nxy.x, sqrt(max(1.0 - dot(nxy, nxy), 0.0)), nxy.y));
 					normal = normalize(mix(normal, normalize((viewMatrix * vec4(mapped, 0.0)).xyz), fade * 0.8));
 				}`
-			)
-			.replace(
-				"#include <emissivemap_fragment>",
-				`float reach = distance(ground, spot);
-				float ring = pow(0.5 + 0.5 * sin(reach * 0.9 - time * 2.2), 8.0) * exp(-reach * 0.13);
-				totalEmissiveRadiance *= 0.7 + broad * 0.6;
-				totalEmissiveRadiance += tint * strength * joint * ring * 0.08 * smoothstep(20.0, 5.0, far) * (1.0 - wild);`
 			);
 	};
 	const mesh = new Mesh(new PlaneGeometry(150, 130), material);
 	mesh.rotation.x = -Math.PI / 2;
 	mesh.receiveShadow = true;
-	return { mesh, ripples };
+	return { mesh, wild };
 }
 
 /** The light in the air around something bright. */
