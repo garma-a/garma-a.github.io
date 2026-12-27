@@ -39,8 +39,8 @@ const slabs = (wide, rich, side) => {
 	const parts = [[brick(wide, 0.034, 22.4, 0.006), joint, [0, 0.017, 0], [0, 0, 0], 1, 0, "hewn"]];
 	const cols = rich ? 6 : 3;
 	const sx = (wide - 0.1) / cols;
-	const sz = rich ? 0.62 : 0.88;
-	const rows = Math.floor(22.2 / sz);
+	const sz = 22 / (rich ? 36 : 25);
+	const rows = Math.round(22 / sz);
 	const x0 = -((cols - 1) * sx) / 2;
 	const z0 = -((rows - 1) * sz) / 2;
 	// One continuous hospital-colour line on the walking surface, turning toward the entrance.

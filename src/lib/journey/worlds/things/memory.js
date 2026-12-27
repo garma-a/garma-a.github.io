@@ -87,14 +87,15 @@ const floorStrip = (wide, rich) => {
 	const parts = [[brick(wide, 0.05, 22.4, 0.008), FLOOR, [0, 0.025, 0], [0, 0, 0], 1, 0, "plastic"]];
 	const cell = rich ? 0.6 : 0.9;
 	const cols = Math.floor((wide - 0.1) / cell);
-	const rows = Math.floor(22.1 / cell);
+	const rows = Math.round(22 / cell);
+	const deep = 22 / rows;
 	const x0 = -((cols - 1) * cell) / 2;
-	const z0 = -((rows - 1) * cell) / 2;
+	const z0 = -((rows - 1) * deep) / 2;
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
 			const x = x0 + i * cell;
-			const z = z0 + k * cell;
-			parts.push([brick(cell - 0.04, 0.016, cell - 0.04, 0.004), mix(TILE, WALL, dice(i * 5 + k) * 0.06), [x, 0.055, z], [0, 0, 0], 1, 0, "plastic"]);
+			const z = z0 + k * deep;
+			parts.push([brick(cell - 0.04, 0.016, deep - 0.04, 0.004), mix(TILE, WALL, dice(i * 5 + k) * 0.06), [x, 0.055, z], [0, 0, 0], 1, 0, "plastic"]);
 			if (rich && (i + k) % 3 === 0) {
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x - 0.12, 0.066, z], [0, 0, 0], 1, 0, "plastic"]);
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x + 0.12, 0.066, z + 0.1], [0, 0, 0], 1, 0, "plastic"]);

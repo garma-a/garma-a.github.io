@@ -256,14 +256,15 @@ const earth = (wide, rich) => {
 	const parts = [[brick(wide, 0.034, 22.4, 0.006), soil, [0, 0.017, 0], [0, 0, 0], 1, 0, "stone"]];
 	const cell = rich ? 0.72 : 1.05;
 	const cols = Math.max(2, Math.floor((wide - 0.16) / cell));
-	const rows = Math.floor(22 / cell);
+	const rows = Math.round(22 / cell);
+	const deep = 22 / rows;
 	const x0 = -((cols - 1) * cell) / 2;
-	const z0 = -((rows - 1) * cell) / 2;
+	const z0 = -((rows - 1) * deep) / 2;
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
 			const n = dice(i * 11.3 + k * 5.9 + wide);
 			const tone = n > 0.5 ? mix(soil, soil2, 0.35 + n * 0.25) : mix(soil, BARK, 0.08 + n * 0.1);
-			parts.push([brick(cell - 0.06, 0.01, cell - 0.08, 0.004), tone, [x0 + i * cell, 0.038, z0 + k * cell], [0, (n - 0.5) * 0.2, 0], 1, 0, "stone"]);
+			parts.push([brick(cell - 0.06, 0.01, deep - 0.08, 0.004), tone, [x0 + i * cell, 0.038, z0 + k * deep], [0, (n - 0.5) * 0.2, 0], 1, 0, "stone"]);
 			if (rich && n > 0.78) parts.push([ball(0.035 + n * 0.02, 6, 4), mix(GRAVEL, WALL, 0.2), [x0 + i * cell + 0.12, 0.046, z0 + k * cell - 0.1], [0, n, 0], [1.2, 0.45, 1], 0, "stone"]);
 		}
 	}

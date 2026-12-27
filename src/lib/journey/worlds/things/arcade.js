@@ -45,14 +45,15 @@ const tilesOf = (wide, rich) => {
 	const parts = [[brick(wide, 0.04, 22.4, 0.006), mix(GROUT, INK, 0.18), [0, 0.02, 0], [0, 0, 0], 1, 0, "hewn"]];
 	const cols = rich ? 8 : 4;
 	const cell = (wide - 0.2) / cols;
-	const rows = Math.floor(22.1 / cell);
+	const rows = Math.round(22 / cell / 4) * 4;
+	const deep = 22 / rows;
 	const x0 = -((cols - 1) * cell) / 2;
-	const z0 = -((rows - 1) * cell) / 2;
+	const z0 = -((rows - 1) * deep) / 2;
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
 			const worn = dice(i * 17 + k * 9 + wide) > 0.94;
 			const tone = paint[motif[k % 4][i % 4]];
-			parts.push([brick(cell - 0.05, 0.014, cell - 0.05, 0.004), worn ? mix(tone, INK, 0.08) : tone, [x0 + i * cell, 0.044, z0 + k * cell], [0, 0, 0], 1, 0, "hewn"]);
+			parts.push([brick(cell - 0.05, 0.014, deep - 0.05, 0.004), worn ? mix(tone, INK, 0.08) : tone, [x0 + i * cell, 0.044, z0 + k * deep], [0, 0, 0], 1, 0, "hewn"]);
 		}
 	}
 	parts.push([brick(0.12, 0.05, 22.2, 0.008), mix(GROUT, INK, 0.22), [-wide / 2 + 0.06, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
