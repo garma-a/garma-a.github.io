@@ -141,29 +141,45 @@ const turn = new Euler();
 const spin = new Quaternion();
 const bent = new Matrix3();
 const tint = new Color();
-const probe = new Vector3();
 
 /* How much light the neighbours of a corner take away. Every part is close enough to a box or a ball
    to ask how far away its surface is, a little in front of the corner. */
 const REACH = 0.16;
 function shaded(pile, frames, positions, normals, stuff, floor) {
+	const soft = REACH * 0.6;
 	let k = 0;
 	pile.forEach(([geometry], self) => {
 		const count = geometry.attributes.position.count;
 		const mine = frames[self];
-		const near = frames.filter((other, i) => i !== self && !other.shines && Math.hypot(other.x - mine.x, other.y - mine.y, other.z - mine.z) < other.r + mine.r + REACH);
+		const near = frames.filter((other, i) => {
+			if (i === self || other.shines) return false;
+			const [dx, dy, dz, far] = [other.x - mine.x, other.y - mine.y, other.z - mine.z, other.r + mine.r + soft * 2];
+			return dx * dx + dy * dy + dz * dz < far * far;
+		});
+		// Millions of rounds on a page with a whole city, so everything in here is plain arithmetic.
 		for (let i = 0; i < count; i++, k++) {
-			const [x, y, z] = [0, 1, 2].map((c) => positions[k * 3 + c] + normals[k * 3 + c] * REACH * 0.6);
+			const x = positions[k * 3] + normals[k * 3] * soft;
+			const y = positions[k * 3 + 1] + normals[k * 3 + 1] * soft;
+			const z = positions[k * 3 + 2] + normals[k * 3 + 2] * soft;
 			let dark = floor ? Math.max(0, 1 - y / 0.4) * 0.5 : 0;
-			for (const other of near) {
-				if (Math.hypot(x - other.x, y - other.y, z - other.z) > other.r + REACH) continue;
-				probe.set(x, y, z).applyMatrix4(other.back);
-				const { half, middle, scale } = other;
-				const [dx, dy, dz] = [Math.abs(probe.x - middle.x), Math.abs(probe.y - middle.y), Math.abs(probe.z - middle.z)];
-				const away = other.round
-					? (Math.hypot(dx / half.x, dy / half.y, dz / half.z) - 1) * Math.min(half.x * scale.x, half.y * scale.y, half.z * scale.z)
-					: Math.hypot(Math.max(0, dx - half.x) * scale.x, Math.max(0, dy - half.y) * scale.y, Math.max(0, dz - half.z) * scale.z);
-				dark = Math.max(dark, Math.min(1, 1 - away / (REACH * 0.6)));
+			for (let n = 0; n < near.length && dark < 1; n++) {
+				const other = near[n];
+				const [dx, dy, dz] = [x - other.x, y - other.y, z - other.z];
+				if (dx * dx + dy * dy + dz * dz > other.reach) continue;
+				const { back: b, half, middle, scale } = other;
+				const px = Math.abs(b[0] * x + b[4] * y + b[8] * z + b[12] - middle.x);
+				const py = Math.abs(b[1] * x + b[5] * y + b[9] * z + b[13] - middle.y);
+				const pz = Math.abs(b[2] * x + b[6] * y + b[10] * z + b[14] - middle.z);
+				let away;
+				if (other.round) {
+					const [u, v, w] = [px / half.x, py / half.y, pz / half.z];
+					away = (Math.sqrt(u * u + v * v + w * w) - 1) * other.thin;
+				} else {
+					const [u, v, w] = [px > half.x ? (px - half.x) * scale.x : 0, py > half.y ? (py - half.y) * scale.y : 0, pz > half.z ? (pz - half.z) * scale.z : 0];
+					away = Math.sqrt(u * u + v * v + w * w);
+				}
+				const shade = 1 - away / soft;
+				if (shade > dark) dark = shade;
 			}
 			stuff[k * 4 + 1] = Math.round(Math.max(0, Math.min(1, dark)) * 165);
 		}
@@ -192,7 +208,9 @@ export function melt(pile) {
 		const middle = geometry.boundingBox.getCenter(new Vector3());
 		const half = geometry.boundingBox.getSize(new Vector3()).multiplyScalar(0.5).addScalar(1e-4);
 		const heart = middle.clone().applyMatrix4(matrix);
-		frames.push({ x: heart.x, y: heart.y, z: heart.z, r: half.clone().multiply(size).length(), middle, half, scale: size.clone(), back: matrix.clone().invert(), round: geometry.type === "SphereGeometry", shines: Boolean(glow) });
+		const r = half.clone().multiply(size).length();
+		const thin = Math.min(half.x * size.x, half.y * size.y, half.z * size.z);
+		frames.push({ x: heart.x, y: heart.y, z: heart.z, r, reach: (r + REACH) ** 2, thin, middle, half, scale: size.clone(), back: matrix.clone().invert().elements, round: geometry.type === "SphereGeometry", shines: Boolean(glow) });
 		const kind = finishOf(finish);
 		tint.set(color);
 		if (glow) tint.multiplyScalar(glow);
@@ -368,6 +386,15 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 				if (layer === "matte") mesh.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.feet, spots]);
 				parent.add(mesh);
 			}
+		},
+		/** Like strew, but with a pause after every prop that has to be cast first. For builders that are generators. */
+		*spread(parent, list) {
+			for (const [cast, spots] of list) {
+				if (!spots.length) continue;
+				cast.matte;
+				yield;
+			}
+			this.strew(parent, list);
 		},
 		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
 		plant(parent, cast, spots, own) {

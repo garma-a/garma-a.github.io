@@ -77,15 +77,18 @@ export function diagram(kit, parent, { base, nodes, links }) {
 		});
 		return { from, to, wire, dots, i };
 	});
-	const mat = new Group();
-	// On phones the card stands where this would lie.
+	// Where all of it runs: a plate that hangs from the panel in the middle. On phones the card says it.
 	if (base && !phone) {
-		mat.position.set(0, 0.24, 0.5);
-		parent.add(mat);
-		// It lies on the road like a doormat, so nothing has to go around it.
-		const text = kit.sign(base, 3.6);
-		text.position.y = 0.06;
-		mat.add(text);
+		const middle = Object.values(all).reduce((best, one) => (Math.abs(one.x) < Math.abs(best.x) ? one : best));
+		const { card, metal } = kit.palette;
+		const [wide, down] = [2.9, -h / 2 - 0.36];
+		kit.shop.put(middle.body, mold([
+			...framed(wide, 0.34, { frame: mix(metal, "#8a8fa0", 0.25), face: mix(card, metal, 0.12), edge: 0.05, deep: 0.1 }).map(([shape, ink, [px, py, pz], ...rest]) => [shape, ink, [px, py + down, pz + 0.06], ...rest]),
+			...[-1, 1].flatMap((s) => [0, 1, 2].map((k) => [ring(0.028, 0.008, Math.PI * 2, 12, 6), "#aab2bf", [s * w * 0.36, -h / 2 - 0.03 - k * 0.045, 0.02], [0, (k * Math.PI) / 2, 0], 1, 0, "metal"])),
+		]));
+		const text = kit.sign(base, wide * 0.94);
+		text.position.set(0, down - 0.02, 0.085);
+		middle.body.add(text);
 	}
 	return {
 		update(left, clock, ease) {
@@ -100,7 +103,6 @@ export function diagram(kit, parent, { base, nodes, links }) {
 				one.mark.rotation.y = Math.sin(clock * 0.9 + i) * 0.25 + kit.pointer.sx * 0.5;
 			});
 			const gone = 1 - MathUtils.smoothstep(-left, 0.4, 2);
-			mat.visible = gone > 0;
 			for (const { from, to, wire, dots, i } of ways) {
 				wire.visible = gone > 0;
 				wire.scale.y = 0.06 * gone;
