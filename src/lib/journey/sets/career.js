@@ -30,7 +30,8 @@ export function* career(kit, group) {
 		const up = board.position.y;
 		kit.shop.put(board, mold([
 			...framed(w, h, { frame: mix(palette.frame, "#5a2a34", 0.45), face: palette.card }),
-			...legs(w * 0.72, up + h / 2 - 0.1, { colour: "#d8c3b2", z: -0.19 }).map(([shape, ink, [px, py, pz], ...rest]) => [shape, ink, [px, py - up, pz], ...rest]),
+			// Upright screens have the sign half above the road, so both legs stand under its outer half.
+			...legs(phone ? 1.1 : w * 0.72, up + h / 2 - 0.1, { colour: "#d8c3b2", z: -0.19 }).map(([shape, ink, [px, py, pz], ...rest]) => [shape, ink, [px - (phone ? 0.43 : 0), py - up, pz], ...rest]),
 			...signLamps(w * 0.96, h / 2 + 0.1, phone ? 2 : 3, "#3a2230"),
 		]));
 		const paper = kit.sheet(768, 400, (pen, done) => {

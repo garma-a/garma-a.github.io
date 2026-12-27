@@ -115,6 +115,12 @@ export const handsetStand = (w, h, y) => (y - h / 2 < 0.25 ? [] : [
 	[lathe([[0.001, 0], [0.38, 0], [0.38, 0.03], [0.1, 0.07], [0.001, 0.07]], 28), "#4b5264", [0, -y, -0.1], flat, 1, 0, "metal"],
 ]);
 
+/** Above the road nothing can stand, so there a phone hangs from the sky like the panels of a system design. */
+export const handsetWires = (w, h) => [-1, 1].flatMap((s) => [
+	[post(0.008, 0.008, 7, 5), "#59616f", [s * w * 0.3, h / 2 + 3.56, -0.07], flat, 1, 0, "metal"],
+	[post(0.03, 0.03, 0.05, 10), "#7d8595", [s * w * 0.3, h / 2 + 0.085, -0.07], flat, 1, 0, "metal"],
+]);
+
 /** A beam of thin steel rods, `long` from `at` along `axis`, with `bays` crossed fields. */
 export function truss(axis, long, size, bays, colour, [x, y, z]) {
 	const upright = axis === "y";
