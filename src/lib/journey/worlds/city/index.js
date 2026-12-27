@@ -7,7 +7,7 @@ import { birds, boats, cars, steam } from "./life.js";
 import {
 	barrier, bed, boulder, can, chair, column, compost, container, crane, drum, fence, flood,
 	forklift, greenhouse, guardHut, hedge, hospital, lighthouse, loft, marquee, nileWall, notice,
-	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop, bridge, river,
+	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop, river,
 } from "./places.js";
 import {
 	ahwa, bench, bin, bulbs, catSit, catSleep, crates, ficus, foldSign, hydrant, koshary,
@@ -295,7 +295,7 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 		const mid = z - wide / 2;
 		list.push({
 			cast: casts.pieces(name, rich ? side : -1, rich ? tall : 0),
-			spot: spotAt(at, side, mid, clear + 3.1, {
+			spot: spotAt(at, side, mid, clear + 3.8, {
 				s: wide / 4.3,
 				color: mix("#e7e0d4", tones.wall2, 0.08 + tall * 0.22 + luck * 0.16),
 			}),
@@ -321,7 +321,7 @@ function farAlong(kit, at, from, to, side, clear, casts) {
 		const mid = z - wide / 2;
 		list.push({
 			cast: luck > 0.5 ? casts.farBlock : casts.farBlockB,
-			spot: spotAt(at, side, mid, clear + 8.6 + luck * 0.8, { s: 0.85 + luck * 0.35 + floors * 0.04 }),
+			spot: spotAt(at, side, mid, clear + 12 + luck * 0.8, { s: 0.85 + luck * 0.35 + floors * 0.04 }),
 		});
 		z -= wide + 0.35 + luck * 0.8;
 	}
@@ -364,6 +364,8 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 
 	const still = [];
 	const putRow = (cast, spots) => spots.length && still.push([cast, spots]);
+	/** What makes this part of the city special. Everything else makes room for it. */
+	const landmark = (cast, spots) => putRow(cast, spots.map((spot) => ({ ...spot, firm: true })));
 	const grass = [];
 	for (const side of [-1, 1]) {
 		let z = from - 1.4;
@@ -381,7 +383,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 
 	for (const side of [-1, 1]) {
 		putRow(lamp, id === "home" ? lampsInPairs(kit, at, from, to, side, clear) : spotsAlong(kit, at, from, to, side, clear - 0.15, 7.6, 2, 0.18));
-		putRow(bin, spotsAlong(kit, at, from, to, side, clear - 0.4, 9.2, 6, 0.4));
+		putRow(bin, spotsAlong(kit, at, from, to, side, clear - 0.05, 9.2, 6, 0.4));
 		if (kit.seeded(from + side) > 0.42) putRow(bench, spotsAlong(kit, at, from, to, side, clear - 0.5, 12, 8, 0.2).slice(0, 1));
 		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, clear - 0.2, 10, 10, 0.45));
 		if (pits.length) putRow(palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 0.92 + kit.seeded(pit.z) * 0.16 })));
@@ -404,52 +406,50 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 	const mid = (from + to) / 2;
 	const here = at(mid);
 	if (id === "home") {
-		putRow(microbus, [{ ...spotAt(at, -1, from - 6.2, clear + 0.95), ry: 0.06, s: 1 }]);
-		putRow(ahwa, [spotAt(at, 1, from - 11.2, clear + 0.85, { ry: 0.04 })]);
-		putRow(parapet, [spotAt(at, -1, from - 4.1, clear + 0.15, { s: 0.42 })]);
+		landmark(microbus, [{ ...spotAt(at, -1, from - 6.2, clear + 0.95), ry: 0.06, s: 1 }]);
+		landmark(ahwa, [spotAt(at, 1, from - 11.2, clear + 0.85, { ry: 0.04 })]);
+		landmark(parapet, [spotAt(at, -1, from - 4.1, clear + 0.15, { s: 0.42 })]);
 		putRow(catSit, [{ ...spotAt(at, -1, from - 4.1, clear + 0.15), y: 0.32, ry: 0.7 }]);
-		putRow(bulbs, [{ x: here.x, y: here.y, z: from - 8.1, ry: 0, s: 1 }]);
-		if (rich) putRow(koshary, [spotAt(at, -1, from - 13.1, clear + 0.9, { ry: 0.05 })]);
+		landmark(bulbs, [{ x: here.x, y: here.y, z: from - 8.1, ry: 0, s: 1 }]);
+		if (rich) landmark(koshary, [spotAt(at, -1, from - 13.1, clear + 0.9, { ry: 0.05 })]);
 		if (from > -5) {
-			putRow(river, [{ x: here.x + 1.2, y: 0, z: to - 11, ry: 0.08, s: 1.15 }]);
-			putRow(bridge, [{ x: here.x + 0.4, y: 0, z: to - 12.4, ry: 0.12, s: 1 }]);
-			putRow(tower, [{ x: here.x - 7.5, y: 0, z: to - 16, s: 1.05 }]);
+			landmark(tower, [{ x: here.x - clear - 13, y: 0, z: to - 10, s: 1.4 }]);
 		}
 	}
 	if (id === "about") {
-		putRow(barrier, [spotAt(at, -1, from - 3.2, clear + 1.3, { ry: 0.04, s: 0.72 })]);
-		putRow(guardHut, [spotAt(at, 1, from - 6.4, clear + 0.4, { ry: -Math.PI / 2 })]);
-		putRow(hedge, [spotAt(at, -1, from - 5.2, clear + 0.2), spotAt(at, -1, from - 7.1, clear + 0.25, { s: 0.92 })]);
-		putRow(flood, [spotAt(at, 1, from - 4.4, clear + 0.6), spotAt(at, -1, from - 8.8, clear + 0.55)]);
-		putRow(fence, [spotAt(at, 1, from - 9.5, clear + 0.3), spotAt(at, -1, from - 10.2, clear + 0.3)]);
-		putRow(notice, [spotAt(at, -1, from - 3.8, clear + 0.15)]);
-		putRow(traffic, [spotAt(at, 1, from - 2.4, clear + 0.15)]);
-		putRow(pole, [spotAt(at, -1, from - 8, clear + 0.45)]);
+		landmark(barrier, [spotAt(at, -1, from - 3.2, clear + 1.3, { ry: 0.04, s: 0.72 })]);
+		landmark(guardHut, [spotAt(at, 1, from - 6.4, clear + 0.4, { ry: -Math.PI / 2 })]);
+		landmark(hedge, [spotAt(at, -1, from - 5.2, clear + 0.2), spotAt(at, -1, from - 7.1, clear + 0.25, { s: 0.92 })]);
+		landmark(flood, [spotAt(at, 1, from - 4.4, clear + 0.6), spotAt(at, -1, from - 8.8, clear + 0.55)]);
+		landmark(fence, [spotAt(at, 1, from - 9.5, clear + 0.3), spotAt(at, -1, from - 10.2, clear + 0.3)]);
+		landmark(notice, [spotAt(at, -1, from - 3.8, clear + 0.15)]);
+		landmark(traffic, [spotAt(at, 1, from - 2.4, clear + 0.15)]);
+		landmark(pole, [spotAt(at, -1, from - 13, clear + 0.45)]);
 	}
 	if (id === "experience") {
-		putRow(scooter, [spotAt(at, 1, from - 5.5, clear + 0.55, { ry: 0.05 })]);
-		putRow(bicycle, [spotAt(at, -1, from - 7.2, clear + 0.55, { ry: 0.04 })]);
-		putRow(rack, [spotAt(at, -1, from - 7.2, clear + 0.35, { ry: 0.02 })]);
-		putRow(koshary, [spotAt(at, 1, from - 12.4, clear + 0.9, { ry: -0.04 })]);
-		putRow(ahwa, [spotAt(at, -1, from - 9.6, clear + 0.85, { ry: 0.05 })]);
-		if (to < -8) putRow(hospital, [spotAt(at, 1, to + 3.2, clear + 1.4)]);
+		landmark(scooter, [spotAt(at, 1, from - 5.5, clear + 0.55, { ry: 0.05 })]);
+		landmark(bicycle, [spotAt(at, -1, from - 7.2, clear + 0.55, { ry: 0.04 })]);
+		landmark(rack, [spotAt(at, -1, from - 7.2, clear + 0.35, { ry: 0.02 })]);
+		landmark(koshary, [spotAt(at, 1, from - 12.4, clear + 0.9, { ry: -0.04 })]);
+		landmark(ahwa, [spotAt(at, -1, from - 9.6, clear + 0.85, { ry: 0.05 })]);
+		if (to < -8) landmark(hospital, [spotAt(at, 1, to + 3.2, clear + 1.4)]);
 	}
 	if (id === "stack") {
-		putRow(container, [spotAt(at, 1, from - 5.2, clear + 2.2, { s: 0.85 }), spotAt(at, 1, from - 5.4, clear + 2.3, { y: 2.05, s: 0.82, ry: 0.08 })]);
-		putRow(container, [spotAt(at, -1, from - 8.4, clear + 2.4, { s: 0.9, color: "#4d74a4" })]);
-		putRow(crane, [spotAt(at, -1, from - 4.6, clear + 3.4, { s: 0.92 })]);
-		if (rich) putRow(crane, [spotAt(at, 1, from - 11.2, clear + 3.6, { s: 0.88, ry: 0.2 })]);
-		putRow(drum, [spotAt(at, 1, from - 7.8, clear + 0.25), spotAt(at, 1, from - 8.5, clear + 0.3, { s: 0.92 })]);
-		putRow(forklift, [spotAt(at, -1, from - 10.4, clear + 0.7, { ry: 0.06 })]);
+		landmark(container, [spotAt(at, 1, from - 5.2, clear + 2.2, { s: 0.85 }), spotAt(at, 1, from - 5.4, clear + 2.3, { y: 2.05, s: 0.82, ry: 0.08 })]);
+		landmark(container, [spotAt(at, -1, from - 8.4, clear + 2.4, { s: 0.9, color: "#4d74a4" })]);
+		landmark(crane, [spotAt(at, -1, from - 4.6, clear + 3.4, { s: 0.92 })]);
+		if (rich) landmark(crane, [spotAt(at, 1, from - 11.2, clear + 3.6, { s: 0.88, ry: 0.2 })]);
+		landmark(drum, [spotAt(at, 1, from - 7.8, clear + 0.25), spotAt(at, 1, from - 8.5, clear + 0.3, { s: 0.92 })]);
+		landmark(forklift, [spotAt(at, -1, from - 10.4, clear + 0.7, { ry: 0.06 })]);
 		putRow(crates, spotsAlong(kit, at, from, to, 1, clear + 0.35, 6.5, 30, 0.35));
-		putRow(lighthouse, [{ x: here.x + clear + 11, y: 0, z: to - 8, s: 1.1 }]);
-		putRow(pole, [spotAt(at, -1, from - 12, clear + 0.5)]);
+		landmark(lighthouse, [{ x: here.x + clear + 11, y: 0, z: to - 8, s: 1.1 }]);
+		landmark(pole, [spotAt(at, -1, from - 12, clear + 0.5)]);
 	}
 	if (id === "projects") {
-		putRow(marquee, [spotAt(at, -1, from - 6.2, clear + 1.25)]);
-		putRow(ticketBooth, [spotAt(at, 1, from - 5.4, clear + 0.2)]);
-		putRow(tramStop, [spotAt(at, 1, from - 10.6, clear + 0.2)]);
-		putRow(foldSign, [spotAt(at, -1, from - 4.2, clear + 0.15)]);
+		landmark(marquee, [spotAt(at, -1, from - 6.2, clear + 1.25)]);
+		landmark(ticketBooth, [spotAt(at, 1, from - 5.4, clear + 0.2)]);
+		landmark(tramStop, [spotAt(at, 1, from - 10.6, clear + 0.2)]);
+		landmark(foldSign, [spotAt(at, -1, from - 4.2, clear + 0.15)]);
 	}
 	if (id === "more") {
 		const beds = [];
@@ -460,32 +460,32 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 			}
 		}
 		putRow(bed, beds);
-		putRow(greenhouse, [spotAt(at, 1, from - 8.5, clear + 2.6)]);
-		putRow(shed, [spotAt(at, -1, from - 11.2, clear + 1.6)]);
-		putRow(can, [spotAt(at, -1, from - 6.4, clear + 0.15)]);
-		putRow(compost, [spotAt(at, 1, from - 12.2, clear + 0.8)]);
+		landmark(greenhouse, [spotAt(at, 1, from - 8.5, clear + 2.6)]);
+		landmark(shed, [spotAt(at, -1, from - 11.2, clear + 1.6)]);
+		landmark(can, [spotAt(at, -1, from - 6.4, clear + 0.15)]);
+		landmark(compost, [spotAt(at, 1, from - 12.2, clear + 0.8)]);
 		putRow(bench, [spotAt(at, 1, from - 4.8, clear - 0.5)]);
 	}
 	if (id === "education") {
-		putRow(nileWall, [spotAt(at, 1, from - 6, clear + 3.4, { s: 1.2 }), spotAt(at, 1, from - 11, clear + 3.5, { s: 1.15 })]);
-		putRow(column, [spotAt(at, -1, from - 5.2, clear + 1.8), spotAt(at, -1, from - 8.4, clear + 2.1, { s: 0.92 })]);
-		putRow(boulder, [spotAt(at, 1, from - 4.2, clear + 2.2), spotAt(at, -1, from - 12, clear + 2.4, { s: 1.1 })]);
-		putRow(chair, [spotAt(at, -1, from - 7.2, clear + 0.2, { ry: 0.06 }), spotAt(at, -1, from - 8.1, clear + 0.25, { ry: -0.05 }), spotAt(at, -1, from - 9.0, clear + 0.18, { ry: 0.04 })]);
-		putRow(river, [{ x: here.x + clear + 7.2, y: 0, z: mid, s: 1.2 }]);
+		landmark(nileWall, [spotAt(at, 1, from - 6, clear + 3.4, { s: 1.2 }), spotAt(at, 1, from - 11, clear + 3.5, { s: 1.15 })]);
+		landmark(column, [spotAt(at, -1, from - 5.2, clear + 1.8), spotAt(at, -1, from - 8.4, clear + 2.1, { s: 0.92 })]);
+		landmark(boulder, [spotAt(at, 1, from - 4.2, clear + 2.2), spotAt(at, -1, from - 12, clear + 2.4, { s: 1.1 })]);
+		landmark(chair, [spotAt(at, -1, from - 7.2, clear + 0.2, { ry: 0.06 }), spotAt(at, -1, from - 8.1, clear + 0.25, { ry: -0.05 }), spotAt(at, -1, from - 9.0, clear + 0.18, { ry: 0.04 })]);
+		landmark(river, [{ x: here.x + clear + 7.2, y: 0, z: mid, s: 1.2 }]);
 	}
 	if (id === "contact") {
-		putRow(parapet, [spotAt(at, -1, from - 4, clear + 0.2, { s: 1.1 }), spotAt(at, 1, from - 5.2, clear + 0.25, { s: 1.05 })]);
+		landmark(parapet, [spotAt(at, -1, from - 4, clear + 0.2, { s: 1.1 }), spotAt(at, 1, from - 5.2, clear + 0.25, { s: 1.05 })]);
 		putRow(tinPlant, [spotAt(at, -1, from - 3.2, clear + 0.15), spotAt(at, 1, from - 6.8, clear + 0.2, { s: 0.9 })]);
-		putRow(rug, [spotAt(at, 1, from - 7.2, clear + 0.85, { ry: 0.2, s: 1 })]);
-		putRow(loft, [spotAt(at, 1, from - 9.4, clear + 1.1)]);
-		putRow(tower, [{ x: here.x - 5.8, y: 0, z: to - 6, s: 1.15 }]);
+		landmark(rug, [spotAt(at, 1, from - 7.2, clear + 0.85, { ry: 0.2, s: 1 })]);
+		landmark(loft, [spotAt(at, 1, from - 9.4, clear + 1.1)]);
+		landmark(tower, [{ x: here.x - 5.8, y: 0, z: to - 6, s: 1.15 }]);
 		putRow(catSleep, [{ ...spotAt(at, -1, from - 3.4, clear + 0.2), y: 0.58 }]);
 		for (const one of farAlong(kit, at, from, to, 1, clear + 1.5, casts)) still.push([one.cast, [{ ...one.spot, y: -1.4 }]]);
 	}
 	if (rich) {
 		if (kit.seeded(from + 9) > 0.4) putRow(newsstand, [spotAt(at, 1, from - 8.6, clear + 0.7, { ry: 0.03 })]);
 		if (id !== "home" && kit.seeded(from + 4) > 0.45) putRow(car, [spotAt(at, -1, from - 9.2, clear + 0.95, { ry: 0.05 })]);
-		if (id === "home" || id === "projects") putRow(tuktuk, [spotAt(at, 1, from - 13.4, clear + 0.6, { ry: -0.06 })]);
+		if (id === "home" || id === "projects") landmark(tuktuk, [spotAt(at, 1, from - 13.4, clear + 0.6, { ry: -0.06 })]);
 	}
 
 	const packed = [];
@@ -498,7 +498,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		}
 		byCast.get(cast).push(...spots);
 	}
-	yield* kit.shop.spread(group, packed);
+	yield* kit.shop.spread(group, packed, at);
 	yield;
 
 	const ticks = [];
@@ -532,7 +532,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		}
 	}
 	ticks.push(birds(kit, group, { x: here.x, z: mid - 2, y: 7.2, n: rich ? 6 : 3 }));
-	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.4, z: mid, span: Math.min(16, from - to) }));
+	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.2, z: mid, span: Math.min(16, from - to) }));
 	if (id === "home" || id === "stack") ticks.push(steam(kit, group, [{ x: at(from - 5).x - (clear + 0.9), y: 0.08, z: from - 5 }]));
 	if (id === "education") ticks.push(boats(kit, group, [{ x: at(mid).x + clear + 8, y: 0, z: mid }, { x: at(mid).x + clear + 10, y: 0, z: mid - 4 }]));
 

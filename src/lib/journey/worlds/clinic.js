@@ -296,7 +296,7 @@ export const clinic = {
 		put(c.incubator, incub);
 		put(c.clock, clocks);
 		put(c.sanitiser, sanit);
-		yield* shop.spread(group, still);
+		yield* shop.spread(group, still, kit.road);
 		yield;
 
 		if (plain || phone) return () => {};

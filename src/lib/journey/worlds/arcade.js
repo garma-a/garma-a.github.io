@@ -319,7 +319,7 @@ export const arcade = {
 		put(c.lamp, lamps);
 		put(c.giantPawn, pawns);
 		put(c.giantDie, dice);
-		yield* shop.spread(group, still);
+		yield* shop.spread(group, still, kit.road);
 		yield;
 
 		if (plain || phone) return () => {};

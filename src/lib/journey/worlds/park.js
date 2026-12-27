@@ -253,7 +253,7 @@ export const park = {
 			const cast = { fountain: c.fountain, bags: c.bags, sign: c.pawSign, fence: c.fence, gate: c.gate, picnic: c.picnic, pond: c.pond, hoop: c.hoop, tunnel: c.tunnel, seesaw: c.seesaw, slalom: c.slalom, kiosk: c.kiosk, bed: c.bed, sand: c.sandpit, house, kite: c.kite, bird: c.birdhouse, swing: c.swing, tower: c.waterTower, far: c.farHouse, van }[name];
 			put(cast, spots);
 		}
-		yield* shop.spread(group, still);
+		yield* shop.spread(group, still, kit.road);
 		yield;
 
 		const ducks = [];

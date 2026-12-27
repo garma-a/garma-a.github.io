@@ -298,6 +298,76 @@ export function mold(parts) {
 	};
 }
 
+/* ── Room for everything ── */
+
+/** The space a prop takes: four corners on the ground, and from where to where it reaches up. */
+function room({ matte }, { x, y = 0, z, ry = 0, s = 1 }) {
+	matte.boundingBox ?? matte.computeBoundingBox();
+	const { min, max } = matte.boundingBox;
+	const [cos, sin] = [Math.cos(ry) * s, Math.sin(ry) * s];
+	// Leaves and the ends of a roof may touch, so the outermost bit does not count.
+	const [cx, cz, hx, hz] = [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) * 0.45, (max.z - min.z) * 0.45];
+	const corners = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([a, b]) => [x + (cx + a) * cos + (cz + b) * sin, z - (cx + a) * sin + (cz + b) * cos]);
+	return { corners, low: y + min.y * s, high: y + max.y * s, wide: Math.max(hx, hz) * 2.2 * s };
+}
+
+/** How far two props stand in each other, 0 if they do not. */
+function overlap(a, b) {
+	if (Math.min(a.high, b.high) - Math.max(a.low, b.low) < 0.1) return 0;
+	let least = Infinity;
+	for (const { corners } of [a, b]) for (let i = 0; i < 4; i++) {
+		const [[x0, z0], [x1, z1]] = [corners[i], corners[(i + 1) % 4]];
+		const long = Math.hypot(x1 - x0, z1 - z0) || 1;
+		const reach = (one) => one.corners.map(([x, z]) => (x * (z1 - z0) + z * (x0 - x1)) / long);
+		const [p, q] = [reach(a), reach(b)];
+		const over = Math.min(Math.max(...p), Math.max(...q)) - Math.max(Math.min(...p), Math.min(...q));
+		if (over <= 0) return 0;
+		least = Math.min(least, over);
+	}
+	return least;
+}
+
+const STEPS = [0.7, -0.7, 1.4, -1.4, 2.1, -2.1];
+/**
+ * Nothing stands in anything else. What has a `firm` spot always stays. Buildings make room for that, and
+ * everything small walks along the road until there is a free place, or stays away.
+ * What lies on something (y) or lies flat on the ground belongs there, and is left alone.
+ */
+function apart(list, road = () => ({ x: 0 })) {
+	const all = list.flatMap(([cast, spots], row) => spots.map((spot) => ({ cast, spot, row, stays: true })));
+	const taken = [];
+	const later = [];
+	for (const one of all) {
+		if (one.spot.along || one.spot.rx || one.spot.rz) continue;
+		one.room = room(one.cast, one.spot);
+		one.free = one.spot.y > 0.15 || one.room.high - one.room.low < 0.14;
+		if (one.free) continue;
+		if (one.spot.firm) taken.push(one.room);
+		else later.push(one);
+	}
+	const hits = (own, others, most) => others.some((other) => overlap(own, other) > most);
+	// A house is several props on the same spot, so all of them go or all of them stay.
+	const landmarks = [...taken];
+	const gone = new Set(later.filter((one) => one.room.wide > 4 && hits(one.room, landmarks, 0.3)).map(({ spot }) => spot));
+	for (const one of all) if (gone.has(one.spot)) one.stays = false;
+	for (const one of later) if (one.stays && one.room.wide > 4) taken.push(one.room);
+	for (const one of later) {
+		if (!one.stays || one.room.wide > 4) continue;
+		if (hits(one.room, taken, 0.06)) {
+			const { spot } = one;
+			one.stays = STEPS.some((step) => {
+				const moved = { ...spot, z: spot.z + step, x: spot.x + road(spot.z + step).x - road(spot.z).x };
+				const own = room(one.cast, moved);
+				if (hits(own, taken, 0.06)) return false;
+				Object.assign(one, { spot: moved, room: own });
+				return true;
+			});
+		}
+		if (one.stays) taken.push(one.room);
+	}
+	return list.map(([cast], row) => [cast, all.filter((one) => one.row === row && one.stays).map(({ spot }) => spot)]);
+}
+
 /** A long prop that was made straight, laid along the bends of the road and cut off where its part of the road ends. */
 function laid(geometry, { x = 0, z = 0, along, from = Infinity, to = -Infinity }) {
 	const copy = geometry.clone();
@@ -405,14 +475,17 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 				parent.add(mesh);
 			}
 		},
-		/** Like strew, but with a pause after every prop that has to be cast first. For builders that are generators. */
-		*spread(parent, list) {
+		/** Like strew, but with a pause after every prop that has to be cast first, and nothing ends up in
+		    anything else. For builders that are generators. */
+		*spread(parent, list, road) {
 			for (const [cast, spots] of list) {
 				if (!spots.length) continue;
 				cast.matte;
 				yield;
 			}
-			this.strew(parent, list);
+			const free = apart(list, road);
+			yield;
+			this.strew(parent, free);
 		},
 		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
 		plant(parent, cast, spots, own) {

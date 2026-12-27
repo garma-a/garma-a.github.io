@@ -247,7 +247,7 @@ export const memory = {
 		put(c.trolley, trolleys);
 		put(c.extinguisher, bottles);
 		put(c.mark, marks);
-		yield* shop.spread(group, still);
+		yield* shop.spread(group, still, kit.road);
 		yield;
 
 		const blink = lamps.length ? shop.plant(group, c.lamp, lamps) : null;
