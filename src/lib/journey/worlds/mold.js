@@ -1,5 +1,6 @@
 import {
 	BoxGeometry,
+	BatchedMesh,
 	BufferAttribute,
 	BufferGeometry,
 	CapsuleGeometry,
@@ -26,6 +27,7 @@ import {
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { gentle } from "../air.js";
+import { finishOf, footprints, grain, LIGHT, noGrain, painted } from "./paint.js";
 
 /* Props are cast from many small shapes into one geometry with painted corners, so a whole
    doghouse costs one draw call, and forty trees cost the same as one. */
@@ -139,6 +141,34 @@ const turn = new Euler();
 const spin = new Quaternion();
 const bent = new Matrix3();
 const tint = new Color();
+const probe = new Vector3();
+
+/* How much light the neighbours of a corner take away. Every part is close enough to a box or a ball
+   to ask how far away its surface is, a little in front of the corner. */
+const REACH = 0.16;
+function shaded(pile, frames, positions, normals, stuff, floor) {
+	let k = 0;
+	pile.forEach(([geometry], self) => {
+		const count = geometry.attributes.position.count;
+		const mine = frames[self];
+		const near = frames.filter((other, i) => i !== self && !other.shines && Math.hypot(other.x - mine.x, other.y - mine.y, other.z - mine.z) < other.r + mine.r + REACH);
+		for (let i = 0; i < count; i++, k++) {
+			const [x, y, z] = [0, 1, 2].map((c) => positions[k * 3 + c] + normals[k * 3 + c] * REACH * 0.6);
+			let dark = floor ? Math.max(0, 1 - y / 0.4) * 0.5 : 0;
+			for (const other of near) {
+				if (Math.hypot(x - other.x, y - other.y, z - other.z) > other.r + REACH) continue;
+				probe.set(x, y, z).applyMatrix4(other.back);
+				const { half, middle, scale } = other;
+				const [dx, dy, dz] = [Math.abs(probe.x - middle.x), Math.abs(probe.y - middle.y), Math.abs(probe.z - middle.z)];
+				const away = other.round
+					? (Math.hypot(dx / half.x, dy / half.y, dz / half.z) - 1) * Math.min(half.x * scale.x, half.y * scale.y, half.z * scale.z)
+					: Math.hypot(Math.max(0, dx - half.x) * scale.x, Math.max(0, dy - half.y) * scale.y, Math.max(0, dz - half.z) * scale.z);
+				dark = Math.max(dark, Math.min(1, 1 - away / (REACH * 0.6)));
+			}
+			stuff[k * 4 + 1] = Math.round(Math.max(0, Math.min(1, dark)) * 165);
+		}
+	});
+}
 
 /** Pours a pile of parts into one geometry. */
 export function melt(pile) {
@@ -148,14 +178,22 @@ export function melt(pile) {
 	const points = pile.reduce((sum, [geometry]) => sum + pointsOf(geometry), 0);
 	const corners = pile.reduce((sum, [geometry]) => sum + cornersOf(geometry), 0);
 	const [positions, normals, colors] = [0, 0, 0].map(() => new Float32Array(points * 3));
+	const stuff = new Uint8Array(points * 4);
+	const frames = [];
 	const index = new (points > 65535 ? Uint32Array : Uint16Array)(corners);
 	let point = 0;
 	let corner = 0;
-	for (const [geometry, color, at = [0, 0, 0], angles = [0, 0, 0], scale = 1, glow = 0] of pile) {
+	for (const [geometry, color, at = [0, 0, 0], angles = [0, 0, 0], scale = 1, glow = 0, finish] of pile) {
 		if (Array.isArray(scale)) size.set(...scale);
 		else size.setScalar(scale);
 		const m = matrix.compose(place.set(...at), spin.setFromEuler(turn.set(...angles)), size).elements;
 		const n = bent.getNormalMatrix(matrix).elements;
+		geometry.boundingBox ?? geometry.computeBoundingBox();
+		const middle = geometry.boundingBox.getCenter(new Vector3());
+		const half = geometry.boundingBox.getSize(new Vector3()).multiplyScalar(0.5).addScalar(1e-4);
+		const heart = middle.clone().applyMatrix4(matrix);
+		frames.push({ x: heart.x, y: heart.y, z: heart.z, r: half.clone().multiply(size).length(), middle, half, scale: size.clone(), back: matrix.clone().invert(), round: geometry.type === "SphereGeometry", shines: Boolean(glow) });
+		const kind = finishOf(finish);
 		tint.set(color);
 		if (glow) tint.multiplyScalar(glow);
 		const spots = geometry.attributes.position.array;
@@ -177,6 +215,9 @@ export function melt(pile) {
 			colors[k] = tint.r;
 			colors[k + 1] = tint.g;
 			colors[k + 2] = tint.b;
+			const own = (point + i / 3) * 4;
+			stuff[own] = kind;
+			if (LIGHT.has(kind)) stuff[own + 2] = Math.max(0, Math.min(1, positions[k + 1] / 2.6)) * 255;
 		}
 		const order = geometry.index?.array;
 		const turns = cornersOf(geometry);
@@ -185,9 +226,24 @@ export function melt(pile) {
 		corner += turns;
 	}
 	const whole = new BufferGeometry();
+	// What stands on the ground leaves a print there, and gets darker toward it.
+	const print = [Infinity, Infinity, -Infinity, -Infinity];
+	let lowest = Infinity;
+	for (let i = 0; i < positions.length; i += 3) {
+		lowest = Math.min(lowest, positions[i + 1]);
+		if (positions[i + 1] > 0.3) continue;
+		print[0] = Math.min(print[0], positions[i]);
+		print[1] = Math.min(print[1], positions[i + 2]);
+		print[2] = Math.max(print[2], positions[i]);
+		print[3] = Math.max(print[3], positions[i + 2]);
+	}
+	const stands = Math.abs(lowest) < 0.13;
+	if (stands) whole.userData.foot = [(print[0] + print[2]) / 2, (print[1] + print[3]) / 2, print[2] - print[0], print[3] - print[1]];
+	if (!pile[0][5]) shaded(pile, frames, positions, normals, stuff, stands);
 	whole.setAttribute("position", new BufferAttribute(positions, 3));
 	whole.setAttribute("normal", new BufferAttribute(normals, 3));
 	whole.setAttribute("color", new BufferAttribute(colors, 3));
+	whole.setAttribute("stuff", new BufferAttribute(stuff, 4));
 	whole.setIndex(new BufferAttribute(index, 1));
 	return whole;
 }
@@ -196,8 +252,8 @@ export function melt(pile) {
  * Nothing is cast before somebody needs it, so a page only pays for the props it shows. For the
  * same reason the props that belong to a whole file hand over a function.
  *
- * @typedef {[geometry: BufferGeometry, color: string, at?: number[], turn?: number[], scale?: number | number[], glow?: number]} Part
- *   A part with `glow` shines by itself, that many times brighter than its colour.
+ * @typedef {[geometry: BufferGeometry, color: string, at?: number[], turn?: number[], scale?: number | number[], glow?: number, finish?: string]} Part
+ *   A part with `glow` shines by itself, that many times brighter than its colour. `finish` is what it is made of, see paint.js.
  * @param {Part[] | (() => Part[])} parts
  */
 export function mold(parts) {
@@ -219,14 +275,34 @@ export function mold(parts) {
 	};
 }
 
-/** Materials and ways to place molds. One workshop per scene, so everything shares two materials. */
-export function workshop() {
-	const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05, envMapIntensity: 1.1 });
+/**
+ * Materials and ways to place molds. One workshop per scene, so everything shares two materials.
+ * `air` is the colour of the horizon, and `rich` is for devices that can take every detail.
+ */
+export function workshop({ renderer, air = new Color("#334"), rich = false } = {}) {
+	const shared = { grain: { value: noGrain() }, time: { value: 0 }, air: { value: air } };
+	let sheet = null;
+	if (renderer) {
+		shared.grain.value.dispose();
+		sheet = grain(renderer);
+		shared.grain.value = sheet.texture;
+	}
+	const paint = painted(shared, rich);
 	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
 
-	const meshes = ({ matte, glow }, make) => [matte && make(matte, paint), glow && make(glow, light)].filter(Boolean);
+	const meshes = ({ matte, glow }, make) =>
+		[matte && make(matte, paint), glow && make(glow, light)].filter(Boolean).map((mesh) => {
+			mesh.castShadow = mesh.receiveShadow = mesh.material !== light;
+			return mesh;
+		});
 
 	const dummy = new Object3D();
+	const stand = (spot) => {
+		dummy.position.set(spot.x, spot.y ?? 0, spot.z);
+		dummy.rotation.set(spot.rx ?? 0, spot.ry ?? 0, spot.rz ?? 0);
+		dummy.scale.setScalar(spot.s ?? 1);
+		dummy.updateMatrix();
+	};
 	return {
 		paint,
 		light,
@@ -255,6 +331,39 @@ export function workshop() {
 			parent.add(prop);
 			return prop;
 		},
+		shared,
+		/** The wind, and everything else in the paint that moves. */
+		tick(clock) {
+			shared.time.value = clock;
+		},
+		/** Shade under everything in a group that stands on the ground. Call it when the group is complete. */
+		settle: (group) => footprints(group),
+		dispose() {
+			sheet?.dispose();
+		},
+		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls. */
+		strew(parent, list) {
+			const wanted = list.filter(([, spots]) => spots.length);
+			for (const [layer, material] of [["matte", paint], ["glow", light]]) {
+				const casts = wanted.filter(([cast]) => cast[layer]);
+				if (!casts.length) continue;
+				const sum = (what) => casts.reduce((total, [cast, spots]) => total + what(cast[layer], spots), 0);
+				const mesh = new BatchedMesh(sum((_, spots) => spots.length), sum(({ attributes }) => attributes.position.count), sum(({ index }) => index.count), material);
+				mesh.sortObjects = false;
+				mesh.castShadow = mesh.receiveShadow = layer === "matte";
+				for (const [cast, spots] of casts) {
+					const shape = mesh.addGeometry(cast[layer]);
+					for (const spot of spots) {
+						const one = mesh.addInstance(shape);
+						stand(spot);
+						mesh.setMatrixAt(one, dummy.matrix);
+						mesh.setColorAt(one, tint.set(layer === "matte" && spot.color ? spot.color : "#ffffff"));
+					}
+				}
+				if (layer === "matte") mesh.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.foot, spots]);
+				parent.add(mesh);
+			}
+		},
 		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
 		plant(parent, cast, spots, own) {
 			if (!spots.length) return { move() {}, done() {} };
@@ -264,10 +373,7 @@ export function workshop() {
 				return mesh;
 			});
 			const move = (i, spot) => {
-				dummy.position.set(spot.x, spot.y ?? 0, spot.z);
-				dummy.rotation.set(spot.rx ?? 0, spot.ry ?? 0, spot.rz ?? 0);
-				dummy.scale.setScalar(spot.s ?? 1);
-				dummy.updateMatrix();
+				stand(spot);
 				all.forEach((mesh) => mesh.setMatrixAt(i, dummy.matrix));
 			};
 			spots.forEach((spot, i) => {

@@ -55,7 +55,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 	const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 });
 	const composer = new EffectComposer(renderer, target);
 	composer.addPass(new RenderPass(scene, camera));
-	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.26 : 0.3, 0.55, 1);
+	const bloom = new UnrealBloomPass(new Vector2(256, 256), phone ? 0.22 : 0.26, 0.5, 1.3);
 	// A reflection of the request can be a thousand times brighter than anything else. It must not flood the picture.
 	const filter = bloom.materialHighPassFilter;
 	filter.fragmentShader = filter.fragmentShader.replace("texture2D( tDiffuse, vUv )", "min( texture2D( tDiffuse, vUv ), vec4( 4.5 ) )");

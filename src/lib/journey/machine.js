@@ -14,6 +14,7 @@ import {
 	MeshBasicMaterial,
 	MeshPhysicalMaterial,
 	MeshStandardMaterial,
+	PCFShadowMap,
 	PerspectiveCamera,
 	PlaneGeometry,
 	PointLight,
@@ -81,6 +82,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	// Upright screens, tablets too, have less room next to the road.
 	const isUpright = () => stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95;
 	const upright = isUpright();
+	// Bumps, shadows and rooms behind windows, for devices that can take it.
+	const rich = !phone && (navigator.hardwareConcurrency ?? 8) > 4;
 	const renderer = await createRenderer(canvas);
 	let dispose = () => {
 		renderer.dispose();
@@ -111,13 +114,28 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const environment = air.studio(renderer);
 	scene.environment = environment.texture;
 
-	const sun = new DirectionalLight("#fff6ec", only ? 1.7 : 1.5);
+	const sun = new DirectionalLight("#fff6ec", only ? 1.9 : 2);
 	sun.position.set(-5, 9, 6);
 	const shade = new HemisphereLight("#ffffff", "#000000", 1.5);
 	scene.add(sun, shade);
 
-	const sky = air.sky(scene.fog.color, home.sky);
+	const shop = workshop({ renderer, air: scene.fog.color, rich });
+	const sky = air.sky(scene.fog.color, home.sky, shop.shared);
 	scene.add(sky);
+
+	// The sun walks along with the camera, and only what is close to it throws a shadow.
+	if (rich) {
+		renderer.shadowMap.enabled = true;
+		renderer.shadowMap.type = PCFShadowMap;
+		sun.castShadow = true;
+		sun.shadow.mapSize.set(2048, 2048);
+		sun.shadow.radius = 2.4;
+		sun.shadow.normalBias = 0.03;
+		sun.shadow.bias = -0.0004;
+		sun.shadow.intensity = 0.85;
+		Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 46 });
+		scene.add(sun.target);
+	}
 
 	// Everything solid, clear or shining, in the colours of one place. Two stops with the same palette share it.
 	// The clear coat is lovely and expensive, so phones get plain glass.
@@ -155,7 +173,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		outfits.set(palette, outfit);
 		return outfit;
 	}
-	const shop = workshop();
 	const dimLight = new MeshBasicMaterial({ vertexColors: true, color: "#85858f" });
 	const eyeWhite = air.gentle(new MeshBasicMaterial({ color: new Color(1.15, 1.15, 1.2) }));
 	const black = new MeshBasicMaterial({ color: "#0b0d14" });
@@ -203,7 +220,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const start = 36;
 
 	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
-	const tone = { horizon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
+	const plain = ["day", "land"];
+	const tone = { horizon: new Color(), moon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
+	const airs = { day: 0, land: 0 };
 	const inks = stops.map(({ id }) => Object.fromEntries(Object.keys(tone).map((name) => [name, new Color(paletteOf(id)[name])])));
 	/** The colours at `z`. The answer is only valid until the next call. */
 	function tones(z) {
@@ -213,25 +232,22 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const from = a.z - (a.long ?? 0);
 		const part = b ? MathUtils.smoothstep((from - z) / (from - b.z), 0.24, 0.62) : 0;
 		for (const name in tone) tone[name].copy(inks[i][name]).lerp(inks[b ? i + 1 : i][name], part);
+		for (const name of plain) airs[name] = MathUtils.lerp(paletteOf(a.id)[name], paletteOf((b ?? a).id)[name], part);
 		return tone;
 	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
 
-	const { light: lines, pave } = asphalt(tones);
+	const { light: lines, pave } = asphalt(tones, shop.shared);
 	add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
-	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), {
-		lights: !only,
-		glow: only ? 0.3 : 0.2,
-		metalness: only && only !== "redis" && only !== "sahsah" ? 0.1 : 0.5,
-	});
+	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), shop.shared, { glow: only ? 0.3 : 0.2 });
 	floor.position.y = FLOOR - 0.02;
 	add(floor);
 
 	// The request: a small sun, so bright that it is almost white, in the colours of wherever it is.
-	const request = add(new Mesh(new SphereGeometry(0.17, 24, 16), new MeshBasicMaterial({ color: new Color(3, 3, 3) })));
+	const request = add(new Mesh(new SphereGeometry(0.13, 24, 16), new MeshBasicMaterial({ color: new Color(3, 3, 3) })));
 	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: home.line, blending: AdditiveBlending, depthWrite: false, fog: false }));
-	halo.scale.setScalar(2.3);
+	halo.scale.setScalar(1.7);
 	request.add(halo);
 	const lamp = add(new PointLight(home.line, 60, 12, 1.7));
 
@@ -262,7 +278,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	}
 
 	const base = {
-		phone: upright, cube, roughCube, flat, black, eyeWhite, color, seeded, place, stand, sheet, foil,
+		phone: upright, rich, cube, roughCube, flat, black, eyeWhite, color, seeded, place, stand, sheet, foil,
 		eyeShape: people.eyeShape,
 		barShape: people.barShape,
 		sign: people.sign,
@@ -622,6 +638,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const breath = () => new Promise((resolve) => setTimeout(resolve));
 	const quietMoment = () => new Promise((resolve) => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: 900 }) : setTimeout(resolve, 60)));
 
+	/** Some pieces are large. They stop now and then, so that the page can breathe. */
+	async function finished(made) {
+		if (typeof made?.next !== "function") return made;
+		let since = performance.now();
+		for (;;) {
+			const { done, value } = made.next();
+			if (done) return value;
+			if (performance.now() - since < 6) continue;
+			await breath();
+			if (gone) return made.return().value;
+			since = performance.now();
+		}
+	}
+
 	/** Builds one piece after the other, up to `reach` away from the visitor. */
 	async function construct(reach) {
 		for (let next = missing(); !gone && next.way < reach; next = missing()) {
@@ -630,7 +660,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			await (way < SIGHT + 10 ? breath() : quietMoment());
 			if (gone) return;
 			try {
-				closest.update = closest.build() ?? closest.update;
+				closest.update = (await finished(closest.build())) ?? closest.update;
+				if (gone) return;
+				shop.settle(closest.group);
 				await breath();
 				await screen.prepare(closest.group);
 			} catch (error) {
@@ -734,6 +766,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const dt = MathUtils.clamp(real, 0.001, 0.05);
 		before = now;
 		clock += dt;
+		shop.tick(clock);
 		const ease = (speed) => 1 - Math.exp(-dt * speed);
 
 		if (calm) {
@@ -776,7 +809,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		lines.uniforms.time.value = clock;
 		// A small pulse runs ahead of the request, again and again.
 		lines.uniforms.pulse.value = -depth + ((clock * 9) % 60) - 26;
-		lamp.intensity = guide ? 11 : 17 + Math.sin(clock * 3) * 2;
+		lamp.intensity = guide ? 11 : 10 + Math.sin(clock * 3) * 2;
 
 		posts.forEach((p, n) => {
 			if (Math.abs(p.z - depth) > 24) return;
@@ -799,7 +832,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			if (!brightest || stop.weight > brightest.weight) brightest = stop;
 		}
 		const shine = brightest?.weight ?? 0;
-		key.intensity = shine ** 2 * brightest.view.power;
+		key.intensity = shine ** 2 * brightest.view.power * 0.72;
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
@@ -820,7 +853,12 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const fade = settled ? ease(3.2) : 1;
 		settled = true;
 		scene.fog.color.lerp(local.horizon, fade);
-		sky.material.uniforms.top.value.lerp(local.sky, fade);
+		const far = sky.material.uniforms;
+		far.top.value.lerp(local.sky, fade);
+		far.moon.value.lerp(local.moon, fade);
+		far.land.value += (airs.land - far.land.value) * fade;
+		far.day.value += (airs.day - far.day.value) * fade;
+		ripples.wild.value += (Math.min(1, airs.land * 1.2) - ripples.wild.value) * fade;
 		floor.material.color.lerp(local.floor, fade);
 		key.color.lerp(local.light, fade);
 		// Hardly tinted: whatever it shines on keeps its own colour.
@@ -863,6 +901,12 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		camera.updateMatrixWorld();
 		Object.assign(eye, { x: camera.position.x, y: camera.position.y, z: camera.position.z });
 		sky.position.copy(camera.position);
+		if (rich) {
+			// In steps as large as one dot of the shadow, or its edges would crawl.
+			const dot = 26 / 2048;
+			sun.target.position.set(Math.round(camera.position.x / dot) * dot, FLOOR, Math.round((camera.position.z - 10.5) / dot) * dot);
+			sun.position.set(-5, 9, 6).multiplyScalar(2.1).add(sun.target.position);
+		}
 		floor.position.set(camera.position.x, floor.position.y, camera.position.z - 40);
 
 		// Looking for something to click is not cheap, so do it once per frame at most.
@@ -914,6 +958,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		pieces.forEach(({ group }) => scene.add(group));
 		disposeTree(scene);
 		paint.close();
+		shop.dispose();
 		environment.dispose();
 		screen.dispose();
 	};
