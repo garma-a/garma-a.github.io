@@ -374,8 +374,8 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 
 	const still = [];
 	const putRow = (cast, spots) => spots.length && still.push([cast, spots]);
-	/** What makes this part of the city special. Everything else makes room for it. */
-	const landmark = (cast, spots) => putRow(cast, spots.map((spot) => ({ ...spot, firm: true })));
+	/** What makes this part of the city special. Everything else makes room for it. Short parts have no room for any. */
+	const landmark = (cast, spots) => from - to > 10 && putRow(cast, spots.map((spot) => ({ ...spot, firm: true })));
 	const grass = [];
 	for (const side of [-1, 1]) {
 		let z = from - 1.4;
@@ -481,7 +481,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		landmark(nileWall, [spotAt(at, 1, from - 6, clear + 3.4, { s: 1.2 }), spotAt(at, 1, from - 11, clear + 3.5, { s: 1.15 })]);
 		landmark(column, [spotAt(at, -1, from - 5.2, clear + 1.8), spotAt(at, -1, from - 8.4, clear + 2.1, { s: 0.92 })]);
 		landmark(boulder, [spotAt(at, 1, from - 4.2, clear + 2.2), spotAt(at, -1, from - 12, clear + 2.4, { s: 1.1 })]);
-		landmark(chair, [spotAt(at, -1, from - 7.2, clear + 0.2, { ry: 0.06 }), spotAt(at, -1, from - 8.1, clear + 0.25, { ry: -0.05 }), spotAt(at, -1, from - 9.0, clear + 0.18, { ry: 0.04 })]);
+		landmark(chair, [spotAt(at, -1, from - 4.4, clear + 0.2, { ry: 0.06 }), spotAt(at, -1, from - 5.3, clear + 0.25, { ry: -0.05 }), spotAt(at, -1, from - 6.2, clear + 0.18, { ry: 0.04 })]);
 		landmark(river, [{ x: here.x + clear + 7.2, y: 0, z: mid, s: 1.2 }]);
 	}
 	if (id === "contact") {
@@ -543,7 +543,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		}
 	}
 	ticks.push(birds(kit, group, { x: here.x, z: mid - 2, y: 7.2, n: rich ? 6 : 3 }));
-	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.9, z: mid, span: Math.min(16, from - to) }));
+	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 11, z: mid, span: Math.min(16, from - to) }));
 	if (id === "home" || id === "stack") ticks.push(steam(kit, group, [{ x: at(from - 5).x - (clear + 0.9), y: 0.08, z: from - 5 }]));
 	if (id === "education") ticks.push(boats(kit, group, [{ x: at(mid).x + clear + 8, y: 0, z: mid }, { x: at(mid).x + clear + 10, y: 0, z: mid - 4 }]));
 

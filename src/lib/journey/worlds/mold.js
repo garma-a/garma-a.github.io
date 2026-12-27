@@ -334,10 +334,11 @@ const STEPS = [0.7, -0.7, 1.4, -1.4, 2.1, -2.1];
  * Nothing stands in anything else. What has a `firm` spot always stays. Buildings make room for that, and
  * everything small walks along the road until there is a free place, or stays away.
  * What lies flat on the ground is left alone, and what lies on something (y) goes with it.
+ * `standing` holds the space that is taken by the parts of the road that were built before.
  */
-function apart(list, road = () => ({ x: 0 })) {
+function apart(list, road = () => ({ x: 0 }), standing = []) {
 	const all = list.flatMap(([cast, spots], row) => spots.map((spot) => ({ cast, spot, row, stays: true })));
-	const taken = [];
+	const taken = [...standing];
 	const later = [];
 	for (const one of all) {
 		if (one.spot.along || one.spot.rx || one.spot.rz) continue;
@@ -376,6 +377,7 @@ function apart(list, road = () => ({ x: 0 })) {
 		if (!under.stays) one.stays = false;
 		else if (under.moved) Object.assign(one, { moved: under.moved, spot: { ...one.spot, x: x + under.moved[0], z: z + under.moved[1] } });
 	}
+	standing.push(...taken.slice(standing.length));
 	return list.map(([cast], row) => [cast, all.filter((one) => one.row === row && one.stays).map(({ spot }) => spot)]);
 }
 
@@ -414,6 +416,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 			return mesh;
 		});
 
+	const standing = [];
 	const dummy = new Object3D();
 	const stand = (spot) => {
 		dummy.position.set(spot.x, spot.y ?? 0, spot.z);
@@ -494,7 +497,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 				cast.matte;
 				yield;
 			}
-			const free = apart(list, road);
+			const free = apart(list, road, standing);
 			yield;
 			this.strew(parent, free);
 		},
