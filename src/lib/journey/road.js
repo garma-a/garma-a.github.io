@@ -112,7 +112,7 @@ export function asphalt(tones, shared) {
 					diffuseColor.rgb *= 0.72 + broad * 0.6 + (stones - 0.5) * 0.5 * near1 - worn * 0.12;
 					// A patch where somebody opened the road, and a crack that got filled.
 					float patch1 = step(0.8, fract(sin(floor(at.y / 9.0) * 7.7) * 43.7)) * step(0.32, side) * step(side, 1.0) * step(abs(fract(at.y / 9.0) - 0.4), 0.09) * step(0.0, at.x);
-					diffuseColor.rgb *= 1.0 - patch1 * 0.32;
+					diffuseColor.rgb *= 1.0 - patch1 * 0.14;
 					float crack = smoothstep(0.035, 0.0, abs(at.x - 0.75 * sin(at.y * 0.21) - (texture2D(grain, vec2(at.y * 0.11, 0.3)).r - 0.5) * 0.8)) * step(0.32, side);
 					diffuseColor.rgb *= 1.0 - crack * 0.5 * near1;
 					paint = smoothstep(0.02, 0.0, abs(side - 1.02) - 0.022) * smoothstep(0.28, 0.5, stones + broad * 0.4);

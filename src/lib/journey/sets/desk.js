@@ -207,6 +207,9 @@ export function desk(kit, group) {
 	hit.position.y = 1.7;
 	seat.add(hit);
 
+	// They talk next to their head, so the logo on the wall stays in sight.
+	const speaker = { body: head, height: 0.62, aside: kit.phone ? -0.95 : -1.75 };
+
 	let angry = 0;
 	let hello = 0;
 	let greeted = false;
@@ -220,7 +223,7 @@ export function desk(kit, group) {
 		act(action, { says }) {
 			angry = 4.2;
 			hello = 0;
-			kit.say(says, { body: head, height: 0.98 }, 4.2);
+			kit.say(says, speaker, 4.2);
 		},
 		update(dt, ease, clock) {
 			const near = kit.near();
@@ -234,7 +237,7 @@ export function desk(kit, group) {
 			if (near && !greeted) {
 				greeted = true;
 				hello = 8;
-				kit.say("You made it! Hi, I'm Garma.", { body: head, height: 0.98 }, 4.6);
+				kit.say("You made it! Hi, I'm Garma.", speaker, 4.6);
 			}
 			hello = Math.max(0, hello - dt);
 			angry = Math.max(0, angry - dt);
