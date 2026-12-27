@@ -34,11 +34,10 @@ import { mix, paletteOf } from "./palettes.js";
 import { pictures } from "./pictures.js";
 import { framing, timeline } from "./ride.js";
 import { asphalt, course, HALF, RISE } from "./road.js";
-import { roadside, skyline } from "./roadside.js";
 import { createRenderer, createScreen } from "./screen.js";
-import { sets as builders } from "./sets/index.js";
-import { SHEET, STOREY, TOP, trail } from "./trail.js";
-import { wayside } from "./wayside/index.js";
+import { sets, toys } from "./sets/index.js";
+import { skyline } from "./skyline.js";
+import { PACE, trail } from "./trail.js";
 import { roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
@@ -67,18 +66,21 @@ const seeded = (n) => {
  * @param {HTMLElement} options.stage The sticky element that holds the canvas.
  * @param {HTMLCanvasElement} options.canvas
  * @param {HTMLElement} options.bubble Speech bubble that follows whoever talks.
- * @param {HTMLElement} options.tag Label that follows the last used Redis key.
+ * @param {HTMLElement} [options.tag] Label that follows the last used Redis key.
  * @param {Record<string, object>} options.content What each stop shows, by stop id.
  * @param {string} [options.only] Builds one project's world instead of the whole journey. Its sections are the `[data-zone]` elements in `root`.
  * @param {(stop: string, name: string, detail?: object) => void} options.onSet Something was clicked at a stop.
  * @param {(text: string) => void} options.onSay Fills the speech bubble.
- * @param {(id: string) => void} options.onPoke Called when a service is clicked in the scene.
  * @param {AbortSignal} options.signal Aborted when this scene is left or its context is lost.
+ * @param {() => void} options.onTurn The screen was turned, and everything beside the road has to move.
  * @param {() => void} options.onLost The browser took the graphics away. Build a new machine on a new canvas.
  * @param {() => void} options.onSlow Called once when even the lowest quality crawls.
  */
-export async function createMachine({ root, stage, canvas, bubble, tag, content, only, onPoke, onSet, onSay, onSlow, onLost, signal }) {
+export async function createMachine({ root, stage, canvas, bubble, tag, content, only, onSet, onSay, onSlow, onLost, onTurn, signal }) {
 	const phone = stage.clientWidth <= 760;
+	// Upright screens, tablets too, have less room next to the road.
+	const isUpright = () => stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95;
+	const upright = isUpright();
 	const renderer = await createRenderer(canvas);
 	let dispose = () => {
 		renderer.dispose();
@@ -180,6 +182,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	/* ───────── Where everything stands ───────── */
 
 	const stops = only ? [{ id: only, z: -28, x: 0, y: 0 }] : trail.map((stop) => ({ y: 0, ...stop }));
+	const builders = only ? toys : sets;
 	const stopOf = (id) => stops.find((stop) => stop.id === id);
 
 	// A project page: one thing to look at next to every section, on the side without the card.
@@ -188,18 +191,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const zones = sections.map((element, i) => ({ element, side: element.dataset.zone === "left" ? 1 : -1, z: firstZone - i * ZONE }));
 	const worldEnd = firstZone - sections.length * ZONE;
 
-	// A piece of the road is an elevator. It ends right in front of the building it serves.
-	const tower = stopOf("experience");
-	const lift = tower && { from: tower.z + 15.5, to: tower.z + 3, height: 0 };
-
 	const bends = [{ z: 60, x: 0 }];
 	if (only) bends.push({ z: stops[0].z - 6, x: 0 }, ...zones.map(({ side, z }) => ({ z: z + 2, x: side * 1.1 })), { z: worldEnd - 34, x: 0 });
-	stops.forEach(({ id, x, y, z, long = 0 }, i) => {
+	stops.forEach(({ x, y, z, long = 0 }, i) => {
 		if (only) return;
 		// The road runs straight toward every stop. Neighbours in the street are too close together for that.
 		const [before, after] = [stops[i - 1], stops[i + 1]].map((other) => other && Math.abs(other.z - z) < 20);
-		if (id === "experience") bends.push({ z: z + 17, x }, { z: lift.to + 0.002, x }, { z: lift.to, x, y: TOP }, { z: z - 5, x, y: TOP });
-		else bends.push({ z: z + (before ? 7 : 15), x, y }, { z: z - long - (after ? 3.4 : 5), x, y });
+		bends.push({ z: z + (before ? 7 : 15), x, y }, { z: z - long - (after ? 3.4 : 5), x, y });
 	});
 	const paved = course(bends);
 	const start = 36;
@@ -219,21 +217,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
 
-	/** The road at `z`, elevator included. The answer is only valid until the next call. */
-	function road(z) {
-		const spot = paved(z);
-		if (lift && z < lift.from && z > lift.to) spot.y = lift.height;
-		return spot;
-	}
-
 	const { light: lines, pave } = asphalt(tones);
-	const platform = new Group();
-	if (lift) {
-		add(pave(paved, start, lift.from)).position.y = FLOOR + RISE;
-		add(pave(paved, lift.to, end)).position.y = FLOOR + RISE;
-		platform.add(pave(paved, lift.from, lift.to + 0.002));
-		add(platform);
-	} else add(pave(paved, start, end)).position.y = FLOOR + RISE;
+	add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
 	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), {
 		lights: !only,
@@ -277,7 +262,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	}
 
 	const base = {
-		phone, cube, roughCube, flat, black, eyeWhite, color, seeded, place, stand, sheet, foil,
+		phone: upright, cube, roughCube, flat, black, eyeWhite, color, seeded, place, stand, sheet, foil,
 		eyeShape: people.eyeShape,
 		barShape: people.barShape,
 		sign: people.sign,
@@ -287,10 +272,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		/** Where the request is and how fast the visitor scrolls (0 to 1), and where the camera is. */
 		ball: { x: 0, y: 0, z: 0, speed: 0 },
 		eye: { x: 0, y: 0, z: 0 },
-		road,
+		road: paved,
 		shop, dimLight,
 		say,
-		poke: (id) => onPoke(id),
 		shake: (amount) => (trembling = amount),
 		/** A rounded block. Long or thin ones get their own geometry, so their corners stay small. */
 		box(parent, material, w, h, d, x, y, z) {
@@ -354,6 +338,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		stop.kit = {
 			...own,
 			data: content[stop.id],
+			pace: PACE,
 			lazy,
 			/** `rank` puts the pictures of one stop in order. The lowest one loads first. */
 			texture,
@@ -453,47 +438,29 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			},
 		});
 		stops.forEach((stop, i) => {
-			const { id, z, y, x, long = 0 } = stop;
+			const { id, z, long = 0 } = stop;
 			const before = stops[i - 1];
 			const own = kitOf(id);
 			if (stop.gate) {
-				// Where logos stand on both sides of the road, the gate ends behind the camera.
-				const { at = 7, gap = 1.9, count = 4 } = stop.gate.open ? { at: 12.6, gap: 1.3, count: 2 } : stop.gate;
+				const { at = 7, gap = 1.9, count = 4 } = stop.gate;
 				const from = stop.gate.from ?? z + at + (count - 1) * gap;
 				part(from + 1, from - count * gap, (group) => gate(own, group, paved, { ...stop.gate, gap, count, from }));
 			}
-			const advice = content.signs[before?.id];
-			if (advice) {
-				const at = before.z - (before.long ?? 0) - (before.advice ?? 9.5);
-				part(at + 1, at - 1, (group) => roadside(own, group, paved, { z: at, lines: advice }));
-			}
 			const world = worlds[id];
 			if (world) {
-				part(z + 10, z - 15, (group) => world.scatter(along(own), group, { from: z + 9, to: z - 14, clear: 4, dense: false }));
-				const side = x > 0 ? 1 : -1;
-				// Something large to pass on the way out.
-				if (id !== "redis")
-					part(z - 7, z - 14, (group) => {
-						group.position.set(paved(z - 10.5).x + side * 4.4, FLOOR, z - 10.5);
-						return world.heroes[id === "pupzy" ? 1 : 0](own, group);
-					});
-			} else if (y === 0) {
-				const close = before && before.z - z < 20;
-				part(z + (close ? 8 : 15), z - 9, (group) => skyline(own, group, paved, { from: z + (close ? 7 : 14), to: z - 8, clear: stop.gate?.open && !phone ? 7.4 : 4.6, columns: phone ? 1 : 2 }));
+				// One part per step, so only what can be seen is drawn.
+				for (let from = z + 12; from > z - long - 12; from -= PACE * 2) {
+					const to = Math.max(z - long - 12, from - PACE * 2);
+					part(from, to, (group) => world.scatter(along(own), group, { from, to, clear: upright ? 4 : 6.4, dense: false, plain: true }));
+				}
 			} else {
-				// The road is in the sky now, and the city lies below.
-				part(z + 16, z - long - 12, (group) => skyline(own, group, paved, { from: z + 15, to: z - long - 11, clear: 5.4, gap: 3, low: 0, tall: TOP * 1.15, columns: 2 }));
+				const close = before && before.z - z < 20;
+				for (let from = z + (close ? 7 : 14); from > z - long - 8; from -= PACE * 2) {
+					const to = Math.max(z - long - 8, from - PACE * 2);
+					part(from + 1, to, (group) => skyline(own, group, paved, { from, to, clear: stop.long && !upright ? 7 : 4.6, columns: phone ? 1 : 2 }));
+				}
 			}
 		});
-		for (const { id, z, around = 5, build, like, ...rest } of wayside) {
-			part(z + around, z - around, (group) => {
-				const { x, y, turn } = paved(z);
-				group.position.set(x, FLOOR + y, z);
-				group.rotation.y = turn;
-				const act = build(kitOf(like), group, content.shouts[id], rest);
-				return (clock, dt) => act(clock, dt, base.ball.z - z);
-			});
-		}
 	}
 	const guide = only ? worlds[only].guide(kitOf(only), scene) : null;
 	if (guide) request.visible = false;
@@ -501,8 +468,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	// Low lamps on both sides that light up when the request comes by.
 	const posts = [];
 	for (let z = 9; z > end + 1; z -= 3.2) {
-		if (lift && z < lift.from + 0.5 && z > lift.to - 0.5) continue;
-		if (stops.some((stop) => builders[stop.id] && Math.abs(stop.z - z) < 3.4)) continue;
+		if (stops.some((stop) => builders[stop.id] && z < stop.z + 3.4 && z > stop.z - (stop.long ?? 0) - 3.4)) continue;
 		const { x, y, turn } = paved(z);
 		for (const side of [-1, 1]) {
 			const at = z - side * (HALF + 0.42) * Math.sin(turn);
@@ -530,7 +496,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	// the scene gets whatever is left above it. The same rule as in journey.css.
 	const wide = { tall: false, fov: 38, ride: 47 };
 	const tall = { tall: true, fov: 54, ride: 62 };
-	const viewNow = () => (stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95 ? tall : wide);
+	const viewNow = () => (isUpright() ? tall : wide);
 	let view = wide;
 
 	let total = 1;
@@ -548,6 +514,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const height = stage.clientHeight;
 		screen.resize(width, height);
 		view = viewNow();
+		if (!only && view.tall !== upright) return onTurn();
 		camera.aspect = width / height;
 		const lens = { ...view, aspect: camera.aspect };
 
@@ -566,7 +533,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			textEnd = beside ? Math.min(0.62, (offsetLeft + offsetWidth + 16) / width) : 0;
 			stop.floor = beside ? height : card;
 			stop.free = beside ? { left: textEnd, right: 1, top: HEADER / height, bottom: 0.97 } : { left: 0, right: 1, top: HEADER / height, bottom: card / height };
-			Object.assign(stop.view, { rise: 0 }, stop.framed, !view.tall && stop.framed.wide);
+			Object.assign(stop.view, stop.framed, !view.tall && stop.framed.wide);
 			stop.rest = framing(stop.view, stop.free, lens);
 		}
 
@@ -588,7 +555,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const halts = long ? pages : 1;
 			const room = (to - from) / halts;
 			for (let i = 0; i < halts; i++) {
-				const at = z - i * SHEET;
+				const at = z - i * PACE;
 				const [first, last] = halts > 1 ? [from + room * (i + 0.2), from + room * (i + 0.8)] : [from, Math.max(from + 1e-4, to)];
 				const creep = halts > 1 ? 0.3 : 0.7;
 				cameraKeys.push([first, at + rest.away + creep], [last, at + rest.away - creep]);
@@ -605,15 +572,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			ballKeys.push([t, rideAt(t) - LEAD]);
 		}
 		ballAt = timeline(ballKeys.sort((a, b) => a[0] - b[0]));
-	}
-
-	// One storey for every page of the stop, and time to read in between.
-	function liftHeight(t) {
-		const { from, to, pages } = tower;
-		const page = MathUtils.clamp((t - from) / Math.max(1e-6, to - from), 0, 1) * pages;
-		let floors = 0;
-		for (let k = 1; k < pages; k++) floors += MathUtils.smoothstep(page, k - 0.3, k + 0.3);
-		return floors * STOREY;
 	}
 
 	/* ───────── Pointer ───────── */
@@ -686,7 +644,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	const progress = () => MathUtils.clamp(-root.getBoundingClientRect().top / total, 0, 1);
 
-	let rise = 0; // How high the request floats above the road.
 	let running = false;
 	let handle = 0;
 	let before = 0;
@@ -738,25 +695,20 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		for (const k of ["eye", "x", "y", "here"]) look[k] += (next[k] - look[k]) * way;
 
 		const z = rideAt(t);
-		const spot = road(z);
+		const spot = paved(z);
 		// It never rides exactly in the middle, so the track always runs into the picture from the side.
 		const side = 0.55 * Math.cos(z * 0.05) * (1 - look.here * 0.55);
 		const [x, y] = [spot.x + side * Math.cos(spot.turn), FLOOR + RISE + spot.y + look.eye];
 		pose[0] = x;
 		pose[1] = y;
 		pose[2] = z - side * Math.sin(spot.turn);
-		pose[3] = road(z - 10).x + side * 0.9;
+		pose[3] = paved(z - 10).x + side * 0.9;
 		pose[4] = y;
 		pose[5] = z - 10;
 		pose[6] = look.x;
 		pose[7] = look.y;
 		return pose;
 	}
-
-	// A poked service talks right away, and the camera leans in once its stop is on screen.
-	let focused = null;
-	let reached = false;
-	let lean = 0;
 
 	/** Puts a part of the scene in or out. What is out costs nothing at all. */
 	const show = (group, on) => {
@@ -797,22 +749,17 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		mouse.sy += (mouse.y - mouse.sy) * ease(3);
 		const t = calm ? holdShot() : smooth;
 		host = only ? null : hostOf(t);
-		if (lift) {
-			lift.height = liftHeight(t);
-			platform.position.y = FLOOR + RISE + lift.height;
-		}
 
 		// The request. It arrives together with a visitor who comes from another page.
 		arrival = calm ? 1 : Math.min(1, arrival + dt / 2.8);
 		const arrived = 1 - (1 - arrival) ** 3;
 		const depth = MathUtils.lerp(4, ballAt(smooth), arrived) - speed * 0.7;
-		const spot = road(depth);
+		const spot = paved(depth);
 		const { ball, eye } = base;
 		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth, speed });
-		rise += ((host?.view.rise ?? 0) - rise) * ease(3);
-		request.position.set(ball.x, ball.y + 0.3 + rise + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
+		request.position.set(ball.x, ball.y + 0.3 + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
 		if (guide) {
-			const ahead = road(depth - 0.6).x - ball.x;
+			const ahead = paved(depth - 0.6).x - ball.x;
 			guide.spot.position.set(ball.x + 0.75, ball.y, depth);
 			// It runs ahead, and turns around as soon as somebody stops to read.
 			const { x, z } = guide.spot.position;
@@ -822,7 +769,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			// Above and behind the companion, so the light is a rim on its back and not a flood in its face.
 			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
 		} else {
-			lamp.position.copy(request.position).setY(ball.y + 0.5 + rise);
+			lamp.position.copy(request.position).setY(ball.y + 0.5);
 			halo.material.opacity = 0.4 + Math.sin(clock * 3) * 0.05;
 		}
 		lines.uniforms.head.value = -depth;
@@ -857,20 +804,12 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const at = brightest.z - (brightest.set.along ?? 0);
 			// The companion waits right in front of the toy, so there the light comes from further up.
 			const [x, y, z] = guide ? [-1, 9, 3.6] : brightest.view.lamp;
-			key.position.set(brightest.x + x, FLOOR + brightest.y + (brightest === tower ? lift.height : 0) + y, at + z);
+			key.position.set(brightest.x + x, FLOOR + brightest.y + y, at + z);
 		}
 		if (only && !shine) {
 			// Further on, the light walks along with the visitor.
 			key.intensity = 44;
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
-		} else if (!only && shine < 0.1) {
-			// Between two stops it belongs to whoever stands at the side of the road.
-			const next = wayside.find(({ z }) => z < depth + 5);
-			if (next) {
-				const { x, y } = paved(next.z);
-				key.intensity = 46 * MathUtils.smoothstep(depth, next.z - 5, next.z) * (1 - MathUtils.smoothstep(depth, next.z + 15, next.z + 26)) * (1 - shine * 10);
-				key.position.set(x + 0.6, FLOOR + y + 4.6, next.z + 5);
-			}
 		}
 		for (const { group, from, to, ready, update } of pieces) {
 			show(group, ready && seen(from, to));
@@ -908,26 +847,17 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		} else if (!calm && (veil < 1 || missing().way > 30)) veil = Math.max(0, veil - dt / 0.45);
 		renderer.toneMappingExposure = 1 - veil;
 
-		// The camera, which leans in when somebody pokes a service.
-		const near = focused !== null && focused.stop === host;
-		if (near) reached = true;
-		else if (reached) {
-			focused?.stop.set.focus(null);
-			focused = null;
-			reached = false;
-		}
-		lean += ((near && !calm ? 1 : 0) - lean) * ease(4);
+		// The camera.
 		const shot = shotAt ? shotAt(t) : onTheRoad(t, dt);
 		if (arrived < 1) for (let k = 0; k < 8; k++) shot[k] = MathUtils.lerp(DOOR[k], shot[k], arrived);
 		const sway = calm ? 0 : 1;
-		camera.position.set(shot[0] + mouse.sx * 0.5 * sway, shot[1] - mouse.sy * 0.35 * sway, shot[2] - lean * 1.5);
+		camera.position.set(shot[0] + mouse.sx * 0.5 * sway, shot[1] - mouse.sy * 0.35 * sway, shot[2]);
 		v1.set(shot[3], shot[4], shot[5]);
-		if (focused && lean > 0.001) v1.lerp(focused.one.body.getWorldPosition(v2).setY(shot[4]), lean * 0.18);
 		camera.lookAt(v1);
 		trembling = Math.max(0, trembling - dt * 0.7);
 		if (!calm) camera.position.y += Math.sin(clock * 70) * trembling;
 		const here = shotAt ? 1 : look.here;
-		camera.fov = (view.ride + (view.fov - view.ride) * here) * (1 - lean * 0.1) + speed * 5 * sway;
+		camera.fov = (view.ride + (view.fov - view.ride) * here) + speed * 5 * sway;
 		const [width, height] = [stage.clientWidth, stage.clientHeight];
 		camera.setViewOffset(width, height, (-shot[6] * width) / 2, (shot[7] * height) / 2, width, height);
 		camera.updateMatrixWorld();
@@ -953,7 +883,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			if (speaker.left <= 0) speaker = null;
 		}
 		const tagged = stopOf("redis")?.set.tagged;
-		if (tagged) {
+		if (!tag) {
+			// Only the page of RedisGo has one.
+		} else if (tagged) {
 			tagged.getWorldPosition(v2);
 			follow(tag, v2.x, v2.y, v2.z, stopOf("redis").weight > 0.6);
 		} else follow(tag, 0, 0, 0, false);
@@ -1010,20 +942,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		});
 
 	return {
-		/** Wakes a service, annoys it, and moves the camera closer. */
-		poke(id) {
-			const stop = stops.find(({ set }) => set.people?.some((one) => one.id === id));
-			if (!stop) return;
-			const one = stop.set.people.find((someone) => someone.id === id);
-			if (focused) focused.one.mood = 0;
-			focused?.stop.set.focus(null);
-			focused = { one, stop };
-			stop.set.focus(one);
-			speaker = { body: one.body, height: one.height, left: 4.6 };
-			reached = false;
-			one.mood = 1.6;
-			one.hop(3.6);
-		},
 		/** Plays something at one of the stops. */
 		act: (stop, action, detail = {}) => call(stop, "act", action, detail),
 		/** Fades to black, runs `move` (which scrolls somewhere far away) and fades back in. */

@@ -118,7 +118,7 @@
 .journey .stop {
 	position: relative;
 	/* Stops with steps get a bit of scroll for every step. */
-	height: calc(170vh + (var(--steps, 1) - 1) * 44vh);
+	height: calc(170vh + (var(--steps, 1) - 1) * 80vh);
 	pointer-events: none;
 }
 
@@ -224,12 +224,28 @@
 }
 
 .journey .choices,
-.journey .actions,
-.journey .names {
+.journey .actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
 	margin-top: 20px;
+}
+
+/* Buttons that pick what to read about. */
+.journey .names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+.journey .fact {
+	margin-top: 20px;
+}
+
+.journey .fact p {
+	margin-top: 6px;
+	color: var(--soft);
 }
 
 /* One of these shows at a time, and they all take the space of the tallest. */
@@ -306,44 +322,6 @@
 	mask: none;
 }
 
-.journey .notes {
-	width: 100%;
-	margin-top: 14px;
-	color: var(--soft);
-	font-size: 16px;
-}
-
-.journey .notes summary {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: fit-content;
-	padding: 8px 0;
-	color: var(--ink);
-	cursor: pointer;
-	list-style: none;
-	-webkit-tap-highlight-color: transparent;
-}
-
-.journey .notes summary::-webkit-details-marker {
-	display: none;
-}
-
-.journey .notes summary::before {
-	content: "";
-	width: 8px;
-	height: 8px;
-	margin: 0 4px 0 2px;
-	border: solid var(--hot);
-	border-width: 0 2px 2px 0;
-	transform: rotate(-45deg);
-	transition: transform 0.25s ease;
-}
-
-.journey .notes[open] summary::before {
-	transform: rotate(45deg);
-}
-
 .journey .stack {
 	margin-top: 8px;
 	color: var(--faint);
@@ -405,17 +383,219 @@
 	cursor: pointer;
 }
 
-.journey .fact .says {
+/* In plain words: a job, a startup's product, open source, a personal project. */
+.journey .kind {
+	margin-bottom: 6px;
+	color: var(--light);
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+/* The steps of a stop, as one long switch. */
+.journey .tabs {
+	display: flex;
+	gap: 4px;
+	width: 100%;
+	margin-top: 18px;
+	padding: 4px;
+	border-radius: calc(var(--round) + 4px);
+	background: rgba(0, 0, 0, 0.32);
+}
+
+.journey .tabs button {
+	flex: 1 1 auto;
+	min-height: 40px;
+	padding: 0 8px;
+	border-radius: var(--round);
+	background: none;
+	color: var(--soft);
+	font-size: 15px;
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: background-color 0.25s ease, color 0.2s ease;
+}
+
+.journey .tabs button:hover {
 	color: var(--ink);
 }
 
-.journey .fact {
-	margin-top: 22px;
+.journey .tabs button[aria-pressed="true"] {
+	background: var(--chosen);
+	box-shadow: inset 0 0 0 1.5px var(--light);
+	color: #fff;
 }
 
-.journey .fact p {
-	margin-top: 6px;
+.journey .doors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.journey .when {
+	margin-top: 3px;
 	color: var(--soft);
+	font-size: 16px;
+}
+
+.journey .brief {
+	display: none;
+}
+
+.journey ul.numbers {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	width: 100%;
+	list-style: none;
+}
+
+.journey ul.numbers li {
+	color: var(--soft);
+	font-size: 15px;
+	line-height: 1.35;
+}
+
+.journey ul.numbers strong {
+	display: block;
+	color: var(--light);
+	font-size: clamp(28px, 2.5vw, 38px);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.journey .shows {
+	width: 100%;
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--edge);
+	color: var(--ink);
+	font-size: 17px;
+	line-height: 1.42;
+}
+
+.journey .shows span {
+	display: block;
+	color: var(--soft);
+	font-size: 15px;
+}
+
+.journey .flow {
+	width: 100%;
+	margin-top: 10px;
+	list-style: none;
+	counter-reset: step;
+}
+
+.journey .step .flow li {
+	position: relative;
+	padding: 5px 0 5px 36px;
+	line-height: 1.45;
+	counter-increment: step;
+}
+
+.journey .step .flow li::before {
+	content: counter(step);
+	position: absolute;
+	left: 0;
+	top: 5px;
+	width: 24px;
+	height: 24px;
+	border-radius: min(var(--round, 50%), 50%);
+	background: var(--front);
+	color: var(--on);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 24px;
+	text-align: center;
+}
+
+/* Names on the left, what there is to say about them on the right. */
+.journey .facts {
+	width: 100%;
+}
+
+.journey .facts > div {
+	display: grid;
+	grid-template-columns: 128px minmax(0, 1fr);
+	gap: 14px;
+	padding: 7px 0;
+	border-top: 1px solid var(--edge);
+	line-height: 1.4;
+}
+
+.journey .facts > div:first-child {
+	border-top: 0;
+}
+
+.journey .facts dt {
+	color: var(--light);
+	font-weight: 500;
+}
+
+.journey .facts dd {
+	color: var(--ink);
+}
+
+.journey .step h3 + .facts {
+	margin-top: 6px;
+}
+
+/* A list of things to open. */
+.journey .list {
+	width: 100%;
+	list-style: none;
+}
+
+.journey .list li + li {
+	border-top: 1px solid var(--edge);
+}
+
+.journey .list a {
+	display: grid;
+	grid-template-columns: 178px minmax(0, 1fr) 12px;
+	gap: 14px;
+	align-items: baseline;
+	padding: 9px 0;
+	color: var(--ink);
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.journey .list a::after {
+	content: "";
+	align-self: center;
+	width: 8px;
+	height: 8px;
+	border: solid var(--hot);
+	border-width: 2px 2px 0 0;
+	transform: rotate(45deg);
+	transition: translate 0.2s ease;
+}
+
+.journey .list a:hover::after {
+	translate: 3px 0;
+}
+
+.journey .list strong {
+	color: var(--light);
+	font-weight: 600;
+}
+
+.journey .list span {
+	color: var(--soft);
+}
+
+.journey .list b {
+	color: var(--ink);
+	font-weight: 500;
+}
+
+.journey h3.under {
+	margin-top: 12px;
 }
 
 /* What there is to be proud of, on the very first card. */
@@ -529,15 +709,6 @@
 		min-width: 0;
 	}
 
-	/* Three parts share two columns: the last one, with all the details, gets a column of its own. */
-	.journey:not(.flat) .stop .words > .part:nth-child(2):nth-last-child(2) {
-		grid-area: 2 / 1;
-		margin-top: 13px;
-	}
-
-	.journey:not(.flat) .stop .words > .part:nth-child(3) {
-		grid-area: 1 / 2 / 3 / 3;
-	}
 
 	/* Whatever leads a part starts at its upper edge. */
 	.journey:not(.flat) .stop .words .part > :first-child,
@@ -546,9 +717,6 @@
 		margin-top: 0;
 	}
 
-	.journey:not(.flat) .stop .words .part .terminal .part > .log {
-		margin-top: 12px;
-	}
 
 	.journey:not(.flat) .stop .words > .terminal {
 		grid-column: 1 / -1;
@@ -563,7 +731,6 @@
 	}
 
 	.journey .stop .choices,
-	.journey .stop .names,
 	.journey .stop .actions {
 		margin-top: 16px;
 	}
@@ -572,18 +739,8 @@
 		margin-top: 12px;
 	}
 
-	/* There is room for everything, so nothing has to be opened first. */
-	.journey .stop .notes {
-		margin-top: 0;
-		font-size: 15px;
-	}
-
-	.journey .stop .notes summary {
-		padding-top: 2px;
-	}
-
 	.journey .stop ul.marks {
-		margin-top: 2px;
+		margin-top: 6px;
 	}
 
 	.journey .stop ul.marks li {
@@ -620,7 +777,6 @@
 	}
 
 	.journey .stop .choices,
-	.journey .stop .names,
 	.journey .stop .actions {
 		margin-top: 12px;
 	}
@@ -630,7 +786,6 @@
 		font-size: 15px;
 	}
 
-	.journey .stop .notes,
 	.journey .stop .result,
 	.journey .stop .links {
 		font-size: 14.5px;
@@ -660,8 +815,7 @@
 		font-size: 24px;
 	}
 
-	.journey .stop .stack,
-	.journey .stop .words > .part:nth-last-child(3) .body {
+	.journey .stop .stack {
 		display: none;
 	}
 
@@ -712,12 +866,12 @@
 		font-size: 17px;
 	}
 
-	.journey .stop :is(.story, .body, .result, .role, .links, .notes) {
+	.journey .stop :is(.story, .body, .result, .role, .links, .shows, .when) {
 		margin-top: 6px;
 		font-size: 14px;
 	}
 
-	.journey .stop :is(.choices, .names, .actions, .fact) {
+	.journey .stop :is(.choices, .actions, .tabs, .doors) {
 		margin-top: 10px;
 	}
 
@@ -737,6 +891,52 @@
 		height: 54px;
 		margin-top: 10px;
 	}
+
+	/* The projects have the most to say, and all of it has to fit under the header. */
+	.journey[class] .pane {
+		padding-top: 74px;
+		padding-bottom: 10px;
+	}
+
+	.journey[class] .pane .words {
+		padding-top: 12px;
+		padding-bottom: 12px;
+	}
+
+	.journey[class] .stop :is(.roomy, .part:first-child > .body:nth-child(2)) {
+		display: none;
+	}
+
+	.journey .tabs button {
+		min-height: 32px;
+		font-size: 13.5px;
+	}
+
+	.journey .deck {
+		margin-top: 8px;
+	}
+
+	.journey .step h3 {
+		font-size: 16px;
+	}
+
+	.journey .stop :is(.marks, .flow, .facts, .list) {
+		margin-top: 4px;
+		font-size: 13.5px;
+		line-height: 1.35;
+	}
+
+	.journey .stop :is(.facts > div, .list li) {
+		padding: 4px 0;
+	}
+
+	.journey .stop .place {
+		display: none;
+	}
+
+	.journey .numbers {
+		font-size: 13px;
+	}
 }
 
 /* ═══ Phones: scene on top, card at the bottom ═══ */
@@ -752,7 +952,7 @@
 
 	/* Before every card the road has the screen for itself for a moment. */
 	.journey .stop {
-		height: calc(140vh + (var(--steps, 1) - 1) * 30vh);
+		height: calc(140vh + (var(--steps, 1) - 1) * 64vh);
 		margin-top: 40vh;
 	}
 
@@ -802,7 +1002,6 @@
 	}
 
 	.journey .choices,
-	.journey .names,
 	.journey .actions {
 		gap: 8px;
 		margin-top: 14px;
@@ -814,13 +1013,9 @@
 	}
 
 	/* Full rows, so there is more to hit with a thumb. */
-	.journey .actions .btn {
+	.journey :is(.actions, .choices) .btn {
 		flex: 1 1 auto;
-	}
-
-	.journey .notes {
-		margin-top: 6px;
-		font-size: 15px;
+		padding: 0 10px;
 	}
 
 	.journey .links {
@@ -839,25 +1034,136 @@
 		font-size: 15px;
 	}
 
-	/* Rows of names scroll sideways inside the card. */
-	.journey .names {
-		flex-wrap: nowrap;
-		width: calc(100% + 36px);
-		margin-left: -18px;
-		margin-right: -18px;
-		padding: 3px 18px 8px;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
+	/* The part that stays gives its room to the part that turns. */
+	.journey .roomy {
+		display: none;
 	}
 
-	.journey .names .btn {
-		flex: none;
+	.journey .brief {
+		display: block;
+		margin: 0 0 10px;
 	}
 
-	.journey .fact {
-		margin-top: 8px;
+	.journey .kind {
+		margin-bottom: 3px;
+		font-size: 14px;
+	}
+
+	.journey .tabs {
+		margin: 10px 0 12px;
+		padding: 3px;
+		gap: 2px;
+	}
+
+	.journey .tabs button {
+		min-height: 38px;
+		padding: 0 2px;
+		font-size: 14px;
+	}
+
+	.journey .step h3 {
+		font-size: 17px;
+	}
+
+	.journey .step :is(.marks, .flow) {
+		margin-top: 4px;
 		font-size: 15px;
+	}
+
+	.journey .step :is(.marks, .flow) li {
+		padding-block: 3px;
+		line-height: 1.38;
+	}
+
+	.journey .step .flow li {
+		padding-left: 32px;
+	}
+
+	.journey .step .flow li::before {
+		top: 2px;
+		width: 22px;
+		height: 22px;
+		line-height: 22px;
+	}
+
+	.journey ul.numbers {
+		gap: 10px;
+	}
+
+	.journey ul.numbers li {
+		font-size: 13.5px;
+	}
+
+	.journey ul.numbers strong {
+		font-size: 25px;
+	}
+
+	.journey .shows {
+		margin-top: 9px;
+		padding-top: 7px;
+		font-size: 15px;
+		line-height: 1.36;
+	}
+
+	.journey .shows span {
+		display: inline;
+		font-size: inherit;
+	}
+
+	.journey .when {
+		font-size: 14.5px;
+	}
+
+	/* The links stay under the part that turns, where the thumb is. */
+	.journey .doors {
+		order: 1;
+		flex-wrap: nowrap;
+		gap: 7px;
+		width: 100%;
+		margin-top: 12px;
+	}
+
+	.journey .doors .btn {
+		flex: 1 1 auto;
+		padding: 0 6px;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+
+	.journey .place {
+		display: none;
+	}
+
+	.journey .facts {
+		margin-top: 6px;
+	}
+
+	.journey .facts > div {
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: 10px;
+		padding: 5px 0;
+		font-size: 14.5px;
+		line-height: 1.34;
+	}
+
+	.journey .list {
+		margin-top: 6px;
+	}
+
+	.journey .list a {
+		grid-template-columns: minmax(0, 1fr) 10px;
+		gap: 0 10px;
+		padding: 7px 0;
+		font-size: 14.5px;
+		line-height: 1.34;
+	}
+
+	.journey .list a > span {
+		grid-area: 2 / 1;
+	}
+
+	.journey .list a::after {
+		grid-area: 1 / 2 / 3 / 3;
 	}
 
 	.journey .map {
@@ -887,13 +1193,8 @@
 	}
 
 	.journey .choices,
-	.journey .names,
 	.journey .actions {
 		margin-top: 11px;
-	}
-
-	.journey .notes {
-		margin-top: 2px;
 	}
 
 	.journey .links {
@@ -947,5 +1248,58 @@
 @media (max-width: 760px), (max-aspect-ratio: 19/20) {
 	.journey .still {
 		aspect-ratio: 4 / 3;
+	}
+}
+
+/* The heading over something to play with, smaller than the title next to it. */
+.journey .stop h2.try {
+	margin-bottom: 10px;
+	font-size: 20px;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 19/20) {
+	.journey .stop h2.try {
+		margin: 12px 0 4px;
+		font-size: 17px;
+	}
+
+	.journey .names .btn {
+		min-height: 40px;
+		padding: 0 11px;
+		margin-bottom: 0;
+		font-size: 14px;
+	}
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+	.journey .terminal h2.try {
+		display: none;
+	}
+}
+
+/* Very narrow phones. */
+@media (max-width: 375px) {
+	.journey .tabs button {
+		font-size: 12.5px;
+	}
+
+	.journey :is(.actions, .choices) .btn {
+		padding: 0 8px;
+		font-size: 14px;
+	}
+
+	.journey .actions {
+		gap: 6px;
+	}
+}
+
+/* Where the card is one column, the heading needs air above it. */
+.journey.flat .stop h2.try {
+	margin-top: 22px;
+}
+
+@media (min-width: 761px) and (max-height: 560px) and (min-aspect-ratio: 19/20) {
+	.journey .stop h2.try {
+		margin-top: 14px;
 	}
 }

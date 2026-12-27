@@ -62,42 +62,33 @@ const document = SwaggerModule.createDocument(app, config);
 SwaggerModule.setup('api/v1/docs', app, document);`,
 	},
 	{
-		title: "QC evaluation engine: z-score classification and alerting",
-		file: "apps/backend/src/qc-results/qc-results.service.ts",
+		title: "The rule engine: one result against its history",
+		file: "apps/backend/src/quality-control-results/westgard.utils.ts",
 		language: "typescript",
 		insight:
-			"Each measured value is normalized against lot statistics, converted into PASS/WARNING/FAIL, then escalated to section users for rapid incident handling.",
-		code: `const zScore =
-  (createQcResultDto.measuredValue - lot.mean) / lot.standardDeviation;
+			"The Westgard rules that hospital labs work with, as one pure function. It needs no database, so every rule has its own unit tests.",
+		code: `const z = zScores[0]; // current point
 
-let status = QcStatus.PASS;
-if (Math.abs(zScore) > 3) status = QcStatus.FAIL;
-else if (Math.abs(zScore) > 2) status = QcStatus.WARNING;
+// 1₃s — single point > ±3 SD → random error, reject immediately
+if (Math.abs(z) > 3) {
+  return {
+    status: 'FAIL',
+    violatedRule: '1_3s',
+    suggestedSolution: 'Stop patient testing. Rerun control. If failure persists, recalibrate and troubleshoot the analyzer.',
+  };
+}
 
-const [result] = await this.qcResultsRepository.createQcResult(
-  createQcResultDto,
-  status,
-  userId,
-);
+if (zScores.length >= 2) {
+  const zPrev = zScores[1];
 
-if (status === QcStatus.WARNING || status === QcStatus.FAIL) {
-  const absZScore = Number(Math.abs(zScore).toFixed(2));
-  const alertPriority =
-    status === QcStatus.FAIL ? AlertPriority.HIGH : AlertPriority.MEDIUM;
-  const ruleViolated =
-    status === QcStatus.FAIL ? '1_3s (Violation)' : '1_2s (Warning)';
-
-  await this.alertsService.createForUsers(
-    {
-      resultId: result.id,
-      type: 'QC_DEVIATION',
-      priority: alertPriority,
-      message: \`QC result for lot \${lot.lotNumber} is \${status} (|Z|=\${absZScore}).\`,
-      ruleViolated,
-      suggestedSolution,
-    },
-    sectionUserIds,
-  );
+  // 2₂s (Historical) — two consecutive on same side, both > ±2 SD → systematic error over time
+  if ((z >= 2 && zPrev >= 2) || (z <= -2 && zPrev <= -2)) {
+    return {
+      status: 'FAIL',
+      violatedRule: '2_2s',
+      suggestedSolution: 'Systematic bias detected. Check calibration, reagent lot change, or instrument drift.',
+    };
+  }
 }`,
 	},
 	{
@@ -197,10 +188,10 @@ export const usersToSections = pgTable(
 
 const projectsData = {
 	"qc-project": {
-		title: "Quality Control (QC) Project",
-		subtitle: "Enterprise Laboratory QC Monitoring and Alerting System",
+		title: "Hospital lab quality control",
+		subtitle: "Graduation project for a heart hospital, graded A+",
 		description:
-			"Garma's graduation project, graded A+: a quality control platform that centralizes machine tracking, QC statistical validation, and role-scoped alert handling for laboratory teams.",
+			"A hospital lab tests its own machines every day. This system checks those control results against medical rules and warns the right technician when a machine starts to drift. I wrote about half of the team's commits, most of them on the backend.",
 		year: "2025 to 2026",
 		githubUrl: "https://github.com/garma-a/QC_project",
 		liveLink: "https://qc-project-frontend.vercel.app/login",
@@ -233,7 +224,7 @@ const projectsData = {
 			"Bun",
 		],
 		mainIdea:
-			"Build a reliable QC operations backbone where every test result is traceable, statistically interpreted, and escalated to the correct technical staff with minimal delay.",
+			"49 endpoints, 12 tables and 179 unit tests. In a load test on 8 million rows with 50 people at once, the average answer took 6.5 ms.",
 		coreFunctionality: [
 			{
 				title: "Identity and access security",
@@ -248,13 +239,13 @@ const projectsData = {
 				points: [
 					"Machine registry linked to sections with status modeling (`IDLE`, `RUNNING`, `MAINTENANCE`, `OFFLINE`, `ERROR`).",
 					"QC test catalog per machine and control-lot lifecycle management with warning/control limits.",
-					"QC result ingestion with server-side z-score classification (`PASS`, `WARNING`, `FAIL`).",
+					"Every result is judged on the server, together with the 11 before it (`PASS`, `WARNING`, `FAIL`).",
 				],
 			},
 			{
 				title: "Alerting and workflow closure",
 				points: [
-					"Automatic alert generation on statistical drift, with priority and rule metadata (`1_2s`, `1_3s`).",
+					"Automatic alert generation on statistical drift, with its priority and the rule that was broken (`1_3s`, `2_2s`, `R_4s` and more).",
 					"Section-aware recipient resolution through many-to-many user/section mapping.",
 					"Per-user alert state transitions (`UNSEEN`, `SEEN`, `RESOLVED`) with audit timestamps and notes.",
 				],
@@ -287,7 +278,7 @@ const projectsData = {
 			},
 			{
 				layer: "Data and persistence layer",
-				technologies: ["PostgreSQL", "Drizzle ORM", "Neon serverless driver"],
+				technologies: ["PostgreSQL", "Drizzle ORM", "SQL migrations"],
 				rationale:
 					"Strong relational constraints plus explicit schema typing reduce runtime drift and preserve integrity across QC, alerts, and assignments.",
 			},
@@ -312,46 +303,46 @@ const projectsData = {
 		],
 		systemDesign: [
 			{
-				module: "Auth module",
+				module: "Login",
 				responsibility:
-					"Credential verification, JWT issuing, and request identity hydration via strategy guards.",
+					"Checks the password with Argon2 and hands out a signed token.",
 				notes:
-					"`AuthService` + `JwtStrategy` + auth decorators/guards enforce authenticated request context.",
+					"Every later request carries the token, and guards check the role before anything runs.",
 			},
 			{
-				module: "Users module",
+				module: "Users",
 				responsibility:
-					"Staff lifecycle management, role filtering, section assignments, and safe profile responses.",
+					"Knows who works in which section of the lab, and who is an admin.",
 				notes:
-					"Handles admin-only mutations and joins user-section relations for permission-aware workflows.",
+					"The sections decide who gets an alert, so nobody keeps lists of recipients by hand.",
 			},
 			{
-				module: "Machines and QC tests modules",
+				module: "Machines and tests",
 				responsibility:
-					"Machine inventory, machine-test linking, and validation that tests only bind to known devices.",
+					"Keeps every machine, its state and the tests that run on it.",
 				notes:
-					"Service guards against orphan QC tests by checking machine existence before creation.",
+					"A test can only be created for a machine that exists.",
 			},
 			{
-				module: "Control lots and QC results modules",
+				module: "Rule engine",
 				responsibility:
-					"Lot threshold modeling, result ingestion, statistical grading, and contextual result retrieval.",
+					"Judges every new result together with the 11 before it.",
 				notes:
-					"Result endpoints return enriched lot/test/machine context for faster investigation.",
+					"It is a pure function without a database, which is why it is easy to test. Results come back with their machine and test.",
 			},
 			{
-				module: "Alerts module",
+				module: "Alerts",
 				responsibility:
-					"Alert persistence, recipient fan-out, and user-level state transitions (seen/resolved).",
+					"Saves the alert, then pushes it to the open browsers of that section and sends an email.",
 				notes:
-					"`users_to_alerts` decouples alert creation from per-user acknowledgement lifecycle.",
+					"There is one alert, and each person has their own state for it: unseen, seen or resolved.",
 			},
 			{
-				module: "Infrastructure and platform layer",
+				module: "Platform",
 				responsibility:
-					"Database wiring, environment config, global exception shaping, and OpenAPI exposure.",
+					"Validation, error messages, configuration and the API documentation.",
 				notes:
-					"Global `ValidationPipe` and exception filter standardize response quality across modules.",
+					"One place for all of it, so every endpoint behaves the same.",
 			},
 		],
 		dataFlow: [
@@ -373,12 +364,12 @@ const projectsData = {
 			{
 				step: "4. Statistical interpretation",
 				description:
-					"Service computes z-score and maps value into PASS/WARNING/FAIL thresholds.",
+					"The service computes the z-score and runs the Westgard rules over it and the 11 results before it.",
 			},
 			{
 				step: "5. Alert generation and routing",
 				description:
-					"Warning/fail events produce alerts with severity, violated rule, and corrective recommendation, then assign recipients by section.",
+					"A broken rule produces an alert with its severity and a recommendation. It is saved first, then pushed to the browsers of that section and sent by email.",
 			},
 			{
 				step: "6. User acknowledgement lifecycle",
@@ -508,40 +499,32 @@ const projectsData = {
 				title: "Measured impact",
 				points: [
 					"Moving the backend from Node.js to Bun raised throughput by 50%, from about 600 to 900 requests a second, with zero regressions.",
+					"Average answer 6.5 ms and 95% within 19.4 ms, measured with k6 on 8 million rows and 50 people at once.",
 					"Deployed on AWS EC2 with Docker Compose and sized for 450 users at the same time.",
 				],
 			},
 			{
-				title: "Operational impact",
+				title: "For the lab",
 				points: [
-					"Faster anomaly detection by converting raw QC readings into severity-ranked actionable alerts.",
-					"Cleaner technician workflow through section-aware routing and explicit alert lifecycle updates.",
-					"Improved auditability with timestamps and resolution notes attached to every handled incident.",
-				],
-			},
-			{
-				title: "Engineering impact",
-				points: [
-					"Modular NestJS architecture that isolates controller contracts, domain logic, and data access responsibilities.",
-					"Typed schema and DTO boundaries that reduce accidental contract drift between backend and frontend.",
-					"Automated unit tests and CI hooks that protect critical QC and authentication logic from regressions.",
+					"A drifting machine raises an alert the moment its result is saved.",
+					"The alert goes to the people of that section, and it stays open until somebody writes down what they did.",
 				],
 			},
 		],
 		highlights: [
-			"50% more throughput after the move from Node.js to Bun, with zero regressions",
-			"JWT-secured API with role-based authorization and Argon2 password verification",
-			"Statistical QC engine using z-score thresholds and automatic deviation alerting",
-			"Section-aware alert fan-out with per-user seen/resolved tracking",
-			"Modular NestJS + Drizzle architecture with explicit DTO and schema boundaries",
-			"Swagger-documented API contracts and Jest-based service-level testing",
+			"50% more requests a second after I moved the server from Node.js to Bun",
+			"6.5 ms for the average answer, with 50 people at once on 8 million rows",
+			"The Westgard rules that hospital labs trust, each with its own unit tests",
+			"Live alerts in the browser and by email, only for the section concerned",
+			"49 endpoints, all documented in Swagger",
+			"Two roles, admin and technician, checked on every request",
 		],
 	},
 	redisgo: {
 		title: "RedisGo",
-		subtitle: "Redis Database Server Built from Scratch in Go",
+		subtitle: "Personal project: my own Redis server in Go",
 		description:
-			"A fully functional Redis-compatible in-memory database server implemented from the ground up in Go. Handles TCP connections, parses the RESP wire protocol, and supports strings with TTL expiry, linked lists with blocking pop semantics, and append-only streams with monotonic ID validation, all under concurrent access controlled by sync.RWMutex.",
+			"A database server that speaks the real Redis protocol, written from scratch in Go. Any Redis client can connect to it. It keeps strings that expire, lists and streams in memory, and serves many clients at once.",
 		year: "2026",
 		githubUrl: "https://github.com/garma-a/redisgo",
 		stack: [
@@ -554,7 +537,7 @@ const projectsData = {
 			"In-Memory Storage",
 		],
 		mainIdea:
-			"Build a Redis-compatible server entirely from scratch to deeply understand TCP networking, binary protocol parsing (RESP), in-memory data structure design, and Go's concurrency primitives (goroutines, mutexes, and channels) without any external dependencies.",
+			"I had used Redis at work and wanted to know what happens inside. 21 commands in about 1,700 lines of Go, without a single library, and over 110,000 operations a second.",
 		coreFunctionality: [
 			{
 				title: "RESP Protocol Parser",
@@ -617,32 +600,32 @@ const projectsData = {
 		],
 		systemDesign: [
 			{
-				module: "TCP Server (cmd/main.go)",
+				module: "TCP server",
 				responsibility:
-					"Process bootstrap, TCP listener binding, and connection accept loop dispatching each client to a dedicated goroutine.",
+					"Listens on port 6379 and gives every client a goroutine of its own.",
 				notes:
-					"A single shared *store.DB is created once in main() and passed to every connection handler, simulating Redis global keyspace semantics.",
+					"All clients share one store, so what one of them saves, the others can read. See `cmd/main.go`.",
 			},
 			{
-				module: "Command Handler (internal/server/)",
+				module: "Command handler",
 				responsibility:
-					"Per-connection request loop: read bytes, parse RESP, validate arity, route to command-specific handlers, write RESP responses.",
+					"Reads a request, checks it, runs the right command and writes the answer.",
 				notes:
-					"Handlers are thin protocol adapters: they translate between wire format and store API calls, keeping business logic in the store package.",
+					"Handlers only translate between the network and the store. The rules live in the store. See `internal/server`.",
 			},
 			{
-				module: "RESP Parser (internal/resp/)",
+				module: "Parser",
 				responsibility:
-					"Converts raw RESP byte slices into typed command token slices with strict frame validation.",
+					"Turns the bytes of the Redis protocol into a command, and refuses broken ones.",
 				notes:
-					"Table-driven unit tests cover valid commands, malformed frames, incomplete data, and edge cases to ensure parsing reliability.",
+					"Unit tests cover valid, broken and incomplete requests. See `internal/resp`.",
 			},
 			{
-				module: "In-Memory Store (internal/store/)",
+				module: "Memory",
 				responsibility:
-					"Central keyspace managing string values (with TTL), linked lists (with BLPOP waiter queues), and append-only streams (with monotonic ID enforcement).",
+					"Keeps strings that expire, lists and streams, behind one lock: many readers, or a single writer.",
 				notes:
-					"Co-locating list data and waiter channels enables atomic push/pop/waiter decisions under one lock, the key primitive that makes BLPOP reliable.",
+					"A list and the clients waiting for it live side by side, so a new job goes straight to the one who waits. See `internal/store`.",
 			},
 		],
 		dataFlow: [
@@ -917,7 +900,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 			},
 		],
 		highlights: [
-			"About 8,000 operations a second on the default Redis port, 6379",
+			"Over 110,000 operations a second with 50 clients, measured with the official redis-benchmark",
 			"Full RESP protocol parser with strict frame validation and error handling",
 			"String commands (SET/GET) with lazy TTL expiration using read-then-upgrade locking",
 			"List operations with blocking pop (BLPOP) using Go channels for zero-polling waiter semantics",
@@ -928,13 +911,12 @@ func (lst *list) isSendToWaiter(value string) bool {
 	},
 	pupzy: {
 		title: "Pupzy",
-		subtitle: "Rescue. Adopt. Care. Mobile-First Pet Community Platform",
+		subtitle: "Startup app: I built the backend",
 		description:
-			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026. It covers emergency rescue reports, lost and found alerts, adoption and a marketplace in all 27 governorates, in Arabic and English. Garma built the backend as a freelancer for the company behind it. Built with NestJS (GraphQL Code-first), PostgreSQL with PostGIS for geospatial features, and a Flutter frontend.",
+			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026: rescue calls, lost and found, adoption and a marketplace in all 27 governorates, in Arabic and English. I built the whole backend as a freelancer for the company behind it. Another team member builds the Flutter app.",
 		year: "2026",
 		liveLink: "https://join.pupzy.net",
 		liveLabel: "Get the app",
-		githubUrl: "https://github.com/GARMA-A/pupzy",
 		videos: [
 			{
 				src: `${base}/videos/pupzy/tour.mp4`,
@@ -951,13 +933,13 @@ func (lst *list) isSendToWaiter(value string) bool {
 					src: `${base}/imgs/pupzy/home.webp`,
 					title: "Home feed",
 					caption:
-						"Favorites, urgent cases and pets to adopt, all sorted by how far away they are.",
+						"Favorites, urgent cases and pets to adopt, each with its distance.",
 				},
 				{
 					src: `${base}/imgs/pupzy/rescue.webp`,
 					title: "Rescue calls",
 					caption:
-						"The closest emergencies come first. Hard photos stay blurred until somebody taps to see them.",
+						"The most urgent calls come first, with their distance. Hard photos stay blurred until somebody taps to see them.",
 				},
 				{
 					src: `${base}/imgs/pupzy/lost-and-found.webp`,
@@ -991,109 +973,152 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"PostgreSQL",
 			"PostGIS",
 			"Drizzle ORM",
-			"Redis",
-			"Flutter"
+			"Firebase Auth",
+			"Docker",
+			"Flutter",
 		],
 		mainIdea:
-			"Create a social and emotional platform for pets that differentiates from traditional classifieds by integrating rescue/lost alerts, privacy-first adoptions, and engagement-driven marketplaces.",
+			"79 GraphQL operations, 42 tables, 106 indexes and more than 3,100 automated tests that have to pass before a release goes out.",
+		highlights: [
+			"One GraphQL API with 79 operations for the whole app",
+			"42 tables, 106 indexes and 79 migrations in PostgreSQL",
+			"Rescue calls and vets nearby, found with PostGIS",
+			"2,085 tests for the backend and 1,069 for the admin panel",
+			"Phone numbers are stored encrypted and only shown to people who may see them",
+			"Push notifications that are checked again right before they go out",
+		],
 		coreFunctionality: [
 			{
-				title: "Class Table Inheritance (CTI) Pattern",
+				title: "One feed for four kinds of posts",
 				points: [
-					"One base 'posts' table with four extension tables: rescue, lost, adoption, product.",
-					"CTI keeps each type clean and allows type-specific CHECK constraints.",
-					"Feed queries NEVER join extension tables, minimizing join costs for feed scrolling."
-				]
+					"Rescue, lost, adoption and product posts share one base table, and each kind has a small table of its own.",
+					"The feed only reads the base table, so scrolling never joins.",
+					"Rules that belong to one kind are `CHECK` constraints in the database.",
+				],
 			},
 			{
-				title: "Advanced Geospatial Queries",
+				title: "Search by distance",
 				points: [
-					"PostgreSQL with PostGIS extension (SRID=4326).",
-					"Coordinates merged into the base 'posts' table for efficient proximity queries.",
-					"Geospatial operations via ST_Distance and ST_DWithin."
-				]
+					"PostGIS keeps the place of every post and finds the ones nearby by real distance.",
+					"Rescue calls show the most urgent ones first, each with its distance.",
+					"Vets are sorted by how close they are.",
+				],
 			},
 			{
-				title: "Engagement-Driven Ranking",
+				title: "A fair ranking",
 				points: [
-					"No manual 'bump' mechanics. Uses effective_score with time decay.",
-					"Views are buffered in Redis to handle high throughput and flushed by cron.",
-					"Different decay formulas tailored for ADOPTION (saves/upvotes) vs PRODUCT (views)."
-				]
+					"Nobody can push a post to the top by hand. A score falls with time and rises with real interest.",
+					"Adoptions count saves and upvotes, products count views.",
+					"Views are counted in memory and saved together every three minutes.",
+				],
 			},
 			{
-				title: "Privacy-First Contact Flow",
+				title: "Private by default",
 				points: [
-					"Exact coordinates never sent for ADOPTION/PRODUCT.",
-					"Owner contact hidden until an adoption application is approved.",
-					"WhatsApp deep-links generated at query time without storing unencrypted data."
-				]
-			}
+					"Phone numbers are stored with AES-256-GCM encryption.",
+					"For an adoption, the owner's contact stays hidden until the owner approves the request.",
+					"The WhatsApp link is made when somebody asks for it, and never stored.",
+				],
+			},
 		],
 		techStackByLayer: [
 			{
-				layer: "API layer",
-				technologies: ["NestJS", "GraphQL Code-first"],
-				rationale: "Domain-Driven Design and Clean Architecture with SOLID principles enforced in resolvers and services."
+				layer: "API",
+				technologies: ["NestJS", "GraphQL code-first", "Firebase Auth"],
+				rationale:
+					"One GraphQL endpoint lets every screen ask for exactly what it shows. The schema comes from the code, so the two never disagree.",
 			},
 			{
-				layer: "Persistence layer",
-				technologies: ["PostgreSQL", "PostGIS", "Drizzle ORM", "AdminJS"],
-				rationale: "Relational integrity, CTI modeling, and geospatial indexing for complex localized feeds."
+				layer: "Data",
+				technologies: ["PostgreSQL", "PostGIS", "Drizzle ORM"],
+				rationale:
+					"Search by distance, constraints and transactions in one place, instead of a second system to look after.",
 			},
 			{
-				layer: "Caching & Buffering",
-				technologies: ["Redis"],
-				rationale: "Feed caching and view deduplication. Views are buffered and synced to the DB to save write costs."
+				layer: "Admin panel",
+				technologies: ["AdminJS", "Node.js"],
+				rationale: "The team checks posts and reports in a service of its own, so a mistake there cannot take the app down.",
 			},
 			{
-				layer: "Frontend layer",
-				technologies: ["Flutter", "Riverpod", "GraphQL Client"],
-				rationale: "Clean Architecture on mobile, utilizing deep-links for Google Maps instead of a costly Maps SDK."
-			}
+				layer: "Images and push",
+				technologies: ["Cloudflare R2", "Firebase Cloud Messaging"],
+				rationale: "Photos live outside the API, and notifications reach Android and iPhone the same way.",
+			},
+			{
+				layer: "Mobile app",
+				technologies: ["Flutter", "GraphQL client"],
+				rationale: "One app for both stores, built by a teammate on top of this API.",
+			},
 		],
 		systemDesign: [
 			{
-				module: "Class Table Inheritance (CTI)",
-				responsibility: "Post management.",
-				notes: "Feed queries only use the base posts table. Detail screens join specific extension tables to prevent huge sparse columns."
+				module: "GraphQL API",
+				responsibility: "The only door of the app: 79 operations for posts, adoptions, comments, vets and notifications.",
+				notes: "Firebase signs people in, and the API checks their token on every request.",
 			},
 			{
-				module: "Redis View Tracker",
-				responsibility: "Scale view counts.",
-				notes: "Deduplicates views per-user/post/hour using Redis SET NX EX. Buffers counts and flushes to Postgres via cron every 2-3 mins."
-			}
+				module: "Post model",
+				responsibility: "Four kinds of posts with one shared base table.",
+				notes: "The feed reads one table. Only the detail screen joins the table of its kind, so there are no wide rows full of empty columns.",
+			},
+			{
+				module: "Search by distance",
+				responsibility: "Finds what is close, from rescue calls to vets.",
+				notes: "PostGIS does the maths inside the database, on an index.",
+			},
+			{
+				module: "View counter",
+				responsibility: "Counts views without one write per view.",
+				notes: "Counts wait in memory and are saved in one statement every three minutes. If a save fails, a few views are lost, which is fine for a counter.",
+			},
+			{
+				module: "Notifications",
+				responsibility: "Stores every notification and sends it as a push.",
+				notes: "The push is saved together with the notification, and checked again right before it goes out.",
+			},
 		],
 		dataFlow: [
 			{
-				step: "1. View Tracking",
-				description: "Flutter fires POST /view. Redis SET NX EX dedups. Redis INCR buffers. Cron flushes to DB."
+				step: "1. Somebody reports a hurt animal",
+				description: "The app sends the photos, the place and the urgency to the GraphQL API.",
 			},
 			{
-				step: "2. Secure Contact",
-				description: "Requester applies. Owner approves. Backend decrypts phone and returns wa.me/ link. Flutter opens URL."
-			}
+				step: "2. The report is checked and saved",
+				description: "The API checks the token and the data, then writes the post in one transaction.",
+			},
+			{
+				step: "3. People nearby see it",
+				description: "PostGIS picks the open calls within reach, and the most urgent ones come first.",
+			},
+			{
+				step: "4. Somebody helps",
+				description: "The notification is stored and pushed, and the two get in touch on WhatsApp.",
+			},
 		],
 		engineeringChallenges: [
 			{
-				challenge: "High write throughput for post views.",
-				approach: "Buffered views in Redis and used cron jobs to apply bulk updates.",
-				outcome: "Removed write bottlenecks from PostgreSQL on popular posts."
+				challenge: "Counting views without slowing the database down.",
+				approach: "Views are counted in memory, and one statement saves all of them every three minutes.",
+				outcome: "The number of writes depends on how many posts were seen, not on how often.",
 			},
 			{
-				challenge: "Complex feed schema with distinct fields (rescue vs market).",
-				approach: "Implemented Class Table Inheritance and denormalized market_category to the base table.",
-				outcome: "Feed queries remain single-table lookups, ensuring high performance."
-			}
+				challenge: "Four kinds of posts with different fields in one fast feed.",
+				approach: "One base table for what they share, one small table per kind, and the market category copied to the base table.",
+				outcome: "The feed stays a query on a single table.",
+			},
+			{
+				challenge: "Changing a live app without breaking it.",
+				approach: "More than 3,100 automated tests run before every release, some of them against a real database.",
+				outcome: "79 migrations went out while the product kept growing.",
+			},
 		],
 	},
 	sahsah: {
 		title: "Sahsah (صحصح)",
-		subtitle: "Real-Time Egyptian Trivia Game for Two Teams",
+		subtitle: "Game startup: I built the backend and the web app",
 		description:
 			"A live party trivia game in Egyptian Arabic, English and Franco. A host runs a 36-question board for two teams while everyone else follows on their own screen by entering a six-digit room code. I built the web platform: the Next.js website, the NestJS game server, the PostgreSQL design and the staff dashboard. A teammate leads the companion Flutter app, which is still in development.",
 		year: "2026",
-		githubUrl: "https://github.com/garma-a/Sahsah",
 		liveLink: "https://sa7sa7.cc",
 		stack: [
 			"NestJS",
@@ -1108,9 +1133,10 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"AdminJS",
 		],
 		mainIdea:
-			"Bring the feel of a TV game show to a living room or a café: pick six categories, split into two teams, and let the server keep every screen in sync, protect the answers and never lose a game in progress.",
+			"60 endpoints, 53 tables and 327 automated tests. In a local load test, 100 rooms with 600 players sent 700 commands and not one was refused.",
 		highlights: [
 			"Live in public beta at sa7sa7.cc",
+			"Three times faster under full load: 2.33 seconds became 0.78",
 			"Server-authoritative gameplay with real-time updates on every player's screen",
 			"Retry-safe game commands that never charge or score twice",
 			"Token balance owned by an append-only PostgreSQL ledger",

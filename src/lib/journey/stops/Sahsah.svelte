@@ -1,15 +1,8 @@
 <script>
 	import { onDestroy } from "svelte";
-	import { projects, quiz } from "../content.js";
-	import { count } from "../trip.js";
-	import Notes from "./Notes.svelte";
+	import { quiz } from "../content.js";
 
 	export let act;
-	export let small = false;
-	/** On phones one sentence has to do. The rest is in the notes. */
-	export let brief = false;
-	/** On a project page there is only the toy. The page says the rest. */
-	export let toy = false;
 
 	const SECONDS = 15;
 	let turn = -1;
@@ -31,7 +24,6 @@
 			score = [0, 0];
 			act("reset", { score });
 			turn = 0;
-			count("rounds");
 		} else turn++;
 		chosen = null;
 		left = SECONDS;
@@ -50,22 +42,14 @@
 		chosen = i;
 		const right = i === question.answer;
 		score = [score[0] + right, score[1] + !right];
-		if (right) count("points");
 		act(right ? "right" : "wrong", { score });
 	}
 
 	onDestroy(() => clearInterval(timer));
 </script>
 
-{#if !toy}
-	<div class="part">
-	<h2>{projects.sahsah.title}</h2>
-	{#if brief}<p class="story">{projects.sahsah.short}</p>{/if}
-	<p class="story">Nobody gets past this one without playing a round.</p>
-	{#if !brief && !question}<p class="body">{projects.sahsah.text}</p>{/if}
-	</div>
-{/if}
 <div class="part">
+<h2 class="try">Try it: a quiz about me</h2>
 {#if question}
 	<div class="game">
 		<p class="ask">{question.ask}</p>
@@ -97,7 +81,6 @@
 	<div class="choices"><button class="btn go" type="button" on:click={next}>Hit the buzzer</button></div>
 {/if}
 </div>
-{#if !toy}<Notes project={projects.sahsah} {small} {brief} />{/if}
 
 <style>
 	.game {

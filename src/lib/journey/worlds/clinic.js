@@ -218,7 +218,8 @@ const heroes = [
 export const clinic = {
 	heroes,
 
-	scatter(kit, group, { from, to, clear, dense }) {
+	/** `plain` leaves out whatever flies, for a road with more important things on it. */
+	scatter(kit, group, { from, to, clear, dense, plain }) {
 		const { shop, seeded } = kit;
 		const cabinets = [];
 		const drips = [];
@@ -240,11 +241,13 @@ export const clinic = {
 		shop.plant(group, cabinet, cabinets);
 		shop.plant(group, bed, beds);
 		shop.plant(group, drip, drips);
+		const lines = ground(group, "tiles", kit.color.set("#4fd8f0").clone(), { width: 40, length: from - to + (plain ? 0 : 20), z: (from + to) / 2 });
+		if (plain) return lines;
 		shop.plant(group, sign, signs);
 		shop.plant(group, capsule, pills);
 
 		// Blood on its way: a stream of cells that swings through the air on both sides.
-		const many = dense ? 70 : 26;
+		const many = dense ? 32 : 14;
 		const length = from - to;
 		const stream = shop.plant(group, cell, Array.from({ length: many }, (_, i) => ({ x: 0, y: 0, z: 0, i })));
 		const guards = shop.plant(group, whiteCell, Array.from({ length: Math.ceil(many / 9) }, (_, i) => ({ x: 0, y: 0, z: 0, i })));
@@ -266,7 +269,6 @@ export const clinic = {
 			planted.done();
 		};
 		const moves = [drift(stream, 0.012), drift(guards, 0.009)];
-		const lines = ground(group, "tiles", kit.color.set("#4fd8f0").clone(), { width: 40, length: length + 20, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			moves.forEach((m) => m(clock));
@@ -297,4 +299,4 @@ export const clinic = {
 		};
 	},
 };
-export { beatAt, bottle, capsule, cell, heart, helix, monitor, dome };
+export { beatAt, bottle, capsule, cell, heart, helix, microscope, monitor, rack, dome };

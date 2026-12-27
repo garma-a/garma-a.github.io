@@ -1,75 +1,392 @@
-/* Everything the later stops say. The 3D sets and the page text both read from here. */
+/* Everything the road says. The 3D sets and the cards both read from here.
+
+   A stop with `steps` keeps its card, and only the inside of the card changes on the way. A step has
+   a short name for its button (`tab`), a sentence that sums it up (`head`), and whatever it needs of
+   `numbers`, `points`, `flow` and `tools`. `screens` are the pictures that stand left and right.
+
+   `kind` says in plain words what the visitor is looking at: a job, a startup's product, a personal
+   project. `shows` is the one thing to remember about it. */
 
 export const profile = {
 	about:
-		"I design and build backend systems end to end: database schemas, authentication, middleware, APIs and deployment. My work runs in a hospital, on two app stores and in a live quiz game, and I care about clean architecture, system design and hard problems.",
+		"I take a backend from the first table to production: schema, API, login, tests and deployment. My last three products: quality control for a hospital lab, a pet rescue app and a live quiz game.",
 	facts: [
 		["Now", "Backend AI Software Engineer at Marqab"],
-		["Strongest with", "SQL, PostgreSQL, Node.js, NestJS, Go"],
-		["Degree", "BSc Computer Science, AASTMT Aswan, 2026. Very good with honor"],
-		["English", "C1 Advanced (EF SET)"],
+		["Strongest with", "NestJS, PostgreSQL, TypeScript, Go"],
+		["Degree", "BSc Computer Science, 2026, very good with honor"],
+		["English", "C1 Advanced"],
 	],
 };
 
 /** The short version, for people who read nothing else. */
 export const records = [
-	["+50%", "throughput for a hospital system after the move from Node.js to Bun"],
-	["2 stores", "Pupzy is live on Google Play and the App Store"],
-	["800+", "problems solved on Codeforces and LeetCode"],
+	["3", "products live, built from the database to the deployment"],
+	["107", "database tables designed and running in them"],
+	["3,600+", "automated tests that guard those three products"],
 ];
 
+export const experience = {
+	title: "Experience",
+	steps: [
+		{
+			tab: "Marqab",
+			sign: ["Marqab", "Since September 2026"],
+			kind: "My job today",
+			head: "Backend AI Software Engineer",
+			when: "September 2026 to today. Full time, remote.",
+			points: ["I build backend services for AI products", "The company is in Saudi Arabia, and I work from Egypt"],
+			logos: ["nest", "pg"],
+		},
+		{
+			tab: "Freelance",
+			sign: ["Freelance", "2026"],
+			kind: "Freelance work for two startups",
+			head: "Backend Engineer",
+			when: "2026. Pupzy and Sahsah, both live.",
+			points: [
+				"Pupzy: the whole backend, 42 tables and 79 GraphQL operations, now on both app stores",
+				"Sahsah: game server, web app and admin panel for a live quiz, 53 tables and 60 endpoints",
+			],
+			screens: ["/imgs/pupzy/home.webp", "/imgs/Sahsah/001_home.webp"],
+		},
+		{
+			tab: "flyRank",
+			sign: ["flyRank", "Summer 2026"],
+			kind: "Internship",
+			head: "Back-End AI Engineer Intern",
+			when: "Summer 2026.",
+			points: ["Backend services in clean architecture with PostgreSQL and Redis", "Everything packed with Docker Compose, so it starts with one command"],
+			logos: ["redis", "docker"],
+		},
+		{
+			tab: "Hospital",
+			sign: ["Magdi Yacoub", "Heart Foundation, 2024"],
+			kind: "My first job, at a heart hospital",
+			head: "Software Developer",
+			when: "Magdi Yacoub Heart Foundation, August to November 2024.",
+			points: ["Web applications with Next.js for one of Egypt's leading heart centres", "My graduation project, the quality control system, was built for its lab"],
+			screens: ["/imgs/Qc_project_imges/002_admin_dashboard.webp"],
+			logos: ["nextjs"],
+		},
+	],
+};
+
+export const stack = {
+	title: "Tech stack",
+	steps: [
+		{
+			tab: "Languages",
+			head: "What I write every day",
+			tools: [
+				["ts", "TypeScript", "Three production backends and two web apps"],
+				["go", "Go", "A Redis server and a web server, from raw TCP"],
+				["sql", "SQL", "107 tables in three products, with triggers"],
+				["js", "JavaScript", "Admin panels and tooling for those backends"],
+			],
+		},
+		{
+			tab: "Backend",
+			head: "What answers the requests",
+			tools: [
+				["nest", "NestJS", "Three products, more than 100 REST endpoints"],
+				["graphql", "GraphQL", "79 operations behind the Pupzy app"],
+				["bun", "Bun", "Moved a system to it: 600 to 900 requests a second"],
+				["node", "Node.js", "Runs Pupzy and its admin panel in production"],
+			],
+		},
+		{
+			tab: "Data",
+			head: "Where everything is kept",
+			tools: [
+				["pg", "PostgreSQL", "53 tables in one product, PostGIS in another"],
+				["drizzle", "Drizzle", "More than 100 migrations shipped with it"],
+				["redis", "Redis", "Rebuilt from scratch: 110,000 operations a second"],
+				["supabase", "Supabase", "Login and data for a contest check-in system"],
+			],
+		},
+		{
+			tab: "Front end",
+			head: "What people see",
+			tools: [
+				["nextjs", "Next.js", "The lab dashboard and the Sahsah web app"],
+				["tailwind", "Tailwind", "The look of all my web apps"],
+			],
+		},
+		{
+			tab: "Delivery",
+			head: "How it gets out of the door",
+			tools: [
+				["docker", "Docker", "Small images and one-command setups for my backends"],
+				["aws", "AWS EC2", "Hosted the lab system, sized for 450 users"],
+				["cloudflare", "Cloudflare", "Keeps the images of two products, serves one"],
+				["github", "GitHub CI", "Tests on every pull request before a release"],
+			],
+		},
+	],
+};
+
+const QC = "/imgs/Qc_project_imges";
+const REDIS = "/videos/redisgo";
+
+/** The four projects, in the order of the road. `lead` is the one sentence that has to be enough. */
 export const projects = {
 	quality: {
-		title: "Magdi Yacoub quality control",
-		short: "Quality control for hospital lab machines.",
-		text: "Garma's graduation project, graded A+. Every result of a hospital lab machine is compared with its control lot, judged on the server, and sent to the right technicians when something drifts.",
-		points: [
-			"Scores each result by z-score, and alerts everybody in the section when one fails",
-			"Moved from Node.js to Bun: from about 600 to 900 requests a second, with zero regressions",
-			"Runs on AWS EC2 with Docker Compose, sized for 450 users at once",
-		],
-		stack: ["NestJS", "Bun", "PostgreSQL", "Drizzle ORM", "Next.js", "Docker", "AWS EC2"],
+		kind: "Graduation project for a heart hospital",
+		title: "Hospital lab quality control",
+		name: "Lab quality control",
+		lead: "Warns the technicians of a hospital lab as soon as one of their machines drifts.",
+		shows: "I can turn strict medical rules into a fast and tested system.",
 		slug: "qc-project",
+		image: "/imgs/projects/hospital.webp",
 		links: [
 			["Live app", "https://qc-project-frontend.vercel.app/login"],
-			["Code", "https://github.com/garma-a/QC_project"],
+			["GitHub", "https://github.com/garma-a/QC_project"],
 		],
-		image: "/imgs/projects/hospital.webp",
+		steps: [
+			{
+				tab: "Overview",
+				scene: "lab",
+				numbers: [["8M", "rows in the load test"], ["6.5 ms", "average answer"], ["A+", "as graduation project"]],
+				screens: [`${QC}/002_admin_dashboard.webp`, `${QC}/005_Alerts.webp`],
+			},
+			{
+				tab: "What I built",
+				head: "Half of the team's commits are mine",
+				points: [
+					"49 endpoints and 12 tables, documented in Swagger",
+					"A rule engine that judges each result together with the 11 before it",
+					"Live alerts in the browser and by email, only for the section concerned",
+				],
+				screens: [`${QC}/004_QC_Managment.webp`, `${QC}/003_monitor_machines_Top_Part.webp`, `${QC}/006_User_Managment.webp`, `${QC}/007_swagger_overview.webp`],
+			},
+			{
+				tab: "System design",
+				head: "From one result to one alert",
+				flow: [
+					"The dashboard sends a result to the NestJS API",
+					"The rule engine compares it with the history in PostgreSQL",
+					"The alert is saved first, then pushed live to the right people",
+				],
+				design: {
+					base: "AWS EC2, Docker Compose",
+					nodes: {
+						web: ["nextjs", "Dashboard", "left"],
+						api: ["nest", "API and rules", "middle"],
+						db: ["pg", "Results", "right"],
+						run: ["bun", "Runtime", "low right"],
+						bell: ["bell", "Live alerts", "low left"],
+					},
+					links: [["web", "api"], ["api", "db"], ["api", "bell"], ["bell", "web"], ["run", "api"]],
+				},
+			},
+			{
+				tab: "Results",
+				head: "50% more requests, zero regressions",
+				points: [
+					"I moved the server from Node.js to Bun, guarded by 179 unit tests",
+					"95% of answers within 19.4 ms, with 50 people at once on 8 million rows",
+				],
+				bars: { unit: "requests a second", from: ["Node.js", 600], to: ["Bun", 900] },
+				screens: [`${QC}/003_monitor_machines_bottom_Part.webp`, `${QC}/005_Alerts.webp`],
+			},
+		],
 	},
 	pupzy: {
+		kind: "Startup app, I built the backend",
 		title: "Pupzy",
-		short: "Rescue, adoption and a marketplace for Egypt's pets.",
-		text: "An app for Egypt's pets, live on Google Play and the App Store: rescue reports, lost and found, adoption and a marketplace. Garma built the whole backend.",
-		points: [
-			"PostGIS searches by distance, so the nearest reports come first",
-			"Covers all 27 governorates, in Arabic and English",
-			"Every push notification is stored first and checked again before it goes out",
-		],
-		stack: ["NestJS", "GraphQL", "PostGIS", "Redis", "Firebase", "Cloudflare R2"],
+		name: "Pupzy",
+		lead: "Pet rescue, adoption and a marketplace for Egypt, live on Google Play and the App Store.",
+		shows: "I can own the backend of a product alone, up to both app stores.",
 		slug: "pupzy",
-		links: [
-			["Get the app", "https://join.pupzy.net"],
-			["Code", "https://github.com/GARMA-A/pupzy"],
-		],
 		image: "/imgs/projects/pupzy.webp",
+		links: [["Get the app", "https://join.pupzy.net"]],
+		steps: [
+			{
+				tab: "Overview",
+				scene: "rescue",
+				numbers: [["2", "app stores"], ["27", "governorates covered"], ["3,100+", "automated tests"]],
+				screens: ["/imgs/pupzy/home.webp", "/imgs/pupzy/rescue.webp"],
+			},
+			{
+				tab: "What I built",
+				head: "The whole backend, alone",
+				points: [
+					"One GraphQL API with 79 operations on 42 tables",
+					"Rescue reports, adoption, lost and found, marketplace, vets nearby",
+					"An admin panel for the team, in a service of its own",
+				],
+				screens: ["/imgs/pupzy/lost-and-found.webp", "/imgs/pupzy/adopt.webp", "/imgs/pupzy/marketplace.webp", "/imgs/pupzy/arabic.webp"],
+			},
+			{
+				tab: "System design",
+				head: "One API, one database, no spare parts",
+				flow: [
+					"The app asks one GraphQL API, signed in through Firebase",
+					"PostGIS finds reports and vets nearby, by real distance",
+					"A push is stored with the notification and checked again before it goes out",
+				],
+				design: {
+					base: "Docker, tested before every release",
+					nodes: {
+						app: ["flutter", "Mobile app", "left"],
+						api: ["graphql", "NestJS API", "middle"],
+						db: ["pg", "PostGIS", "right"],
+						files: ["cloudflare", "Images", "low right"],
+						bell: ["bell", "Push", "low left"],
+					},
+					links: [["app", "api"], ["api", "db"], ["api", "files"], ["api", "bell"], ["bell", "app"]],
+				},
+			},
+			{
+				tab: "Results",
+				head: "Safe to change, every single week",
+				points: [
+					"More than 3,100 tests have to pass before a release goes out",
+					"Views are counted in memory and saved every three minutes, not one write per view",
+				],
+				bars: { unit: "automated tests", from: ["Admin panel", 1069], to: ["Backend", 2085] },
+				screens: ["/imgs/pupzy/rescue.webp", "/imgs/pupzy/adopt.webp"],
+			},
+		],
 	},
 	sahsah: {
+		kind: "Game startup, I built backend and web app",
 		title: "Sahsah (صحصح)",
-		short: "A live Egyptian trivia game for two teams.",
-		text: "A live Egyptian trivia game for two teams. More than 600 questions in Egyptian Arabic, 19 categories, and a server that keeps every phone in the room in sync.",
-		points: [
-			"The server runs the timer, the score and the answers, so nobody can cheat",
-			"A lost connection gets the same seat back",
-			"Retried commands never charge or score twice",
-		],
-		stack: ["NestJS", "Next.js", "PostgreSQL", "WebSockets", "Cloudflare", "TypeScript"],
+		name: "Sahsah",
+		lead: "A live quiz game for two teams, with everybody on their own phone.",
+		shows: "I can build real-time systems that stay fair and fast with a full house.",
 		slug: "sahsah",
-		links: [
-			["Play it", "https://sa7sa7.cc"],
-			["Code", "https://github.com/garma-a/Sahsah"],
-		],
 		image: "/imgs/projects/sahsah.webp",
+		links: [["Play it", "https://sa7sa7.cc"]],
+		steps: [
+			{
+				tab: "Overview",
+				scene: "game",
+				numbers: [["600", "players at once in the load test"], ["13 ms", "from the host's tap to a player's screen"], ["600+", "questions"]],
+				screens: ["/imgs/Sahsah/001_home.webp", "/imgs/Sahsah/004_join_room.webp"],
+			},
+			{
+				tab: "What I built",
+				head: "Game server, web app and admin panel",
+				points: [
+					"60 endpoints and 53 tables, with 327 automated tests",
+					"The server owns the timer, the score and the answers, so nobody can cheat",
+					"Tokens that can never be charged twice, even when a phone retries",
+				],
+				screens: ["/imgs/Sahsah/002_home_arabic.webp", "/imgs/Sahsah/003_how_to_play.webp", "/imgs/Sahsah/005_tokens.webp", "/imgs/Sahsah/004_join_room.webp"],
+			},
+			{
+				tab: "System design",
+				head: "Commands in, live screens out",
+				flow: [
+					"The host's move arrives as a command with its own receipt",
+					"One transaction saves the move, the score and the message about it",
+					"WebSockets push it to every phone, with one view for the host and one for players",
+				],
+				design: {
+					base: "33 written design decisions",
+					nodes: {
+						web: ["nextjs", "Host and players", "left"],
+						api: ["nest", "Game server", "middle"],
+						db: ["pg", "Game state", "right"],
+						edge: ["cloudflare", "Web and images", "low right"],
+						live: ["bell", "WebSockets", "low left"],
+					},
+					links: [["web", "api"], ["api", "db"], ["db", "live"], ["live", "web"], ["edge", "web"]],
+				},
+			},
+			{
+				tab: "Results",
+				head: "Three times faster with a full house",
+				points: [
+					"100 rooms and 600 players in a local load test: 700 commands, none refused",
+					"I let players of a room share one prepared view instead of building it for each",
+				],
+				bars: { unit: "seconds to every screen", from: ["Before", 2.33], to: ["After", 0.78] },
+				screens: ["/imgs/Sahsah/002_home_arabic.webp", "/imgs/Sahsah/005_tokens.webp"],
+			},
+		],
 	},
+	redis: {
+		kind: "Personal project, to learn databases",
+		title: "RedisGo",
+		name: "RedisGo",
+		lead: "My own Redis server, written from scratch in Go.",
+		shows: "I understand what happens under the tools I use every day.",
+		slug: "redisgo",
+		image: "/imgs/projects/redis.webp",
+		links: [["GitHub", "https://github.com/garma-a/redisgo"]],
+		steps: [
+			{
+				tab: "Overview",
+				scene: "servers",
+				numbers: [["110K", "operations a second"], ["21", "Redis commands"], ["0", "libraries used"]],
+				screens: [`${REDIS}/strings.webp`, `${REDIS}/lists.webp`],
+			},
+			{
+				tab: "What I built",
+				head: "1,700 lines of Go, from raw TCP up",
+				points: [
+					"Strings that expire, lists, streams, transactions and a replication handshake",
+					"Any Redis client can connect, because it speaks the real protocol",
+					"Workers can wait for a job without asking again and again",
+				],
+				screens: [`${REDIS}/streams.webp`, `${REDIS}/lists.webp`, "/imgs/RedisGo/resp_protocol.webp", "/imgs/RedisGo/concurrency.webp"],
+			},
+			{
+				tab: "System design",
+				head: "The way of one command",
+				flow: [
+					"Every client gets a goroutine of its own",
+					"The parser turns bytes into a command, and the handler checks it",
+					"One lock guards the memory: many readers, or a single writer",
+				],
+				design: {
+					base: "One process, no dependencies",
+					nodes: {
+						client: ["redis", "Any client", "left"],
+						tcp: ["go", "TCP server", "low left"],
+						parse: ["code", "Parser", "middle"],
+						run: ["gear", "Commands", "right"],
+						store: ["sql", "Memory", "low right"],
+					},
+					links: [["client", "tcp"], ["tcp", "parse"], ["parse", "run"], ["run", "store"]],
+				},
+			},
+			{
+				tab: "Results",
+				head: "Over 110,000 operations a second",
+				points: ["Measured with the official redis-benchmark: 50 clients, half of the answers within 0.23 ms", "You can try it yourself: the project page runs it in a terminal"],
+				bars: { unit: "operations a second", from: ["1 client", 23000], to: ["50 clients", 115000] },
+				screens: ["/imgs/RedisGo/dataflow.webp", "/imgs/RedisGo/architecture.webp"],
+			},
+		],
+	},
+};
+/** Their ids, in the order of the road. */
+export const order = ["quality", "pupzy", "sahsah", "redis"];
+
+export const more = {
+	title: "Open source and more code",
+	works: [
+		["Open source contribution", "99, by ThePrimeagen", "My fix is part of this popular Neovim plugin.", "https://github.com/ThePrimeagen/99/pull/81"],
+		["Personal project", "httpGo", "A web server in Go, written from raw TCP.", "https://github.com/garma-a/httpGo"],
+		["University tool", "Contest check-in", "QR check-in for a programming contest.", "https://github.com/garma-a/ECPC_Attendance_System"],
+		["Practice", "800+ problems solved", "Algorithms on Codeforces and LeetCode.", "https://codeforces.com/profile/GIRGIS_EMAD_"],
+	],
+	screens: ["/imgs/openSourceContribution/repositoryHomePage.webp", "/imgs/openSourceContribution/my_name_on_top_10_contributors.webp", "/imgs/Problem_solving/codeForces_solved_443_proplem.webp", "/imgs/Problem_solving/leetCode_Solved_131.webp"],
+};
+
+export const education = {
+	title: "Education",
+	degree: "Bachelor of Science in Computer Science",
+	school: "Arab Academy for Science, Technology and Maritime Transport, Aswan",
+	facts: [
+		["Graduated", "2026, very good with honor"],
+		["Graduation project", "Hospital lab quality control, graded A+"],
+		["Best semesters", "Two in a row, GPA above 3.5"],
+		["Extra training", "120 hours of full stack, NTI and ITIDA"],
+	],
 };
 
 /* Pupzy: where the dogs live, in kilometres from the middle of the map. */
@@ -82,6 +399,7 @@ export const dogs = [
 	{ name: "Mango", x: 0.6, y: -0.5 },
 ];
 
+/* Sahsah: the quiz on its project page. */
 export const quiz = [
 	{
 		ask: "What did Garma rebuild from scratch in Go?",
@@ -93,229 +411,17 @@ export const quiz = [
 		ask: "How many Codeforces problems has Garma solved?",
 		options: ["44", "443", "4, and then lunch"],
 		answer: 1,
-		right: "Correct. The jars two stops from here hold every one of them.",
+		right: "Correct. And 131 more on LeetCode.",
 	},
 	{
 		ask: "What is Garma's motto?",
 		options: ["The only way is up", "It works on my machine", "Deploy on Friday"],
 		answer: 0,
-		right: "Correct. There is an elevator ahead that takes this very seriously.",
+		right: "Correct. It is on the very first card.",
 	},
 ];
 
-export const openSource = {
-	title: "99, by ThePrimeagen",
-	short: "A Neovim plugin that keeps AI on a leash.",
-	text: "99 is a Neovim plugin that keeps AI on a leash. You select one function, and the model can only edit inside it, so several prompts can run without touching anything else. Garma found a problem, wrote it up, and got the fix merged.",
-	points: ["About 4.5K stars on GitHub", "Written in Lua", "Garma appears among the top 10 contributors"],
-	links: [
-		["Merged pull request", "https://github.com/ThePrimeagen/99/pull/81"],
-		["The issue", "https://github.com/ThePrimeagen/99/issues/59"],
-		["Repository", "https://github.com/ThePrimeagen/99"],
-	],
-	images: ["/imgs/openSourceContribution/repositoryHomePage.webp", "/imgs/openSourceContribution/my_name_on_top_10_contributors.webp"],
-};
-
-export const solved = [
-	{
-		name: "Codeforces",
-		colors: ["#1f8acb", "#ffc107", "#e8453c"],
-		count: 443,
-		note: "Where most of them happened.",
-		link: "https://codeforces.com/profile/GIRGIS_EMAD_",
-		image: "/imgs/Problem_solving/codeForces_solved_443_proplem.webp",
-	},
-	{
-		name: "LeetCode",
-		colors: ["#ffa116", "#ffbf5a", "#5b6470"],
-		count: 131,
-		note: "In Python, JavaScript and C++.",
-		link: "https://leetcode.com/u/Hard-Work/",
-		image: "/imgs/Problem_solving/leetCode_Solved_131.webp",
-	},
-	{
-		name: "NeetCode 150",
-		colors: ["#2fbf8f", "#8fe3c4", "#f0f6fc"],
-		count: 106,
-		note: "Several passes, until the patterns stuck.",
-		link: "https://neetcode.io/practice",
-		image: "/imgs/Problem_solving/neetCode150.webp",
-	},
-];
-
-/* The elevator, from the ground up. */
-export const floors = [
-	{
-		year: "2024",
-		sign: "Heart Foundation",
-		title: "Magdi Yacoub Heart Foundation",
-		role: "Software Developer",
-		text: "Four months at one of Egypt's leading healthcare institutions, building web applications with Next.js. The quality control system comes from here.",
-		tags: ["Healthcare", "Real-world impact"],
-		image: "/imgs/magdiYacoubCertificate.webp",
-	},
-	{
-		year: "2025",
-		sign: "NTI and ITIDA",
-		title: "NTI and ITIDA",
-		role: "Full Stack Web Development",
-		text: "An intensive 120-hour program by the National Telecommunication Institute and the Information Technology Industry Development Agency, from React and Next.js to Node.js, NestJS and databases.",
-		tags: ["120 hours", "Score 87.5%"],
-		image: "/imgs/ITIDA_NTI_certificate.webp",
-	},
-	{
-		year: "2026",
-		sign: "flyRank",
-		title: "flyRank",
-		role: "Back-End AI Engineer Intern",
-		text: "A summer internship at a company that builds AI systems, working on backend architecture and scalable APIs.",
-		tags: ["Backend", "AI"],
-		image: "/imgs/classic-dark.webp",
-	},
-	{
-		year: "Now",
-		sign: "Marqab",
-		title: "Marqab",
-		role: "Backend AI Software Engineer, full time and remote",
-		text: "Since September 2026, for a company in Saudi Arabia. There is a door in the back of this office, and the road goes on behind it. The only way is up.",
-		tags: ["Backend", "AI", "Window seat", "Fresh coffee"],
-		image: null,
-	},
-];
-
-export const certificates = [
-	{
-		title: "8th place, Build with AI hackathon",
-		by: "Google Developer Group, Aswan",
-		year: "2026",
-		text: "8th across the university in six hours, with Youssef Hesham. An app in Next.js and Supabase, split into parallel tasks for AI agents so both could ship without conflicts.",
-		image: "/imgs/8thPlaceAICompetion.webp",
-		link: ["See the code", "https://github.com/garma-a/vibe_code"],
-	},
-	{
-		title: "ICPC ECPC Qualifications, honorable mention",
-		by: "International Collegiate Programming Contest",
-		year: "2024",
-		text: "Competed for the Arab Academy team from Aswan in the Egyptian qualifications.",
-		image: "/imgs/ICPCCertificate.webp",
-	},
-	{
-		title: "C1 Advanced English",
-		by: "EF SET",
-		year: "2026",
-		text: "Advanced level in reading, listening, writing and speaking on the European framework.",
-		image: "/imgs/esEnglishCertificate.webp",
-		link: ["Verify it", "https://cert.efset.org/r96o53"],
-	},
-	{
-		title: "Academic excellence, first semester",
-		by: "Arab Academy (AAST)",
-		year: "2025 to 2026",
-		text: "GPA above 3.5 in computer science at the College of Computing and Information Technology.",
-		image: "/imgs/arab_academy_gpa_above_3.5_certificate.webp",
-	},
-	{
-		title: "Academic excellence, second semester",
-		by: "Arab Academy (AAST)",
-		year: "2024 to 2025",
-		text: "GPA above 3.5 again. Once is luck, so here is the second one.",
-		image: "/imgs/ara.webp",
-	},
-	{
-		title: "MEAN-stack web development",
-		by: "NTI and ITIDA",
-		year: "2025",
-		text: "A 120-hour summer program, finished with a score of 87.5%.",
-		image: "/imgs/ITIDA_NTI_certificate.webp",
-	},
-	{
-		title: "API Design in Node.js, v4",
-		by: "Frontend Masters",
-		year: "2025",
-		text: "Scott Moss's course on designing and building APIs with Node.js.",
-		image: "/imgs/ApiDesignv4Certificate.webp",
-	},
-	{
-		title: "Claude Code 101",
-		by: "Anthropic",
-		year: "",
-		text: "Working with an AI agent in the terminal, on purpose and with supervision.",
-		image: "/imgs/2d_taier_certificates/cloudeCode101Certificate.webp",
-	},
-	{
-		title: "Performance measurement program",
-		by: "Magdi Yacoub Heart Foundation",
-		year: "2024",
-		text: "August to November at the heart centre in Aswan, working with JavaScript, TypeScript, React and Next.js.",
-		image: "/imgs/magdiYacoubCertificate.webp",
-	},
-	{
-		title: "Core team member",
-		by: "Google Developer Student Clubs, AAST Aswan",
-		year: "2023 to 2024",
-		text: "A year on the core team of the student developer community in Aswan.",
-		image: "/imgs/GDSGCertificate.webp",
-	},
-	{
-		title: "Foundations of UX Design",
-		by: "Google, on Coursera",
-		year: "2023",
-		text: "A backend engineer who learned how the other side thinks.",
-		image: "/imgs/GoogleUIUXCertificate1.webp",
-	},
-	{
-		title: "Start the UX Design Process",
-		by: "Google, on Coursera",
-		year: "2023",
-		text: "Empathize, define and ideate. Useful for APIs too.",
-		image: "/imgs/GoogleUIUXCertificate2.webp",
-	},
-];
-
-/* `shape` is the width of a cover for every 1 of its height. The spine and the ink on it go with the cover. */
-export const books = [
-	{
-		title: "Dive Into Design Patterns",
-		author: "Alexander Shvets",
-		image: "/imgs/AlexanderShvets-DiveIntoDesignPatterns(2019)BookCover.webp",
-		shape: 0.667,
-		thick: 0.3,
-		spine: "#101a44",
-		ink: "#ff7fa6",
-		says: "Cache hit in 0.2 ms. Now every problem looks like a factory.",
-	},
-	{
-		title: "Unit Testing",
-		author: "Vladimir Khorikov",
-		image: "/imgs/unitTestsBookCover.webp",
-		shape: 0.797,
-		thick: 0.24,
-		spine: "#1f1f1c",
-		ink: "#e8b34a",
-		says: "Cache hit in 0.1 ms. Expected 0.1 ms, received 0.1 ms. Test passed.",
-	},
-	{
-		title: "The Go Programming Language",
-		author: "Donovan & Kernighan",
-		image: "/imgs/theGoProgrammingLanguageBook_.webp",
-		shape: 0.8,
-		thick: 0.28,
-		spine: "#0b7cc4",
-		ink: "#ffffff",
-		says: "Cache hit in 0.1 ms. The error was checked. Twice.",
-	},
-	{
-		title: "Understanding Distributed Systems",
-		author: "Roberto Vitillo",
-		image: "/imgs/understandDistributedSystemsCover.webp",
-		shape: 0.711,
-		thick: 0.25,
-		spine: "#f0a92a",
-		ink: "#1a1f2b",
-		says: "Cache hit in 0.3 ms. Probably. Two of three replicas agree.",
-	},
-];
-
+/** What the engineer says when somebody clicks them. */
 export const complaints = [
 	"Don't disturb me! I have a deadline!",
 	"Please let me finish the work!",
@@ -332,30 +438,4 @@ export const contact = {
 	email: "girgisemad74@gmail.com",
 	phone: ["+20 127 820 3355", "tel:+201278203355"],
 	github: "https://github.com/GARMA-A",
-};
-
-/** Road signs between the stops, by the stop the request has just left. Two lines at most. */
-export const signs = {
-	about: ["Localhost: 0 km", "Production: good luck"],
-	redis: ["Lab ahead", "Breathe normally"],
-	quality: ["App stores ahead", "Both of them"],
-	pupzy: ["Quiz zone", "No phones, no Googling"],
-	sahsah: ["Code review", "Expect delays"],
-	opensource: ["Contest zone", "Penalty: 20 minutes"],
-	solving: ["Elevator: up only", "Stairs: legacy"],
-	experience: ["Paperwork ahead", "Twelve stamps"],
-	certificates: ["Library ahead", "Quiet, please"],
-	books: ["Last commit before", "the weekend"],
-};
-
-/** What the logos along the road say when the request comes by. */
-export const shouts = {
-	runtime: "git push. And don't look back.",
-	go: "Redis, rebuilt from scratch. In me.",
-	clinic: "We moved from Node.js to Bun. Half as many requests again, zero regressions.",
-	park: "One GraphQL API, and a lot of wagging tails.",
-	stores: "Pupzy is live. Go on, download it.",
-	review: "A pull request? In front of everybody?",
-	contest: "More than 800 problems, and counting.",
-	cheers: "Ship it! Ship it! Ship it!",
 };

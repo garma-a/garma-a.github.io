@@ -25,7 +25,7 @@ export function keepMachine({ setup, fresh, ready, failed }) {
 		try {
 			const { createMachine } = await loadMachine();
 			if (signal.aborted) return;
-			const machine = await createMachine({ ...setup(), signal, onLost: lost });
+			const machine = await createMachine({ ...setup(), signal, onLost: lost, onTurn: renew });
 			if (!signal.aborted) ready(machine);
 		} catch (error) {
 			if (signal.aborted) return;
@@ -39,6 +39,12 @@ export function keepMachine({ setup, fresh, ready, failed }) {
 		ready(null);
 		losses = [...losses.filter((at) => Date.now() - at < 60000), Date.now()];
 		if (losses.length > 4) return failed(new Error("The graphics keep getting lost."));
+		renew();
+	}
+
+	async function renew() {
+		active.abort();
+		ready(null);
 		fresh();
 		await tick();
 		setTimeout(() => gone || start(), 600);

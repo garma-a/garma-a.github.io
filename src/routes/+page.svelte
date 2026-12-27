@@ -2,13 +2,13 @@
 	import { Portfolio } from "$lib";
 	let title = "Garma | Girgis Emad - Backend Software Engineer";
 	let description =
-		"Portfolio of Garma (Girgis Emad), a Backend Software Engineer from Egypt specializing in NestJS, Express.js, PostgreSQL, Docker, Go, CI/CD, and API Design. Hire a skilled backend engineer for your next project.";
+		"Girgis Emad (Garma), backend software engineer from Egypt. Three live products built with NestJS and PostgreSQL: hospital lab quality control, the pet app Pupzy and the quiz game Sahsah. Real numbers, system design and code.";
 	let url = "https://garmaa.me";
 	let imageUrl = "https://garmaa.me/imgs/share/home.jpg";
 
 	// SEO Keywords
 	let keywords =
-		"Garma, garma-a, Girgis Emad, Backend Software Engineer, Backend Developer, NestJS Developer, Express.js Developer, PostgreSQL, Docker, Go Developer, CI/CD, API Design, Node.js Developer, Software Engineer, Egypt Developer, System Design, garmaa.me";
+		"Garma, garma-a, Girgis Emad, Backend Software Engineer, Backend Developer, NestJS Developer, TypeScript, GraphQL, PostgreSQL, Docker, Go Developer, CI/CD, API Design, Node.js Developer, Software Engineer, Egypt Developer, System Design, garmaa.me";
 </script>
 
 <svelte:head>
@@ -68,9 +68,9 @@
 			"name": "Girgis Emad",
 			"alternateName": ["Garma", "garma-a", "GARMA-A"],
 			"url": "https://garmaa.me",
-			"image": "https://garmaa.me/og-image.webp",
+			"image": "https://garmaa.me/imgs/share/home.jpg",
 			"jobTitle": "Backend Software Engineer",
-			"description": "Backend Software Engineer specializing in NestJS, Express.js, PostgreSQL, Docker, Go, and API Design",
+			"description": "Backend Software Engineer working with NestJS, PostgreSQL, TypeScript, Docker and Go",
 			"telephone": "+201278203355",
 			"email": "girgisemad74@gmail.com",
 			"address": {
@@ -85,7 +85,8 @@
 			],
 			"knowsAbout": [
 				"NestJS",
-				"Express.js",
+				"TypeScript",
+				"GraphQL",
 				"PostgreSQL",
 				"Docker",
 				"Go",
@@ -94,24 +95,17 @@
 				"API Design",
 				"System Design",
 				"Backend Development",
-				"MongoDB",
 				"Redis",
-				"Prisma"
+				"Drizzle ORM"
 			],
 			"alumniOf": {
 				"@type": "EducationalOrganization",
 				"name": "Arab Academy for Science, Technology and Maritime Transport - Aswan"
 			},
-			"worksFor": [
-				{
-					"@type": "Organization",
-					"name": "Magdi Yacoub Heart Center"
-				},
-				{
-					"@type": "Organization",
-					"name": "NTI/ITIDA"
-				}
-			]
+			"worksFor": {
+				"@type": "Organization",
+				"name": "Marqab"
+			}
 		}
 	</script>`}
 
@@ -123,14 +117,9 @@
 			"@id": "https://garmaa.me/#website",
 			"url": "https://garmaa.me",
 			"name": "Garma Portfolio",
-			"description": "Portfolio of Garma (Girgis Emad), a Full Stack Developer",
+			"description": "Portfolio of Garma (Girgis Emad), a Backend Software Engineer",
 			"publisher": {
 				"@id": "https://garmaa.me/#person"
-			},
-			"potentialAction": {
-				"@type": "SearchAction",
-				"target": "https://garmaa.me/?q={search_term_string}",
-				"query-input": "required name=search_term_string"
 			}
 		}
 	</script>`}

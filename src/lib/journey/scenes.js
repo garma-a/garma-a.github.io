@@ -1,22 +1,19 @@
 import { base } from "$app/paths";
-import { books, certificates, dogs, floors, openSource, projects, shouts, signs, solved } from "./content.js";
-import { skillGroups } from "./skills.js";
+import { dogs, experience, more, order, projects, stack } from "./content.js";
 
-const asset = (entry) => ({ ...entry, image: entry.image && `${base}${entry.image}` });
+const at = (path) => `${base}${path}`;
+const withScreens = (entry) => ({ ...entry, screens: entry.screens?.map(at) });
+const project = (entry) => ({ ...entry, image: at(entry.image), steps: entry.steps.map(withScreens) });
+
 /** What each stop shows in 3D, by the stop's id. */
 export const content = {
-	signs,
-	shouts,
-	...Object.fromEntries(skillGroups.map(({ id, skills }) => [id, { skills }])),
-	about: { photo: `${base}/myImage.webp` },
-	quality: asset(projects.quality),
-	pupzy: { ...asset(projects.pupzy), dogs },
-	sahsah: asset(projects.sahsah),
-	opensource: { images: openSource.images.map((image) => `${base}${image}`) },
-	solving: { solved },
-	experience: { floors: floors.map(asset) },
-	certificates: { certificates: certificates.map(asset) },
-	books: { books: books.map(asset) },
+	about: { photo: at("/myImage.webp") },
+	experience: { steps: experience.steps.map(withScreens) },
+	stack,
+	projects: { screens: order.map((id) => at(projects[id].image)) },
+	...Object.fromEntries(order.map((id) => [id, project(projects[id])])),
+	pupzy: { ...project(projects.pupzy), dogs },
+	more: withScreens(more),
 };
 
 /** The 3D code. A dropped connection should not cost anybody the 3D, so a failed download is tried again. */

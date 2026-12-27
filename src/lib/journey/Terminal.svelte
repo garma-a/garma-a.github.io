@@ -1,13 +1,9 @@
 <script>
 	import { onDestroy, tick } from "svelte";
-	import { base } from "$app/paths";
 	import { createRedis } from "./redis.js";
-	import { count } from "./trip.js";
 
 	/** The 3D machine, once it has loaded. The terminal works without it. */
 	export let machine = null;
-	/** On its own project page the links are elsewhere. */
-	export let toy = false;
 	/** Called with the key a command touched. */
 	export let onKey = () => {};
 
@@ -56,7 +52,6 @@
 	function run(command) {
 		const result = redis.run(command);
 		if (!result) return;
-		count("commands");
 		wire = result.wire;
 		write({ command, reply: result.reply.text, error: result.reply.error });
 		if (result.key) onKey(result.key);
@@ -97,7 +92,7 @@
 
 <div class="terminal">
 	<div class="part">
-	{#if !toy}<h2>Redis, from scratch in Go</h2>{/if}
+	<h2 class="try">Try it: talk to the server</h2>
 	<div class="lessons" role="group" aria-label="What to try">
 		{#each lessons as item}
 			<button type="button" aria-pressed={item === lesson} on:click={() => choose(item)}>{item.name}</button>
@@ -111,12 +106,6 @@
 		{/each}
 	</div>
 
-	{#if !toy}
-		<p class="links">
-			<a class="btn small" href="{base}/projects/redisgo">Full story</a>
-			<a class="link" href="https://github.com/garma-a/redisgo" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
-		</p>
-	{/if}
 	</div>
 
 	<div class="part">
@@ -333,10 +322,6 @@
 			margin-top: 6px;
 			padding: 8px 12px;
 			font-size: 14px;
-		}
-
-		.links {
-			order: 1;
 		}
 
 		.wire {

@@ -224,7 +224,7 @@ export const park = {
 	heroes,
 
 	/** Fills both sides of a road from `from` back to `to`. `clear` is how far from the middle nothing may stand. */
-	scatter(kit, group, { from, to, clear, dense }) {
+	scatter(kit, group, { from, to, clear, dense, plain }) {
 		const { shop, seeded } = kit;
 		const trees = [];
 		const pines = [];
@@ -250,6 +250,8 @@ export const park = {
 		shop.plant(group, bush, low);
 		shop.plant(group, tuft, grass);
 		shop.plant(group, lampPost, lamps);
+		const lines = ground(group, "meadow", kit.color.set("#4fae74").clone(), { width: 50, length: from - to + (plain ? 0 : 20), z: (from + to) / 2 });
+		if (plain) return lines;
 		shop.plant(group, pawPrint, prints.map((p) => ({ ...p, y: 0.075, s: 0.8 })));
 
 		// Fireflies.
@@ -266,7 +268,6 @@ export const park = {
 		}
 		const strays = herd(group, shop, "dog", walkers.filter((_, i) => i % 3 !== 2));
 		const strayCats = herd(group, shop, "cat", walkers.filter((_, i) => i % 3 === 2));
-		const lines = ground(group, "meadow", kit.color.set("#4fae74").clone(), { width: 50, length: from - to + 20, z: (from + to) / 2 });
 		return (clock) => {
 			lines(clock);
 			lights.spots.forEach((p, i) => lights.move(i, { ...p, x: p.x + Math.sin(clock * 0.5 + i) * 0.7, y: p.y + Math.sin(clock * 0.9 + i * 2) * 0.4, s: 0.6 + Math.max(0, Math.sin(clock * 2 + i * 1.7)) }));
@@ -294,4 +295,4 @@ export const park = {
 		};
 	},
 };
-export { bone, bush, lampPost, pine, toyBall, tree };
+export { bone, bush, lampPost, pin, pine, toyBall, tree, van };

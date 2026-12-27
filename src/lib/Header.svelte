@@ -46,9 +46,9 @@
 		<!-- Desktop Nav (center) -->
 		<nav class="nav-desktop" aria-label="Main navigation">
 			<a href="{home}#about" class="nav-link">About</a>
-			<a href="{home}#achievements" class="nav-link">Experience</a>
+			<a href="{home}#experience" class="nav-link">Experience</a>
+			<a href="{home}#stack" class="nav-link">Tech stack</a>
 			<a href="{home}#projects" class="nav-link">Projects</a>
-			<a href="{home}#skills" class="nav-link">Skills</a>
 			<a href="{home}#contact" class="nav-link">Contact</a>
 		</nav>
 
@@ -95,9 +95,9 @@
 
 		<nav class="mobile-nav" aria-label="Mobile navigation">
 			<a href="{home}#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
-			<a href="{home}#achievements" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
+			<a href="{home}#experience" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
+			<a href="{home}#stack" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Tech stack</a>
 			<a href="{home}#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
-			<a href="{home}#skills" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Skills</a>
 			<a href="{home}#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
 		</nav>
 
@@ -203,6 +203,7 @@
 
 	.nav-link {
 		position: relative;
+		white-space: nowrap;
 		isolation: isolate;
 		padding: 9px 16px;
 		border-radius: 999px;
@@ -309,7 +310,7 @@
 		display: none;
 	}
 
-	@media (max-width: 940px) {
+	@media (max-width: 1000px) {
 		.nav-desktop,
 		.header-actions .social-icons,
 		.resume-btn {
