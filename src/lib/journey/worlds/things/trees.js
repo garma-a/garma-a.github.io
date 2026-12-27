@@ -352,6 +352,9 @@ function cypress(rich) {
 	return [rooted([[0, -0.03, 0], [0, 0.25, 0], [0, 0.5, 0]], 0.075, 0.06, rich), [pile.pour(), "#ffffff", flat, flat, 1, 0, "foliage"]];
 }
 
+/** A handful of leaves for a flower pot. */
+export const sprig = (r, seed) => crown([[0, 0, 0, r]], { leaves: 26, long: r * 0.8, wide: r * 0.26, seed, rise: 0.5 });
+
 function bush(rich) {
 	const clumps = [[0, 0.2, 0, 0.24], [0.2, 0.16, 0.08, 0.19], [-0.19, 0.17, -0.05, 0.2], [0.03, 0.15, 0.17, 0.17], [-0.05, 0.14, -0.18, 0.16]];
 	return [[crown(clumps, rich ? { leaves: 380, long: 0.1, wide: 0.03, seed: 8 } : { leaves: 170, long: 0.14, wide: 0.044, seed: 8 }), "#ffffff", flat, flat, 1, 0, "foliage"]];

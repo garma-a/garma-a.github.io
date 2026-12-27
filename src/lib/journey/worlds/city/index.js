@@ -543,7 +543,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		}
 	}
 	ticks.push(birds(kit, group, { x: here.x, z: mid - 2, y: 7.2, n: rich ? 6 : 3 }));
-	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.2, z: mid, span: Math.min(16, from - to) }));
+	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.9, z: mid, span: Math.min(16, from - to) }));
 	if (id === "home" || id === "stack") ticks.push(steam(kit, group, [{ x: at(from - 5).x - (clear + 0.9), y: 0.08, z: from - 5 }]));
 	if (id === "education") ticks.push(boats(kit, group, [{ x: at(mid).x + clear + 8, y: 0, z: mid }, { x: at(mid).x + clear + 10, y: 0, z: mid - 4 }]));
 

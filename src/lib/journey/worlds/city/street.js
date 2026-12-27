@@ -1,49 +1,18 @@
-import { Euler, Quaternion, Shape, Vector3 } from "three";
+import { Euler, Vector3 } from "three";
 import { mix } from "../../palettes.js";
-import { ball, brick, cone, cut, dome, lathe, mold, pill, post, ring } from "../mold.js";
+import { ball, brick, cone, dome, lathe, mold, pill, post, ring } from "../mold.js";
 
 /* Street furniture and vehicles. Cast in near white where the district tints them. */
 
 const add = (parts, geo, color, at, turn = [0, 0, 0], scale = 1, glow = 0, finish = "plastic") => {
 	parts.push([geo, color, at, turn, scale, glow, finish]);
 };
-const thin = (w, h, d) => brick(w, h, d, 0.011);
-const up = new Vector3(0, 1, 0);
-const aimQ = new Quaternion();
-const aimE = new Euler();
-const aimV = new Vector3();
-
-function aimY(dx, dy, dz) {
-	aimV.set(dx, dy, dz);
-	if (aimV.lengthSq() < 1e-8) return [0, 0, 0];
-	aimV.normalize();
-	aimQ.setFromUnitVectors(up, aimV);
-	aimE.setFromQuaternion(aimQ, "XYZ");
-	return [aimE.x, aimE.y, aimE.z];
-}
-
-function frondShape(len = 1.05) {
-	const s = new Shape();
-	s.moveTo(0, 0);
-	const n = 11;
-	for (let i = 1; i <= n; i++) {
-		const t = i / n;
-		const y = t * len;
-		const w = 0.15 * Math.sin(t * Math.PI) * (1.1 - t * 0.4);
-		s.lineTo(w, y - 0.025);
-		s.lineTo(0.012, y);
-	}
-	s.lineTo(0, len + 0.03);
-	for (let i = n; i >= 1; i--) {
-		const t = i / n;
-		const y = t * len;
-		const w = 0.14 * Math.sin(t * Math.PI) * (1.05 - t * 0.38);
-		s.lineTo(-0.012, y);
-		s.lineTo(-w, y - 0.022);
-	}
-	s.closePath();
-	return cut(s, 0.012, 0, 2);
-}
+const thins = new Map();
+const thin = (w, h, d) => {
+	const key = `${w} ${h} ${d}`;
+	if (!thins.has(key)) thins.set(key, brick(w, h, d, 0.011));
+	return thins.get(key);
+};
 
 export const lamp = mold(() => {
 	const iron = "#2a2e38";
@@ -113,77 +82,6 @@ export const planter = mold(() => {
 	return parts;
 });
 
-export const palm = mold(() => {
-	const parts = [];
-	const bark = "#6a4e3c";
-	add(parts, post(0.11, 0.17, 3.35, 8), bark, [0.02, 1.68, 0], [0.05, 0.1, 0.03], 1, 0, "bark");
-	for (let i = 0; i < 22; i++) {
-		add(parts, ring(0.128 - i * 0.0014, 0.007, Math.PI * 2, 7, 3), mix(bark, "#3a2a20", 0.22), [0.02, 0.16 + i * 0.14, 0], [Math.PI / 2, i * 0.14, 0.04], 1, 0, "bark");
-		if (i % 4 === 0) add(parts, thin(0.03, 0.035, 0.05), mix(bark, "#3a2a20", 0.3), [0.12, 0.18 + i * 0.14, 0.02], [0.2, i, 0], 1, 0, "bark");
-	}
-	add(parts, ball(0.16, 7, 5), mix(bark, "#3a2a20", 0.15), [0.04, 3.32, 0.02], [0, 0, 0], [1.1, 0.7, 1], 0, "bark");
-	const leaf = frondShape(0.95);
-	const tip = frondShape(0.72);
-	for (let i = 0; i < 9; i++) {
-		const a = (i / 11) * Math.PI * 2 + 0.18;
-		const out = 0.55 + (i % 3) * 0.08;
-		const rise = 0.22 - (i % 4) * 0.06;
-		const dx = Math.sin(a);
-		const dz = Math.cos(a);
-		const tone = i % 3 === 0 ? "#2c5f42" : i % 2 ? "#3f7f4c" : "#5a9a56";
-		add(parts, leaf, tone, [0.04 + dx * 0.1, 3.34, 0.02 + dz * 0.1], aimY(dx * out, rise, dz * out), [1, 1, 1], 0, "leaf");
-		add(parts, tip, mix(tone, "#86b868", 0.15), [0.04 + dx * 0.72, 3.34 + rise * 0.7, 0.02 + dz * 0.72], aimY(dx * 0.7, rise - 0.55, dz * 0.7), [0.92, 0.92, 1], 0, "leaf");
-	}
-	add(parts, ball(0.09, 6, 5), "#8a6a30", [0.14, 3.18, 0.08], [0, 0, 0], [1, 1.25, 1], 0, "leaf");
-	add(parts, ball(0.08, 6, 5), "#7a5a28", [-0.1, 3.16, -0.05], [0, 0, 0], [1, 1.2, 1], 0, "leaf");
-	return parts;
-});
-
-function leafShape(len = 0.22, wide = 0.09) {
-	const s = new Shape();
-	s.moveTo(0, 0);
-	s.lineTo(wide, len * 0.32);
-	s.lineTo(wide * 0.55, len * 0.72);
-	s.lineTo(0, len);
-	s.lineTo(-wide * 0.62, len * 0.7);
-	s.lineTo(-wide * 0.95, len * 0.3);
-	s.closePath();
-	return cut(s, 0.008, 0, 1);
-}
-
-export const ficus = mold(() => {
-	const parts = [];
-	const bark = "#6a4e3c";
-	const leaf = leafShape(0.34, 0.14);
-	add(parts, post(0.13, 0.22, 1.35, 8), bark, [0.02, 0.66, 0], [0.03, 0.15, 0.04], 1, 0, "bark");
-	add(parts, post(0.07, 0.11, 1.05, 7), bark, [0.26, 1.62, 0.08], [0.22, 0.35, -0.55], 1, 0, "bark");
-	add(parts, post(0.065, 0.1, 0.95, 7), bark, [-0.24, 1.58, -0.06], [-0.18, -0.25, 0.58], 1, 0, "bark");
-	add(parts, post(0.04, 0.06, 0.55, 6), bark, [0.1, 2.05, -0.16], [0.55, 0.7, 0.1], 1, 0, "bark");
-	add(parts, ball(0.18, 6, 5), bark, [0.16, 0.08, 0.1], [0.2, 0.4, 0], [1.4, 0.35, 1.1], 0, "bark");
-	add(parts, ball(0.14, 6, 5), bark, [-0.14, 0.07, -0.08], [0, 0.3, 0.2], [1.3, 0.32, 1], 0, "bark");
-	add(parts, post(0.035, 0.05, 0.7, 6), bark, [0.34, 1.95, -0.18], [0.4, 0.5, -0.7], 1, 0, "bark");
-	add(parts, post(0.03, 0.045, 0.62, 6), bark, [-0.32, 1.92, 0.16], [-0.35, -0.4, 0.65], 1, 0, "bark");
-	add(parts, post(0.028, 0.04, 0.5, 5), bark, [0.08, 2.15, 0.22], [0.55, 0.2, 0.15], 1, 0, "bark");
-	const leafB = leafShape(0.24, 0.1);
-	const leafC = leafShape(0.18, 0.08);
-	add(parts, post(0.022, 0.034, 0.48, 5), bark, [0.42, 2.12, 0.12], [0.15, 0.4, -0.9], 1, 0, "bark");
-	add(parts, post(0.02, 0.03, 0.44, 5), bark, [-0.4, 2.08, -0.1], [-0.2, -0.3, 0.85], 1, 0, "bark");
-	add(parts, post(0.018, 0.028, 0.4, 5), bark, [0.06, 2.28, -0.28], [0.7, 0.2, 0.1], 1, 0, "bark");
-	const tips = [[0.42, 2.18, 0.16], [-0.4, 2.14, -0.12], [0.12, 2.32, -0.3], [0.08, 2.28, 0.28], [-0.08, 2.4, 0.04], [0.28, 2.05, -0.22]];
-	for (let i = 0; i < 60; i++) {
-		const tip = tips[i % tips.length];
-		const a = i * 2.399;
-		const spread = 0.08 + (i % 5) * 0.045;
-		const x = tip[0] * 0.55 + Math.cos(a) * spread;
-		const y = tip[1] + ((i % 4) - 1.5) * 0.07;
-		const z = tip[2] * 0.55 + Math.sin(a) * spread * 0.9;
-		const tone = y > 2.35 ? "#86b868" : y > 2.15 ? "#5a9a56" : i % 3 ? "#3f7f4c" : "#2c5f42";
-		const shape = i % 3 === 0 ? leaf : i % 3 === 1 ? leafB : leafC;
-		add(parts, shape, tone, [x, y, z], aimY(x, 0.35, z), 0.95 + (i % 3) * 0.1, 0, "leaf");
-	}
-	return parts;
-});
-
 export const bin = mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.15, 0], [0.19, 0.04], [0.21, 0.52], [0.19, 0.6]], 10), "#3a4a42", [0, 0, 0], [0, 0, 0], 1, 0, "metal");
@@ -202,59 +100,141 @@ export const bollard = mold(() => [
 
 export { bicycle, car, microbus, scooter, tuktuk } from "./vehicles.js";
 
+/** The cart of a koshary seller: painted panels, brass rails, a glass case with the pots, and an awning. */
 export const koshary = mold(() => {
 	const parts = [];
-	add(parts, brick(1.28, 0.62, 0.68, 0.04), "#b8b4ac", [0, 0.68, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, brick(1.22, 0.08, 0.62, 0.02), "#8a8680", [0, 1.02, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, brick(1.12, 0.42, 0.48, 0.02), "#d0e0e8", [0, 1.26, 0.04], [0, 0, 0], 1, 0.18, "glass");
-	add(parts, lathe([[0.11, 0], [0.15, 0.03], [0.14, 0.16]], 8), "#8a8680", [-0.28, 1.06, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, lathe([[0.1, 0], [0.13, 0.03], [0.12, 0.15]], 8), "#8a8680", [0.04, 1.06, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, lathe([[0.08, 0], [0.11, 0.03], [0.1, 0.13]], 8), "#c8a060", [0.32, 1.06, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, lathe([[0.07, 0], [0.09, 0.02], [0.08, 0.22]], 8), "#c45a42", [-0.52, 0.42, 0.22], [0, 0, 0], 1, 0, "enamel");
-	for (const x of [-0.48, 0.48]) {
-		add(parts, ring(0.22, 0.028, Math.PI * 2, 10, 5), "#1a1e24", [x, 0.22, 0.26], [0, Math.PI / 2, 0], 1, 0, "rubber");
-		for (let i = 0; i < 6; i++) add(parts, thin(0.012, 0.38, 0.012), "#c8c4bc", [x, 0.22, 0.26], [0, 0, (i / 6) * Math.PI], 1, 0, "metal");
+	const [red, deep, cream, blue, brass, wood] = ["#b8452f", "#7d2a26", "#efe0c2", "#2f6f8a", "#d0a040", "#5a4030"];
+	add(parts, brick(1.32, 0.5, 0.66, 0.03), red, [0, 0.68, 0], [0, 0, 0], 1, 0, "enamel");
+	add(parts, brick(1.4, 0.05, 0.74, 0.02), deep, [0, 0.42, 0], [0, 0, 0], 1, 0, "enamel");
+	add(parts, brick(1.42, 0.045, 0.76, 0.02), cream, [0, 0.94, 0], [0, 0, 0], 1, 0, "enamel");
+	// Three painted fields in front and behind, a diamond in each, and one at both ends.
+	const field = (w, at, turn, inner) => {
+		const [x, y, z] = at;
+		const out = Math.sin(turn);
+		const front = Math.cos(turn);
+		const lay = (geo, tone, lift, spin = 0) => add(parts, geo, tone, [x + out * lift, y, z + front * lift], [0, turn, spin], 1, 0, "enamel");
+		lay(thin(w, 0.36, 0.012), cream, 0.004);
+		lay(thin(w - 0.05, 0.31, 0.012), inner, 0.009);
+		lay(thin(0.15, 0.15, 0.012), brass, 0.014, Math.PI / 4);
+		lay(thin(0.09, 0.09, 0.012), inner === blue ? red : blue, 0.019, Math.PI / 4);
+	};
+	for (const s of [0, 1]) for (const [i, x] of [-0.43, 0, 0.43].entries()) field(0.38, [x, 0.68, s ? -0.33 : 0.33], s * Math.PI, i === 1 ? blue : deep);
+	for (const s of [-1, 1]) field(0.5, [s * 0.66, 0.68, 0], (s * Math.PI) / 2, blue);
+	// Two large wheels on one axle, and two legs to stand on.
+	add(parts, post(0.022, 0.022, 1.62, 8), "#59616f", [0, 0.31, -0.06], [0, 0, Math.PI / 2], 1, 0, "metal");
+	for (const x of [-0.78, 0.78]) {
+		add(parts, ring(0.27, 0.022, Math.PI * 2, 22, 6), deep, [x, 0.31, -0.06], [0, Math.PI / 2, 0], 1, 0, "wood");
+		add(parts, ring(0.295, 0.012, Math.PI * 2, 22, 5), "#4b5264", [x, 0.31, -0.06], [0, Math.PI / 2, 0], 1, 0, "metal");
+		for (let i = 0; i < 5; i++) add(parts, thin(0.022, 0.54, 0.028), cream, [x, 0.31, -0.06], [(i / 5) * Math.PI, 0, 0], 1, 0, "enamel");
+		add(parts, post(0.05, 0.05, 0.08, 12), brass, [x, 0.31, -0.06], [0, 0, Math.PI / 2], 1, 0, "metal");
+		add(parts, thin(0.04, 0.4, 0.04), wood, [x * 0.72, 0.2, 0.26], [0, 0, 0], 1, 0, "wood");
 	}
-	for (let i = 0; i < 6; i++) add(parts, thin(0.2, 0.025, 0.72), i % 2 ? "#e8dcc4" : "#8a3040", [-0.5 + i * 0.2, 1.58, 0], [-0.18, 0, 0], 1, 0, "cloth");
-	add(parts, post(0.025, 0.025, 0.72, 5), "#5a4030", [-0.55, 1.22, 0.28], [0, 0, 0], 1, 0, "wood");
-	add(parts, post(0.025, 0.025, 0.72, 5), "#5a4030", [0.55, 1.22, 0.28], [0, 0, 0], 1, 0, "wood");
-	add(parts, post(0.025, 0.025, 0.72, 5), "#5a4030", [-0.55, 1.22, -0.28], [0, 0, 0], 1, 0, "wood");
-	add(parts, post(0.025, 0.025, 0.72, 5), "#5a4030", [0.55, 1.22, -0.28], [0, 0, 0], 1, 0, "wood");
-	add(parts, brick(0.26, 0.035, 0.26, 0.012), "#8a6248", [0.72, 0.42, 0.38], [0, 0.3, 0], 1, 0, "wood");
-	add(parts, thin(0.035, 0.4, 0.035), "#5a4030", [0.72, 0.2, 0.38], [0, 0, 0], 1, 0, "wood");
-	add(parts, thin(0.7, 0.04, 0.18), "#8a6248", [0, 0.95, 0.38], [0, 0, 0], 1, 0, "wood");
+	// The case: brass corners, glass at the back and the sides, open to the customers.
+	for (const x of [-0.58, 0.58]) for (const z of [-0.26, 0.24]) add(parts, post(0.014, 0.014, z < 0 ? 0.84 : 0.76, 8), brass, [x, z < 0 ? 1.38 : 1.34, z], [0, 0, 0], 1, 0, "metal");
+	add(parts, thin(1.14, 0.34, 0.012), "#a9cfd2", [0, 1.16, -0.26], [0, 0, 0], 1, 0, "glass");
+	for (const x of [-0.58, 0.58]) add(parts, thin(0.012, 0.34, 0.48), "#a9cfd2", [x, 1.16, -0.01], [0, 0, 0], 1, 0, "glass");
+	add(parts, thin(1.2, 0.028, 0.54), cream, [0, 1.35, -0.01], [0, 0, 0], 1, 0, "enamel");
+	add(parts, post(0.012, 0.012, 1.16, 8), brass, [0, 1.07, 0.25], [0, 0, Math.PI / 2], 1, 0, "metal");
+	// Rice, lentils and pasta in wide steel bowls, onions and sauce next to them.
+	for (const [i, x] of [-0.4, -0.08, 0.24].entries()) {
+		add(parts, lathe([[0.001, 0], [0.09, 0], [0.145, 0.09], [0.155, 0.095], [0.14, 0.1], [0.001, 0.1]], 16), "#aab2bc", [x, 0.965, 0.04], [0, 0, 0], 1, 0, "metal");
+		add(parts, ball(0.13, 12, 8), ["#f1ead8", "#7a4f2a", "#e2b45c"][i], [x, 1.055, 0.04], [0, 0, 0], [1, 0.62, 1], 0, "grass");
+		for (let k = 0; k < 5; k++) add(parts, pill(0.012, 0.03, 6), ["#fffaf0", "#94602f", "#f0c878"][i], [x + Math.cos(k * 2.4) * 0.06, 1.125 - (k % 2) * 0.012, 0.04 + Math.sin(k * 2.4) * 0.06], [1.2, k, 0.4], 1, 0, "plastic");
+	}
+	add(parts, lathe([[0.001, 0], [0.1, 0], [0.115, 0.04], [0.115, 0.17], [0.125, 0.175], [0.125, 0.185], [0.02, 0.215], [0.02, 0.24], [0.001, 0.245]], 16), "#8f98a5", [-0.24, 0.965, -0.115], [0, 0, 0], 1, 0, "metal");
+	for (const [i, tone] of ["#c43a22", "#e6c24a"].entries()) {
+		add(parts, lathe([[0.001, 0], [0.028, 0], [0.03, 0.1], [0.012, 0.14], [0.012, 0.165], [0.001, 0.165]], 10), tone, [0.46 + i * 0.07, 0.965, 0.1 - i * 0.06], [0, 0, 0], 1, 0, "plastic");
+	}
+	for (let i = 0; i < 6; i++) add(parts, lathe([[0.001, 0], [0.045, 0], [0.066, 0.035], [0.06, 0.035], [0.001, 0.008]], 12), "#dfe4ea", [0.45, 0.965 + i * 0.012, -0.15], [0, 0, 0], 1, 0, "metal");
+	// A striped awning with a waved edge, and three lamps under it.
+	for (let i = 0; i < 8; i++) {
+		const x = -0.63 + i * 0.18;
+		const tone = i % 2 ? cream : red;
+		add(parts, thin(0.18, 0.02, 0.92), tone, [x, 1.76, 0.02], [0.2, 0, 0], 1, 0, "cloth");
+		add(parts, thin(0.18, 0.08, 0.018), tone, [x, 1.64, 0.476], [0, 0, 0], 1, 0, "cloth");
+		add(parts, post(0.09, 0.09, 0.018, 14), tone, [x, 1.605, 0.476], [Math.PI / 2, 0, 0], [1, 1, 0.62], 0, "cloth");
+	}
+	for (const x of [-0.36, 0, 0.36]) {
+		add(parts, post(0.004, 0.004, 0.14, 4), "#2a2f3a", [x, 1.62, 0.2], [0, 0, 0], 1, 0, "metal");
+		add(parts, ball(0.032, 10, 8), "#ffd48a", [x, 1.53, 0.2], [0, 0, 0], 1, 1.8, "glass");
+	}
+	// Two shafts to push it with.
+	for (const z of [-0.2, 0.2]) add(parts, post(0.02, 0.024, 0.46, 8), wood, [0.86, 0.86, z], [0, 0, -1.35], 1, 0, "wood");
+	add(parts, post(0.02, 0.02, 0.44, 8), brass, [1.07, 0.91, 0], [Math.PI / 2, 0, 0], 1, 0, "metal");
 	return parts;
 });
 
 export const newsstand = mold(() => {
 	const parts = [];
-	add(parts, brick(0.92, 1.12, 0.52, 0.035), "#3a5a48", [0, 0.68, 0], [0, 0, 0], 1, 0, "wood");
-	add(parts, brick(1.12, 0.06, 0.78, 0.02), "#2a3e34", [0, 1.32, 0.1], [-0.22, 0, 0], 1, 0, "wood");
-	add(parts, thin(1.05, 0.18, 0.04), "#8a3040", [0, 1.22, 0.42], [-0.35, 0, 0], 1, 0, "cloth");
-	add(parts, brick(0.72, 0.55, 0.03, 0.012), "#d8d0c0", [0, 0.82, 0.27], [0, 0, 0], 1, 0, "paper");
-	add(parts, brick(0.2, 0.26, 0.018), "#8a3040", [-0.2, 0.92, 0.3], [0, 0, 0.06], 1, 0, "paper");
-	add(parts, brick(0.18, 0.24, 0.018), "#3a5a78", [0.1, 0.84, 0.3], [0, 0, -0.08], 1, 0, "paper");
-	add(parts, brick(0.16, 0.2, 0.018), "#c4a060", [0.26, 0.72, 0.29], [0.08, 0, 0.1], 1, 0, "paper");
-	add(parts, thin(0.14, 0.22, 0.012), "#d8d0c0", [-0.28, 0.7, 0.32], [0.1, 0.1, 0.08], 1, 0, "paper");
-	add(parts, thin(0.7, 0.04, 0.12), "#2a3e34", [0, 0.52, 0.28], [0, 0, 0], 1, 0, "wood");
-	add(parts, brick(0.7, 0.42, 0.04, 0.012), "#c8c0b0", [0, 0.28, 0.26], [0.1, 0, 0], 1, 0, "paper");
-	add(parts, post(0.03, 0.035, 0.12, 6), "#3a3e48", [-0.32, 0.06, 0.18], [0, 0, 0], 1, 0, "metal");
-	add(parts, post(0.03, 0.035, 0.12, 6), "#3a3e48", [0.32, 0.06, 0.18], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.04, 0.55, 0.04), "#3a5a48", [-0.42, 0.95, 0.22], [0.2, 0, 0], 1, 0, "wood");
+	add(parts, brick(0.94, 1.08, 0.5, 0.025), "#3a5a48", [0, 0.66, -0.02], [0, 0, 0], 1, 0, "wood");
+	add(parts, thin(0.9, 0.04, 0.46), "#2a3e34", [0, 1.22, -0.02], [0, 0, 0], 1, 0, "wood");
+	add(parts, brick(1.14, 0.05, 0.8, 0.018), "#2a3e34", [0, 1.34, 0.12], [-0.28, 0, 0], 1, 0, "wood");
+	for (let i = 0; i < 7; i++) add(parts, thin(0.15, 0.02, 0.72), i % 2 ? "#e8dcc4" : "#8a3040", [-0.45 + i * 0.15, 1.26, 0.28], [-0.42, 0, 0], 1, 0, "cloth");
+	add(parts, thin(1.08, 0.16, 0.03), "#8a3040", [0, 1.16, 0.46], [-0.5, 0, 0], 1, 0, "cloth");
+	add(parts, thin(0.78, 0.05, 0.16), "#6a4a32", [0, 0.78, 0.28], [0, 0, 0], 1, 0, "wood");
+	const papers = ["#d8d0c0", "#8a3040", "#3a5a78", "#c4a060", "#e8e0d0", "#6a3040"];
+	for (let row = 0; row < 3; row++) {
+		for (let col = 0; col < 4; col++) {
+			const x = -0.3 + col * 0.2;
+			const y = 0.98 - row * 0.2;
+			add(parts, thin(0.16, 0.18, 0.012), papers[(row + col) % 6], [x, y, 0.26], [0.08, 0, (col - 1.5) * 0.04], 1, 0, "paper");
+			add(parts, thin(0.04, 0.02, 0.02), "#8a8680", [x, y + 0.08, 0.28], [0, 0, 0], 1, 0, "metal");
+		}
+	}
+	const covers = ["#c45a42", "#3a5a78", "#c4a060", "#8a3040", "#2c5f42", "#e8dcc4"];
+	for (let row = 0; row < 2; row++) {
+		const y = 0.4 - row * 0.16;
+		add(parts, thin(0.74, 0.014, 0.014), "#8a8680", [0, y + 0.07, 0.255], [0, 0, 0], 1, 0, "metal");
+		for (let col = 0; col < 5; col++) {
+			const x = -0.28 + col * 0.14;
+			add(parts, thin(0.12, 0.14, 0.01), covers[(row * 2 + col) % 6], [x, y, 0.262], [0.08, 0, 0], 1, 0, "paper");
+			add(parts, thin(0.024, 0.014, 0.014), "#8a8680", [x, y + 0.062, 0.272], [0, 0, 0], 1, 0, "metal");
+		}
+	}
+	add(parts, post(0.028, 0.032, 0.12, 6), "#3a3e48", [-0.32, 0.06, 0.16], [0, 0, 0], 1, 0, "metal");
+	add(parts, post(0.028, 0.032, 0.12, 6), "#3a3e48", [0.32, 0.06, 0.16], [0, 0, 0], 1, 0, "metal");
+	add(parts, thin(0.04, 0.7, 0.04), "#3a5a48", [-0.44, 0.95, 0.2], [0.15, 0, 0], 1, 0, "wood");
+	add(parts, thin(0.04, 0.7, 0.04), "#3a5a48", [0.44, 0.95, 0.2], [-0.15, 0, 0], 1, 0, "wood");
+	add(parts, thin(0.18, 0.12, 0.01), "#e8e0d0", [0.28, 0.82, 0.3], [0.1, 0, 0.08], 1, 0, "paper");
+	add(parts, thin(0.16, 0.2, 0.012), "#d8d0c0", [-0.34, 0.9, 0.3], [0.12, 0.08, 0.1], 1, 0, "paper");
+	add(parts, thin(0.14, 0.18, 0.012), "#3a5a78", [0.08, 0.86, 0.31], [0.08, -0.06, -0.08], 1, 0, "paper");
+	add(parts, brick(0.22, 0.04, 0.16, 0.01), "#c8c0b0", [-0.18, 0.82, 0.3], [0, 0.1, 0], 1, 0, "paper");
+	add(parts, lathe([[0.03, 0], [0.035, 0.01], [0.03, 0.03]], 6), "#8a8680", [0.22, 0.82, 0.3], [0, 0, 0], 1, 0, "metal");
 	return parts;
 });
 
+function crate(parts, x, y, z, w, h, d, turn, tone) {
+	const dark = mix(tone, "#3a2a20", 0.2);
+	const spin = new Euler(...turn);
+	const put = (geo, color, lx, ly, lz) => {
+		const p = new Vector3(lx, ly, lz).applyEuler(spin);
+		add(parts, geo, color, [x + p.x, y + p.y, z + p.z], turn, 1, 0, "wood");
+	};
+	for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(thin(0.03, h, 0.03), dark, sx * (w / 2 - 0.02), 0, sz * (d / 2 - 0.02));
+	for (let i = 0; i < 3; i++) {
+		const yy = -h / 2 + 0.05 + i * ((h - 0.08) / 2);
+		put(thin(w - 0.04, 0.035, 0.018), tone, 0, yy, d / 2);
+		put(thin(w - 0.04, 0.035, 0.018), tone, 0, yy, -d / 2);
+		put(thin(0.018, 0.035, d - 0.04), tone, w / 2, yy, 0);
+		put(thin(0.018, 0.035, d - 0.04), tone, -w / 2, yy, 0);
+	}
+	put(thin(w - 0.06, 0.02, d - 0.06), dark, 0, -h / 2 + 0.02, 0);
+}
+
 export const crates = mold(() => {
 	const parts = [];
-	add(parts, brick(0.42, 0.26, 0.32, 0.02), "#8a6248", [0, 0.13, 0], [0, 0.1, 0], 1, 0, "wood");
-	add(parts, brick(0.4, 0.24, 0.3, 0.02), "#7a563c", [0.08, 0.38, 0.04], [0, -0.15, 0], 1, 0, "wood");
-	add(parts, brick(0.36, 0.22, 0.28, 0.02), "#8a6248", [-0.05, 0.61, -0.02], [0, 0.18, 0], 1, 0, "wood");
-	for (let i = 0; i < 6; i++) add(parts, ball(0.048, 6, 5), "#d47830", [-0.1 + (i % 3) * 0.1, 0.76, -0.04 + Math.floor(i / 3) * 0.1], [0, 0, 0], 1, 0, "leaf");
-	add(parts, lathe([[0.028, 0], [0.038, 0.02], [0.032, 0.15], [0.018, 0.17]], 7), "#3a6a48", [0.28, 0.18, 0.18], [0, 0, 0], 1, 0, "glass");
-	add(parts, lathe([[0.026, 0], [0.036, 0.02], [0.03, 0.14]], 7), "#3a5a78", [0.36, 0.16, 0.12], [0, 0, 0], 1, 0, "glass");
-	add(parts, brick(0.34, 0.035, 0.2, 0.012), "#c4a070", [0.42, 0.52, -0.1], [0.1, 0.3, 0], 1, 0, "wood");
-	add(parts, ball(0.055, 6, 5), "#e8d8b0", [0.38, 0.57, -0.08], [0, 0, 0], [1.2, 0.55, 0.8], 0, "paper");
-	add(parts, ball(0.048, 6, 5), "#e0d0a8", [0.5, 0.56, -0.12], [0, 0, 0], [1.1, 0.5, 0.75], 0, "paper");
+	crate(parts, 0, 0.14, 0, 0.42, 0.26, 0.32, [0, 0.1, 0], "#8a6248");
+	crate(parts, 0.06, 0.4, 0.03, 0.4, 0.24, 0.3, [0, -0.12, 0], "#7a563c");
+	crate(parts, -0.04, 0.64, -0.02, 0.36, 0.22, 0.28, [0, 0.16, 0], "#8a6248");
+	crate(parts, 0.4, 0.12, 0.22, 0.34, 0.22, 0.26, [0, 0.35, 0], "#7a563c");
+	for (let i = 0; i < 6; i++) {
+		const x = -0.12 + (i % 3) * 0.08;
+		const z = -0.06 + Math.floor(i / 3) * 0.08;
+		add(parts, ball(0.036, 6, 5), i % 2 ? "#d47830" : "#c86828", [x, 0.59, z], [0, 0, 0], 1, 0, "leaf");
+		add(parts, thin(0.026, 0.008, 0.016), "#3f7f4c", [x + 0.016, 0.624, z], [0.4, i, 0.2], 1, 0, "leaf");
+	}
+	add(parts, lathe([[0.026, 0], [0.034, 0.018], [0.03, 0.13], [0.016, 0.15]], 7), "#3a6a48", [-0.06, 0.04, 0.02], [0, 0.1, 0], 1, 0, "glass");
+	add(parts, lathe([[0.024, 0], [0.032, 0.018], [0.028, 0.12]], 7), "#3a5a78", [0.06, 0.04, -0.02], [0, 0.1, 0], 1, 0, "glass");
 	return parts;
 });
 
@@ -276,13 +256,6 @@ export const ahwa = mold(() => {
 	add(parts, lathe([[0.02, 0], [0.028, 0.015], [0.018, 0.04]], 7), "#c8a060", [0.02, 0.88, 0.12], [0, 0, 0], 1, 0, "gold");
 	return parts;
 });
-
-export const manhole = mold(() => [
-	[post(0.32, 0.32, 0.035, 12), "#3a3e48", [0, 0.018, 0], [0, 0, 0], 1, 0, "metal"],
-	[ring(0.22, 0.014, Math.PI * 2, 12, 4), "#2a2e38", [0, 0.038, 0], [Math.PI / 2, 0, 0], 1, 0, "metal"],
-	[thin(0.16, 0.016, 0.035), "#2a2e38", [0, 0.042, 0], [0, 0.4, 0], 1, 0, "metal"],
-	[thin(0.16, 0.016, 0.035), "#2a2e38", [0, 0.042, 0], [0, -0.5, 0], 1, 0, "metal"],
-]);
 
 export const pole = mold(() => {
 	const parts = [];
@@ -322,12 +295,44 @@ export const awning = mold(() => {
 	return parts;
 });
 
-export const foldSign = mold(() => [
-	[brick(0.4, 0.68, 0.035, 0.018), "#3a2a20", [0, 0.52, 0], [0.1, 0.2, 0], 1, 0, "wood"],
-	[brick(0.4, 0.68, 0.035, 0.018), "#3a2a20", [0.08, 0.52, 0.12], [0.1, -0.35, 0], 1, 0, "wood"],
-	[brick(0.3, 0.48, 0.016), "#d8d0c0", [0, 0.52, 0.025], [0.1, 0.2, 0], 1, 0, "paper"],
-	[thin(0.22, 0.04, 0.012), "#8a3040", [0, 0.62, 0.035], [0.1, 0.2, 0], 1, 0, "paper"],
-]);
+export const foldSign = mold(() => {
+	const parts = [];
+	const lean = 0.26;
+	const h = 0.7;
+	const cy = (h / 2) * Math.cos(lean);
+	const cz = (h / 2) * Math.sin(lean);
+	const top = h * Math.cos(lean);
+	const put = (side, geo, color, lx, ly, lz, finish = "wood") => {
+		const turn = [-side * lean, 0, 0];
+		const p = new Vector3(lx, ly, lz).applyEuler(new Euler(...turn));
+		add(parts, geo, color, [p.x, cy + p.y, side * cz + p.z], turn, 1, 0, finish);
+	};
+	for (const side of [-1, 1]) {
+		put(side, brick(0.44, h, 0.028, 0.012), "#3a2a20", 0, 0, 0);
+		put(side, thin(0.34, 0.5, 0.012), "#2a2e28", 0, 0.02, side * 0.02, "wood");
+		put(side, thin(0.4, 0.028, 0.018), "#5a4030", 0, 0.28, side * 0.024);
+		put(side, thin(0.4, 0.028, 0.018), "#5a4030", 0, -0.26, side * 0.024);
+		put(side, thin(0.028, 0.56, 0.018), "#5a4030", -0.186, 0.01, side * 0.024);
+		put(side, thin(0.028, 0.56, 0.018), "#5a4030", 0.186, 0.01, side * 0.024);
+	}
+	put(1, thin(0.09, 0.07, 0.008), "#e8e0d0", 0, 0.02, 0.03, "paper");
+	put(1, ring(0.026, 0.006, Math.PI, 8, 4), "#e8e0d0", 0.05, 0.03, 0.03, "paper");
+	put(1, thin(0.16, 0.01, 0.008), "#e8e0d0", 0, -0.14, 0.03, "paper");
+	put(1, thin(0.12, 0.01, 0.008), "#e8e0d0", 0, -0.18, 0.03, "paper");
+	add(parts, thin(0.05, 0.045, 0.05), "#3a3e48", [-0.16, top - 0.01, 0], [0, 0, 0], 1, 0, "metal");
+	add(parts, thin(0.05, 0.045, 0.05), "#3a3e48", [0.16, top - 0.01, 0], [0, 0, 0], 1, 0, "metal");
+	add(parts, thin(0.38, 0.018, 0.018), "#5a5e66", [0, top, 0], [0, 0, 0], 1, 0, "metal");
+	const reach = Math.tan(lean) * (top - 0.22);
+	for (let i = 0; i < 8; i++) {
+		const t = i / 7;
+		const z = -reach + t * reach * 2;
+		const sag = Math.sin(t * Math.PI) * 0.035;
+		add(parts, ring(0.02, 0.0045, Math.PI * 2, 7, 4), "#8a8680", [0, 0.22 - sag, z], [0, Math.PI / 2, 0], 1, 0, "metal");
+	}
+	add(parts, thin(0.028, 0.028, 0.028), "#3a3e48", [0, 0.22, reach], [0, 0, 0], 1, 0, "metal");
+	add(parts, thin(0.028, 0.028, 0.028), "#3a3e48", [0, 0.22, -reach], [0, 0, 0], 1, 0, "metal");
+	return parts;
+});
 
 export const hydrant = mold(() => [
 	[lathe([[0.1, 0], [0.12, 0.04], [0.1, 0.26], [0.075, 0.4], [0.095, 0.46]], 8), "#8a3030", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
