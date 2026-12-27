@@ -27,6 +27,7 @@ import {
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { gentle } from "../air.js";
+import { loadSurfaces } from "../surfaces.js";
 import { finishOf, footprints, grain, LIGHT, noGrain, painted } from "./paint.js";
 
 /* Props are cast from many small shapes into one geometry with painted corners, so a whole
@@ -76,6 +77,7 @@ export function roundBox(w, h, d, radius, steps = 2) {
 	geometry.setAttribute("position", new BufferAttribute(positions, 3));
 	geometry.setAttribute("normal", normals);
 	geometry.setIndex(index);
+	geometry.userData.bevel = reach;
 	return geometry;
 }
 
@@ -238,6 +240,12 @@ export function melt(pile) {
 			const own = (point + i / 3) * 4;
 			stuff[own] = kind;
 			if (LIGHT.has(kind)) stuff[own + 2] = Math.max(0, Math.min(1, positions[k + 1] / 2.6)) * 255;
+			// Bit 1 marks a worn bevel. Bit 0 stays for clay that keeps its own colour.
+			const reach = geometry.userData.bevel;
+			const bevel = reach
+				? (Math.abs(x) > reach[0] + 1e-4) + (Math.abs(y) > reach[1] + 1e-4) + (Math.abs(z) > reach[2] + 1e-4) >= 2
+				: !/Sphere|Capsule|Torus|Cone|Cylinder|Lathe/.test(geometry.type) && (Math.abs(ways[i]) > 0.32) + (Math.abs(ways[i + 1]) > 0.32) + (Math.abs(ways[i + 2]) > 0.32) >= 2;
+			if (bevel) stuff[own + 3] |= 2;
 		}
 		const order = geometry.index?.array;
 		const turns = cornersOf(geometry);
@@ -406,14 +414,25 @@ function laid(geometry, { x = 0, z = 0, along, from = Infinity, to = -Infinity }
  * Materials and ways to place molds. One workshop per scene, so everything shares two materials.
  * `air` is the colour of the horizon, and `rich` is for devices that can take every detail.
  */
-export function workshop({ renderer, air = new Color("#334"), rich = false } = {}) {
-	const shared = { grain: { value: noGrain() }, time: { value: 0 }, air: { value: air } };
+export function workshop({ renderer, air = new Color("#334"), rich = false, phone = false } = {}) {
+	const shared = {
+		grain: { value: noGrain() },
+		time: { value: 0 },
+		air: { value: air },
+		colourMap: { value: null },
+		reliefMap: { value: null },
+		photoMean: { value: new Float32Array(60).fill(0.5) },
+		fade: { value: 0 },
+		ground: { value: -0.6 },
+		anisotropy: phone ? 4 : 8,
+	};
 	let sheet = null;
 	if (renderer) {
 		shared.grain.value.dispose();
 		sheet = grain(renderer);
 		shared.grain.value = sheet.texture;
 	}
+	const surfaces = loadSurfaces(shared, { phone, rich });
 	const paint = painted(shared, rich);
 	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
 
@@ -463,11 +482,13 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 		/** The wind, and everything else in the paint that moves. */
 		tick(clock) {
 			shared.time.value = clock;
+			surfaces.tick();
 		},
 		/** Shade under everything in a group that stands on the ground. Call it when the group is complete. */
 		settle: (group) => footprints(group),
 		dispose() {
 			sheet?.dispose();
+			surfaces.dispose();
 		},
 		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls.
 		    A long prop with `along` in its spot, like a pavement, follows the road: along(z) says where that is. */

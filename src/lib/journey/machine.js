@@ -131,7 +131,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const shade = new HemisphereLight("#ffffff", "#000000", 1.5);
 	scene.add(sun, shade);
 
-	const shop = workshop({ renderer, air: scene.fog.color, rich });
+	const shop = workshop({ renderer, air: scene.fog.color, rich, phone });
 	const sky = air.sky(scene.fog.color, home.sky, shop.shared);
 	scene.add(sky);
 

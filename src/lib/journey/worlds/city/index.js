@@ -131,8 +131,8 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 		return [x + px * Math.cos(turn), ry + y, along - px * Math.sin(turn)];
 	};
 	const inPit = (side, z, across) => pits.some((pit) => pit.side === side && Math.abs(pit.z - z) < 0.55 && across > pit.across - 0.5 && across < pit.across + 0.5);
-	const tile = rich ? 0.4 : 0.72;
-	const gap = rich ? 0.014 : 0.02;
+	const tile = rich ? 0.74 : 0.92;
+	const gap = rich ? 0.028 : 0.034;
 	for (const side of [-1, 1]) {
 		for (let z = from; z > to; z -= 0.7) {
 			const z1 = Math.max(to, z - 0.68);
@@ -165,10 +165,10 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 							|| ((row === dRow + 12 || row === dRow + 13) && (col === dCol + 1 || col === dCol + 2));
 						const edge = midX > outer - tile * 0.85;
 						const tone = diamond
-							? shade(mix(base, "#efe8dc", 0.22), 0.06)
+							? shade(mix(base, "#cfc4b0", 0.18), 0.04)
 							: edge
 								? border
-								: shade(mix(base, tones.wall, 0.05 + near * 0.06), step);
+								: shade(mix(base, "#8a8074", 0.16 + near * 0.1), step * 1.4);
 						quad(place(side, z, left, 0.044), place(side, z, x1, 0.044), place(side, z1, left, 0.044), place(side, z1, x1, 0.044), tone);
 						if (luck > 0.982 && midX > outer - 0.7) cracks.push({ side, z: midZ, across: midX });
 					}

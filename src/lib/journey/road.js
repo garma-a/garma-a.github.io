@@ -1,4 +1,5 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Group, MathUtils, Mesh, MeshStandardMaterial, ShaderMaterial } from "three";
+import { SURFACE } from "./surfaces.js";
 
 /* The one road the whole page runs along. It always leads toward negative z. */
 
@@ -93,12 +94,12 @@ function strip(at, from, to, outline, lane, tones) {
 export function asphalt(tones, shared) {
 	const surface = new MeshStandardMaterial({ color: "#2b3040", metalness: 0, roughness: 0.8 });
 	surface.onBeforeCompile = (shader) => {
-		shader.uniforms.grain = shared.grain;
+		Object.assign(shader.uniforms, { grain: shared.grain, colourMap: shared.colourMap, reliefMap: shared.reliefMap, photoMean: shared.photoMean, fade: shared.fade });
 		shader.vertexShader = shader.vertexShader
-			.replace("#include <common>", "#include <common>\nattribute float along, across;\nvarying vec2 lane2;\nvarying float high;")
-			.replace("#include <begin_vertex>", "#include <begin_vertex>\nlane2 = vec2(across, along);\nhigh = position.y;");
+			.replace("#include <common>", "#include <common>\nattribute float along, across;\nvarying vec2 lane2;\nvarying float high;\nvarying vec3 vRoad;")
+			.replace("#include <begin_vertex>", "#include <begin_vertex>\nlane2 = vec2(across, along);\nhigh = position.y;\nvRoad = (modelMatrix * vec4(position, 1.0)).xyz;");
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", "#include <common>\nvarying vec2 lane2;\nvarying float high;\nuniform sampler2D grain;")
+			.replace("#include <common>", `#include <common>\nvarying vec2 lane2;\nvarying float high;\nvarying vec3 vRoad;\nuniform sampler2D grain;\n${SURFACE}`)
 			.replace(
 				"#include <color_fragment>",
 				`#include <color_fragment>
@@ -108,6 +109,7 @@ export function asphalt(tones, shared) {
 				float stones = texture2D(grain, at * 1.3).a, broad = texture2D(grain, at * vec2(0.22, 0.05)).r;
 				float worn = smoothstep(0.24, 0.0, abs(side - 0.7)); // Where the wheels run.
 				float paint = 0.0, wet = smoothstep(0.56, 0.72, texture2D(grain, at * 0.09 + 0.15).r);
+				float mapRough = 0.82;
 				if (side < 1.155) {
 					diffuseColor.rgb *= 0.72 + broad * 0.6 + (stones - 0.5) * 0.5 * near1 - worn * 0.12;
 					// A patch where somebody opened the road, and a crack that got filled.
@@ -117,14 +119,34 @@ export function asphalt(tones, shared) {
 					diffuseColor.rgb *= 1.0 - crack * 0.5 * near1;
 					paint = smoothstep(0.02, 0.0, abs(side - 1.02) - 0.022) * smoothstep(0.28, 0.5, stones + broad * 0.4);
 					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.62, 0.58), paint * 0.75);
+					if (fade > 0.001) {
+						float layer = worn > 0.45 ? 1.0 : 0.0;
+						vec4 photo = surfaceAt(colourMap, vRoad.xz / 2.0, layer);
+						vec4 packed = surfaceAt(reliefMap, vRoad.xz / 2.0, layer);
+						diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * photo.rgb / max(photoMean[int(layer)], vec3(0.04)), fade * 0.92);
+						mapRough = packed.b;
+					}
 				} else {
 					// Kerb stones, every one a little different.
 					float n = floor(at.y / 0.9), joint = smoothstep(0.03, 0.0, 0.5 - abs(fract(at.y / 0.9) - 0.5));
 					diffuseColor.rgb = vec3(0.17, 0.175, 0.2) * (0.8 + 0.35 * fract(sin(n * 91.7) * 437.5)) * (0.7 + stones * 0.6) * (1.0 - joint * 0.6);
+					if (fade > 0.001) {
+						vec4 photo = surfaceAt(colourMap, vRoad.xz / 2.0, 8.0);
+						diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.4, 0.36) * photo.rgb / max(photoMean[8], vec3(0.04)), fade * 0.85);
+					}
 					wet = 0.0;
 				}`
 			)
-			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.66 + stones * 0.3, 0.2, wet * 0.75) - worn * 0.08;");
+			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(0.66 + stones * 0.3, mapRough, fade), 0.2, wet * 0.75) - worn * 0.08;")
+			.replace(
+				"#include <normal_fragment_maps>",
+				`if (fade > 0.01 && abs(lane2.x) < 1.155) {
+					vec4 packed = surfaceAt(reliefMap, vRoad.xz / 2.0, 0.0);
+					vec2 nxy = packed.xy * 2.0 - 1.0;
+					vec3 mapped = normalize(vec3(nxy.x, sqrt(max(1.0 - dot(nxy, nxy), 0.0)), nxy.y));
+					normal = normalize(mix(normal, normalize((viewMatrix * vec4(mapped, 0.0)).xyz), fade * 0.88));
+				}`
+			);
 	};
 	const light = new ShaderMaterial({
 		transparent: true,

@@ -1,0 +1,1 @@
+Every picture in this folder is our own. `tools/surfaces/stub.mjs` baked them: colour, and a map of normal x, normal y and roughness. They stand in until the photographed set arrives under the same names.

@@ -24,7 +24,7 @@ const shade = new HemisphereLight(new Color(palette.horizon).lerp(new Color(pale
 const key = new PointLight(palette.light, 60, 28, 1.6);
 key.position.set(1.5, 6.5, 7);
 const phone = ask.get("phone") === "1";
-const shop = workshop({ renderer, air: scene.fog.color, rich: !phone });
+const shop = workshop({ renderer, air: scene.fog.color, rich: !phone, phone });
 const sky = air.sky(scene.fog.color, palette.sky, shop.shared);
 sky.material.uniforms.moon.value.set(palette.moon);
 sky.material.uniforms.land.value = palette.land;
