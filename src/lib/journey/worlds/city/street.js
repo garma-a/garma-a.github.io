@@ -1,6 +1,6 @@
 import { Euler, Vector3 } from "three";
 import { mix } from "../../palettes.js";
-import { ball, brick, cone, dome, lathe, mold, pill, post, ring } from "../mold.js";
+import { ball, brick, cone, dome, lathe, mold, pill, post, ring, scanned } from "../mold.js";
 
 /* Street furniture and vehicles. Cast in near white where the district tints them. */
 
@@ -48,7 +48,7 @@ export const traffic = mold(() => {
 	return parts;
 });
 
-export const bench = mold(() => {
+export const bench = scanned("bench", mold(() => {
 	const iron = "#2c3038";
 	const wood = "#8a6248";
 	const parts = [];
@@ -65,9 +65,9 @@ export const bench = mold(() => {
 	}
 	for (let i = 0; i < 3; i++) add(parts, brick(1.5, 0.038, 0.065, 0.012), wood, [0, 0.62 + i * 0.12, -0.24], [0.18, 0, 0], 1, 0, "wood");
 	return parts;
-});
+}), 1.2);
 
-export const planter = mold(() => {
+export const planter = scanned("planter", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.26, 0], [0.32, 0.04], [0.34, 0.26], [0.3, 0.32]], 10), "#8a7060", [0, 0, 0], [0, 0, 0], 1, 0, "stone");
 	add(parts, post(0.28, 0.28, 0.035, 10), "#4a3a30", [0, 0.3, 0], [0, 0, 0], 1, 0, "stone");
@@ -80,7 +80,7 @@ export const planter = mold(() => {
 	add(parts, ball(0.038, 6, 5), "#b84a68", [0.02, 0.68, -0.08], [0, 0, 0], 1, 0, "leaf");
 	add(parts, thin(0.08, 0.02, 0.18), "#3f7f4c", [0.18, 0.4, 0.16], [0.4, 0.3, 0.2], 1, 0, "leaf");
 	return parts;
-});
+}), 0.95);
 
 export const bin = mold(() => {
 	const parts = [];
@@ -238,7 +238,7 @@ export const crates = mold(() => {
 	return parts;
 });
 
-export const ahwa = mold(() => {
+export const ahwa = scanned("cafe", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.26, 0], [0.3, 0.025], [0.28, 0.05], [0.055, 0.07], [0.048, 0.7], [0.2, 0.72], [0.23, 0.76]], 12), "#c8a060", [0, 0, 0], [0, 0, 0], 1, 0, "gold");
 	for (const [x, z, ry] of [[-0.58, 0.12, 0.45], [0.52, -0.18, -0.55]]) {
@@ -255,7 +255,7 @@ export const ahwa = mold(() => {
 	add(parts, lathe([[0.035, 0], [0.045, 0.018], [0.04, 0.09]], 7), "#8a8680", [0.02, 0.78, 0.12], [0, 0, 0], 1, 0, "metal");
 	add(parts, lathe([[0.02, 0], [0.028, 0.015], [0.018, 0.04]], 7), "#c8a060", [0.02, 0.88, 0.12], [0, 0, 0], 1, 0, "gold");
 	return parts;
-});
+}), 1.05);
 
 export const pole = mold(() => {
 	const parts = [];

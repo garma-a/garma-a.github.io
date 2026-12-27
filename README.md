@@ -68,6 +68,7 @@ node tools/sculpt/bake.mjs animals   # or things, vehicles
 ```
 
 People are made in `tools/people/` from free MakeHuman data, see the README there.
+Houses, trees, lamps, plants and benches in `static/scans/` are photographed ones from Poly Haven, see `tools/scans/`.
 
 Trees grow in `src/lib/journey/worlds/things/trees.js`, leaf by leaf, for the park and the city.
 

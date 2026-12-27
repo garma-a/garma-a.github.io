@@ -1,5 +1,5 @@
 import { cast } from "../../worlds/clay.js";
-import { ball, brick, cone, crossShape, cut, lathe, mold, pill, post, ring } from "../../worlds/mold.js";
+import { ball, brick, cone, crossShape, cut, lathe, mold, pill, post, ring, scanned } from "../../worlds/mold.js";
 
 /* What stands around the people: benches, desks, machines, bags and mugs. Everything is about as
    large as next to somebody who is 1.95 high, and its front looks toward the visitor. */
@@ -209,7 +209,7 @@ export const medkit = () => cast("medkit", { fabric: "#c4473f", metal: "#c9ced4"
 export const blanket = () => cast("blanket", { fabric: "#a4604c" });
 export const bowl = () => cast("bowl", { fabric: "#e2ddd0", water: "#5f8fa8" });
 export const backpack = () => cast("backpack", { fabric: "#4f5f3c", dark: "#6b4a2e", metal: "#c9b27c" });
-export const monstera = (pot = "#c9bda8") => cast("monstera", { leaf: "#4f8a4a", stem: "#5f8d48", pot, soil: "#4a3428" });
+export const monstera = (kind = "pot") => scanned(kind, cast("monstera", { leaf: "#4f8a4a", stem: "#5f8d48", pot: "#c9bda8", soil: "#4a3428" }), 0.95);
 
 export const chair = () => cast("chair", { fabric: "#b8475a", dark: "#262a3c", metal: "#aab0bf", wheel: "#15171f" });
 export const duck = () => cast("duck", { fabric: "#e9b93c", accent: "#d9702f", dark: "#1a1a22" });

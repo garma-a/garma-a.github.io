@@ -20,6 +20,9 @@ const [width, height] = size.split("x").map(Number);
 		if (!view.includes("/#")) {
 			await page.goto(`http://localhost:4180/tools/bench.html?still=1&${view}${phone ? "&phone=1" : ""}`);
 			await page.waitForFunction(() => window.ready, null, { timeout: 30000 });
+			// People and photographed things come a little later.
+			await page.waitForLoadState("networkidle");
+			await page.evaluate(() => window.draw());
 		} else {
 			const [hide, id, part = "0.5"] = view.split(/\/#|@/);
 			if (!open) {

@@ -34,7 +34,7 @@ export function graduation(kit, group) {
 	]), 0, 0, 0);
 	scroll.rotation.set(Math.PI / 2 - 0.3, 0, 0.5);
 
-	if (!phone) shop.put(group, monstera("#a8707c"), -x - 1.75, 0, 0.1, 1.1, 1.7);
+	if (!phone) shop.put(group, monstera("rubber"), -x - 1.75, 0, 0.1, 1.1, 1.35);
 
 	// Not a picture of the certificate: only a board with what it says.
 	const [w, h] = phone ? [2.7, 2.5] : [4.3, 2.6];

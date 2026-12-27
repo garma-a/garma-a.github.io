@@ -1,51 +1,11 @@
-import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, MeshStandardMaterial, NoColorSpace, SRGBColorSpace, Texture, Vector2 } from "three";
-import { unzip } from "../../worlds/clay.js";
+import { BufferAttribute, BufferGeometry, DoubleSide } from "three";
+import { columns, load, photographed, RELIEF } from "../../worlds/scans.js";
 
 /* Everybody who works on the road, see tools/people. One file holds a body with its clothes, one picture
    the colours, and one the folds of the cloth and how much it shines. Phones get a lighter copy. */
 
-/** Goes up when a file in static/people changes, so that nobody gets an old one from their browser. */
-const EDITION = 1;
-const pixel = (...colour) => {
-	const texture = new DataTexture(new Uint8Array(colour), 1, 1);
-	texture.needsUpdate = true;
-	return texture;
-};
-
-async function get(url) {
-	for (const pause of [0, 700, 2500]) {
-		if (pause) await new Promise((done) => setTimeout(done, pause));
-		try {
-			const answer = await fetch(`${url}?${EDITION}`, { signal: AbortSignal.timeout?.(25000) });
-			if (answer.ok) return await answer.blob();
-		} catch {}
-	}
-	throw new Error(url);
-}
-
-async function picture(url, space) {
-	const texture = new Texture(await createImageBitmap(await get(url), { premultiplyAlpha: "none", colorSpaceConversion: "none" }));
-	texture.flipY = false;
-	texture.colorSpace = space;
-	texture.anisotropy = 4;
-	texture.needsUpdate = true;
-	return texture;
-}
-
-/** Every number was written as the step from the one before, and runs over like a clock. */
-function unpack(bytes) {
-	const [count, corners] = new Uint32Array(bytes, 0, 2);
-	let at = 8;
-	const column = (Type, size, Into, wide = size) => {
-		const from = new Type(bytes, at, count * size);
-		const to = new Into(count * wide);
-		const cut = 32 - Type.BYTES_PER_ELEMENT * 8;
-		for (let c = 0; c < size; c++) {
-			for (let i = 0, sum = 0; i < count; i++) to[i * wide + c] = sum = ((sum + from[c * count + i]) << cut) >> cut;
-		}
-		at += Math.ceil((from.byteLength / 4)) * 4;
-		return to;
-	};
+function body(bytes) {
+	const { count, column, index } = columns(bytes);
 	const positions = column(Int16Array, 3, Float32Array).map((n) => n / 8192);
 	const places = column(Int16Array, 2, Int16Array);
 	const normals = column(Int8Array, 3, Int8Array, 4);
@@ -59,12 +19,6 @@ function unpack(bytes) {
 		stuff[i * 4] = kinds[i];
 		stuff[i * 4 + 1] = shade[i];
 	}
-	const steps = new (count > 65535 ? Uint32Array : Uint16Array)(bytes, at, corners);
-	const index = new Uint16Array(corners);
-	for (let i = 0, high = 0; i < corners; i++) {
-		index[i] = high - steps[i];
-		if (!steps[i]) high++;
-	}
 	const geometry = new BufferGeometry();
 	geometry.setAttribute("position", new BufferAttribute(positions, 3));
 	geometry.setAttribute("normal", new BufferAttribute(normals, 4, true));
@@ -72,16 +26,13 @@ function unpack(bytes) {
 	geometry.setAttribute("stuff", new BufferAttribute(stuff, 4));
 	geometry.setAttribute("skinIndex", new BufferAttribute(joints, 4));
 	geometry.setAttribute("skinWeight", new BufferAttribute(weights, 4, true));
-	geometry.setIndex(new BufferAttribute(index, 1));
+	geometry.setIndex(index());
 	return geometry;
 }
 
 /** Skin, cloth, hair, eyes and leather in one material, so everybody is a single draw call. */
 function dressed(rich) {
-	const material = new MeshStandardMaterial({ map: pixel(120, 110, 105, 255), normalMap: pixel(128, 128, 210, 255), roughness: 1, metalness: 0, side: DoubleSide, alphaTest: 0.45, alphaToCoverage: rich });
-	material.map.colorSpace = SRGBColorSpace;
-	// The picture starts at the top.
-	material.normalScale = new Vector2(1, -1);
+	const material = photographed({ side: DoubleSide, alphaTest: 0.45, alphaToCoverage: rich });
 	material.onBeforeCompile = (shader) => {
 		shader.vertexShader = shader.vertexShader
 			.replace("#include <common>", "#include <common>\nattribute vec4 stuff;\nvarying vec2 vStuff;")
@@ -91,12 +42,6 @@ function dressed(rich) {
 			.replace("#include <map_fragment>", `#include <map_fragment>
 				isSkin = step(0.5, vStuff.x) * step(vStuff.x, 1.5);
 				isHair = step(1.5, vStuff.x) * step(vStuff.x, 2.5);`)
-			.replace("#include <roughnessmap_fragment>", "vec4 bumps = texture2D(normalMap, vNormalMapUv);\nfloat roughnessFactor = clamp(bumps.b, 0.08, 1.0);")
-			.replace("#include <normal_fragment_maps>", `
-				vec3 mapN = vec3(bumps.xy * 2.0 - 1.0, 0.0);
-				mapN.z = sqrt(max(0.05, 1.0 - dot(mapN.xy, mapN.xy)));
-				mapN.xy *= normalScale;
-				normal = normalize(tbn * mapN);`)
 			.replace("#include <aomap_fragment>", `float open = 1.0 - vStuff.y;
 				reflectedLight.indirectDiffuse *= open;
 				reflectedLight.indirectSpecular *= open * open;
@@ -109,6 +54,7 @@ function dressed(rich) {
 				float rim = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);
 				reflectedLight.indirectDiffuse *= 1.0 + rim * (0.7 - 0.5 * isHair);`)
 			.replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, vec3(40.0));\n#include <opaque_fragment>");
+		for (const [from, to] of RELIEF) shader.fragmentShader = shader.fragmentShader.replace(from, to);
 	};
 	material.customProgramCacheKey = () => "dressed";
 	return material;
@@ -121,14 +67,7 @@ export function outfit(kit, name) {
 	if (!closet) closets.set(kit.shop, (closet = new Map()));
 	if (!closet.has(name)) {
 		const material = dressed(kit.rich);
-		const path = `/people/${kit.phone ? "small/" : ""}${name}`;
-		const ready = Promise.all([get(`${path}.bin`).then(unzip).then(unpack), picture(`${path}-c.webp`, SRGBColorSpace), picture(`${path}-n.webp`, NoColorSpace)]).then(([geometry, colours, bumps]) => {
-			const old = [material.map, material.normalMap];
-			material.map = colours;
-			material.normalMap = bumps;
-			for (const one of old) one.dispose();
-			return geometry;
-		});
+		const ready = load(`/people/${kit.phone ? "small/" : ""}${name}`, material, body);
 		ready.catch(() => closet.delete(name));
 		closet.set(name, { material, ready });
 	}

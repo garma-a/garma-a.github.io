@@ -139,7 +139,7 @@ export function desk(kit, group) {
 	);
 
 	shop.put(group, duck(), 2.52, 3.487, -1.98, -0.35, 1.75);
-	shop.put(group, monstera("#b9adc9"), -3.35, 0, -1.35, 0.5, 2.35);
+	shop.put(group, monstera(), -3.35, 0, -1.35, 0.5, 2.1);
 	shop.put(group, backpack(), 3.3, 0, -0.75, -0.35, 1.7);
 
 	// The finish line, painted across the road.

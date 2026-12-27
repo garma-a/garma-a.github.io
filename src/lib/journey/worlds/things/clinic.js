@@ -1,6 +1,6 @@
 import { mix } from "../../palettes.js";
 import { cast } from "../clay.js";
-import { ball, brick, cone, crossShape, cut, dome, lathe, mold, pill, post, ring } from "../mold.js";
+import { ball, brick, cone, crossShape, cut, dome, lathe, mold, pill, post, ring, scanned } from "../mold.js";
 
 /* Teaching-hospital props. Glass is not see-through, so the lab wing is open toward the road. */
 
@@ -185,11 +185,10 @@ export const casts = (rich) => ({
 		...[-0.9, 0.9].flatMap((x) => [-1.8, 1.8].map((z) => [post(0.07, 0.09, 2.5, 8), WALL2, [x, 1.25, z], [0, 0, 0], 1, 0, "metal"])),
 		[brick(2.3, 0.06, 4.5, 0.02), ROOF, [0, 2.68, 0], [0, 0, 0], 1, 0, "enamel"],
 	]),
-	/** Rich gets the sculpted plant. The light one is a round bush. */
-	planter: rich ? cast("monstera", { leaf: "#4f8a5c", stem: "#5f8d58", pot: "#dfe6e6", soil: "#4a3a30" }) : mold(() => [
+	planter: scanned("pot", mold(() => [
 		[brick(0.62, 0.42, 0.62, 0.04), mix(STONE, TEAL, 0.12), [0, 0.21, 0], [0, 0, 0], 1, 0, "stone"],
 		...[[0, 0.72, 0, 0.36], [0.2, 0.6, 0.12, 0.24], [-0.18, 0.62, -0.12, 0.26]].map(([x, y, z, r], i) => [ball(r, 9, 7), LEAF[i], [x, y, z], [0, i, 0], 1, 0, "leaf"]),
-	]),
+	]), 0.8),
 	heli: mold(() => [
 		[post(0.04, 0.05, 2.4, 8), STEEL, [0, 1.2, 0], [0, 0, 0], 1, 0, "metal"],
 		[brick(0.7, 0.7, 0.05, 0.03), CREAM, [0, 2.15, 0.04], [0, 0, 0], 1, 0, "enamel"],
