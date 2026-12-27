@@ -1,4 +1,4 @@
-import { Shape, ShapeUtils } from "three";
+import { MathUtils, Shape, ShapeUtils } from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { cut, melt } from "../worlds/mold.js";
 import { outlines } from "./outlines.js";
@@ -37,7 +37,9 @@ export function logo(name) {
 	const parts = [];
 	const add = (shapes, color, from, to, size = 1) => {
 		for (const shape of shapes) {
-			const geometry = upright(cut(shape, 1, 0, 5));
+			// A circle made of four curves needs finer steps than an elephant made of a hundred.
+			const curves = [shape, ...shape.holes].reduce((sum, { curves }) => sum + curves.length, 0);
+			const geometry = upright(cut(shape, 1, 0, MathUtils.clamp(Math.round(170 / curves), 5, 18)));
 			parts.push([geometry, color, [-x * scale * size, y * scale * size, (from + to) / 2], [0, 0, 0], [scale * size, scale * size, to - from]]);
 		}
 	};
