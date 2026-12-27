@@ -12,6 +12,7 @@ const roomOf = (i) => cell((i % 4) * 512, 256 + Math.floor(i / 4) * 448, 512, 44
 const posterOf = (i) => cell((i % 8) * 256, 1152, 256, 384);
 const clothOf = (i) => cell((i % 4) * 512, 1536, 512, 256);
 const [TILES, STEEL, WOOD, CONCRETE] = [0, 1, 2, 3].map((i) => cell(i * 256, 1792, 256, 256));
+const litterOf = (i) => cell(1024 + i * 256, 1792, 256, 256);
 /** Which cloth fits a sign, and which shops have none. */
 const CLOTH = [1, 1, 0, null, 3, null, 0, 2];
 const FRAME = [STEEL, STEEL, WOOD, WOOD, WOOD, STEEL, STEEL, STEEL];
@@ -21,13 +22,15 @@ export const BAY = 2.58;
 /** Collects flat pieces. `into` turns a place in front of a house into a place on the road. */
 function weaver() {
 	const [positions, normals, places, frames, rights, index] = [[], [], [], [], [], []];
+	/** Signs and rooms shine, litter does not. */
+	const lit = (uv) => (uv[1] < 1152 / SHEET ? 1 : 0);
 	const corner = (into, [x, y, z], [nx, ny, nz], uv, frame) => {
 		const { cos, sin } = into;
 		positions.push(into.x + x * cos + z * sin, into.y + y, into.z - x * sin + z * cos);
 		normals.push(nx * cos + nz * sin, ny, -nx * sin + nz * cos);
 		places.push(...uv);
 		frames.push(...frame);
-		rights.push(cos, -sin);
+		rights.push(cos, -sin, lit(uv));
 	};
 	const still = [0, 0, 0, 0];
 	return {
@@ -73,7 +76,7 @@ function weaver() {
 		done() {
 			if (!index.length) return null;
 			const geometry = new BufferGeometry();
-			for (const [name, list, size] of [["position", positions, 3], ["normal", normals, 3], ["uv", places, 2], ["frame", frames, 4], ["right", rights, 2]]) geometry.setAttribute(name, new BufferAttribute(new Float32Array(list), size));
+			for (const [name, list, size] of [["position", positions, 3], ["normal", normals, 3], ["uv", places, 2], ["frame", frames, 4], ["right", rights, 3]]) geometry.setAttribute(name, new BufferAttribute(new Float32Array(list), size));
 			geometry.setIndex(index);
 			return geometry;
 		},
@@ -148,9 +151,6 @@ function awning(weave, into, half, top, deep, cloth, out) {
 	for (const x of [-half + 0.02, half - 0.05]) weave.quad(into, [x, top - 0.55, deep], [x + 0.03, top - 0.55, deep], [x, y, z], [x + 0.03, y, z], STEEL);
 }
 
-/** A poster on a wall. */
-const paste = (weave, into, x, y, z, size, i) => weave.quad(into, [x, y, z], [x + size, y, z], [x, y + size * 1.5, z], [x + size, y + size * 1.5, z], posterOf(i));
-
 const materials = new WeakMap();
 /** One material per road. The rooms lie a little behind the glass, so they move when somebody walks past. */
 function material(kit) {
@@ -163,13 +163,14 @@ function material(kit) {
 	own.onBeforeCompile = (shader) => {
 		shader.uniforms.evening = kit.shop.shared.evening;
 		shader.vertexShader = shader.vertexShader
-			.replace("#include <common>", "#include <common>\nattribute vec4 frame;\nattribute vec2 right;\nvarying vec4 vFrame;\nvarying vec3 vLook;")
+			.replace("#include <common>", "#include <common>\nattribute vec4 frame;\nattribute vec3 right;\nvarying vec4 vFrame;\nvarying vec3 vLook;\nvarying float vLit;")
 			.replace("#include <fog_vertex>", `#include <fog_vertex>
 				vFrame = frame;
+				vLit = right.z;
 				vec3 look = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
-				vLook = vec3(dot(look.xz, right), look.y, dot(look.xz, vec2(right.y, -right.x)));`);
+				vLook = vec3(dot(look.xz, right.xy), look.y, dot(look.xz, vec2(right.y, -right.x)));`);
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", "#include <common>\nvarying vec4 vFrame;\nvarying vec3 vLook;\nuniform float evening;")
+			.replace("#include <common>", "#include <common>\nvarying vec4 vFrame;\nvarying vec3 vLook;\nvarying float vLit;\nuniform float evening;")
 			.replace("#include <map_fragment>", `
 				float isGlass = step(0.001, vFrame.z);
 				// How far the look travels sideways and down until it meets the shelves, 0.45 m behind the glass.
@@ -180,10 +181,11 @@ function material(kit) {
 				float past = isGlass * smoothstep(0.0, 0.03, max(over.x, over.y));
 				if (isGlass > 0.5) at = clamp(at, vFrame.xy, vFrame.zw);
 				vec4 paper = textureGrad(map, at, dFdx(vMapUv), dFdy(vMapUv));
+				if (paper.a < 0.3) discard;
 				paper.rgb *= 1.0 - past * 0.75;
 				diffuseColor.rgb = paper.rgb * (1.0 - 0.72 * isGlass);`)
 			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.07, isGlass);")
-			.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += paper.rgb * paper.rgb * (1.0 - smoothstep(0.62, 0.98, paper.a)) * (0.12 + evening * mix(1.5, 1.15, isGlass));");
+			.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += paper.rgb * paper.rgb * (1.0 - smoothstep(0.62, 0.98, paper.a)) * vLit * (0.12 + evening * mix(1.5, 1.15, isGlass));");
 	};
 	own.customProgramCacheKey = () => "shops";
 	picture(`/scans/${kit.phone ? "small/" : ""}shops.webp`, SRGBColorSpace).then((sheet) => {
@@ -201,9 +203,9 @@ const placed = ({ x, y = 0, z, ry = 0 }) => ({ x, y, z, cos: Math.cos(ry), sin: 
  * Builds the shops of one part of the road.
  * @param {{ spot: object, at: number, kind: number, luck: number }[]} shops `at` is how far left or right of the middle of the house.
  * @param {[number[], number[], number, number][]} wires From, to, how far they hang down, and how thick they are.
- * @param {{ spot: object, i: number }[]} papers Posters on something that stands in the street.
+ * @param {{ spot: object, i: number, size: number }[]} litter Leaves, paper, grass and crumbs of stone, 0 to 3.
  */
-export function dress(kit, group, { shops, wires, papers }) {
+export function dress(kit, group, { shops, wires, litter }) {
 	const weave = weaver();
 	for (const { spot, at, kind, luck } of shops) {
 		const cos = Math.cos(spot.ry);
@@ -211,7 +213,16 @@ export function dress(kit, group, { shops, wires, papers }) {
 		front(weave, placed({ ...spot, x: spot.x + at * cos, z: spot.z - at * sin }), kind, luck);
 	}
 	for (const [a, b, sag, thick] of wires) weave.wire(a, b, sag, thick, kit.phone ? 6 : 9);
-	for (const { spot, x, y, z, size, i } of papers) paste(weave, placed(spot), x, y, z, size, i);
+	for (const { spot, i, size } of litter) {
+		const into = placed(spot);
+		const half = size / 2;
+		// Grass stands upright, twice across. Everything else lies flat.
+		if (i === 2) for (const turn of [0, Math.PI / 2]) {
+			const [cos, sin] = [Math.cos(spot.ry + turn), Math.sin(spot.ry + turn)];
+			for (const way of [1, -1]) weave.quad({ ...into, cos: cos * way, sin: sin * way }, [-half, 0, 0], [half, 0, 0], [-half, size * 0.7, 0.02], [half, size * 0.7, 0.02], litterOf(2));
+		}
+		else weave.quad(into, [-half, 0, half], [half, 0, half], [-half, 0, -half], [half, 0, -half], litterOf(i));
+	}
 	const geometry = weave.done();
 	if (!geometry) return;
 	const mesh = new Mesh(geometry, material(kit));

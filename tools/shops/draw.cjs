@@ -21,8 +21,13 @@ const face = (name, file, weight) => `@font-face{font-family:"${name}";font-weig
 	await page.addScriptTag({ path: join(__dirname, "sheet.js") });
 	const [colours, mask] = (await page.evaluate(() => window.sheet())).map((url) => Buffer.from(url.split(",")[1], "base64"));
 	await browser.close();
-	const shine = await sharp(mask).extractChannel(0).raw().toBuffer();
-	const whole = await sharp(colours).removeAlpha().joinChannel(shine, { raw: { width: 2048, height: 2048, channels: 1 } }).png().toBuffer();
+	const [ink, shine] = await Promise.all([sharp(colours).removeAlpha().raw().toBuffer(), sharp(mask).extractChannel(0).raw().toBuffer()]);
+	const all = Buffer.alloc(shine.length * 4);
+	shine.forEach((a, i) => {
+		ink.copy(all, i * 4, i * 3, i * 3 + 3);
+		all[i * 4 + 3] = a;
+	});
+	const { data: whole } = await sharp(all, { raw: { width: 2048, height: 2048, channels: 4 } }).png().toBuffer({ resolveWithObject: true });
 	for (const [size, quality, path] of [[2048, 66, "shops.webp"], [1024, 58, "small/shops.webp"]]) {
 		const { size: bytes } = await sharp(whole).resize(size, size, { kernel: "lanczos3" }).webp({ quality, alphaQuality: 60, effort: 6, exact: true }).toFile(join(out, path));
 		console.log(path, Math.round(bytes / 1024), "KB");

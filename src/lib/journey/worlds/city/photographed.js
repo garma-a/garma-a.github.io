@@ -21,3 +21,18 @@ export function pick(n, luck) {
 	const one = ORDER[(n + Math.floor(luck * 3) * 2) % ORDER.length];
 	return { ...one, color: WALLS[Math.floor(luck * 97 + n * 3) % WALLS.length] };
 }
+
+/* Photographed things that stand around. A plain box keeps their place. */
+const thing = (name, [w, h, d], color, finish, size = 1) => scanned(name, mold([[brick(w, h, d, 0.02), color, [0, h / 2, 0], [0, 0, 0], 1, 0, finish]]), size);
+export const carton = thing("box", [0.38, 0.34, 0.52], "#a5835c", "wood", 1.15);
+export const sack = thing("rubbish", [0.5, 0.55, 0.44], "#23252a", "plastic");
+export const crate = thing("crate", [0.52, 0.45, 1.1], "#8a6a45", "wood", 0.85);
+export const stool = thing("chair", [0.6, 0.86, 0.6], "#d9d6cc", "plastic", 0.95);
+export const fuse = thing("cabinet", [0.92, 1.1, 0.42], "#7d8478", "metal");
+export const jersey = thing("barrier", [1.54, 0.8, 0.6], "#b5aea2", "concrete");
+export const tyre = thing("tyre", [0.6, 0.6, 0.16], "#1d1e20", "rubber");
+export const covered = thing("covered", [1.7, 1.35, 4.3], "#8b9097", "cloth");
+/** These hang on a wall, their back at z = 0. */
+export const cooler = thing("cooler", [0.8, 0.92, 0.38], "#d5d2c8", "metal", 0.86);
+export const shutter = thing("shutter", [2.1, 1.85, 0.3], "#8a8f92", "metal", 1.12);
+export const wallLight = thing("walllight", [0.3, 0.5, 0.3], "#33363b", "metal");

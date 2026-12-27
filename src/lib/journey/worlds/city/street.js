@@ -82,7 +82,7 @@ export const planter = scanned("planter", mold(() => {
 	return parts;
 }), 0.95);
 
-export const bin = mold(() => {
+export const bin = scanned("bin", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.15, 0], [0.19, 0.04], [0.21, 0.52], [0.19, 0.6]], 10), "#3a4a42", [0, 0, 0], [0, 0, 0], 1, 0, "metal");
 	add(parts, post(0.22, 0.22, 0.045, 10), "#2a322e", [0, 0.62, 0], [0, 0, 0], 1, 0, "metal");
@@ -90,7 +90,7 @@ export const bin = mold(() => {
 	add(parts, ring(0.17, 0.011, Math.PI * 2, 10, 4), "#2a322e", [0, 0.28, 0], [Math.PI / 2, 0, 0], 1, 0, "metal");
 	add(parts, thin(0.04, 0.18, 0.04), "#2a322e", [0.18, 0.42, 0], [0, 0, 0], 1, 0, "metal");
 	return parts;
-});
+}), 0.9);
 
 export const bollard = mold(() => [
 	[lathe([[0.08, 0], [0.1, 0.04], [0.09, 0.52], [0.07, 0.6], [0.035, 0.64]], 8), "#3a3e48", [0, 0, 0], [0, 0, 0], 1, 0, "metal"],
@@ -340,14 +340,14 @@ export const foldSign = mold(() => {
 	return parts;
 });
 
-export const hydrant = mold(() => [
+export const hydrant = scanned("hydrant", mold(() => [
 	[lathe([[0.1, 0], [0.12, 0.04], [0.1, 0.26], [0.075, 0.4], [0.095, 0.46]], 8), "#8a3030", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
 	[post(0.035, 0.035, 0.14, 6), "#8a3030", [0.12, 0.26, 0], [0, 0, Math.PI / 2], 1, 0, "enamel"],
 	[post(0.035, 0.035, 0.14, 6), "#8a3030", [-0.12, 0.26, 0], [0, 0, Math.PI / 2], 1, 0, "enamel"],
 	[post(0.03, 0.03, 0.1, 6), "#6a2424", [0, 0.38, 0.1], [Math.PI / 2, 0, 0], 1, 0, "enamel"],
 	[dome(0.075), "#6a2424", [0, 0.48, 0], [0, 0, 0], 1, 0, "enamel"],
 	[ring(0.08, 0.012, Math.PI * 2, 8, 4), "#c8b070", [0, 0.18, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-]);
+]), 0.9);
 
 export const postbox = mold(() => [
 	[brick(0.36, 0.62, 0.3, 0.035), "#8a3030", [0, 0.72, 0], [0, 0, 0], 1, 0, "enamel"],

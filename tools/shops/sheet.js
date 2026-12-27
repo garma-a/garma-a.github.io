@@ -355,6 +355,88 @@ function plain(draw) {
 	return [canvas, 255];
 }
 
+/** What lies on the ground. Around it there is nothing, so these keep their own holes. */
+const LITTER = [
+	(g) => {
+		// Dry leaves.
+		for (let i = 0; i < 46; i++) {
+			const [far, way] = [Math.sqrt(luck()) * 104, luck() * 7];
+			g.save();
+			g.translate(128 + Math.cos(way) * far, 128 + Math.sin(way) * far * 0.8);
+			g.rotate(luck() * 7);
+			const long = between(9, 19);
+			g.fillStyle = pick(["#8a5a26", "#a8752f", "#6e4a22", "#b98d44", "#5c4a28", "#7d7434"]);
+			g.beginPath();
+			g.moveTo(-long, 0);
+			g.quadraticCurveTo(0, -long * 0.62, long, 0);
+			g.quadraticCurveTo(0, long * 0.62, -long, 0);
+			g.fill();
+			g.fillStyle = "rgba(40,24,10,0.6)";
+			g.fillRect(-long, -0.6, long * 2.2, 1.2);
+			g.restore();
+		}
+	},
+	(g) => {
+		// A page of a newspaper, a bill and a flat cup.
+		const page = (x, y, w, h, turn, ink) => {
+			g.save();
+			g.translate(x, y);
+			g.rotate(turn);
+			g.fillStyle = "#d8d0bc";
+			g.beginPath();
+			g.moveTo(-w / 2, -h / 2);
+			g.lineTo(w / 2 - 12, -h / 2 + 5);
+			g.lineTo(w / 2, h / 2 - 9);
+			g.lineTo(-w / 2 + 7, h / 2);
+			g.fill();
+			g.fillStyle = ink;
+			g.fillRect(-w / 2 + 14, -h / 2 + 14, w * 0.6, 9);
+			for (let line = 32; line < h - 14; line += 6) for (const col of [0, 1, 2]) g.fillRect(-w / 2 + 14 + (col * (w - 30)) / 3, -h / 2 + line, (w - 48) / 3, 2.4);
+			g.fillStyle = "rgba(90,84,70,0.45)";
+			g.fillRect(-w / 2 + 14, 0, w * 0.32, h * 0.26);
+			g.restore();
+		};
+		page(96, 104, 128, 158, 0.5, "#2b2a28");
+		page(186, 176, 76, 98, -0.7, "#7c2a22");
+		g.fillStyle = "#b8432f";
+		g.beginPath();
+		g.ellipse(196, 62, 22, 14, 0.6, 0, 7);
+		g.fill();
+		g.fillStyle = "#efe8d6";
+		g.beginPath();
+		g.ellipse(208, 70, 9, 13, 0.6, 0, 7);
+		g.fill();
+	},
+	(g) => {
+		// Grass that found a crack. It stands upright.
+		for (let i = 0; i < 90; i++) {
+			const x = 128 + (luck() + luck() - 1) * 84;
+			const [high, lean] = [between(50, 224) * (1 - Math.abs(x - 128) / 170), (x - 128) * 0.7 + between(-34, 34)];
+			g.strokeStyle = pick(["#5f7434", "#77893d", "#4b5e2a", "#94964a", "#a8a05c"]);
+			g.lineWidth = between(2.4, 5);
+			g.lineCap = "round";
+			g.beginPath();
+			g.moveTo(x, 256);
+			g.quadraticCurveTo(x + lean * 0.2, 256 - high * 0.6, x + lean, 256 - high);
+			g.stroke();
+		}
+	},
+	(g) => {
+		// Crumbs of stone and plaster.
+		for (let i = 0; i < 130; i++) {
+			const [far, way, size] = [Math.sqrt(luck()) * 118, luck() * 7, between(1.5, 9) * between(0.5, 1.3)];
+			const [x, y] = [128 + Math.cos(way) * far, 128 + Math.sin(way) * far];
+			const dark = between(90, 172);
+			for (const [dx, tone] of [[1.6, 40], [0, dark]]) {
+				g.fillStyle = `rgb(${tone},${tone * 0.95},${tone * 0.87})`;
+				g.beginPath();
+				for (let k = 0; k < 5; k++) g.lineTo(x + dx + Math.cos(k * 1.26 + i) * size, y + dx + Math.sin(k * 1.26 + i) * size * 0.8);
+				g.fill();
+			}
+		}
+	},
+];
+
 /** Everything on one sheet. The places are the ones in src/lib/journey/worlds/city/shops.js. */
 window.sheet = async () => {
 	await document.fonts.ready;
@@ -369,6 +451,18 @@ window.sheet = async () => {
 	POSTERS.forEach((one, i) => lay(poster(one), i * 256, 1152));
 	CLOTHS.forEach((one, i) => lay(cloth(one), i * 512, 1536));
 	PLAIN.forEach((one, i) => lay(plain(one), i * 256, 1792));
+	LITTER.forEach((draw, i) => {
+		const [picture, p] = board(256, 256);
+		draw(p);
+		const [x, y] = [1024 + i * 256, 1792];
+		const { data } = p.getImageData(0, 0, 256, 256);
+		// The colour goes on under the holes, so that no dark edge shows from afar.
+		const [ground, u] = board(256, 256);
+		fill(u, ["#7a5a2c", "#cfc7b3", "#6b7a38", "#8a857a"][i], 0, 0, 256, 256);
+		u.drawImage(picture, 0, 0);
+		g.drawImage(ground, x, y);
+		for (let k = 0; k < 256 * 256; k++) alpha[(y + (k >> 8)) * SIZE + x + (k & 255)] = data[k * 4 + 3];
+	});
 	const url = (blob) => new Promise((done) => Object.assign(new FileReader(), { onload: (e) => done(e.target.result) }).readAsDataURL(blob));
 	const [mask, m] = board(SIZE, SIZE);
 	const grey = m.createImageData(SIZE, SIZE);

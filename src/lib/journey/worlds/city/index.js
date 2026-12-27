@@ -4,7 +4,7 @@ import { finishOf } from "../paint.js";
 import { HALF } from "../../road.js";
 import { person } from "../../sets/parts/people.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
-import { pick } from "./photographed.js";
+import { carton, cooler, covered, crate, fuse, jersey, pick, sack, shutter, stool, tyre, wallLight } from "./photographed.js";
 import { dress, SHOPS as KINDS } from "./shops.js";
 import { birds, boats, cars, steam } from "./life.js";
 import {
@@ -285,7 +285,7 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 			const { cast, wide, size, color, windows } = pick(n + (side > 0 ? 1 : 0), luck);
 			const mid = z - wide / 2;
 			// Most windows on the ground floor belong to a shop, and next to each other they are all different.
-			const shops = windows.map((x, i) => ({ at: x, luck: kit.seeded(mid * 3.1 + x), kind: Math.abs(Math.floor(mid * 0.37) + i * 3 + (side > 0 ? 4 : 0)) % KINDS.length })).filter((one) => one.luck > 0.12);
+			const shops = windows.map((x, i) => ({ at: x, luck: kit.seeded(mid * 3.1 + x), kind: Math.abs(Math.floor(mid * 0.37) + i * 3 + (side > 0 ? 4 : 0)) % KINDS.length }));
 			list.push({ cast: [cast], spot: spotAt(at, side, mid, clear + 1.75, { s: size, color, shops }), wide, z: mid, gap: 0.06 });
 			z -= wide + (luck > 0.7 ? 1.2 : 0.06);
 			if (++n > 7) break;
@@ -356,6 +356,52 @@ function lampsInPairs(kit, at, from, to, side, clear) {
 		z -= 7.4 + kit.seeded(z) * 2.2;
 	}
 	return spots;
+}
+
+/** A place next to a house: `x` along its front, `z` toward the street. */
+const beside = (spot, x, z, more = {}) => ({
+	...more,
+	x: spot.x + x * Math.cos(spot.ry) + z * Math.sin(spot.ry),
+	y: more.y ?? spot.y,
+	z: spot.z - x * Math.sin(spot.ry) + z * Math.cos(spot.ry),
+	ry: spot.ry + (more.ry ?? 0),
+	s: more.s ?? 1,
+});
+
+/** What people put in front of their shop and what they throw away. */
+function clutter(kit, row, rich) {
+	const list = [];
+	for (const { spot } of row) for (const { at: x, luck } of spot.shops ?? []) {
+		const dice = (n) => kit.seeded(spot.z * 2.3 + x * 5 + n * 7.7);
+		const out = 0.62 + dice(1) * 0.2;
+		const left = x + (dice(2) > 0.5 ? 0.95 : -0.95);
+		if (dice(3) > 0.35) {
+			list.push([crate, [beside(spot, left, out, { ry: Math.PI / 2 + (dice(4) - 0.5) * 0.3 })]]);
+			if (dice(5) > 0.4) list.push([crate, [beside(spot, left + 0.05, out, { y: spot.y + 0.44 * 0.85, ry: Math.PI / 2 + (dice(6) - 0.5) * 0.5 })]]);
+		} else list.push([stool, [beside(spot, left, out + 0.1, { ry: (dice(7) - 0.5) * 1.6 })]]);
+		if (!rich) continue;
+		if (dice(8) > 0.45) list.push([carton, [beside(spot, x - (left - x) * 1.18, out - 0.05, { ry: dice(9) * 2 }), beside(spot, x - (left - x) * 1.55, out + 0.12, { ry: dice(10) * 3, s: 0.85 })]]);
+		if (dice(11) > 0.62) list.push([sack, [beside(spot, x + 1.5, 0.5, { ry: dice(12) * 6 }), beside(spot, x + 1.85, 0.62, { ry: dice(13) * 6, s: 0.8 })]]);
+		if (luck > 0.8) list.push([tyre, [beside(spot, x - 1.45, 0.42, { ry: 0.5 })]]);
+	}
+	return list;
+}
+
+/** Leaves and paper collect along the kerb and the walls, grass grows in the joints. */
+function litterAlong(kit, at, from, to, clear, rich) {
+	const list = [];
+	const gap = rich ? 0.85 : 1.9;
+	for (const side of [-1, 1]) for (let z = from; z > to; z -= gap) {
+		const dice = (n) => kit.seeded(z * 3.7 + side * 11 + n * 5.3);
+		const where = dice(1);
+		const i = dice(2) > 0.55 ? 0 : dice(2) > 0.36 ? 3 : dice(2) > 0.2 ? 1 : 2;
+		// In the gutter, on the pavement behind the kerb, and at the foot of the houses.
+		const [across, y] = where < 0.45 ? [HALF - 0.12 - dice(3) * 0.75, 0.034] : where < 0.72 ? [HALF + 0.55 + dice(3) * 0.8, 0.062] : [clear + 0.9 + dice(3) * 0.7, 0.062];
+		const grass = i === 2;
+		const spot = spotAt(at, side, z - dice(4) * gap, grass ? (where < 0.6 ? HALF + 0.36 : clear + 1.62) : across, { ry: dice(5) * 6.3 });
+		list.push({ i, size: grass ? 0.26 + dice(6) * 0.2 : i === 1 ? 0.42 + dice(6) * 0.2 : 0.6 + dice(6) * 0.7, spot: { ...spot, y: spot.y + (grass ? 0.03 : y) } });
+	}
+	return list;
 }
 
 /** Every so many metres stands a pole with wires, and the wires go on to the next one. */
@@ -447,10 +493,18 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 			yield;
 		}
 		for (const one of farAlong(kit, at, from, to, side, clear, casts)) still.push([one.cast, [one.spot]]);
+		still.push(...clutter(kit, row, rich));
+		if (kit.seeded(from * 1.3 + side) > 0.4) still.push([fuse, [spotAt(at, side, from - 3 - kit.seeded(from + side * 7) * 12, clear + 1.35)]]);
 	}
 
 	const mid = (from + to) / 2;
 	const here = at(mid);
+	if (id === "home" || id === "about" || id === "more") {
+		// Somebody left a car under its cover, and work on the street has been going on for a while.
+		const across = HALF - 1.05;
+		if (HALF > 3) landmark(covered, [{ ...spotAt(at, 1, from - 17.4, across), ry: at(from - 17.4).turn }]);
+		if (HALF > 3) putRow(jersey, [0, 1, 2].map((i) => ({ ...spotAt(at, -1, from - 18 - i * 1.7, HALF - 0.62), ry: at(from - 18).turn + Math.PI / 2 + (kit.seeded(i + from) - 0.5) * 0.16 })));
+	}
 	if (id === "home") {
 		landmark(microbus, [{ ...spotAt(at, -1, from - 6.2, clear + 0.95), ry: 0.06, s: 1 }]);
 		landmark(ahwa, [spotAt(at, 1, from - 11.2, clear + 0.85, { ry: 0.04 })]);
@@ -547,8 +601,20 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 	const wires = lines(kit, at, from, to, goes, packed);
 	const kept = yield* kit.shop.spread(group, packed, at);
 	yield;
-	const shops = kept.flatMap(([, spots]) => spots.flatMap((spot) => (spot.shops ?? []).map((one) => ({ ...one, spot }))));
-	dress(kit, group, { shops, wires, papers: [] });
+	// Everything that hangs on the houses, now that it is clear which of them are there.
+	const houses = kept.flatMap(([, spots]) => spots.filter((spot) => spot.shops));
+	const all = houses.flatMap((spot) => spot.shops.map((one) => ({ ...one, spot })));
+	const shut = ({ luck }) => luck < 0.14;
+	const coolers = [];
+	for (const spot of houses) for (const x of spot.shops.length > 1 ? [-1.29, 1.29] : spot.shops.length ? [0] : []) for (const y of [3.35, 5.95, 8.5]) {
+		if (kit.seeded(spot.z * 1.7 + x + y * 3.3) > 0.52) coolers.push(beside(spot, x + 0.02, 0.05, { y: spot.y + y }));
+	}
+	kit.shop.strew(group, [
+		[cooler, coolers],
+		[shutter, all.filter(shut).map(({ spot, at: x }) => beside(spot, x, 0.06))],
+		[wallLight, rich ? houses.map((spot) => beside(spot, spot.shops.length > 1 ? 0 : 1.29, 0.12, { y: spot.y + 2.42 })) : []],
+	]);
+	dress(kit, group, { shops: all.filter((one) => !shut(one)), wires, litter: litterAlong(kit, at, from, to, clear, rich) });
 	yield;
 
 	const ticks = [];

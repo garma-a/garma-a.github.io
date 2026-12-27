@@ -5,7 +5,7 @@ import { unzip } from "./clay.js";
    colours, and one the relief and how much it shines. Phones get a lighter copy of all three. */
 
 /** Goes up when a file in static/people or static/scans changes, so that nobody gets an old one from their browser. */
-const EDITION = 5;
+const EDITION = 6;
 
 const pixel = (...colour) => {
 	const texture = new DataTexture(new Uint8Array(colour), 1, 1);
@@ -131,7 +131,13 @@ export function scans({ phone, rich, shared }) {
 				.replace("#include <begin_vertex>", `#include <begin_vertex>
 					vMade = made;
 					vPlace = position;
-					vHouse = instanceMatrix[3].xyz;`);
+					vHouse = vec3(0.0);
+					#ifdef USE_INSTANCING
+						vHouse = instanceMatrix[3].xyz;
+					#endif
+					#ifdef USE_BATCHING
+						vHouse = batchingMatrix[3].xyz;
+					#endif`);
 			shader.fragmentShader = shader.fragmentShader
 				.replace("#include <common>", "#include <common>\nvarying float vMade;\nvarying vec3 vPlace, vHouse;\nuniform float evening;")
 				// The colour of the house is on its walls, not on its doors.
@@ -143,7 +149,7 @@ export function scans({ phone, rich, shared }) {
 						diffuseColor.a = 1.0;
 					#endif
 					float isGlass = step(1.5, kind) * step(kind, 2.5);
-					#ifdef USE_COLOR
+					#if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR) || defined(USE_BATCHING_COLOR)
 						diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, step(0.5, kind) * step(kind, 1.5));
 					#endif
 					// Every window of every house is a room of its own.

@@ -528,10 +528,44 @@ export function workshop({ renderer, air = new Color("#334"), rich = false, phon
 				() => this.plant(group, cast, spots)
 			);
 		},
+		/** Many photographed things with one material, as soon as all of them are here. */
+		gather(parent, material, casts) {
+			const group = new Group();
+			group.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.feet, spots]);
+			parent.add(group);
+			Promise.all(casts.map(([cast]) => library(cast.scan).ready)).then(
+				(shapes) => {
+					const sum = (what) => casts.reduce((total, [, spots], i) => total + what(shapes[i], spots), 0);
+					const kinds = [...new Set(shapes)];
+					const mesh = new BatchedMesh(sum((_, spots) => spots.length), kinds.reduce((n, { attributes }) => n + attributes.position.count, 0), kinds.reduce((n, { index }) => n + index.count, 0), material);
+					mesh.sortObjects = false;
+					mesh.castShadow = mesh.receiveShadow = true;
+					const known = new Map(kinds.map((shape) => [shape, mesh.addGeometry(shape)]));
+					casts.forEach(([cast, spots], i) => {
+						for (const spot of spots) {
+							const one = mesh.addInstance(known.get(shapes[i]));
+							stand({ ...spot, s: (spot.s ?? 1) * cast.size });
+							mesh.setMatrixAt(one, dummy.matrix);
+							mesh.setColorAt(one, tint.set(spot.color ?? "#ffffff"));
+						}
+					});
+					group.add(mesh);
+				},
+				() => casts.forEach(([cast, spots]) => this.plant(group, cast, spots))
+			);
+		},
 		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls.
 		    A long prop with `along` in its spot, like a pavement, follows the road: along(z) says where that is. */
 		strew(parent, list) {
-			for (const [cast, spots] of list) if (cast.scan && spots.length) this.scatter(parent, cast, spots);
+			// Photographed things that share their pictures share a draw call as well.
+			const sheets = new Map();
+			for (const [cast, spots] of list) {
+				if (!cast.scan || !spots.length) continue;
+				const { material } = library(cast.scan);
+				if (!sheets.has(material)) sheets.set(material, []);
+				sheets.get(material).push([cast, spots]);
+			}
+			for (const [material, casts] of sheets) casts.length > 1 ? this.gather(parent, material, casts) : this.scatter(parent, ...casts[0]);
 			const wanted = list.filter(([cast, spots]) => spots.length && !cast.scan);
 			for (const [layer, material] of [["matte", paint], ["glow", light]]) {
 				const casts = wanted.filter(([cast]) => cast[layer]);
