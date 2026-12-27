@@ -119,7 +119,8 @@
 	}
 
 	h1 {
-		font-size: clamp(32px, 3.2vw, 46px);
+		font-size: 44px;
+		line-height: 46px;
 	}
 
 	.back {
@@ -138,12 +139,13 @@
 		}
 
 		h1 {
-			font-size: 28px;
+			font-size: 32px;
+			line-height: 34px;
 		}
 
 		.back {
 			margin-bottom: 2px;
-			font-size: 15px;
+			font-size: 16px;
 		}
 
 		/* These are real buttons, and buttons need air. */

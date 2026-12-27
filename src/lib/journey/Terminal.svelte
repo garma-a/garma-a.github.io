@@ -154,30 +154,27 @@
 	.tries {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 8px 16px;
 	}
 
-	/* One long switch with four positions. */
 	.lessons {
 		flex-wrap: nowrap;
 		width: 100%;
 		margin-top: 10px;
-		gap: 4px;
-		padding: 4px;
-		border-radius: calc(var(--round) + 4px);
-		background: rgba(0, 0, 0, 0.32);
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 
 	.lessons button {
-		flex: 1;
-		min-height: 40px;
-		border-radius: var(--round);
+		flex: none;
+		min-height: 44px;
+		padding: 0;
 		background: none;
 		color: var(--soft);
 		font-size: 16px;
+		font-weight: 500;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
-		transition: background-color 0.25s ease, color 0.2s ease;
 	}
 
 	.lessons button:hover {
@@ -185,21 +182,21 @@
 	}
 
 	.lessons button[aria-pressed="true"] {
-		background: var(--chosen);
-		box-shadow: inset 0 0 0 1.5px var(--light);
-		color: #fff;
+		color: var(--ink);
+		box-shadow: inset 0 -2px 0 var(--hot);
 	}
 
 	.line {
 		margin: 12px 0 14px;
-		font-size: 16px;
+		font-size: 17px;
+		line-height: 27px;
 		color: var(--soft);
 	}
 
 	.tries .btn {
-		min-height: 40px;
-		padding: 0 13px;
-		font-size: 15px;
+		min-height: 44px;
+		padding: 0 4px;
+		font-size: 16px;
 	}
 
 	.log {
@@ -208,11 +205,11 @@
 		padding: 10px 14px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		border-radius: 12px;
+		border-radius: 10px;
 		background: var(--sunk);
 		box-shadow: inset 0 0 0 1px var(--edge);
-		font-size: 15px;
-		line-height: 1.5;
+		font-size: 16px;
+		line-height: 24px;
 	}
 
 	.log p {
@@ -263,13 +260,15 @@
 	}
 
 	input:focus {
-		box-shadow: inset 0 0 0 1.5px var(--light), 0 0 22px -4px var(--aura);
-		outline: none;
+		box-shadow: inset 0 0 0 1px var(--ink);
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
 	}
 
 	.wire {
 		margin-top: 12px;
 		font-size: 14px;
+		line-height: 20px;
 		color: var(--soft);
 	}
 
@@ -294,14 +293,14 @@
 		}
 
 		.lessons button {
-			min-height: 38px;
-			font-size: 15px;
+			min-height: 44px;
+			font-size: 16px;
 		}
 
 		.line {
 			margin: 9px 0 10px;
-			font-size: 15px;
-			line-height: 1.4;
+			font-size: 16px;
+			line-height: 24px;
 		}
 
 		.tries {
@@ -321,7 +320,8 @@
 			height: 82px;
 			margin-top: 6px;
 			padding: 8px 12px;
-			font-size: 14px;
+			font-size: 16px;
+			line-height: 24px;
 		}
 
 		.wire {

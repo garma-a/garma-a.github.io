@@ -287,11 +287,6 @@
 			<ul class="records">
 				{#each records as [what, why]}<li><strong>{what}</strong> {why}</li>{/each}
 			</ul>
-			<div class="actions">
-				<a class="btn go" href="#projects">See the projects</a>
-				<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
-				<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-			</div>
 			{#if $calm && !(trouble && small)}
 				<p class="note">
 					Your system asks for less motion, so the camera stays calm.
@@ -309,6 +304,11 @@
 				<p class="note"><button class="link" type="button" on:click={calmDown}>Switch back to less motion</button></p>
 			{/if}
 			</div>
+			<p class="doors">
+				<a class="btn go" href="#projects">See the projects</a>
+				<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
+				<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+			</p>
 			</Card>
 		</div>
 	</section>

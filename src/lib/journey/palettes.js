@@ -89,29 +89,51 @@ const split = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 export const mix = (a, b, part) => `#${split(a).map((v, i) => Math.round(v + (split(b)[i] - v) * part).toString(16).padStart(2, "0")).join("")}`;
 const clear = (hex, alpha) => `rgba(${split(hex)}, ${alpha})`;
 
+const channel = (value) => {
+	const c = value / 255;
+	return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+const lightOf = (hex) => {
+	const [r, g, b] = split(hex).map(channel);
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+	const [hi, lo] = [lightOf(a), lightOf(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+};
+
 /** The same colours for the page, as CSS variables. site.css says what they are for. */
 export function styleOf(id) {
-	const { card, line, second, key, on, frame } = paletteOf(id);
+	const { card, line, second } = paletteOf(id);
+	const paper = mix(card, "#0b0d10", 0.72);
+	const ink = "#f3f5f4";
+	const dark = "#101410";
+	const light = "#ffffff";
+	let hot = line;
+	const on = contrast(hot, dark) >= contrast(hot, light) ? dark : light;
+	for (let i = 0; i < 20 && (contrast(hot, on) < 7 || contrast(hot, paper) < 4.5); i++) {
+		hot = mix(hot, on === dark ? light : "#000000", 0.08);
+	}
 	const vars = {
 		night: mix(card, "#000000", 0.45),
-		ink: mix("#ffffff", line, 0.04),
-		soft: mix(mix("#ffffff", card, 0.26), line, 0.06),
-		faint: mix(mix("#ffffff", card, 0.42), line, 0.08),
-		hot: line,
+		ink,
+		soft: "#e6eae8",
+		faint: "#c9d0cd",
+		hot,
 		second,
-		light: mix(line, "#ffffff", 0.35),
-		edge: clear(mix(line, "#ffffff", 0.55), 0.24),
-		front: `linear-gradient(180deg, ${mix(key, "#ffffff", 0.14)}, ${key})`,
-		under: mix(key, "#000000", 0.45),
+		light: mix(hot, "#ffffff", 0.28),
+		edge: "rgba(255, 255, 255, 0.09)",
+		front: hot,
+		under: mix(hot, "#000000", 0.35),
 		on,
-		aura: clear(key, 0.5),
-		key: mix(card, "#ffffff", 0.13),
-		"key-under": mix(card, "#000000", 0.35),
-		chosen: mix(card, key, 0.42),
-		paper: `linear-gradient(165deg, ${mix(card, "#ffffff", 0.07)}, ${mix(card, "#000000", 0.18)} 75%)`,
-		shine: clear(line, 0.16),
-		behind: `linear-gradient(140deg, ${mix(line, frame, 0.35)}, ${mix(frame, card, 0.35)} 55%, ${second})`,
-		sunk: mix(card, "#000000", 0.5),
+		aura: "transparent",
+		key: mix(paper, "#ffffff", 0.08),
+		"key-under": paper,
+		chosen: mix(paper, "#ffffff", 0.1),
+		paper,
+		shine: "transparent",
+		behind: paper,
+		sunk: mix(paper, "#000000", 0.28),
 	};
 	return Object.entries(vars).map(([name, value]) => `--${name}:${value}`).join(";");
 }

@@ -96,22 +96,20 @@
 	}
 
 	dialog::backdrop {
-		background: rgba(9, 3, 22, 0.94);
-		animation: fade 0.25s ease;
+		background: rgba(8, 10, 14, 0.92);
+		animation: fade 0.16s ease;
 	}
 
 	figure {
 		width: min(1200px, calc(100vw - 190px));
-		animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+		animation: rise 0.32s ease;
 	}
 
 	.view {
 		overflow: hidden;
-		border-radius: 16px;
+		border-radius: 14px;
 		background: var(--night);
-		box-shadow:
-			0 0 0 1px var(--edge),
-			0 0 90px -10px var(--aura);
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09);
 	}
 
 	img {
@@ -126,15 +124,17 @@
 	}
 
 	h3 {
-		font-size: 21px;
+		font-family: var(--title);
+		font-size: 32px;
 		font-weight: 600;
+		line-height: 34px;
 	}
 
 	p,
 	span {
 		color: var(--soft);
-		font-size: 16px;
-		line-height: 1.5;
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	.btn {
@@ -175,7 +175,7 @@
 	@keyframes rise {
 		from {
 			opacity: 0;
-			transform: perspective(1200px) translateY(40px) rotateX(-8deg) scale(0.94);
+			transform: translateY(12px);
 		}
 	}
 
@@ -244,5 +244,10 @@
 		dialog::backdrop {
 			animation: none;
 		}
+	}
+
+	:global(html.calm) figure,
+	:global(html.calm) dialog::backdrop {
+		animation: none;
 	}
 </style>

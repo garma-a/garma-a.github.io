@@ -1,15 +1,14 @@
 <script>
-	/* The technology stack as an actual stack: slabs on top of each other, and the one that is
-	   picked slides out and explains itself. */
+	/* The technology stack as a plain list. The open layer explains itself below. */
 	import Rich from "./Rich.svelte";
 
 	export let layers;
 	let open = 0;
 </script>
 
-<div class="pile">
+<div class="pile" role="group" aria-label="Layers">
 	{#each layers as { layer }, i}
-		<button type="button" aria-pressed={i === open} style:--row={i} style:z-index={layers.length - i} on:click={() => (open = i)}>
+		<button type="button" aria-pressed={i === open} on:click={() => (open = i)}>
 			{layer.replace(/ layer$/, "")}
 		</button>
 	{/each}
@@ -27,69 +26,46 @@
 	.pile {
 		display: flex;
 		flex-direction: column;
-		width: calc(100% - 26px);
-		margin-top: 20px;
+		width: 100%;
+		margin-top: 16px;
 	}
 
 	button {
-		position: relative;
-		min-height: 48px;
-		margin-bottom: 7px;
-		padding: 0 20px;
-		border-radius: min(var(--round), 16px);
-		background: var(--key);
-		box-shadow:
-			inset 0 1px 0 rgba(255, 255, 255, 0.22),
-			0 7px 0 var(--key-under),
-			0 7px 0 1px var(--edge);
-		color: var(--ink);
-		font-size: 16px;
+		min-height: 44px;
+		padding: 8px 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.09);
+		background: none;
+		color: var(--soft);
+		font-size: 17px;
 		font-weight: 500;
+		line-height: 27px;
 		text-align: left;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
-		transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.4, 1.4);
 	}
 
-	button::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: var(--chosen);
-		opacity: 0;
-		transition: opacity 0.25s ease;
-		z-index: -1;
+	button:first-child {
+		border-top: 0;
 	}
 
 	button[aria-pressed="true"] {
-		background: none;
-		color: #fff;
-		transform: translateX(26px);
+		color: var(--ink);
+		box-shadow: inset 2px 0 0 var(--hot);
+		padding-left: 12px;
 	}
 
-	button[aria-pressed="true"]::before {
-		opacity: 1;
-	}
-
-	@media (hover: hover) {
-		button:not([aria-pressed="true"]):hover {
-			transform: translateX(10px);
-		}
-	}
-
-	button:active {
-		transform: translateX(18px) scale(0.985);
-		transition-duration: 0.05s;
+	.fact p {
+		margin-top: 6px;
+		color: var(--soft);
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
-		.pile {
-			margin-top: 14px;
-		}
-
-		button {
-			min-height: 44px;
+		button,
+		.fact p {
+			font-size: 16px;
+			line-height: 24px;
 		}
 	}
 </style>

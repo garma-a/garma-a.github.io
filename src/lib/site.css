@@ -5,32 +5,34 @@
 	box-sizing: border-box;
 	border: none;
 	outline: none;
-	font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-family: "Barlow", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", sans-serif;
 	text-decoration: none;
 }
 
 :root {
 	/* The colours of the first stop. Every other place brings its own, see styleOf() in journey/palettes.js. */
 	--night: #0a0e1f;
-	--ink: #fff7fa;
-	--soft: #c6bbc7;
-	--faint: #a497a8;
-	--hot: #ff3d86;
+	--ink: #f3f5f4;
+	--soft: #e6eae8;
+	--faint: #c9d0cd;
+	--hot: #ff74a9;
 	--second: #7f63ff;
 	--light: #ff81b0;
-	--edge: rgba(255,168,201, 0.24);
-	--front: linear-gradient(180deg, #815ff6, #6d45f5);
-	--under: #3c2687;
-	--on: #ffffff;
-	--aura: rgba(109,69,245, 0.5);
-	--key: #323852;
-	--key-under: #0c1124;
-	--chosen: #392c87;
-	--paper: linear-gradient(165deg, #242a46, #10152e 75%);
-	--shine: rgba(255,61,134, 0.16);
-	--behind: linear-gradient(140deg, #ba4496, #2c3e89 55%, #7f63ff);
-	--sunk: #0a0d1c;
-	--round: 14px;
+	--edge: rgba(255, 255, 255, 0.09);
+	--front: #ff74a9;
+	--under: #8a2048;
+	--on: #101410;
+	--aura: transparent;
+	--key: #1a1e28;
+	--key-under: #0c1016;
+	--chosen: #1c222c;
+	--paper: #12151c;
+	--shine: transparent;
+	--behind: #12151c;
+	--sunk: #0b0d10;
+	--round: 10px;
+	--curve: 14px;
+	--title: "Barlow Condensed", "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif;
 }
 
 html {
@@ -38,7 +40,7 @@ html {
 	overflow-x: clip;
 	background: var(--night);
 	color-scheme: dark;
-	scrollbar-color: #5a6bc0 var(--night);
+	scrollbar-color: #5a6168 var(--night);
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
@@ -50,18 +52,17 @@ body {
 }
 
 :focus-visible {
-	outline: 2px solid var(--light);
+	outline: 2px solid var(--ink);
 	outline-offset: 3px;
 }
 
 ::selection {
 	background: var(--hot);
-	color: #10131f;
+	color: var(--on);
 }
 
-/* ═══ Buttons: keys that stand up a little, rise under the pointer and sink under a finger ═══ */
+/* ═══ Buttons: one solid main action, the rest as plain words ═══ */
 .btn {
-	--deep: 4px;
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -69,11 +70,8 @@ body {
 	gap: 8px;
 	min-height: 46px;
 	padding: 0 18px;
-	border-radius: var(--round);
-	background: var(--key);
-	box-shadow:
-		inset 0 0 0 1px var(--edge),
-		0 var(--deep) 0 var(--key-under);
+	border-radius: 10px;
+	background: transparent;
 	color: var(--ink);
 	font-size: 16px;
 	font-weight: 500;
@@ -82,79 +80,43 @@ body {
 	user-select: none;
 	-webkit-tap-highlight-color: transparent;
 	touch-action: manipulation;
-	transition:
-		transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4),
-		box-shadow 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
-}
-
-/* A light under the surface that follows the pointer. */
-.btn::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.34), transparent 75%);
-	opacity: 0;
-	transition: opacity 0.25s ease;
-	pointer-events: none;
-}
-
-/* A ring that leaves when the button is pressed. press.js plays it. */
-.btn::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	box-shadow: 0 0 0 2px var(--light);
-	opacity: 0;
-	pointer-events: none;
+	transition: filter 0.16s ease, transform 0.12s ease, color 0.16s ease;
 }
 
 .btn.go {
-	background: var(--front);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.35),
-		0 var(--deep) 0 var(--under),
-		0 10px 26px -8px var(--aura);
+	background: var(--hot);
 	color: var(--on);
 	font-weight: 600;
 }
 
-.btn[aria-pressed="true"],
-.btn[aria-current="true"] {
-	--deep: 2px;
-	background: var(--chosen);
-	box-shadow:
-		inset 0 0 0 1.5px var(--light),
-		0 var(--deep) 0 var(--key-under);
-	transform: translateY(2px);
+.btn:not(.go) {
+	padding-inline: 4px;
+	min-height: 46px;
 }
 
 @media (hover: hover) {
-	.btn:not(:disabled):hover {
-		--deep: 6px;
-		transform: translateY(-2px);
+	.btn.go:not(:disabled):hover {
+		filter: brightness(1.08);
 	}
 
-	.btn:not(:disabled):hover::before {
-		opacity: 1;
+	.btn:not(.go):not(:disabled):hover {
+		color: var(--ink);
+		box-shadow: inset 0 -1px 0 var(--ink);
 	}
 }
 
 .btn:not(:disabled):active {
-	--deep: 1px;
-	transform: translateY(3px);
-	transition-duration: 0.05s;
-}
-
-.btn:not(:disabled):active::before {
-	opacity: 1;
+	transform: translateY(1px);
 }
 
 .btn.small {
-	min-height: 40px;
-	padding: 0 15px;
-	font-size: 15px;
+	min-height: 46px;
+	padding: 0 16px;
+	font-size: 16px;
+}
+
+.btn:not(.go).small {
+	padding-inline: 4px;
 }
 
 .btn:disabled {
@@ -162,24 +124,16 @@ body {
 	cursor: default;
 }
 
-/* Text links: the line under them fills up with light. */
 .link {
 	padding: 6px 0;
-	background: linear-gradient(90deg, var(--second), var(--hot)) 0 calc(100% - 4px) / 100% 2px no-repeat;
 	color: var(--ink);
-	transition: background-size 0.3s ease, color 0.2s ease;
+	box-shadow: inset 0 -1px 0 transparent;
+	transition: box-shadow 0.16s ease, color 0.16s ease;
 }
 
 @media (hover: hover) {
 	.link:hover {
-		color: var(--light);
-		animation: underline 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
-	}
-}
-
-@keyframes underline {
-	from {
-		background-size: 0 2px;
+		box-shadow: inset 0 -1px 0 var(--ink);
 	}
 }
 
@@ -187,6 +141,5 @@ body {
 	.btn,
 	.link {
 		transition: none;
-		animation: none !important;
 	}
 }

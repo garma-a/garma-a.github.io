@@ -99,13 +99,13 @@
 	}
 
 	.right:disabled {
-		background: #17603a;
-		box-shadow: inset 0 0 0 1.5px #4ade80, 0 var(--deep) 0 #0a3a20;
+		color: var(--ink);
+		box-shadow: inset 0 -2px 0 #7dba8a;
 		opacity: 1;
 	}
 
 	.wrong:disabled {
 		text-decoration: line-through;
-		text-decoration-color: var(--second);
+		text-decoration-color: var(--soft);
 	}
 </style>

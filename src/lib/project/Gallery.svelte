@@ -195,12 +195,11 @@
 		position: relative;
 		width: 100%;
 		padding: 14px;
-		border-radius: 24px;
-		background: linear-gradient(150deg, var(--chosen), var(--key-under) 45%, var(--chosen));
+		border-radius: 14px;
+		background: var(--paper);
 		box-shadow:
-			inset 0 0 0 1px var(--edge),
-			0 0 60px -14px var(--aura),
-			0 36px 50px -22px rgba(4, 0, 12, 0.9);
+			inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+			0 18px 40px -22px rgba(0, 0, 0, 0.55);
 	}
 
 	.screen {
@@ -253,252 +252,39 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		border-radius: 50%;
-		background: var(--front);
-		box-shadow: 0 4px 0 var(--under);
-		color: #fff;
-		font-size: 22px;
-		transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
-	}
-
-	@media (hover: hover) {
-		.screen button:hover .closer {
-			transform: translateY(-3px) scale(1.1);
-		}
-	}
-
-	.screen button:active .closer {
-		transform: translateY(3px) scale(0.96);
+		border-radius: 10px;
+		background: var(--hot);
+		color: var(--on);
+		font-size: 20px;
 	}
 
 	figcaption {
 		position: relative;
 		width: min(560px, 100%);
 		min-width: min(300px, 82vw);
-		margin-top: 20px;
-		padding: 16px 22px 18px;
-		border-radius: min(var(--curve), 22px);
-		background: linear-gradient(165deg, var(--key), var(--key-under));
-		box-shadow:
-			inset 0 0 0 1px var(--edge),
-			5px 6px 0 var(--under);
+		margin-top: 16px;
+		padding: 14px 18px 16px;
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--paper) 94%, transparent);
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 		opacity: calc(1 - var(--away) * 1.4);
+	}
+
+	figcaption h3 {
+		font-size: 19px;
+		line-height: 28px;
 	}
 
 	figcaption p {
 		margin-top: 4px;
 		color: var(--soft);
-		font-size: 16px;
-		line-height: 1.5;
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	.top,
 	.bottom {
-		position: absolute;
-		pointer-events: none;
-	}
-
-	i {
-		position: absolute;
-		display: block;
-	}
-
-	/* The clinic: a monitor with its own pulse, on a stand. */
-	[data-world="clinic"] .device {
-		padding: 14px 14px 46px;
-		background: linear-gradient(160deg, #ffffff, #b9c8d0);
-	}
-
-	[data-world="clinic"] .bottom {
-		inset: auto 14px 0;
-		height: 46px;
-	}
-
-	/* A heartbeat along the lower edge. */
-	[data-world="clinic"] .bottom i:nth-child(1) {
-		inset: 9px 120px 9px 6px;
-		border-radius: 8px;
-		background:
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28'%3E%3Cpath d='M0 14h34l5-6 5 6h8l4 10 8-22 7 18 4-6h45' fill='none' stroke='%23ff5cc0' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 120px 28px repeat-x,
-			#0d2f3e;
-	}
-
-	[data-world="clinic"] .bottom i:nth-child(2) {
-		right: 64px;
-		top: 11px;
-		width: 24px;
-		height: 24px;
-		background: #f0455c;
-		clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%);
-	}
-
-	[data-world="clinic"] .bottom i:nth-child(3) {
-		right: 16px;
-		top: 10px;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		background: radial-gradient(circle, #1f9c8c 35%, #17665c 40% 62%, #fff1dc 66%);
-	}
-
-	/* The park: ears, and a collar with a tag. */
-	[data-world="park"] .device {
-		padding: 13px 13px 15px;
-		border-radius: 44px;
-	}
-
-	[data-world="park"] .screen {
-		border-radius: 32px;
-	}
-
-	[data-world="park"] .top {
-		inset: -34px 0 auto;
-		height: 60px;
-		z-index: -1;
-	}
-
-	[data-world="park"] .top i:nth-child(-n + 2) {
-		left: 12%;
-		top: 0;
-		width: 25%;
-		max-width: 92px;
-		height: 76px;
-		border-radius: 60% 60% 30% 30% / 75% 75% 25% 25%;
-		background: radial-gradient(56% 56% at 50% 64%, #f2b090 40%, transparent 42%), linear-gradient(#a56a45, #6d4029);
-		rotate: -14deg;
-	}
-
-	[data-world="park"] .top i:nth-child(2) {
-		left: auto;
-		right: 12%;
-		rotate: 14deg;
-	}
-
-	/* The arcade: a lit sign on top, a stick and two buttons below. */
-	[data-world="arcade"] .device {
-		padding: 38px 20px 66px;
-		border-radius: 10px;
-		background:
-			linear-gradient(90deg, #ffd23c 0 5px, transparent 5px calc(100% - 5px), #ffd23c calc(100% - 5px)),
-			linear-gradient(180deg, #f2452f, #16245f 38px, #0e1746 80%, #2458c8);
-	}
-
-	[data-world="arcade"] .screen {
-		border-radius: 4px;
-	}
-
-	[data-world="arcade"] .top {
-		inset: 11px 26px auto;
-		height: 16px;
-		background: radial-gradient(circle, #fff 0 3px, rgba(255, 220, 140, 0.7) 4px, transparent 7px) 0 0 / 34px 16px round;
-	}
-
-	[data-world="arcade"] .bottom {
-		inset: auto 34px 0;
-		height: 66px;
-	}
-
-	[data-world="arcade"] .bottom i:nth-child(1) {
-		left: 10px;
-		bottom: 12px;
-		width: 44px;
-		height: 14px;
-		border-radius: 50%;
-		background: #0a1032;
-		box-shadow: 0 -12px 0 -4px #0a1032;
-	}
-
-	[data-world="arcade"] .bottom i:nth-child(1)::before {
-		content: "";
-		position: absolute;
-		left: 19px;
-		bottom: 7px;
-		width: 6px;
-		height: 26px;
-		background: #c3cde8;
-		rotate: 12deg;
-		transform-origin: bottom;
-	}
-
-	[data-world="arcade"] .bottom i:nth-child(1)::after {
-		content: "";
-		position: absolute;
-		left: 16px;
-		bottom: 28px;
-		width: 22px;
-		height: 22px;
-		border-radius: 50%;
-		background: radial-gradient(circle at 35% 30%, #ff9a86, #f2452f 55%);
-	}
-
-	[data-world="arcade"] .bottom i:nth-child(n + 2) {
-		right: 12px;
-		bottom: 18px;
-		width: 30px;
-		height: 24px;
-		border-radius: 50%;
-		background: radial-gradient(circle at 45% 30%, #a8d0ff, #2f7bff 60%);
-		box-shadow: 0 6px 0 #173f96;
-	}
-
-	[data-world="arcade"] .bottom i:nth-child(3) {
-		right: 56px;
-		background: radial-gradient(circle at 45% 30%, #fff0b0, #ffc31f 60%);
-		box-shadow: 0 6px 0 #96700c;
-	}
-
-	/* Memory: a server drawer with lights, vents and two handles. */
-	[data-world="memory"] .device {
-		padding: 34px 34px 18px;
-		border-radius: 10px;
-		background: linear-gradient(180deg, var(--chosen), var(--key) 30px, var(--key-under));
-	}
-
-	[data-world="memory"] .device::before,
-	[data-world="memory"] .device::after {
-		content: "";
-		position: absolute;
-		left: 10px;
-		top: 30%;
-		bottom: 30%;
-		width: 12px;
-		border-radius: 6px;
-		background: linear-gradient(90deg, #e8d9d2, #a08078);
-	}
-
-	[data-world="memory"] .device::after {
-		left: auto;
-		right: 10px;
-	}
-
-	[data-world="memory"] .screen {
-		border-radius: 6px;
-	}
-
-	[data-world="memory"] .top {
-		inset: 13px 34px auto;
-		height: 9px;
-		background: repeating-linear-gradient(90deg, rgba(255, 210, 150, 0.35) 0 14px, transparent 14px 20px) 78px 0 / calc(100% - 78px) 100% no-repeat;
-	}
-
-	[data-world="memory"] .top i {
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: #4ade80;
-		box-shadow: 0 0 8px #4ade80;
-	}
-
-	[data-world="memory"] .top i:nth-child(2) {
-		left: 20px;
-		background: #ffb066;
-		box-shadow: 0 0 8px #ffb066;
-	}
-
-	[data-world="memory"] .top i:nth-child(3) {
-		left: 40px;
-		background: #ff4e3d;
-		box-shadow: 0 0 8px #ff4e3d;
+		display: none;
 	}
 
 	@media (max-width: 760px), (max-aspect-ratio: 19/20) {
@@ -532,17 +318,15 @@
 
 		.device {
 			padding: 9px;
-			border-radius: 18px;
-			box-shadow:
-				inset 0 0 0 1px var(--edge),
-				0 0 30px -8px var(--aura);
+			border-radius: 14px;
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 		}
 
 		.closer {
 			right: 8px;
 			bottom: 8px;
-			width: 38px;
-			height: 38px;
+			width: 44px;
+			height: 44px;
 			font-size: 19px;
 		}
 
@@ -551,64 +335,14 @@
 			padding: 12px 16px 14px;
 		}
 
+		figcaption h3 {
+			font-size: 17px;
+			line-height: 25px;
+		}
+
 		figcaption p {
-			font-size: 15px;
-			line-height: 1.42;
-		}
-
-		[data-world="clinic"] .device {
-			padding: 9px 9px 34px;
-		}
-
-		[data-world="clinic"] .bottom {
-			inset: auto 9px 0;
-			height: 34px;
-		}
-
-		[data-world="clinic"] .bottom i:nth-child(1) {
-			inset: 6px 84px 6px 3px;
-		}
-
-		[data-world="clinic"] .bottom i:nth-child(2) {
-			right: 46px;
-			top: 7px;
-			width: 20px;
-			height: 20px;
-		}
-
-		[data-world="clinic"] .bottom i:nth-child(3) {
-			right: 10px;
-			top: 6px;
-			width: 22px;
-			height: 22px;
-		}
-
-		[data-world="arcade"] .device {
-			padding: 26px 12px 54px;
-		}
-
-		[data-world="arcade"] .top {
-			inset: 6px 16px auto;
-		}
-
-		[data-world="arcade"] .bottom {
-			inset: auto 16px 0;
-			height: 54px;
-			transform: scale(0.8);
-			transform-origin: bottom;
-		}
-
-		[data-world="memory"] .device {
-			padding: 24px 10px 10px;
-		}
-
-		[data-world="memory"] .device::before,
-		[data-world="memory"] .device::after {
-			display: none;
-		}
-
-		[data-world="memory"] .top {
-			inset: 8px 12px auto;
+			font-size: 16px;
+			line-height: 24px;
 		}
 	}
 </style>
