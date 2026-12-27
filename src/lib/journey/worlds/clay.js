@@ -12,6 +12,11 @@ async function unzip(file) {
 	return gunzipSync(new Uint8Array(await file.arrayBuffer())).slice().buffer;
 }
 
+/** Goes up when a file in static/models changes, so that nobody gets an old one from their browser. */
+const EDITION = 1;
+/** Everything that was sculpted. The website fetches these files while it builds the first piece of the road. */
+export const fetchModels = () => Promise.all(["people", "animals", "things"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
+
 /** Fetches a box of models. Asking twice is free. It never fails: without the file the models are simply missing. */
 export function fetchBox(name, url) {
 	if (!boxes.has(name)) {
@@ -21,7 +26,7 @@ export function fetchBox(name, url) {
 			for (const pause of [0, 700, 2500]) {
 				if (pause) await new Promise((done) => setTimeout(done, pause));
 				try {
-					const answer = await fetch(url);
+					const answer = await fetch(url, { signal: AbortSignal.timeout?.(25000) });
 					if (!answer.ok) continue;
 					const bytes = await unzip(await answer.blob());
 					const length = new DataView(bytes).getUint32(0, true);
@@ -80,8 +85,9 @@ const tint = new Color();
  * @param {string} name The box.
  * @param {string[]} models
  * @param {Record<string, string>} colours By the slots of the models.
+ * @param {string[]} [painted] The slots that take the colour of every single copy, when there are many.
  */
-export function assemble(name, models, colours) {
+export function assemble(name, models, colours, painted) {
 	const box = boxes.get(name);
 	const parts = models.flatMap((model) => box?.models[model] ?? []).flatMap((part) => (part.twin ? [[part, 1], [part, -1]] : [[part, 1]]));
 	const boned = box?.bones?.length > 0;
@@ -110,6 +116,7 @@ export function assemble(name, models, colours) {
 			const own = (point + i) * 4;
 			stuff[own] = kind;
 			stuff[own + 1] = (255 - (from.light[i] & 255)) * 0.7;
+			stuff[own + 3] = painted && !painted.includes(part.slot) ? 1 : 0;
 			if (!boned) continue;
 			for (let c = 0; c < 2; c++) joints[own + c] = side > 0 ? from.joints[i * 2 + c] : other[from.joints[i * 2 + c]];
 			weights[own + 1] = from.weights[i] & 255;
@@ -134,6 +141,21 @@ export function assemble(name, models, colours) {
 	}
 	whole.setIndex(new BufferAttribute(index, 1));
 	return whole;
+}
+
+const casts = new Map();
+/** A sculpted thing, ready for the workshop. The same thing in the same colours is only made once. */
+export function cast(model, colours, name = "things") {
+	const key = `${name} ${model} ${JSON.stringify(colours)}`;
+	const old = casts.get(key);
+	if (old) return old;
+	const matte = assemble(name, [model], colours);
+	matte.computeBoundingBox();
+	const { min, max } = matte.boundingBox;
+	if (min.y < 0.06) matte.userData.foot = [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) * 0.92, (max.z - min.z) * 0.92];
+	const made = { matte };
+	if (boxes.get(name)?.bytes) casts.set(key, made);
+	return made;
 }
 
 /** The bones of a box, hanging on each other, in the pose the models were made in. */

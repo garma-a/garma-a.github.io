@@ -64,14 +64,16 @@ export function person(kit, parent, looks = {}) {
 	const { low, back, legs: bent } = POSES[pose];
 	bone("hips").position.y += low;
 	bone("hips").position.z += back;
+	// First aside, then up: so the knees point outwards and the shins still hang straight down.
+	for (const side of ["L", "R"]) bone(`thigh${side}`).rotation.order = "YXZ";
 	for (const [name, angle] of bent) bone(name).rotation.x = angle;
 	if (pose === "stand") {
 		// Nobody stands like a soldier: the feet point outwards.
 		bone("footL").rotation.y = -0.16;
 		bone("footR").rotation.y = 0.2;
 	} else if (pose === "sit") {
-		bone("thighL").rotation.y = -0.1;
-		bone("thighR").rotation.y = 0.12;
+		bone("thighL").rotation.y = -0.16;
+		bone("thighR").rotation.y = 0.1;
 	}
 
 	const arms = ["L", "R"].map((letter) => {
@@ -85,6 +87,9 @@ export function person(kit, parent, looks = {}) {
 	const wide = woman ? 0.9 : 1;
 	const start = kit.seeded(x * 3.1 + z * 7.7 + size) * 9;
 	const one = {
+		cross: 0,
+		/** Looks straight ahead instead of around. */
+		stares: false,
 		root, body: bone("body"), head: bone("head"), arms,
 		left: arms[0],
 		right: arms[1],
@@ -107,11 +112,13 @@ export function person(kit, parent, looks = {}) {
 			const wink = t % 3.7;
 			const again = Math.floor(t / 3.7) % 3 === 0 ? 0.34 : 0;
 			const shut = Math.max(0, 1 - Math.abs(wink - 0.09) / 0.09, again ? 1 - Math.abs(wink - again) / 0.09 : 0);
-			bone("lids").rotation.x = shut * 1.06 - 0.1;
+			// `cross` from 0 to 1: narrow eyes that stare.
+			bone("lids").rotation.x = Math.max(shut * 1.06, one.cross * 0.34) - 0.1;
 			// Eyes jump, they do not glide.
 			const step = Math.floor(t / 1.9);
-			const aside = (kit.seeded(step + start) - 0.5) * 0.42;
-			const down = (kit.seeded(step * 1.7 + start) - 0.5) * 0.16;
+			const free = one.stares ? 0.25 : 1;
+			const aside = (kit.seeded(step + start) - 0.5) * 0.42 * free;
+			const down = (kit.seeded(step * 1.7 + start) - 0.5) * 0.16 * free;
 			for (const eye of ["eyeL", "eyeR"]) {
 				const { rotation } = bone(eye);
 				rotation.y += (aside - rotation.y) * 0.35;

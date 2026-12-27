@@ -84,6 +84,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const upright = isUpright();
 	// Bumps, shadows and rooms behind windows, for devices that can take it.
 	const rich = !phone && (navigator.hardwareConcurrency ?? 8) > 4;
+	// People, animals and furniture come in files of their own. They travel while the first piece is built.
+	let sculpted = false;
+	const models = fetchModels().then(() => (sculpted = true));
 	const renderer = await createRenderer(canvas);
 	let dispose = () => {
 		renderer.dispose();
@@ -658,6 +661,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			const { closest, way } = next;
 			// Close by, nobody wants to wait. Further away there is no hurry.
 			await (way < SIGHT + 10 ? breath() : quietMoment());
+			// The first piece needs none of the models, and nobody stares at an empty page because of them.
+			if (!sculpted && (only || way > 9)) await Promise.race([models, new Promise((done) => setTimeout(done, reach === SIGHT ? 6000 : 60000))]);
 			if (gone) return;
 			try {
 				closest.update = (await finished(closest.build())) ?? closest.update;

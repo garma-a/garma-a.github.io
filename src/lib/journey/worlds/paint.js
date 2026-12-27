@@ -47,7 +47,7 @@ const FINISHES = {
 	leaf: [0.72, 0, 0.95, 0.42, 1.3, 2],
 	bark: [0.95, 0, 0.7, 0.34, 1.2, 1],
 	grass: [0.9, 0, 0.8, 0.3, 0.6, 1],
-	fur: [0.95, 0, 1.5, 0.16, 0.5, 1],
+	fur: [0.95, 0, 3.4, 0.11, 0.42, 1],
 	rubber: [0.8, 0, 1, 0.08, 0.1, 3],
 	glass: [0.08, 0.2, 0.2, 0, 0, 0],
 	window: [0.12, 0.15, 0.3, 0, 0, 0],
@@ -148,6 +148,10 @@ export function painted(shared, rich) {
 				`#include <begin_vertex>
 				vSpot = position;
 				vFace = normal;
+				#ifdef USE_INSTANCING_COLOR
+					// A brown dog has a white glint in its eyes, too.
+					if (stuff.w > 0.5) vColor.rgb = color.rgb;
+				#endif
 				mat4 mine = modelMatrix;
 				#ifdef USE_INSTANCING
 					mine = modelMatrix * instanceMatrix;

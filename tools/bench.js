@@ -49,7 +49,7 @@ const seeded = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v -
 const kit = { shop, phone, rich: !phone, seeded, palette, color: new Color(), sheet: paint.sheet, dimLight: new MeshStandardMaterial({ vertexColors: true, color: "#85858f" }), ball: { x: 0, y: 0, z: 0, speed: 0 }, eye: camera.position };
 const group = new Group();
 scene.add(group);
-await Promise.all((ask.get("box") ?? "people").split(",").map((name) => fetchBox(name, `/static/models/${name}.bin?${Date.now()}`)));
+await Promise.all((ask.get("box") ?? "people,animals,things").split(",").map((name) => fetchBox(name, `/static/models/${name}.bin?${Date.now()}`)));
 const started = performance.now();
 const { default: show } = await import(`./shows/${ask.get("show")}.js`);
 let made = show(kit, group);
