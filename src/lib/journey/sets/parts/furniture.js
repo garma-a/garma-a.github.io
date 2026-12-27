@@ -1,5 +1,5 @@
 import { cast } from "../../worlds/clay.js";
-import { ball, brick, cone, crossShape, cut, lathe, mold, pill, post, ring, scanned } from "../../worlds/mold.js";
+import { ball, brick, crossShape, cut, lathe, mold, pill, post, ring, scanned } from "../../worlds/mold.js";
 
 /* What stands around the people: benches, desks, machines, bags and mugs. Everything is about as
    large as next to somebody who is 1.95 high, and its front looks toward the visitor. */
@@ -213,10 +213,3 @@ export const monstera = (kind = "pot") => scanned(kind, cast("monstera", { leaf:
 
 export const chair = () => cast("chair", { fabric: "#b8475a", dark: "#262a3c", metal: "#aab0bf", wheel: "#15171f" });
 export const duck = () => cast("duck", { fabric: "#e9b93c", accent: "#d9702f", dark: "#1a1a22" });
-
-/** A cone that says that somebody is at work here. */
-export const cone1 = mold(() => [
-	[brick(0.34, 0.03, 0.34, 0.01), "#2b2b31", [0, 0.015, 0], [0, 0, 0], 1, 0, "rubber"],
-	[cone(0.125, 0.5, 24), "#d9582c", [0, 0.27, 0], [0, 0, 0], 1, 0, "plastic"],
-	...[[0.2, 0.09], [0.33, 0.057]].map(([y, r]) => [post(r - 0.012, r + 0.006, 0.07, 24, true), "#f2eee4", [0, y, 0], [0, 0, 0], 1, 0, "paper"]),
-]);

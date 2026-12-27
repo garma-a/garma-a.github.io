@@ -2,13 +2,11 @@ import {
 	AdditiveBlending,
 	BoxGeometry,
 	Color,
-	CylinderGeometry,
 	DirectionalLight,
 	Euler,
 	Fog,
 	Group,
 	HemisphereLight,
-	InstancedMesh,
 	MathUtils,
 	Matrix4,
 	Mesh,
@@ -42,7 +40,7 @@ import { sets, toys } from "./sets/index.js";
 import { PACE, trail } from "./trail.js";
 import { district } from "./worlds/city/index.js";
 import { fetchModels, putAway } from "./worlds/clay.js";
-import { lathe, mold, post, roundBox, tidy, workshop } from "./worlds/mold.js";
+import { mold, roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
 const FLOOR = -0.6;

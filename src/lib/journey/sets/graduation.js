@@ -1,5 +1,5 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
-import { brick, cone, lathe, mold, pill, post, ring } from "../worlds/mold.js";
+import { brick, lathe, mold, pill, post, ring } from "../worlds/mold.js";
 import { around, monstera } from "./parts/furniture.js";
 import { person } from "./parts/people.js";
 

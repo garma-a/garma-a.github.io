@@ -81,16 +81,3 @@ export function flags(kit, group, spots) {
 		hung.done();
 	};
 }
-
-export function boats(kit, group, spots) {
-	const hull = mold(() => [
-		[ball(0.55, 8, 6), "#8a6248", [0, 0.1, 0], [0, 0, 0], [0.42, 0.26, 1.45], 0, "wood"],
-		[ball(0.08, 6, 4), "#5a4030", [0, 0.55, 0], [0, 0, 0], [0.3, 6, 0.3], 0, "wood"],
-		[ball(0.7, 6, 4), "#f1ece2", [0.08, 0.95, 0], [0, 0.15, 0], [0.06, 1.15, 0.72], 0, "cloth"],
-	]);
-	const fleet = kit.shop.plant(group, hull, spots);
-	return (clock) => {
-		spots.forEach((spot, i) => fleet.move(i, { ...spot, x: spot.x + Math.sin(clock * 0.25 + i) * 0.4, rz: Math.sin(clock * 0.4 + i) * 0.04 }));
-		fleet.done();
-	};
-}

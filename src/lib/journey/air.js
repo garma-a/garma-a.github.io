@@ -11,7 +11,6 @@ import {
 	Scene,
 	ShaderMaterial,
 	SphereGeometry,
-	Vector2,
 	Vector3,
 } from "three";
 import { SURFACE } from "./surfaces.js";

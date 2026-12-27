@@ -114,17 +114,6 @@ export function crossShape(size, arm = size * 0.34) {
 	return s;
 }
 
-export function heartShape(size) {
-	const k = size;
-	const s = new Shape();
-	s.moveTo(0, -k);
-	s.bezierCurveTo(-0.35 * k, -0.62 * k, -1.1 * k, -0.2 * k, -1.02 * k, 0.38 * k);
-	s.bezierCurveTo(-0.95 * k, 0.92 * k, -0.25 * k, 1.02 * k, 0, 0.5 * k);
-	s.bezierCurveTo(0.25 * k, 1.02 * k, 0.95 * k, 0.92 * k, 1.02 * k, 0.38 * k);
-	s.bezierCurveTo(1.1 * k, -0.2 * k, 0.35 * k, -0.62 * k, 0, -k);
-	return s;
-}
-
 export function starShape(size, points = 5) {
 	const s = new Shape();
 	for (let i = 0; i < points * 2; i++) {

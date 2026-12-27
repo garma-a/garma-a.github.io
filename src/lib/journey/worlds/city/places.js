@@ -452,11 +452,6 @@ export const tower = mold(() => {
 	return parts;
 });
 
-export const river = mold(() => [
-	[brick(18, 0.035, 4.6, 0.01), "#1a3058", [0, 0.018, 0], [0, 0, 0], 1, 0, "water"],
-	[brick(18, 0.02, 0.4, 0.01), "#2a4068", [0, 0.03, 2.1], [0, 0, 0], 1, 0, "water"],
-]);
-
 export const hospital = mold(() => {
 	const parts = [];
 	add(parts, brick(4.2, 3.4, 2.4, 0.05), "#c8c0b4", [0, 1.7, -1.1], [0, 0, 0], 1, 0, "plaster");

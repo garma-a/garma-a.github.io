@@ -64,17 +64,6 @@ const HOUSE_OF = {
 	door: "cairoDoorHouse",
 };
 
-const PAVE = {
-	home: "#6468a4",
-	about: "#6266a2",
-	contact: "#60649e",
-	experience: "#b48474",
-	stack: "#547098",
-	projects: "#4e8486",
-	more: "#5e7c6c",
-	education: "#8e7aa4",
-};
-
 function shade(hex, amount) {
 	const c = new Color(hex);
 	c.multiplyScalar(1 + amount);

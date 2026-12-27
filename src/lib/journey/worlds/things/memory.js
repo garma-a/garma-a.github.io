@@ -29,7 +29,6 @@ const tube = (points, r, color, steps = 10) => [new TubeGeometry(new CatmullRomC
 /** Width of one cabinet, and how high it is. */
 const WIDE = 0.78;
 const HIGH = 2.24;
-const UNIT = 0.0445 * 2;
 
 /** What sits in a cabinet, from the bottom to the top: servers, disks, switches and empty places. */
 const units = (seed, x, rich) => {
