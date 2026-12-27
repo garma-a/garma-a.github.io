@@ -1,4 +1,5 @@
 import { Group } from "three";
+import { HALF } from "../road.js";
 import { herd } from "./animals.js";
 import { ball, brick, mold, post } from "./mold.js";
 import { bone, casts, house, lampPost, pin, toyBall, van } from "./things/park.js";
@@ -143,12 +144,14 @@ export const park = {
 		const zMid = (from + to) / 2;
 		const still = [];
 		const put = (cast, spots) => still.push([cast, spots]);
-		const path = clear < 5 ? c.gravelPhone : c.gravelDesk;
-		const pathW = clear < 5 ? 2.68 : 5.08;
+		const narrow = HALF < 3.2;
+		const path = narrow ? c.gravelPhone : c.gravelDesk;
+		const pathW = narrow ? 0.9 : 1.7;
+		const pathX = HALF + 0.42 + pathW / 2;
 		for (const side of [-1, 1]) {
-			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+			put(path, [{ x: side * pathX, z: zMid, along: kit.road, from, to }]);
 			put(c.lawn, [{ x: side * (clear + 5.15), z: zMid, along: kit.road, from, to }]);
-			put(c.border, [{ x: side * (1.32 + pathW + 0.08), z: zMid, along: kit.road, from, to }]);
+			put(c.border, [{ x: side * (pathX + pathW / 2 + 0.08), z: zMid, along: kit.road, from, to }]);
 			put(c.mow, [{ x: side * (clear + 1.8), z: zMid, along: kit.road, from, to }]);
 			put(c.mow, [{ x: side * (clear + 3.7), z: zMid, along: kit.road, from, to }]);
 			if (dense) put(c.mow, [{ x: side * (clear + 5.9), z: zMid, along: kit.road, from, to }]);

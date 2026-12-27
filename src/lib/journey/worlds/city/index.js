@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh } from "three";
 import { mix } from "../../palettes.js";
 import { finishOf } from "../paint.js";
+import { HALF } from "../../road.js";
 import { person } from "../../sets/parts/people.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
 import { pick } from "./photographed.js";
@@ -78,7 +79,7 @@ function shade(hex, amount) {
 }
 
 function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home") {
-	const inner = 1.5;
+	const inner = HALF + 0.32;
 	const outer = clear + 3.05;
 	const positions = [];
 	const normals = [];
@@ -88,12 +89,12 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 	const cracks = [];
 	const stone = finishOf("hewn");
 	const metal = finishOf("metal");
-	const base = PAVE[id] ?? PAVE.home;
-	const joint = shade(mix(base, tones.roof, 0.34), -0.1);
-	const kerb = shade(mix(base, tones.roof, 0.18), -0.08);
-	const drain = shade(mix(base, tones.roof, 0.46), -0.14);
-	const border = shade(mix(base, tones.roof, 0.28), -0.12);
-	const cobble = shade(mix(base, tones.roof, 0.22), -0.14);
+	const base = "#8d8680";
+	const joint = shade(mix(base, "#5c564e", 0.4), -0.08);
+	const kerb = shade("#9a9288", -0.04);
+	const drain = shade("#4a4640", -0.06);
+	const border = shade("#7a746c", -0.06);
+	const cobble = shade("#6e6860", -0.04);
 	const push = (x, y, z, color, kind, nx, ny, nz) => {
 		positions.push(x, y, z);
 		normals.push(nx, ny, nz);
@@ -132,16 +133,10 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 		return [x + px * Math.cos(turn), ry + y, along - px * Math.sin(turn)];
 	};
 	const inPit = (side, z, across) => pits.some((pit) => pit.side === side && Math.abs(pit.z - z) < 0.55 && across > pit.across - 0.5 && across < pit.across + 0.5);
-	const tile = rich ? 0.4 : 0.72;
-	const gap = rich ? 0.014 : 0.02;
+	const tile = rich ? 0.74 : 0.92;
+	const gap = rich ? 0.028 : 0.034;
 	for (const side of [-1, 1]) {
-		for (let z = from; z > to; z -= 0.7) {
-			const z1 = Math.max(to, z - 0.68);
-			quad(place(side, z, inner, 0.125), place(side, z, inner + 0.2, 0.125), place(side, z1, inner, 0.125), place(side, z1, inner + 0.2, 0.125), kerb);
-			quad(place(side, z, inner, 0.125), place(side, z, inner, 0.02), place(side, z1, inner, 0.125), place(side, z1, inner, 0.02), shade(kerb, -0.1), stone, [-side, 0, 0]);
-			quad(place(side, z, inner + 0.2, 0.125), place(side, z, inner + 0.2, 0.04), place(side, z1, inner + 0.2, 0.125), place(side, z1, inner + 0.2, 0.04), shade(kerb, -0.04), stone, [side, 0, 0]);
-			quad(place(side, z, inner + 0.2, 0.032), place(side, z, inner + 0.36, 0.032), place(side, z1, inner + 0.2, 0.032), place(side, z1, inner + 0.36, 0.032), drain);
-		}
+		// The kerb itself belongs to the road. The pavement starts just outside it.
 		quad(place(side, from, inner + 0.36, 0.028), place(side, from, outer, 0.028), place(side, to, inner + 0.36, 0.028), place(side, to, outer, 0.028), joint);
 		let z = from;
 		let row = 0;
@@ -166,10 +161,10 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home"
 							|| ((row === dRow + 12 || row === dRow + 13) && (col === dCol + 1 || col === dCol + 2));
 						const edge = midX > outer - tile * 0.85;
 						const tone = diamond
-							? shade(mix(base, "#efe8dc", 0.22), 0.06)
+							? shade(mix(base, "#cfc4b0", 0.18), 0.04)
 							: edge
 								? border
-								: shade(mix(base, tones.wall, 0.05 + near * 0.06), step);
+								: shade(mix(base, "#8a8074", 0.16 + near * 0.1), step * 1.4);
 						quad(place(side, z, left, 0.044), place(side, z, x1, 0.044), place(side, z1, left, 0.044), place(side, z1, x1, 0.044), tone);
 						if (luck > 0.982 && midX > outer - 0.7) cracks.push({ side, z: midZ, across: midX });
 					}
@@ -352,8 +347,9 @@ function lampsInPairs(kit, at, from, to, side, clear) {
 	const spots = [];
 	let z = from - 1.2 - kit.seeded(side + 2) * 1.4;
 	while (z > to + 1) {
-		spots.push(spotAt(at, side, z, clear - 0.18, { s: 0.96 + kit.seeded(z) * 0.08 }));
-		if (kit.seeded(z + 4) > 0.35) spots.push(spotAt(at, side, z - 1.35, clear - 0.12, { s: 0.94 + kit.seeded(z + 1) * 0.1 }));
+		const verge = Math.max(clear - 0.18, HALF + 0.7);
+		spots.push(spotAt(at, side, z, verge, { s: 0.96 + kit.seeded(z) * 0.08 }));
+		if (kit.seeded(z + 4) > 0.35) spots.push(spotAt(at, side, z - 1.35, verge + 0.06, { s: 0.94 + kit.seeded(z + 1) * 0.1 }));
 		z -= 7.4 + kit.seeded(z) * 2.2;
 	}
 	return spots;
@@ -402,10 +398,11 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 	putRow(weed, grass);
 
 	for (const side of [-1, 1]) {
-		putRow(lamp, id === "home" ? lampsInPairs(kit, at, from, to, side, clear) : spotsAlong(kit, at, from, to, side, clear - 0.15, 7.6, 2, 0.18));
-		putRow(bin, spotsAlong(kit, at, from, to, side, clear - 0.05, 9.2, 6, 0.4));
-		if (kit.seeded(from + side) > 0.42) putRow(bench, spotsAlong(kit, at, from, to, side, clear - 0.5, 12, 8, 0.2).slice(0, 1));
-		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, clear - 0.2, 10, 10, 0.45));
+		const verge = Math.max(clear - 0.15, HALF + 0.75);
+		putRow(lamp, id === "home" ? lampsInPairs(kit, at, from, to, side, clear) : spotsAlong(kit, at, from, to, side, verge, 7.6, 2, 0.18));
+		putRow(bin, spotsAlong(kit, at, from, to, side, Math.max(clear - 0.05, HALF + 0.7), 9.2, 6, 0.4));
+		if (kit.seeded(from + side) > 0.42) putRow(bench, spotsAlong(kit, at, from, to, side, Math.max(clear - 0.5, HALF + 0.85), 12, 8, 0.2).slice(0, 1));
+		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, Math.max(clear - 0.2, HALF + 0.7), 10, 10, 0.45));
 		const wood = rich ? fullTrees : lightTrees;
 		if (pits.length) putRow(wood.palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 1.32 + kit.seeded(pit.z) * 0.22 })));
 		if (id === "experience" || id === "more") putRow(wood.ficus, spotsAlong(kit, at, from, to, side, clear + 0.6, 9.5, 14, 0.3).slice(0, rich ? 2 : 1).map((spot) => ({ ...spot, s: spot.s * 1.45, color: undefined })));

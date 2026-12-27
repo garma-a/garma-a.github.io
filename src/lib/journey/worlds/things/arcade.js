@@ -31,9 +31,9 @@ const teaGlass = (x, y, z, turn = 0) => [
 
 const tilesOf = (wide, rich) => {
 	// Night light lifts the floor, so the cement sits darker than the people and screens.
-	const cream = mix(TILE[0], INK, 0.26);
-	const brickRed = mix(TILE[1], INK, 0.16);
-	const petrol = mix(TILE[2], INK, 0.18);
+	const cream = mix("#8a8178", INK, 0.12);
+	const brickRed = mix("#6e675f", INK, 0.08);
+	const petrol = mix("#7a736a", INK, 0.1);
 	const paint = [cream, petrol, brickRed];
 	// One 4 by 4 motif: cream field, petrol corners, brick centres. Whole tiles, joints aligned.
 	const motif = [
@@ -53,7 +53,7 @@ const tilesOf = (wide, rich) => {
 		for (let k = 0; k < rows; k++) {
 			const worn = dice(i * 17 + k * 9 + wide) > 0.94;
 			const tone = paint[motif[k % 4][i % 4]];
-			parts.push([brick(cell - 0.05, 0.014, deep - 0.05, 0.004), worn ? mix(tone, INK, 0.08) : tone, [x0 + i * cell, 0.044, z0 + k * deep], [0, 0, 0], 1, 0, "hewn"]);
+			parts.push([brick(cell - 0.05, 0.014, deep - 0.05, 0.004), worn ? mix(tone, INK, 0.08) : tone, [x0 + i * cell, 0.044, z0 + k * deep], [0, (dice(i * 3 + k) - 0.5) * 0.2, 0], 1, 0, "cobble"]);
 		}
 	}
 	parts.push([brick(0.12, 0.05, 22.2, 0.008), mix(GROUT, INK, 0.22), [-wide / 2 + 0.06, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
@@ -152,8 +152,8 @@ const digit = (n, x, y, z) => {
 };
 
 export const casts = (rich) => ({
-	tilesDesk: mold(() => tilesOf(5.08, rich)),
-	tilesPhone: mold(() => tilesOf(2.68, false)),
+	tilesDesk: mold(() => tilesOf(1.7, rich)),
+	tilesPhone: mold(() => tilesOf(0.9, false)),
 	table: mold(() => [
 		[lathe([[0, 0], [0.46, 0], [0.48, 0.025], [0.44, 0.04], [0, 0.04]], 18), BRASS, [0, 0.76, 0], [0, 0, 0], 1, 0, "gold"],
 		[ring(0.46, 0.018, Math.PI * 2, 18, 6), mix(BRASS, CREAM, 0.15), [0, 0.78, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],

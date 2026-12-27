@@ -77,7 +77,7 @@ const pawPrint = (x, z, ry) => {
 const earth = (wide, rich) => {
 	const soil = mix(SAND, BARK, 0.22);
 	const soil2 = mix(SAND, WALL, 0.18);
-	const parts = [[brick(wide, 0.034, 22.4, 0.006), soil, [0, 0.017, 0], [0, 0, 0], 1, 0, "stone"]];
+	const parts = [[brick(wide, 0.034, 22.4, 0.006), soil, [0, 0.017, 0], [0, 0, 0], 1, 0, "soil"]];
 	const cell = rich ? 0.72 : 1.05;
 	const cols = Math.max(2, Math.floor((wide - 0.16) / cell));
 	const rows = Math.round(22 / cell);
@@ -316,8 +316,8 @@ export const casts = (rich) => ({
 		[brick(0.32, 0.32, 0.03, 0.01), "#8eb8c4", [0.45, 0.85, 0.62], [0, 0, 0], 1, 0, "window"],
 		[brick(0.32, 0.32, 0.03, 0.01), "#8eb8c4", [-0.45, 0.85, 0.62], [0, 0, 0], 1, 0.9, "window"],
 	]),
-	gravelDesk: mold(() => earth(5.08, true)),
-	gravelPhone: mold(() => earth(2.68, false)),
+	gravelDesk: mold(() => earth(1.7, true)),
+	gravelPhone: mold(() => earth(0.9, false)),
 	lawn: mold(() => lawnOf(rich)),
 	border: mold(() => fieldStones(rich)),
 	clover: mold(() => [

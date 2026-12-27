@@ -1,6 +1,6 @@
 import { Color, Group, InstancedMesh, MeshBasicMaterial, Shape } from "three";
 import { mix } from "./palettes.js";
-import { RISE } from "./road.js";
+import { HALF as ROAD, RISE, WALK } from "./road.js";
 import { around } from "./sets/parts/furniture.js";
 import { bolts, framed, marquee, truss } from "./sets/parts/signs.js";
 import { ball, brick, crossShape, cut, lathe, mold, pill, plateShape, post, ring, roundBox } from "./worlds/mold.js";
@@ -14,7 +14,8 @@ const lay = [Math.PI / 2, 0, 0];
 
 /* ───────── Lamps and flags on a string ───────── */
 
-const HALF = 2.3; // Where the poles stand.
+/** Poles stand on the pavement, just outside the kerb. */
+const span = () => ROAD + 0.55;
 const HIGH = 3.95;
 const LAMPS = 9;
 /** How high the string hangs, from -1 to 1 across the road. */
@@ -26,25 +27,25 @@ const string = ({ frame, metal, line, second, card }, phone) => {
 	const wires = phone ? 8 : 16;
 	return mold([
 		...[-1, 1].flatMap((s) => [
-			[lathe([[0.001, 0], [0.13, 0], [0.13, 0.05], [0.085, 0.1], [0.07, 0.3], [0.042, 0.36], [0.036, HIGH], [0.001, HIGH]], phone ? 10 : 16), pole, [s * HALF, 0, 0], flat, 1, 0, "enamel"],
-			[ball(0.06, 12, 9), "#c9a45c", [s * HALF, HIGH + 0.05, 0], flat, 1, 0, "gold"],
-			[post(0.052, 0.052, 0.05, 12), "#c9a45c", [s * HALF, 1.25, 0], flat, 1, 0, "gold"],
+			[lathe([[0.001, 0], [0.13, 0], [0.13, 0.05], [0.085, 0.1], [0.07, 0.3], [0.042, 0.36], [0.036, HIGH], [0.001, HIGH]], phone ? 10 : 16), pole, [s * span(), 0, 0], flat, 1, 0, "enamel"],
+			[ball(0.06, 12, 9), "#c9a45c", [s * span(), HIGH + 0.05, 0], flat, 1, 0, "gold"],
+			[post(0.052, 0.052, 0.05, 12), "#c9a45c", [s * span(), 1.25, 0], flat, 1, 0, "gold"],
 			// A curl of iron that holds the string.
-			[ring(0.12, 0.011, Math.PI * 1.3, 14, 6), pole, [s * (HALF - 0.13), HIGH - 0.17, 0], [0, 0, s > 0 ? 0 : Math.PI * 0.7], 1, 0, "enamel"],
+			[ring(0.12, 0.011, Math.PI * 1.3, 14, 6), pole, [s * (span() - 0.13), HIGH - 0.17, 0], [0, 0, s > 0 ? 0 : Math.PI * 0.7], 1, 0, "enamel"],
 		]),
 		...around(wires, (i) => {
 			const [a, b] = [(i / wires) * 2 - 1, ((i + 1) / wires) * 2 - 1];
-			const [ax, ay, bx, by] = [a * HALF, hang(a), b * HALF, hang(b)];
+			const [ax, ay, bx, by] = [a * span(), hang(a), b * span(), hang(b)];
 			return [post(0.008, 0.008, Math.hypot(bx - ax, by - ay) + 0.01, 5), "#15161f", [(ax + bx) / 2, (ay + by) / 2, 0], [0, 0, Math.atan2(by - ay, bx - ax) - Math.PI / 2], 1, 0, "rubber"];
 		}),
 		...around(LAMPS, (i) => {
 			const t = ((i + 0.5) / LAMPS) * 2 - 1;
-			return [post(0.02, 0.026, 0.05, 8), "#1b1c26", [t * HALF, hang(t) - 0.03, 0], flat, 1, 0, "plastic"];
+			return [post(0.02, 0.026, 0.05, 8), "#1b1c26", [t * span(), hang(t) - 0.03, 0], flat, 1, 0, "plastic"];
 		}),
 		// Two paper flags between two lamps, every one cut like a tongue.
 		...around((LAMPS - 1) * 2, (i) => {
 			const t = ((Math.floor(i / 2) + (i % 2 ? 1.18 : 0.82)) / LAMPS) * 2 - 1;
-			return [cut(new Shape().moveTo(-0.07, 0).lineTo(0.07, 0).lineTo(0.07, -0.13).lineTo(0, -0.2).lineTo(-0.07, -0.13).closePath(), 0.004, 0), flags[i % flags.length], [t * HALF, hang(t) - 0.005, 0], [0.06 * ((i % 3) - 1), 0.12 * ((i % 5) - 2), 0], 1, 0, "flag"];
+			return [cut(new Shape().moveTo(-0.07, 0).lineTo(0.07, 0).lineTo(0.07, -0.13).lineTo(0, -0.2).lineTo(-0.07, -0.13).closePath(), 0.004, 0), flags[i % flags.length], [t * span(), hang(t) - 0.005, 0], [0.06 * ((i % 3) - 1), 0.12 * ((i % 5) - 2), 0], 1, 0, "flag"];
 		}),
 	]);
 };
@@ -313,7 +314,7 @@ export function* gate(kit, group, at, { kind, from, gap = 1.9, count = 4, name }
 	const spots = Array.from({ length: count }, (_, i) => {
 		const z = from - i * gap;
 		const { x, y, turn } = at(z);
-		return { x, y: y + RISE - 0.06, z, ry: turn, lit: 0 };
+		return { x, y: y + RISE + WALK, z, ry: turn, lit: 0 };
 	});
 	const entrance = entrances[kind]?.(kit.palette, kit.phone);
 	const strings = entrance ? spots.slice(1) : spots;
@@ -339,7 +340,7 @@ export function* gate(kit, group, at, { kind, from, gap = 1.9, count = 4, name }
 	strings.forEach(({ x, y, z, ry }, i) => {
 		for (let k = 0; k < LAMPS; k++) {
 			const t = ((k + 0.5) / LAMPS) * 2 - 1;
-			lamps.setMatrixAt(i * LAMPS + k, kit.stand(x + Math.cos(ry) * t * HALF, y + hang(t) - 0.08, z - Math.sin(ry) * t * HALF, ry));
+			lamps.setMatrixAt(i * LAMPS + k, kit.stand(x + Math.cos(ry) * t * span(), y + hang(t) - 0.08, z - Math.sin(ry) * t * span(), ry));
 		}
 	});
 	lamps.computeBoundingSphere();

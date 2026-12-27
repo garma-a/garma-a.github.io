@@ -84,7 +84,7 @@ const rackParts = (rich, open) => {
 };
 
 const floorStrip = (wide, rich) => {
-	const parts = [[brick(wide, 0.05, 22.4, 0.008), FLOOR, [0, 0.025, 0], [0, 0, 0], 1, 0, "plastic"]];
+	const parts = [[brick(wide, 0.05, 22.4, 0.008), "#6a6660", [0, 0.025, 0], [0, 0, 0], 1, 0, "concrete"]];
 	const cell = rich ? 0.6 : 0.9;
 	const cols = Math.floor((wide - 0.1) / cell);
 	const rows = Math.round(22 / cell);
@@ -95,20 +95,21 @@ const floorStrip = (wide, rich) => {
 		for (let k = 0; k < rows; k++) {
 			const x = x0 + i * cell;
 			const z = z0 + k * deep;
-			parts.push([brick(cell - 0.04, 0.016, deep - 0.04, 0.004), mix(TILE, WALL, dice(i * 5 + k) * 0.06), [x, 0.055, z], [0, 0, 0], 1, 0, "plastic"]);
+			parts.push([brick(cell - 0.04, 0.016, deep - 0.04, 0.004), mix("#8a8680", "#6e6a64", dice(i * 5 + k) * 0.2), [x, 0.055, z], [0, 0, 0], 1, 0, "concrete"]);
 			if (rich && (i + k) % 3 === 0) {
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x - 0.12, 0.066, z], [0, 0, 0], 1, 0, "plastic"]);
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x + 0.12, 0.066, z + 0.1], [0, 0, 0], 1, 0, "plastic"]);
 			}
 		}
 	}
-	parts.push([brick(0.08, 0.012, 22.2, 0), mix(ACCENT, WALL, 0.35), [wide / 2 - 0.12, 0.068, 0], [0, 0, 0], 1, 0, "enamel"]);
+	parts.push([brick(0.08, 0.012, 22.2, 0), "#c6a43a", [wide / 2 - 0.12, 0.068, 0], [0, 0, 0], 1, 0, "enamel"]);
+	parts.push([brick(0.08, 0.012, 22.2, 0), "#c6a43a", [-wide / 2 + 0.12, 0.068, 0], [0, 0, 0], 1, 0, "enamel"]);
 	return parts;
 };
 
 export const casts = (rich) => ({
-	floorDesk: mold(() => floorStrip(5.08, rich)),
-	floorPhone: mold(() => floorStrip(2.68, false)),
+	floorDesk: mold(() => floorStrip(1.7, rich)),
+	floorPhone: mold(() => floorStrip(0.9, false)),
 	rack: mold(() => rackParts(rich, false)),
 	rackOpen: mold(() => rackParts(rich, true)),
 	cooler: mold(() => [

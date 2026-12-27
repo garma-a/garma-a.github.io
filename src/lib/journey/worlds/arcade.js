@@ -1,4 +1,5 @@
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
+import { HALF } from "../road.js";
 import { mix } from "../palettes.js";
 import { screenMaterial } from "./ground.js";
 import { ball, brick, cone, cut, dome, lathe, mold, pill, post, ring, starShape } from "./mold.js";
@@ -231,10 +232,12 @@ export const arcade = {
 		const mid = (z) => kit.middle?.(z) ?? 0;
 		const still = [];
 		const put = (cast, spots) => still.push([cast, spots]);
-		const path = clear < 5 ? c.tilesPhone : c.tilesDesk;
-		const pathW = clear < 5 ? 2.68 : 5.08;
+		const narrow = HALF < 3.2;
+		const path = narrow ? c.tilesPhone : c.tilesDesk;
+		const pathW = narrow ? 0.9 : 1.7;
+		const pathX = HALF + 0.42 + pathW / 2;
 		for (const side of [-1, 1]) {
-			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+			put(path, [{ x: side * pathX, z: zMid, along: kit.road, from, to }]);
 		}
 
 		const tables = [];

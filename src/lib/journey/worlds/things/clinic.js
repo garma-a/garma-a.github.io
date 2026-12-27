@@ -32,10 +32,10 @@ const wheel = (x, y, z) => [
 
 const slabs = (wide, rich, side) => {
 	// Daylight lifts the slabs, so the paint sits darker than the tone the road should show.
-	const joint = mix(STONE, INK, 0.52);
-	const base = mix(STONE, TEAL, 0.32);
-	const second = mix(TEAL, INK, 0.3);
-	const stripe = mix("#2aa7c9", INK, 0.28);
+	const joint = mix(STONE, INK, 0.42);
+	const base = mix(STONE, "#d8d2c8", 0.35);
+	const second = mix(STONE, "#c4beb4", 0.2);
+	const stripe = "#3e7a62";
 	const grass = mix(LEAF[1], INK, 0.1);
 	const parts = [[brick(wide, 0.034, 22.4, 0.006), joint, [0, 0.017, 0], [0, 0, 0], 1, 0, "hewn"]];
 	const cols = rich ? 6 : 3;
@@ -53,11 +53,10 @@ const slabs = (wide, rich, side) => {
 	const turn1 = Math.min(rows - 1, midTurn + (rich ? 3 : 2));
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
-			const onTurn = k >= turn0 && k <= turn1 && (side > 0 ? i >= stripeCol : i <= stripeCol);
-			const onStripe = i === stripeCol || onTurn;
+			const onStripe = i === stripeCol;
 			const secondTone = !onStripe && k % 4 === 1;
 			const tone = onStripe ? stripe : secondTone ? second : base;
-			parts.push([brick(sx - 0.04, 0.016, sz - 0.04, 0.004), tone, [x0 + i * sx, 0.042, z0 + k * sz], [0, 0, 0], 1, 0, "hewn"]);
+			parts.push([brick(sx - 0.04, 0.016, sz - 0.04, 0.004), tone, [x0 + i * sx, 0.042, z0 + k * sz], [0, 0, 0], 1, 0, "concrete"]);
 		}
 	}
 	// A few joints grow grass. The strip sits in the gap, a little above the slab tops, aligned with the slabs.
@@ -77,10 +76,10 @@ const studs = (rich) => {
 };
 
 export const casts = (rich) => ({
-	slabDeskL: mold(() => slabs(5.08, true, -1)),
-	slabDeskR: mold(() => slabs(5.08, true, 1)),
-	slabPhoneL: mold(() => slabs(2.68, false, -1)),
-	slabPhoneR: mold(() => slabs(2.68, false, 1)),
+	slabDeskL: mold(() => slabs(1.7, true, -1)),
+	slabDeskR: mold(() => slabs(1.7, true, 1)),
+	slabPhoneL: mold(() => slabs(0.9, false, -1)),
+	slabPhoneR: mold(() => slabs(0.9, false, 1)),
 	guide: mold(() => studs(true)),
 	bay: mold(() => [
 		[brick(3.15, 0.012, 0.1, 0), mix(TEAL, INK, 0.12), [0, 0.058, 2.15], [0, 0, 0], 1, 0, "enamel"],

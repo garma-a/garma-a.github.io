@@ -13,6 +13,7 @@ import {
 	SphereGeometry,
 	Vector2,
 } from "three";
+import { SURFACE } from "./surfaces.js";
 
 /* The sky, the floor, and the light that everything shiny reflects. */
 
@@ -147,12 +148,12 @@ export function floor(color, horizon, accent, shared, { glow = 0.2 } = {}) {
 	material.emissive = horizon;
 	const ripples = { spot: { value: new Vector2() }, time: { value: 0 }, strength: { value: 0 }, tint: { value: accent }, wild: { value: 0 } };
 	material.onBeforeCompile = (shader) => {
-		Object.assign(shader.uniforms, ripples, { grain: shared.grain });
+		Object.assign(shader.uniforms, ripples, { grain: shared.grain, colourMap: shared.colourMap, reliefMap: shared.reliefMap, photoMean: shared.photoMean, fade: shared.fade });
 		shader.vertexShader = shader.vertexShader
 			.replace("#include <common>", "#include <common>\nvarying vec2 ground;")
 			.replace("#include <begin_vertex>", "#include <begin_vertex>\nground = (modelMatrix * vec4(position, 1.0)).xz;");
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", `#include <common>\nvarying vec2 ground;\nuniform vec2 spot;\nuniform float time, strength, wild;\nuniform vec3 tint;\nuniform sampler2D grain;\n${dice}`)
+			.replace("#include <common>", `#include <common>\nvarying vec2 ground;\nuniform vec2 spot;\nuniform float time, strength, wild;\nuniform vec3 tint;\nuniform sampler2D grain;\n${dice}\n${SURFACE}`)
 			.replace(
 				"#include <color_fragment>",
 				`#include <color_fragment>
@@ -167,14 +168,32 @@ export function floor(color, horizon, accent, shared, { glow = 0.2 } = {}) {
 				vec2 thin = fwidth(tile);
 				float joint = max(smoothstep(0.012 + thin.x, 0.0, inTile.x), smoothstep(0.018 + thin.y, 0.0, inTile.y)) * smoothstep(0.7, 0.2, max(thin.x, thin.y));
 				float slab = dice(floor(tile));
-				vec3 stone = diffuseColor.rgb * (0.86 + slab * 0.3) * (0.72 + broad * 0.42 + (dust - 0.5) * 0.3) * (1.0 - joint * 0.62);
+				vec3 stone = diffuseColor.rgb * (0.9 + slab * 0.16) * (0.78 + broad * 0.34 + (dust - 0.5) * 0.28) * (1.0 - joint * 0.28);
 				float blades = texture2D(grain, ground * vec2(0.9, 0.55)).g;
 				vec3 lawn = diffuseColor.rgb * (0.55 + broad * 0.75) * (0.8 + blades * 0.42);
 				diffuseColor.rgb = mix(stone, lawn, wild);
+				float mapRough = 0.84;
+				if (fade > 0.001) {
+					float layer = mix(4.0, 19.0, wild);
+					vec4 photo = surfaceAt(colourMap, ground / 2.0, layer);
+					vec4 packed = surfaceAt(reliefMap, ground / 2.0, layer);
+					diffuseColor.rgb *= mix(vec3(1.0), photo.rgb / max(photoMean[int(layer + 0.5)], vec3(0.04)), fade * 0.88);
+					mapRough = packed.b;
+				}
 				// Rain stays in the hollows.
 				float puddle = smoothstep(0.6, 0.72, texture2D(grain, ground * 0.031 + 0.3).r) * (1.0 - wild);`
 			)
-			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(clamp(0.72 + dust * 0.3 - slab * 0.12 * (1.0 - wild), 0.0, 1.0), 0.16, puddle * 0.85);")
+			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(clamp(0.72 + dust * 0.3 - slab * 0.12 * (1.0 - wild), 0.0, 1.0), mapRough, fade), 0.16, puddle * 0.85);")
+			.replace(
+				"#include <normal_fragment_maps>",
+				`if (fade > 0.01) {
+					float layer = mix(4.0, 19.0, wild);
+					vec4 packed = surfaceAt(reliefMap, ground / 2.0, layer);
+					vec2 nxy = packed.xy * 2.0 - 1.0;
+					vec3 mapped = normalize(vec3(nxy.x, sqrt(max(1.0 - dot(nxy, nxy), 0.0)), nxy.y));
+					normal = normalize(mix(normal, normalize((viewMatrix * vec4(mapped, 0.0)).xyz), fade * 0.8));
+				}`
+			)
 			.replace(
 				"#include <emissivemap_fragment>",
 				`float reach = distance(ground, spot);
