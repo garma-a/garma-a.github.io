@@ -38,7 +38,7 @@ const TONES = {
 };
 
 /** Who walks through which street. All of them have a part somewhere else as well, so they are here already. */
-const PASSERS = { about: "player1", projects: "helper", more: "player2", education: "player4", contact: "nurse" };
+const PASSERS = { about: "player1", more: "player2", education: "player4", contact: "nurse" };
 
 const SHOPS = ["cafe", "door", "pharmacy", "books", "garage", "workshop"];
 const STYLES = {
@@ -652,7 +652,7 @@ export function* district(kit, group, at, { id, from, to, clear, goes = false })
 				const lane = clear > 6 ? HALF + 0.62 : HALF - 0.75;
 				const way = [2.5, 6, 10, 14].filter((far) => from - far > to + 1);
 				const row = (list, across) => list.map((far) => [spotAt(at, one.side, from - far, across).x, from - far]);
-				if (id !== "stack" && way.length > 1) ticks.push(walker(kit, group, { who: one.who, line: [...row(way, lane), ...row(way.toReversed(), lane + 0.45)], ahead: 3 }));
+				if (id !== "stack" && id !== "projects" && way.length > 1) ticks.push(walker(kit, group, { who: one.who, line: [...row(way, lane), ...row(way.toReversed(), lane + 0.45)], ahead: 3 }));
 				yield;
 				continue;
 			}

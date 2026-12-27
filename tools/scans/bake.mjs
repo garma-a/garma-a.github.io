@@ -241,7 +241,7 @@ async function bake(name, thing) {
 		const files = { ".bin": shape };
 		// Several things can share one sheet, and then the first one brings it.
 		if (!thing.sheet) Object.assign(files, {
-			"-c.webp": await sharp(colours, { raw: { width: size, height: size, channels: 4 } }).webp({ quality: thing.quality?.[0] ?? 82, alphaQuality: 70, effort: 6 }).toBuffer(),
+			"-c.webp": await sharp(colours, { raw: { width: size, height: size, channels: 4 } }).webp({ quality: (thing.quality?.[0] ?? 82) - (small ? 4 : 0), alphaQuality: 70, effort: 6 }).toBuffer(),
 			"-n.webp": await sharp(relief, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: thing.quality?.[1] ?? 80, effort: 6 }).toBuffer(),
 		});
 		for (const [end, data] of Object.entries(files)) writeFileSync(`${out}/${small ? "small/" : ""}${name}${end}`, data);

@@ -116,7 +116,7 @@ export const memory = {
 		shop.plant(above, c.tray, trays);
 		shop.plant(above, (frames[far] ??= c.frame(far)), girders);
 		shop.plant(above, c.light, lights);
-		shop.put(above, mold([[brick(far * 2 + 2, 0.06, from - to + 0.3, 0), "#7d8183", [0, 6.6, 0], [0, 0, 0], 1, 0, "metal"]]), mid(middle), 0, middle);
+		shop.put(above, mold([[brick(far * 2 + 2, 0.06, from - to + 0.3, 0), "#74787a", [0, 6.6, 0], [0, 0, 0], 1, 0, "plaster"]]), mid(middle), 0, middle);
 		above.traverse((mesh) => (mesh.castShadow = false));
 		return () => {};
 	},
