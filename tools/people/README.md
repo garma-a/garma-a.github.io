@@ -14,4 +14,4 @@ python show.py out/look.jpg garma,doctor close                # a photograph
 cd ../.. && node tools/people/pack.mjs tools/people/out garma # static/people and bones.json
 ```
 
-After a change in `static/people`, raise `EDITION` in `src/lib/journey/sets/parts/wardrobe.js`.
+After a change in `static/people`, raise `EDITION` in `src/lib/journey/worlds/scans.js`.

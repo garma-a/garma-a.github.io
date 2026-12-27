@@ -173,7 +173,7 @@ def paint(c, C, N, parts, uvs, size, J):
             lip = J["oris05"]
             mouth = (J["oris03.L"] + J["oris03.R"]) / 2 if "oris03.L" in J else lip
             my = (lip[1] + J["oris01"][1]) / 2 if "oris01" in J else lip[1]
-            up = 1 - np.clip((x[:, 1] - (my + 0.022 + np.clip(np.abs(x[:, 0]) - 0.03, 0, 1) * 1.1)) / 0.026, 0, 1)
+            up = 1 - np.clip((x[:, 1] - (my + 0.022 + np.clip(np.abs(x[:, 0]) - 0.03, 0, 1) * 0.9)) / 0.044 + 0.35, 0, 1)
             down = np.clip((x[:, 1] - (my - 0.115)) / 0.03, 0, 1)
             back = np.clip((x[:, 2] - (ey[2] - 0.115)) / 0.02, 0, 1)
             lips = (x[:, 0] / 0.031) ** 2 + ((x[:, 1] - my) / 0.0125) ** 2
@@ -183,7 +183,8 @@ def paint(c, C, N, parts, uvs, size, J):
                 np.clip(0.5 + noise(x * np.array([700, 260, 700]), 91) * 0.75, 0, 1) * 0.5 + np.clip(0.5 + noise(x * np.array([1100, 420, 1100]), 92) * 0.8, 0, 1) * 0.5
             )
             w = up * down * back * keep * (0.86 + 0.14 * noise(x * 40, 93))
-            w = np.clip(w * (b * 0.82 + 0.5 * (grain - 0.45) * b), 0, 0.95)
+            # close hair: the skin shows through, most of all where the beard ends
+            w = np.clip(w * w * (3 - 2 * w) * (b * 0.66 + 0.55 * (grain - 0.45) * b), 0, 0.85)
             t = np.array([int(c["hair"]["tint"][i : i + 2], 16) / 255 for i in (1, 3, 5)])
             q = q * (1 - w[:, None]) + t * 0.75 * w[:, None]
         C[h, :3] = np.clip(q, 0, 1)
