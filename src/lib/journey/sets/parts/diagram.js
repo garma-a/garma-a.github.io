@@ -94,7 +94,8 @@ export function diagram(kit, parent, { base, nodes, links }) {
 	const [w, h] = phone ? [1.62, 1.42] : [2.05, 1.66];
 	const { line } = kit.palette;
 	const face = "#3d4642";
-	kit.shop.put(parent, gantry(phone, mix(line, "#fff2dc", 0.55)));
+	// Behind the boards, so that no post stands in front of a word.
+	kit.shop.put(parent, gantry(phone, mix(line, "#fff2dc", 0.55)), 0, 0, -0.21);
 	const all = Object.fromEntries(
 		Object.entries(nodes).map(([id, [name, label, where]]) => {
 			const [x, y] = spots[where];
@@ -165,9 +166,9 @@ export function diagram(kit, parent, { base, nodes, links }) {
 				one.pop += ((here ? 1 : 0) - one.pop) * ease(here ? 5 - i * 0.6 : 5);
 				const side = Math.sign(one.x);
 				const go = MathUtils.smoothstep(-left, 0.8, 5);
-				one.body.position.set(one.x + side * go * 2.2, one.y + (1 - one.pop) * 0.5 + (side ? 0 : go * 3.4) + Math.sin(clock * 1.1 + i * 1.9) * 0.03, 0);
+				one.body.position.set(one.x + side * go * 2.2, one.y + (1 - one.pop) * 0.5 + (side ? 0 : go * 3.4), 0);
 				one.body.scale.setScalar(0.75 + one.pop * 0.25);
-				one.mark.rotation.y = Math.sin(clock * 0.9 + i) * 0.25 + kit.pointer.sx * 0.5;
+				one.mark.rotation.y = Math.sin(clock * 0.9 + i) * 0.08 + kit.pointer.sx * 0.4;
 			});
 			const gone = 1 - MathUtils.smoothstep(-left, 0.4, 2);
 			for (const { from, to, wire, dots, i } of ways) {

@@ -57,9 +57,19 @@ export function bars(kit, parent, { from, to, unit }) {
 	what.add(words);
 	kit.shop.put(what, mold([
 		...framed(phone ? 3.1 : 3.6, 0.42, { frame: palette.metal, face: palette.card, edge: 0.05, deep: 0.08 }),
-		...[-1, 1].map((s) => [post(0.009, 0.009, 5, 6), "#5a6172", [s * 1.2, 2.7, -0.03], [0, 0, 0], 1, 0, "metal"]),
 	]));
-	what.position.set(0, phone ? 3.72 : 3.95, -0.1);
+	// Two poles carry the sign. They stand behind the columns.
+	const reach = x + wide / 2 + (phone ? 0.02 : 0.32);
+	const sill = phone ? 3.72 : 3.95;
+	kit.shop.put(parent, mold([
+		...[-1, 1].flatMap((s) => [
+			[brick(0.42, 0.14, 0.42, 0.02), "#8b8984", [s * reach, 0.07, -0.3], [0, 0, 0], 1, 0, "concrete"],
+			[post(0.045, 0.05, sill + 0.3, 12), "#6f7376", [s * reach, (sill + 0.3) / 2 + 0.1, -0.3], [0, 0, 0], 1, 0, "metal"],
+			[post(0.058, 0.058, 0.03, 12), "#54585b", [s * reach, sill + 0.41, -0.3], [0, 0, 0], 1, 0, "metal"],
+		]),
+		...[-0.13, 0.13].map((y) => [brick(reach * 2, 0.05, 0.05, 0.008), "#6f7376", [0, sill + y, -0.22], [0, 0, 0], 1, 0, "metal"]),
+	]));
+	what.position.set(0, sill, -0.1);
 	what.visible = false;
 	parent.add(what);
 	return {
