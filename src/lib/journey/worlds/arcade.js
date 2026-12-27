@@ -1,8 +1,9 @@
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
-import { ground, screenMaterial } from "./ground.js";
+import { screenMaterial } from "./ground.js";
 import { ball, brick, cone, cut, dome, lathe, mold, pill, post, ring, starShape } from "./mold.js";
+import { casts } from "./things/arcade.js";
 
-/* Sahsah: the inside of a game. A neon floor, floating blocks, coins, dice and a scoreboard. */
+/* Sahsah: game night on a square, with an ahwa and a stage. */
 
 const MAIN = "#2f7bff";
 const PINK = "#f2452f";
@@ -220,59 +221,146 @@ const heroes = [
 export const arcade = {
 	heroes,
 
-	scatter(kit, group, { from, to, clear, dense, plain }) {
-		const { shop, seeded } = kit;
-		const steps = [];
-		const coins = [];
-		const boxes = [];
-		const pieces = [];
-		const marks = [];
-		const arches = [];
-		const gap = dense ? 3 : 3.8;
-		for (let z = from, n = 0; z > to; z -= gap, n++) {
+	*scatter(kit, group, { from, to, clear, dense, plain }) {
+		const { shop, seeded, rich, phone } = kit;
+		const c = casts(rich);
+		yield;
+		const span = from - to;
+		const zMid = (from + to) / 2;
+		const mid = (z) => kit.middle?.(z) ?? 0;
+		const still = [];
+		const put = (cast, spots) => still.push([cast, spots]);
+		const path = clear < 5 ? c.tilesPhone : c.tilesDesk;
+		const pathW = clear < 5 ? 2.68 : 5.08;
+		for (const side of [-1, 1]) {
+			put(path, [{ x: side * (1.32 + pathW / 2) + mid(zMid), z: zMid }]);
+		}
+
+		const tables = [];
+		const chairs = [];
+		const crates = [];
+		const lamps = [];
+		const houses = [];
+		const plains = [];
+		const pawns = [];
+		const dice = [];
+		const once = (list, z, side, extra = {}) => {
+			if (z > to && z < from) list.push({ x: side * (clear + (extra.dx ?? 1.3)) + mid(z), z, ry: extra.ry ?? -side * 0.3, s: extra.s ?? 1, y: extra.y });
+		};
+
+		for (let z = from - 1.1, n = 0; z > to + 0.5; z -= 2.6 + seeded(z * 1.6) * 1.4, n++) {
 			for (const side of [-1, 1]) {
-				const chance = seeded(z * 2.1 + side * 4);
-				const x = side * (clear + 1.4 + chance * 2.5);
-				const y = 0.8 + Math.floor(chance * 4) * 0.9;
-				for (let k = 0; k < 2 + Math.floor(chance * 3); k++) steps.push({ x: x + side * k * 1.02, y, z });
-				coins.push({ x, y: y + 0.85, z, ry: chance * 6, s: 1.1 }, { x: x + side * 1.02, y: y + 0.85, z, ry: chance * 6 + 0.5, s: 1.1 });
-				if (chance > 0.4) boxes.push({ x: x + side * 0.4, y: y + 2.3, z: z - 0.6, ry: chance, s: 0.95 });
-				if (n % 2 === (side > 0 ? 0 : 1)) pieces.push({ x: side * (clear + 0.5), z: z - 1.4, s: 1.6, color: ["#f2452f", "#2f7bff", "#3ecf6a", "#fff6e0"][(n + 4) % 4] });
-				if (chance < 0.5) marks.push({ x: side * (clear + 5 + chance * 4), y: 3.4 + chance * 3, z: z - 1, s: 1.5 + chance });
+				const chance = seeded(z * 2.2 + side * 5);
+				if (chance < 0.16) continue;
+				const x = side * (clear + 1.2 + chance * (dense ? 2.4 : 1.5));
+				if (side < 0 && chance > 0.42) {
+					tables.push({ x: x + mid(z), z, ry: chance * 2.4, s: 0.94 + chance * 0.1 });
+					chairs.push({ x: x + 0.62 + mid(z), z: z + 0.38, ry: 0.5 + chance, s: 1 });
+					if (chance > 0.62) chairs.push({ x: x - 0.58 + mid(z), z: z - 0.42, ry: -0.9 + chance * 0.4, s: 0.96 });
+					if (chance > 0.8) chairs.push({ x: x + 0.15 + mid(z), z: z + 0.85, ry: 2.4, s: 0.92 });
+				} else if (chance > 0.28) {
+					crates.push({ x: x + mid(z), z: z - 0.15, ry: chance * 2.2, s: 0.9 + chance * 0.12 });
+					if (chance > 0.5) crates.push({ x: x + mid(z) + 0.06, z: z - 0.12, y: 0.95, ry: chance * 2.2 + 0.25, s: 0.84 });
+					if (chance > 0.78) crates.push({ x: x + mid(z) - 0.04, z: z - 0.08, y: 1.82, ry: chance * 2.2 - 0.15, s: 0.78 });
+				}
+				if (n % 3 === (side > 0 ? 0 : 1)) lamps.push({ x: side * (clear + 0.28) + mid(z), z: z - 0.45 });
 			}
-			if (dense && n % 4 === 2) arches.push({ x: 0, y: 0, z, s: (clear + 1) / 3.2 });
 		}
-		const lines = ground(group, "grid", kit.color.set("#2f7bff").clone(), { width: 70, length: from - to + (plain ? 0 : 24), z: (from + to) / 2 });
-		if (plain) {
-			shop.plant(group, block, boxes.map((spot) => ({ ...spot, y: 0.5 })));
-			shop.plant(group, pawn, pieces);
-			return lines;
+
+		const stages = [];
+		const wheels = [];
+		const scores = [];
+		const carts = [];
+		const flags = [];
+		const strings = [];
+		const booths = [];
+		const tickets = [];
+		const rows = [];
+		const ferris = [];
+		// The first 11 m beside the road is what the visitor sees, so the fair stands there.
+		once(tickets, from - 2.4, 1, { dx: 1.15, ry: -Math.PI / 2, s: 1 });
+		once(booths, from - 3.1, -1, { dx: 1.25, ry: Math.PI / 2, s: 1 });
+		once(rows, from - 6.4, 1, { dx: 1.55, ry: -Math.PI / 2, s: 0.96 });
+		once(wheels, from - 1.5, -1, { dx: 1.4, ry: 0.65 });
+		once(scores, from - 8.2, -1, { dx: 2.15, ry: 0.25 });
+		once(carts, from - 8.9, 1, { dx: 1.45, ry: -0.5 });
+		once(stages, from - 11.3, 1, { dx: 3.05, ry: -Math.PI / 2, s: 0.76 });
+		once(flags, from - 4.6, -1, { dx: 2.4, ry: 0.1 });
+		once(strings, from - 2.2, 1, { dx: 2.2, ry: 0.05 });
+		once(strings, from - 7.4, -1, { dx: 2.15, ry: -0.08 });
+		once(strings, from - 9.8, 1, { dx: 2.3, ry: 0.06 });
+		once(houses, from - 6.6, -1, { dx: 6.3, ry: Math.PI / 2, s: 0.96 });
+		once(plains, from - 7.2, 1, { dx: 6.1, ry: -Math.PI / 2, s: 0.94 });
+		once(pawns, from - 10.2, -1, { dx: 2.6, ry: 0.2, s: 1.05 });
+		once(dice, from - 11.6, 1, { dx: 3.1, ry: 0.4 });
+		once(ferris, from - 12.4, -1, { dx: 9.6, ry: 0.2, s: 1.02 });
+		if (dense) {
+			once(houses, from - span * 0.16, 1, { dx: 6.8, ry: -Math.PI / 2, s: 0.9 });
+			once(booths, from - 14.2, -1, { dx: 1.4, ry: Math.PI / 2, s: 0.94 });
+			once(plains, from - span * 0.55, -1, { dx: 7.2, ry: Math.PI / 2, s: 0.88 });
 		}
-		shop.plant(group, platform, steps);
-		shop.plant(group, block, boxes);
-		shop.plant(group, pawn, pieces);
-		shop.plant(group, arch, arches);
+
+		put(c.stage, stages);
+		put(c.wheel, wheels);
+		put(c.score, scores);
+		put(c.popcorn, carts);
+		put(c.bunting, flags);
+		put(c.string, strings);
+		put(c.booth, booths);
+		put(c.ticket, tickets);
+		put(c.cabinets, rows);
+		put(c.ferris, ferris);
+		put(c.house, houses);
+		put(c.housePlain, plains);
+		put(c.table, tables);
+		put(c.chair, chairs);
+		put(c.crate, crates);
+		put(c.lamp, lamps);
+		put(c.giantPawn, pawns);
+		put(c.giantDie, dice);
+		yield* shop.spread(group, still);
+		yield;
+
+		if (plain || phone) return () => {};
+
+		const coins = [];
+		for (let i = 0; i < (dense ? 8 : 5); i++) {
+			const side = i % 2 ? 1 : -1;
+			coins.push({ x: side * (clear + 0.7) + mid(from - 2 - i * 2.2), y: 1.15, z: from - 2.2 - i * 2.4, s: 0.85, i });
+		}
 		const money = shop.plant(group, coin, coins);
-		const signs = shop.plant(group, mark, marks);
 		return (clock) => {
-			lines(clock);
-			money.spots.forEach((s, i) => money.move(i, { ...s, ry: clock * 2.2 + s.x, y: s.y + Math.sin(clock * 2 + i) * 0.06 }));
-			signs.spots.forEach((s, i) => signs.move(i, { ...s, ry: Math.sin(clock * 0.6 + i) * 0.6, y: s.y + Math.sin(clock * 0.8 + i) * 0.25 }));
+			money.spots.forEach((s, i) => money.move(i, { ...s, ry: clock * 1.6 + i, y: s.y + Math.sin(clock * 1.8 + i) * 0.05 }));
 			money.done();
-			signs.done();
 		};
 	},
 
 	/** The visitor's own piece. It hops over the board. */
 	guide(kit, group) {
-		const spot = kit.shop.put(group, pawnOf(PINK), 0, 0, 0, 0, 0.95);
-		const eyes = kit.shop.put(spot, mold([-1, 1].flatMap((s) => [[ball(0.05, 10, 8), "#ffffff", [0.18, 0.86, s * 0.075], [0, 0, 0], [0.6, 1.2, 1], 1.4], [ball(0.024, 8, 6), "#14141c", [0.212, 0.86, s * 0.075]]])));
+		const spot = kit.shop.put(group, mold([
+			[lathe([[0, 0], [0.28, 0], [0.3, 0.06], [0.22, 0.14], [0.16, 0.28], [0.18, 0.4], [0.12, 0.46]], 14), PINK, [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.34, 0.28, 0.26, 0.06), mix(PINK, WHITE, 0.12), [0, 0.58, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.26, 0.18, 0.04, 0.012), DARK, [0.16, 0.6, 0], [0, Math.PI / 2, 0], 1, 0, "glass"],
+			[brick(0.16, 0.08, 0.02, 0.006), "#7dffd2", [0.185, 0.61, 0], [0, Math.PI / 2, 0], 1, 1.2, "glass"],
+			...[-1, 1].map((s) => [ball(0.028, 8, 6), WHITE, [0.19, 0.62, s * 0.045], [0, 0, 0], [0.7, 1.1, 1], 1.3]),
+			[brick(0.16, 0.2, 0.12, 0.03), GOLD, [-0.16, 0.58, 0], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.04, 0.08, 0.08, 0.01), DARK, [-0.24, 0.62, 0], [0, 0, 0], 1, 0, "metal"],
+			...[-1, 1].flatMap((s) => [
+				[post(0.035, 0.04, 0.16, 8), mix(PINK, DARK, 0.15), [0, 0.42, s * 0.2], [0.4, 0, s * 0.5], 1, 0, "plastic"],
+				[ball(0.045, 8, 6), WHITE, [0.02, 0.32, s * 0.26], [0, 0, 0], 1, 0, "enamel"],
+				[post(0.03, 0.035, 0.14, 8), mix(PINK, DARK, 0.1), [0.02, 0.16, s * 0.1], [0, 0, 0], 1, 0, "plastic"],
+				[brick(0.1, 0.04, 0.08, 0.012), DARK, [0.04, 0.04, s * 0.1], [0, 0, 0], 1, 0, "rubber"],
+			]),
+			[post(0.02, 0.02, 0.08, 6), GOLD, [0.08, 0.74, 0], [0, 0, 0], 1, 0, "gold"],
+			[ball(0.03, 6, 5), GOLD, [0.08, 0.8, 0], [0, 0, 0], 1, 0.8, "gold"],
+		]), 0, 0, 0, 0, 1.05);
 		return {
 			spot,
 			update(clock, speed) {
 				const hop = Math.abs(Math.sin(clock * 7)) * Math.min(1, speed * 1.6);
-				eyes.parent.children[0].position.y = eyes.position.y = hop * 0.55;
-				spot.scale.set(0.95 - hop * 0.06, 0.95 + hop * 0.1, 0.95 - hop * 0.06);
+				spot.position.y = hop * 0.28;
+				spot.rotation.z = -speed * 0.2;
+				spot.scale.set(0.98 - hop * 0.04, 0.98 + hop * 0.08, 0.98 - hop * 0.04);
 			},
 		};
 	},

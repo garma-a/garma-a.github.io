@@ -1,0 +1,465 @@
+import { BufferAttribute, BufferGeometry, Color, Mesh } from "three";
+import { mix } from "../../palettes.js";
+import { finishOf } from "../paint.js";
+import { houseCasts, HOME_TONES } from "./houses.js";
+import { birds, boats, cars, steam } from "./life.js";
+import {
+	barrier, bed, boulder, can, chair, column, compost, container, crane, drum, fence, flood,
+	forklift, greenhouse, guardHut, hedge, hospital, lighthouse, loft, marquee, nileWall, notice,
+	parapet, rug, shed, ticketBooth, tinPlant, tower, tramStop, bridge, river,
+} from "./places.js";
+import {
+	ahwa, bench, bin, bulbs, catSit, catSleep, crates, ficus, foldSign, hydrant, koshary,
+	lamp, newsstand, palm, planter, pole, postbox, rack, traffic, weed,
+} from "./street.js";
+import { bicycle, car, microbus, scooter, tuktuk } from "./vehicles.js";
+
+/* The city along the road. One call fills 22 units on both sides. */
+
+const TONES = {
+	home: HOME_TONES,
+	about: HOME_TONES,
+	contact: HOME_TONES,
+	experience: { wall: "#dbb4ac", wall2: "#b394aa", roof: "#5a3a5e", wood: "#8a5a44", accent: "#ffc46b" },
+	stack: { wall: "#7a98bc", wall2: "#6a84a4", roof: "#22375a", wood: "#c9774a", accent: "#ff6a5c" },
+	projects: { wall: "#74a8b4", wall2: "#6894a0", roof: "#173a47", wood: "#a8744e", accent: "#ff86b8" },
+	more: { wall: "#7a90a0", wall2: "#6a7e90", roof: "#1f2d3a", wood: "#8a6a4a", accent: "#3fca5c" },
+	education: { wall: "#dcc0a4", wall2: "#c0a8b4", roof: "#6a5478", wood: "#9a6a44", accent: "#ffd98c" },
+};
+
+const SHOPS = ["cafe", "door", "pharmacy", "books", "garage", "workshop"];
+const STYLES = {
+	home: ["cairo", "cairo", "cairo", "brick"],
+	about: ["cairo", "modern", "cairo"],
+	experience: ["modern", "cairo", "modern"],
+	stack: ["workshop", "brick", "workshop"],
+	projects: ["cairo", "modern", "cairo"],
+	more: ["brick", "cairo", "modern"],
+	education: ["nubian", "nubian", "cairo"],
+	contact: ["cairo", "cairo", "brick"],
+};
+
+const HOUSE_OF = {
+	nubian: "nubianHouse",
+	workshop: "workshopHouse",
+	modern: "modernHouse",
+	brick: "brickHouse",
+	cafe: "cairoCafe",
+	pharmacy: "cairoPharmacy",
+	books: "cairoBooks",
+	garage: "cairoGarage",
+	door: "cairoDoorHouse",
+};
+
+const CAP = new Color("#9a94a0");
+function groundTone(hex) {
+	const c = new Color(hex);
+	const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+	const cap = 0.2126 * CAP.r + 0.7152 * CAP.g + 0.0722 * CAP.b;
+	if (lum > cap) c.multiplyScalar(cap / lum);
+	c.r = Math.min(c.r, CAP.r);
+	c.g = Math.min(c.g, CAP.g);
+	c.b = Math.min(c.b, CAP.b);
+	return `#${c.getHexString()}`;
+}
+
+function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
+	const inner = 1.5;
+	const outer = clear + 3.05;
+	const positions = [];
+	const normals = [];
+	const colors = [];
+	const stuff = [];
+	const index = [];
+	const cracks = [];
+	const stone = finishOf("hewn");
+	const metal = finishOf("metal");
+	const base = groundTone(mix(tones.wall2, "#3e3c46", 0.78));
+	const joint = groundTone(mix(base, "#1c1e26", 0.38));
+	const kerb = groundTone(mix(base, "#2e2c34", 0.34));
+	const drain = groundTone(mix(base, "#1a1c24", 0.46));
+	const push = (x, y, z, color, kind, nx, ny, nz) => {
+		positions.push(x, y, z);
+		normals.push(nx, ny, nz);
+		const c = new Color(color);
+		colors.push(c.r, c.g, c.b);
+		stuff.push(kind, 40, 0, 0);
+	};
+	const quad = (a, b, c, d, color, kind = stone, want = [0, 1, 0]) => {
+		const i = positions.length / 3;
+		const ux = b[0] - a[0];
+		const uy = b[1] - a[1];
+		const uz = b[2] - a[2];
+		const vx = c[0] - a[0];
+		const vy = c[1] - a[1];
+		const vz = c[2] - a[2];
+		let nx = uy * vz - uz * vy;
+		let ny = uz * vx - ux * vz;
+		let nz = ux * vy - uy * vx;
+		const flip = nx * want[0] + ny * want[1] + nz * want[2] < 0;
+		if (flip) {
+			nx = -nx;
+			ny = -ny;
+			nz = -nz;
+		}
+		const len = Math.hypot(nx, ny, nz) || 1;
+		nx /= len;
+		ny /= len;
+		nz /= len;
+		for (const p of [a, b, c, d]) push(p[0], p[1], p[2], color, kind, nx, ny, nz);
+		if (flip) index.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+		else index.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+	};
+	const place = (side, along, across, y) => {
+		const { x, y: ry, turn } = at(along);
+		const px = side * across;
+		return [x + px * Math.cos(turn), ry + y, along - px * Math.sin(turn)];
+	};
+	const inPit = (side, z, across) => pits.some((pit) => pit.side === side && Math.abs(pit.z - z) < 0.55 && across > pit.across - 0.5 && across < pit.across + 0.5);
+	const tile = rich ? 0.4 : 0.72;
+	const gap = rich ? 0.014 : 0.02;
+	for (const side of [-1, 1]) {
+		for (let z = from; z > to; z -= 0.7) {
+			const z1 = Math.max(to, z - 0.68);
+			quad(place(side, z, inner, 0.125), place(side, z, inner + 0.2, 0.125), place(side, z1, inner, 0.125), place(side, z1, inner + 0.2, 0.125), kerb);
+			quad(place(side, z, inner, 0.125), place(side, z, inner, 0.02), place(side, z1, inner, 0.125), place(side, z1, inner, 0.02), mix(kerb, "#1a1c24", 0.22), stone, [-side, 0, 0]);
+			quad(place(side, z, inner + 0.2, 0.125), place(side, z, inner + 0.2, 0.04), place(side, z1, inner + 0.2, 0.125), place(side, z1, inner + 0.2, 0.04), mix(kerb, "#1a1c24", 0.12), stone, [side, 0, 0]);
+			quad(place(side, z, inner + 0.2, 0.032), place(side, z, inner + 0.36, 0.032), place(side, z1, inner + 0.2, 0.032), place(side, z1, inner + 0.36, 0.032), drain);
+		}
+		quad(place(side, from, inner + 0.36, 0.028), place(side, from, outer, 0.028), place(side, to, inner + 0.36, 0.028), place(side, to, outer, 0.028), joint);
+		let z = from;
+		let row = 0;
+		while (z > to + 0.04) {
+			const z1 = Math.max(to, z - tile + gap);
+			const shift = row % 2 ? tile * 0.5 : 0;
+			let x0 = inner + 0.38 - shift;
+			let col = 0;
+			while (x0 < outer - 0.04) {
+				const x1 = Math.min(outer, x0 + tile - gap);
+				const left = Math.max(x0, inner + 0.38);
+				if (x1 - left > 0.08) {
+					const midZ = (z + z1) / 2;
+					const midX = (left + x1) / 2;
+					if (!inPit(side, midZ, midX)) {
+						const luck = seeded(z * 1.7 + side * 9 + col * 3.1);
+						const n = Math.abs(Math.round(z * 4 + col * 7 + side * 13));
+						const cracked = luck > 0.982;
+						const odd = n % 25 === 0;
+						const drift = (luck - 0.5) * 0.04;
+						const tone = cracked
+							? groundTone(mix(base, "#4a443e", 0.12))
+							: odd
+								? groundTone(mix(base, tones.wood, 0.08))
+								: groundTone(mix(base, drift > 0 ? "#6a6870" : "#3a3840", Math.abs(drift)));
+						quad(place(side, z, left, 0.044), place(side, z, x1, 0.044), place(side, z1, left, 0.044), place(side, z1, x1, 0.044), tone);
+						if (cracked) cracks.push({ side, z: midZ, across: midX });
+					}
+				}
+				x0 += tile;
+				col++;
+			}
+			z = z1 - gap;
+			row++;
+		}
+		for (let z = from - 2; z > to; z -= 9) {
+			const z0 = z;
+			const z1 = z - 0.42;
+			const a0 = inner + 0.62;
+			const a1 = inner + 1.28;
+			const bar = groundTone(mix(base, "#8a8680", 0.28));
+			const slot = groundTone(mix(base, "#2a2e36", 0.22));
+			quad(place(side, z0, a0, 0.05), place(side, z0, a1, 0.05), place(side, z0 - 0.035, a0, 0.05), place(side, z0 - 0.035, a1, 0.05), bar, metal);
+			quad(place(side, z1 + 0.035, a0, 0.05), place(side, z1 + 0.035, a1, 0.05), place(side, z1, a0, 0.05), place(side, z1, a1, 0.05), bar, metal);
+			quad(place(side, z0, a0, 0.05), place(side, z0, a0 + 0.035, 0.05), place(side, z1, a0, 0.05), place(side, z1, a0 + 0.035, 0.05), bar, metal);
+			quad(place(side, z0, a1 - 0.035, 0.05), place(side, z0, a1, 0.05), place(side, z1, a1 - 0.035, 0.05), place(side, z1, a1, 0.05), bar, metal);
+			const span = a1 - a0 - 0.07;
+			for (let s = 0; s < 8; s++) {
+				const t0 = a0 + 0.035 + (s / 8) * span;
+				const t1 = a0 + 0.035 + ((s + 0.62) / 8) * span;
+				quad(place(side, z0 - 0.04, t0, 0.046), place(side, z0 - 0.04, t1, 0.046), place(side, z1 + 0.04, t0, 0.046), place(side, z1 + 0.04, t1, 0.046), slot, metal);
+				if (s < 7) {
+					const b0 = t1;
+					const b1 = a0 + 0.035 + ((s + 1) / 8) * span;
+					quad(place(side, z0 - 0.04, b0, 0.052), place(side, z0 - 0.04, b1, 0.052), place(side, z1 + 0.04, b0, 0.052), place(side, z1 + 0.04, b1, 0.052), bar, metal);
+				}
+			}
+		}
+		for (let k = 0; k < 5; k++) {
+			const z = to + 1.15 + k * 0.16;
+			if (z > from) continue;
+			for (let n = 0; n < 7; n++) {
+				const across = inner + 0.42 + n * 0.14;
+				quad(place(side, z, across, 0.05), place(side, z, across + 0.07, 0.05), place(side, z - 0.07, across, 0.05), place(side, z - 0.07, across + 0.07, 0.05), groundTone(mix("#8a8478", tones.wall2, 0.4)));
+			}
+		}
+		for (const pit of pits.filter((one) => one.side === side)) {
+			const rim = groundTone(mix(base, "#6a6660", 0.16));
+			quad(place(side, pit.z + 0.5, pit.across - 0.5, 0.05), place(side, pit.z + 0.5, pit.across + 0.5, 0.05), place(side, pit.z - 0.5, pit.across - 0.5, 0.05), place(side, pit.z - 0.5, pit.across + 0.5, 0.05), rim);
+			quad(place(side, pit.z + 0.38, pit.across - 0.38, 0.036), place(side, pit.z + 0.38, pit.across + 0.38, 0.036), place(side, pit.z - 0.38, pit.across - 0.38, 0.036), place(side, pit.z - 0.38, pit.across + 0.38, 0.036), groundTone(mix("#5a4a38", tones.wall, 0.18)));
+		}
+	}
+	const geometry = new BufferGeometry();
+	geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+	geometry.setAttribute("normal", new BufferAttribute(new Float32Array(normals), 3));
+	geometry.setAttribute("color", new BufferAttribute(new Float32Array(colors), 3));
+	geometry.setAttribute("stuff", new BufferAttribute(new Uint8Array(stuff), 4));
+	geometry.setIndex(index);
+	return { geometry, cracks };
+}
+
+function spotAt(at, side, z, across, extra = {}) {
+	const { x, y, turn } = at(z);
+	return {
+		x: x + side * across * Math.cos(turn),
+		y,
+		z: z - side * across * Math.sin(turn),
+		ry: turn + (side > 0 ? -Math.PI / 2 : Math.PI / 2),
+		s: 1,
+		...extra,
+	};
+}
+
+function spotsAlong(kit, at, from, to, side, across, gap, seed, keep = 0.22) {
+	const spots = [];
+	let z = from - kit.seeded(seed) * gap;
+	let n = 0;
+	while (z > to) {
+		const luck = kit.seeded(z * 1.3 + side * 5 + seed);
+		if (luck > keep) {
+			spots.push(spotAt(at, side, z, across + (luck - 0.5) * 0.25, {
+				ry: at(z).turn + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + (luck - 0.5) * 0.2,
+				s: 0.92 + luck * 0.18,
+				color: mix("#f1ece2", "#d0c8b8", luck),
+			}));
+		}
+		z -= gap * (0.75 + kit.seeded(z + n) * 0.6);
+		n++;
+	}
+	return spots;
+}
+
+function houseName(style, shop) {
+	if (HOUSE_OF[style] && style !== "cairo") return HOUSE_OF[style];
+	return HOUSE_OF[shop] ?? "cairoDoorHouse";
+}
+
+function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
+	const tones = TONES[id] ?? HOME_TONES;
+	const styles = STYLES[id] ?? STYLES.home;
+	const list = [];
+	let z = from - 0.35 - kit.seeded(from + side) * 0.4;
+	let n = 0;
+	let prev = "";
+	while (z > to + 2.4) {
+		const luck = kit.seeded(z * 2.1 + side * 11);
+		let wide = 3.2 + luck * 1.6;
+		let style = styles[Math.floor(kit.seeded(z + 13) * styles.length)];
+		let shop = SHOPS[Math.floor(kit.seeded(z + 17) * SHOPS.length)];
+		let tall = kit.seeded(z + 7) > 0.5 ? 1 : 0;
+		let name = houseName(style, shop);
+		let key = `${name}:${tall}`;
+		if (key === prev || name === prev.split(":")[0]) {
+			tall = tall ? 0 : 1;
+			shop = SHOPS[(SHOPS.indexOf(shop) + 1 + n) % SHOPS.length];
+			style = styles[(styles.indexOf(style) + 1) % styles.length];
+			name = houseName(style, shop);
+			wide += 0.45;
+			key = `${name}:${tall}`;
+		}
+		const gap = luck > 0.82 ? 1.05 + luck * 0.7 : 0.16 + luck * 0.28;
+		const mid = z - wide / 2;
+		list.push({
+			cast: casts.pick(name, rich ? side : -1, rich ? tall : 0),
+			spot: spotAt(at, side, mid, clear + 3.1, {
+				s: wide / 4.3,
+				color: mix("#e7e0d4", tones.wall2, 0.08 + tall * 0.22 + luck * 0.16),
+			}),
+			wide,
+			z: mid,
+			gap,
+		});
+		prev = key;
+		z -= wide + gap;
+		n++;
+		if (n > 7) break;
+	}
+	return list;
+}
+
+function farAlong(kit, at, from, to, side, clear, casts) {
+	const list = [];
+	let z = from - kit.seeded(from + side * 3);
+	while (z > to + 3) {
+		const luck = kit.seeded(z * 1.9 + side * 4);
+		const wide = 4.2 + luck * 3.2;
+		const floors = 4 + Math.floor(luck * 5);
+		const mid = z - wide / 2;
+		list.push({
+			cast: luck > 0.5 ? casts.farBlock : casts.farBlockB,
+			spot: spotAt(at, side, mid, clear + 8.6 + luck * 0.8, { s: 0.85 + luck * 0.35 + floors * 0.04 }),
+		});
+		z -= wide + 0.35 + luck * 0.8;
+	}
+	return list;
+}
+
+function lampsInPairs(kit, at, from, to, side, clear) {
+	const spots = [];
+	let z = from - 1.2 - kit.seeded(side + 2) * 1.4;
+	while (z > to + 1) {
+		spots.push(spotAt(at, side, z, clear - 0.18, { s: 0.96 + kit.seeded(z) * 0.08 }));
+		if (kit.seeded(z + 4) > 0.35) spots.push(spotAt(at, side, z - 1.35, clear - 0.12, { s: 0.94 + kit.seeded(z + 1) * 0.1 }));
+		z -= 7.4 + kit.seeded(z) * 2.2;
+	}
+	return spots;
+}
+
+/** Fills both sides of the road from `from` back to `to`. */
+export function* district(kit, group, at, { id, from, to, clear }) {
+	const rich = kit.rich && !kit.phone;
+	const tones = TONES[id] ?? HOME_TONES;
+	const casts = houseCasts(rich);
+	const pits = [];
+	if (id === "home" || id === "education" || id === "projects") {
+		for (const side of [-1, 1]) {
+			let z = from - 2.2 - kit.seeded(side + 8) * 2;
+			let n = 0;
+			while (z > to + 1 && n < (rich ? 2 : 1)) {
+				pits.push({ side, z, across: clear + 0.35 });
+				z -= 9 + kit.seeded(z) * 3;
+				n++;
+			}
+		}
+	}
+	const paved = pave(at, from, to, clear, kit.seeded, tones, pits, rich);
+	const floor = new Mesh(paved.geometry, kit.shop.paint);
+	floor.receiveShadow = true;
+	group.add(floor);
+	yield;
+
+	const still = [];
+	const putRow = (cast, spots) => spots.length && still.push([cast, spots]);
+	putRow(weed, paved.cracks.map((crack) => ({ ...spotAt(at, crack.side, crack.z, crack.across), s: 0.8 + kit.seeded(crack.z) * 0.4 })));
+
+	for (const side of [-1, 1]) {
+		putRow(lamp, id === "home" ? lampsInPairs(kit, at, from, to, side, clear) : spotsAlong(kit, at, from, to, side, clear - 0.15, 7.6, 2, 0.18));
+		putRow(bin, spotsAlong(kit, at, from, to, side, clear - 0.4, 9.2, 6, 0.4));
+		if (kit.seeded(from + side) > 0.42) putRow(bench, spotsAlong(kit, at, from, to, side, clear - 0.5, 12, 8, 0.2).slice(0, 1));
+		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, clear - 0.2, 10, 10, 0.45));
+		if (pits.length) putRow(palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 0.92 + kit.seeded(pit.z) * 0.16 })));
+		if (id === "experience" || id === "more") putRow(ficus, spotsAlong(kit, at, from, to, side, clear + 0.35, 9.5, 14, 0.3).slice(0, rich ? 2 : 1));
+		if (rich && kit.seeded(from * side + 3) > 0.55) putRow(hydrant, spotsAlong(kit, at, from, to, side, clear + 0.15, 16, 16, 0.1).slice(0, 1));
+		if (rich && kit.seeded(from + side * 2) > 0.58) putRow(postbox, spotsAlong(kit, at, from, to, side, clear + 0.2, 17, 18, 0.1).slice(0, 1));
+
+		const row = housesAlong(kit, at, from, to, side, clear, id, casts, rich);
+		for (const one of row) {
+			still.push([one.cast, [one.spot]]);
+			if (one.gap > 0.9) {
+				still.push([bin, [spotAt(at, side, one.z - one.wide / 2 - one.gap / 2, clear + 0.7, { s: 0.9 })]]);
+				if (rich) still.push([catSleep, [spotAt(at, side, one.z - one.wide / 2 - one.gap * 0.4, clear + 1.05, { s: 0.95, ry: 0.4 })]]);
+			}
+			yield;
+		}
+		for (const one of farAlong(kit, at, from, to, side, clear, casts)) still.push([one.cast, [one.spot]]);
+	}
+
+	const mid = (from + to) / 2;
+	const here = at(mid);
+	if (id === "home") {
+		putRow(microbus, [{ ...spotAt(at, -1, from - 6.2, clear + 0.95), ry: 0.06, s: 1 }]);
+		putRow(ahwa, [spotAt(at, 1, from - 11.2, clear + 0.85, { ry: 0.04 })]);
+		putRow(parapet, [spotAt(at, -1, from - 4.1, clear + 0.15, { s: 0.42 })]);
+		putRow(catSit, [{ ...spotAt(at, -1, from - 4.1, clear + 0.15), y: 0.32, ry: 0.7 }]);
+		putRow(bulbs, [{ x: here.x, y: here.y, z: from - 8.1, ry: 0, s: 1 }]);
+		if (rich) putRow(koshary, [spotAt(at, -1, from - 13.1, clear + 0.9, { ry: 0.05 })]);
+		if (from > -5) {
+			putRow(river, [{ x: here.x + 1.2, y: 0, z: to - 11, ry: 0.08, s: 1.15 }]);
+			putRow(bridge, [{ x: here.x + 0.4, y: 0, z: to - 12.4, ry: 0.12, s: 1 }]);
+			putRow(tower, [{ x: here.x - 7.5, y: 0, z: to - 16, s: 1.05 }]);
+		}
+	}
+	if (id === "about") {
+		putRow(barrier, [spotAt(at, -1, from - 3.2, clear + 1.3, { ry: 0.04, s: 0.72 })]);
+		putRow(guardHut, [spotAt(at, 1, from - 6.4, clear + 0.4, { ry: -Math.PI / 2 })]);
+		putRow(hedge, [spotAt(at, -1, from - 5.2, clear + 0.2), spotAt(at, -1, from - 7.1, clear + 0.25, { s: 0.92 })]);
+		putRow(flood, [spotAt(at, 1, from - 4.4, clear + 0.6), spotAt(at, -1, from - 8.8, clear + 0.55)]);
+		putRow(fence, [spotAt(at, 1, from - 9.5, clear + 0.3), spotAt(at, -1, from - 10.2, clear + 0.3)]);
+		putRow(notice, [spotAt(at, -1, from - 3.8, clear + 0.15)]);
+		putRow(traffic, [spotAt(at, 1, from - 2.4, clear + 0.15)]);
+		putRow(pole, [spotAt(at, -1, from - 8, clear + 0.45)]);
+	}
+	if (id === "experience") {
+		putRow(scooter, [spotAt(at, 1, from - 5.5, clear + 0.55, { ry: 0.05 })]);
+		putRow(bicycle, [spotAt(at, -1, from - 7.2, clear + 0.55, { ry: 0.04 })]);
+		putRow(rack, [spotAt(at, -1, from - 7.2, clear + 0.35, { ry: 0.02 })]);
+		putRow(koshary, [spotAt(at, 1, from - 12.4, clear + 0.9, { ry: -0.04 })]);
+		putRow(ahwa, [spotAt(at, -1, from - 9.6, clear + 0.85, { ry: 0.05 })]);
+		if (to < -8) putRow(hospital, [spotAt(at, 1, to + 3.2, clear + 1.4)]);
+	}
+	if (id === "stack") {
+		putRow(container, [spotAt(at, 1, from - 5.2, clear + 2.2, { s: 0.85 }), spotAt(at, 1, from - 5.4, clear + 2.3, { y: 2.05, s: 0.82, ry: 0.08 })]);
+		putRow(container, [spotAt(at, -1, from - 8.4, clear + 2.4, { s: 0.9, color: "#4d74a4" })]);
+		putRow(crane, [spotAt(at, -1, from - 4.6, clear + 3.4, { s: 0.92 })]);
+		if (rich) putRow(crane, [spotAt(at, 1, from - 11.2, clear + 3.6, { s: 0.88, ry: 0.2 })]);
+		putRow(drum, [spotAt(at, 1, from - 7.8, clear + 0.25), spotAt(at, 1, from - 8.5, clear + 0.3, { s: 0.92 })]);
+		putRow(forklift, [spotAt(at, -1, from - 10.4, clear + 0.7, { ry: 0.06 })]);
+		putRow(crates, spotsAlong(kit, at, from, to, 1, clear + 0.35, 6.5, 30, 0.35));
+		putRow(lighthouse, [{ x: here.x + clear + 11, y: 0, z: to - 8, s: 1.1 }]);
+		putRow(pole, [spotAt(at, -1, from - 12, clear + 0.5)]);
+	}
+	if (id === "projects") {
+		putRow(marquee, [spotAt(at, -1, from - 6.2, clear + 1.25)]);
+		putRow(ticketBooth, [spotAt(at, 1, from - 5.4, clear + 0.2)]);
+		putRow(tramStop, [spotAt(at, 1, from - 10.6, clear + 0.2)]);
+		putRow(foldSign, [spotAt(at, -1, from - 4.2, clear + 0.15)]);
+	}
+	if (id === "more") {
+		const beds = [];
+		for (let row = 0; row < 7; row++) {
+			for (let col = 0; col < (rich ? 6 : 4); col++) {
+				if (kit.seeded(row * 9 + col * 3 + from) < 0.18) continue;
+				beds.push(spotAt(at, row < 4 ? -1 : 1, from - 2.4 - col * 1.7 - kit.seeded(row + col) * 0.2, clear + 0.4 + (row % 4) * 1.35, { s: 0.72 + kit.seeded(row * 2 + col) * 0.2 }));
+			}
+		}
+		putRow(bed, beds);
+		putRow(greenhouse, [spotAt(at, 1, from - 8.5, clear + 2.6)]);
+		putRow(shed, [spotAt(at, -1, from - 11.2, clear + 1.6)]);
+		putRow(can, [spotAt(at, -1, from - 6.4, clear + 0.15)]);
+		putRow(compost, [spotAt(at, 1, from - 12.2, clear + 0.8)]);
+		putRow(bench, [spotAt(at, 1, from - 4.8, clear - 0.5)]);
+	}
+	if (id === "education") {
+		putRow(nileWall, [spotAt(at, 1, from - 6, clear + 3.4, { s: 1.2 }), spotAt(at, 1, from - 11, clear + 3.5, { s: 1.15 })]);
+		putRow(column, [spotAt(at, -1, from - 5.2, clear + 1.8), spotAt(at, -1, from - 8.4, clear + 2.1, { s: 0.92 })]);
+		putRow(boulder, [spotAt(at, 1, from - 4.2, clear + 2.2), spotAt(at, -1, from - 12, clear + 2.4, { s: 1.1 })]);
+		putRow(chair, [spotAt(at, -1, from - 7.2, clear + 0.2, { ry: 0.06 }), spotAt(at, -1, from - 8.1, clear + 0.25, { ry: -0.05 }), spotAt(at, -1, from - 9.0, clear + 0.18, { ry: 0.04 })]);
+		putRow(river, [{ x: here.x + clear + 7.2, y: 0, z: mid, s: 1.2 }]);
+	}
+	if (id === "contact") {
+		putRow(parapet, [spotAt(at, -1, from - 4, clear + 0.2, { s: 1.1 }), spotAt(at, 1, from - 5.2, clear + 0.25, { s: 1.05 })]);
+		putRow(tinPlant, [spotAt(at, -1, from - 3.2, clear + 0.15), spotAt(at, 1, from - 6.8, clear + 0.2, { s: 0.9 })]);
+		putRow(rug, [spotAt(at, 1, from - 7.2, clear + 0.85, { ry: 0.2, s: 1 })]);
+		putRow(loft, [spotAt(at, 1, from - 9.4, clear + 1.1)]);
+		putRow(tower, [{ x: here.x - 5.8, y: 0, z: to - 6, s: 1.15 }]);
+		putRow(catSleep, [{ ...spotAt(at, -1, from - 3.4, clear + 0.2), y: 0.58 }]);
+		for (const one of farAlong(kit, at, from, to, 1, clear + 1.5, casts)) still.push([one.cast, [{ ...one.spot, y: -1.4 }]]);
+	}
+	if (rich) {
+		if (kit.seeded(from + 9) > 0.4) putRow(newsstand, [spotAt(at, 1, from - 8.6, clear + 0.7, { ry: 0.03 })]);
+		if (id !== "home" && kit.seeded(from + 4) > 0.45) putRow(car, [spotAt(at, -1, from - 9.2, clear + 0.95, { ry: 0.05 })]);
+		if (id === "home" || id === "projects") putRow(tuktuk, [spotAt(at, 1, from - 13.4, clear + 0.6, { ry: -0.06 })]);
+	}
+
+	yield* kit.shop.spread(group, still);
+	yield;
+
+	const ticks = [];
+	ticks.push(birds(kit, group, { x: here.x, z: mid - 2, y: 7.2, n: rich ? 6 : 3 }));
+	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.4, z: mid, span: Math.min(16, from - to) }));
+	if (id === "home" || id === "stack") ticks.push(steam(kit, group, [{ x: at(from - 5).x - (clear + 0.9), y: 0.08, z: from - 5 }]));
+	if (id === "education") ticks.push(boats(kit, group, [{ x: at(mid).x + clear + 8, y: 0, z: mid }, { x: at(mid).x + clear + 10, y: 0, z: mid - 4 }]));
+
+	return (clock, dt) => ticks.forEach((tick) => tick(clock, dt));
+}
+
+export { HOUSES } from "./houses.js";

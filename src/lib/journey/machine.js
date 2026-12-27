@@ -38,8 +38,8 @@ import { framing, timeline } from "./ride.js";
 import { asphalt, course, HALF, RISE } from "./road.js";
 import { createRenderer, createScreen } from "./screen.js";
 import { sets, toys } from "./sets/index.js";
-import { skyline } from "./skyline.js";
 import { PACE, trail } from "./trail.js";
+import { district } from "./worlds/city/index.js";
 import { fetchModels, putAway } from "./worlds/clay.js";
 import { lathe, mold, post, roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
@@ -232,9 +232,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const start = 36;
 
 	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
-	const plain = ["day", "land"];
+	const plain = ["day", "land", "indoors"];
 	const tone = { horizon: new Color(), moon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
-	const airs = { day: 0, land: 0 };
+	const airs = { day: 0, land: 0, indoors: 0 };
 	const inks = stops.map(({ id }) => Object.fromEntries(Object.keys(tone).map((name) => [name, new Color(paletteOf(id)[name])])));
 	/** The colours at `z`. The answer is only valid until the next call. */
 	function tones(z) {
@@ -244,7 +244,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const from = a.z - (a.long ?? 0);
 		const part = b ? MathUtils.smoothstep((from - z) / (from - b.z), 0.24, 0.62) : 0;
 		for (const name in tone) tone[name].copy(inks[i][name]).lerp(inks[b ? i + 1 : i][name], part);
-		for (const name of plain) airs[name] = MathUtils.lerp(paletteOf(a.id)[name], paletteOf((b ?? a).id)[name], part);
+		for (const name of plain) airs[name] = MathUtils.lerp(paletteOf(a.id)[name] ?? 0, paletteOf((b ?? a).id)[name] ?? 0, part);
 		return tone;
 	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
@@ -414,8 +414,9 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		};
 		const build = builders[stop.id];
 		if (!build) continue;
-		piece(group, stop.z + 5, stop.z - (stop.long ?? 0) - 3, () => {
-			stop.set = build(stop.kit, group);
+		piece(group, stop.z + 5, stop.z - (stop.long ?? 0) - 3, function* () {
+			const made = build(stop.kit, group);
+			stop.set = made.next ? yield* made : made;
 			stop.built = true;
 			stop.calls.splice(0).forEach(([name, ...details]) => stop.set[name]?.(...details));
 		});
@@ -485,7 +486,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				const close = before && before.z - z < 20;
 				for (let from = z + (close ? 7 : 14); from > z - long - 8; from -= PACE * 2) {
 					const to = Math.max(z - long - 8, from - PACE * 2);
-					part(from + 1, to, (group) => skyline(own, group, paved, { from, to, clear: stop.long && !upright ? 7 : 4.6, columns: phone ? 1 : 2 }));
+					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6 }));
 				}
 			}
 		});
@@ -875,6 +876,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		ripples.tint.value.lerp(local.line, fade);
 		shade.color.lerp(color.copy(local.horizon).lerp(local.light, 0.55), fade);
 		shade.groundColor.lerp(local.metal, fade);
+		// Between dark machines somebody has to switch on the ceiling lamps.
+		shade.intensity += (1.5 + airs.indoors * 1.3 - shade.intensity) * fade;
 		if (!only) {
 			// The worlds of the projects draw their own lines on the floor.
 			const plain = shine < 0.02 || !worlds[brightest.id];
