@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from "three";
-import { ball, mold } from "../mold.js";
+import { ball, mold, scanned } from "../mold.js";
 
 /* Trees with real leaves. Every leaf is its own small folded plate, but it is lit as if it belonged
    to one soft crown, because a leaf with a light of its own makes a tree look like confetti. */
@@ -362,7 +362,7 @@ function bush(rich) {
 
 /** @param {boolean} rich More and smaller leaves. */
 export const trees = (rich) => ({
-	ficus: mold(() => ficus(rich)),
+	ficus: scanned("tree", mold(() => ficus(rich)), 0.52),
 	palm: mold(() => palm(rich)),
 	cypress: mold(() => cypress(rich)),
 	bush: mold(() => bush(rich)),

@@ -14,7 +14,7 @@ const thin = (w, h, d) => {
 	return thins.get(key);
 };
 
-export const lamp = mold(() => {
+export const lamp = scanned("lantern", mold(() => {
 	const iron = "#2a2e38";
 	const parts = [];
 	add(parts, lathe([[0.16, 0], [0.18, 0.04], [0.14, 0.1], [0.1, 0.16], [0.08, 0.22]], 10), iron, [0, 0, 0], [0, 0, 0], 1, 0, "metal");
@@ -33,7 +33,7 @@ export const lamp = mold(() => {
 	add(parts, thin(0.2, 0.025, 0.025), iron, [0.18, 2.32, 0], [0, 0, 0], 1, 0, "metal");
 	add(parts, thin(0.14, 0.2, 0.016), "#8a3040", [0.18, 2.2, 0.02], [0.1, 0.2, 0.05], 1, 0, "cloth");
 	return parts;
-});
+}), 0.98);
 
 export const traffic = mold(() => {
 	const parts = [];

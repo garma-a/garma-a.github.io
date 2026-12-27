@@ -5,7 +5,7 @@ import { unzip } from "./clay.js";
    colours, and one the relief and how much it shines. Phones get a lighter copy of all three. */
 
 /** Goes up when a file in static/people or static/scans changes, so that nobody gets an old one from their browser. */
-const EDITION = 3;
+const EDITION = 4;
 
 const pixel = (...colour) => {
 	const texture = new DataTexture(new Uint8Array(colour), 1, 1);
@@ -125,31 +125,39 @@ export function scans({ phone, rich, shared }) {
 		material.onBeforeCompile = (shader) => {
 			shader.uniforms.evening = shared.evening;
 			shader.vertexShader = shader.vertexShader
-				.replace("#include <common>", "#include <common>\nattribute float made;\nvarying float vMade;\nvarying vec3 vRoom;")
+				.replace("#include <common>", "#include <common>\nattribute float made;\nvarying float vMade;\nvarying vec3 vPlace, vHouse;")
 				.replace("#include <begin_vertex>", `#include <begin_vertex>
 					vMade = made;
-					// Every window of every house is a room of its own.
-					vRoom = floor(position / vec3(1.5, 3.0, 9.0) + 0.02) + instanceMatrix[3].xyz * 1.7;`);
+					vPlace = position;
+					vHouse = instanceMatrix[3].xyz;`);
 			shader.fragmentShader = shader.fragmentShader
-				.replace("#include <common>", "#include <common>\nvarying float vMade;\nvarying vec3 vRoom;\nuniform float evening;")
+				.replace("#include <common>", "#include <common>\nvarying float vMade;\nvarying vec3 vPlace, vHouse;\nuniform float evening;")
 				// The colour of the house is on its walls, not on its doors.
 				.replace("#include <color_fragment>", `
-					float isGlass = step(1.5, vMade) * step(vMade, 2.5);
-					#ifdef USE_COLOR
-						diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, step(0.5, vMade) * step(vMade, 1.5));
+					float kind = vMade;
+					#ifdef FLAT_FRONT
+						// Here the picture says what is wall and what is glass, see tools/scans/flatten.mjs.
+						kind = diffuseColor.a > 0.85 ? 0.0 : diffuseColor.a > 0.45 ? 1.0 : 2.0;
+						diffuseColor.a = 1.0;
 					#endif
-					vec3 room = floor(vRoom + 0.5);
+					float isGlass = step(1.5, kind) * step(kind, 2.5);
+					#ifdef USE_COLOR
+						diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, step(0.5, kind) * step(kind, 1.5));
+					#endif
+					// Every window of every house is a room of its own.
+					vec3 room = floor(vec3(vPlace.xy / vec2(1.5, 3.0), 0.0) + 0.02) + floor(vHouse * 1.7);
 					float luck = fract(sin(dot(room, vec3(12.99, 78.23, 37.72))) * 43758.5);
 					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.016, 0.02, 0.026), isGlass);`)
 				.replace("#include <emissivemap_fragment>", `
 					totalEmissiveRadiance += isGlass * evening * step(0.58, luck) * mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.78, 0.5), fract(luck * 7.0)) * (0.5 + 0.9 * fract(luck * 13.0));
-					totalEmissiveRadiance += step(2.5, vMade) * step(vMade, 3.5) * evening * vec3(3.6, 2.3, 1.2);`);
+					totalEmissiveRadiance += step(2.5, kind) * step(kind, 3.5) * evening * vec3(3.6, 2.3, 1.2);`);
 			for (const [from, to] of RELIEF) shader.fragmentShader = shader.fragmentShader.replace(from, to);
 			// Leaves let the light through, so both sides of one are equally bright.
 			shader.fragmentShader = shader.fragmentShader
-				.replace("clamp(bumps.b, 0.08, 1.0);", "mix(clamp(bumps.b, 0.08, 1.0), 0.06, isGlass);\n\tfloat isLeaf = step(3.5, vMade);\n\troughnessFactor = mix(roughnessFactor, 0.92, isLeaf);")
+				.replace("clamp(bumps.b, 0.08, 1.0);", "mix(clamp(bumps.b, 0.08, 1.0), 0.06, isGlass);\n\tfloat isLeaf = step(3.5, kind);\n\troughnessFactor = mix(roughnessFactor, 0.92, isLeaf);")
 				.replace("normal = normalize(tbn * mapN);", "normal = isLeaf > 0.5 ? normalize(vNormal) : normalize(tbn * mapN);");
 		};
+		if (phone && sheet === "flats") material.defines.FLAT_FRONT = "";
 		material.customProgramCacheKey = () => "scan";
 		const ready = pictures(`${folder}${sheet}`, material);
 		ready.catch(() => clothes.delete(sheet));

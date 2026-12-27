@@ -9,6 +9,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer
 import sharp from "sharp";
 import { gzipSync } from "node:zlib";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { flatten } from "./flatten.mjs";
 import { THINGS } from "./things.mjs";
 
 const [, , from, out, ...only] = process.argv;
@@ -27,10 +28,10 @@ function placed(world, { x = 0, y = 0, z = 0, turn = 0, size = 1 }) {
 const kindOf = (material, kinds = {}) => Object.entries(kinds).find(([name]) => material.endsWith(name))?.[1] ?? 0;
 
 /** All pieces of a thing in one list of corners, and its pictures side by side on one sheet. */
-async function gather({ parts, kinds, sheets: wanted }, small) {
+export async function gather({ parts, kinds, sheets: wanted }, small) {
 	const [positions, normals, places, made, solid, loose, pieces] = [[], [], [], [], [], [], []];
 	const sheets = [];
-	const sheetOf = (model, material) => {
+	const slotOf = (model, material) => {
 		// Every thing that shares a sheet needs the same pictures at the same place, so those are named.
 		const name = wanted?.find((one) => material.getName().endsWith(one)) ?? (wanted ? wanted[0] : material.getName());
 		let at = sheets.findIndex((sheet) => sheet?.key === model + name);
@@ -50,7 +51,7 @@ async function gather({ parts, kinds, sheets: wanted }, small) {
 			// The pieces of a kit lie side by side in the file.
 			if (part.piece) own.splice(12, 3, 0, 0, 0);
 			const world = placed(own, part);
-			for (const piece of node.getMesh().listPrimitives()) pieces.push({ piece, world, sheet: sheetOf(part.model, piece.getMaterial()), kind: kindOf(piece.getMaterial().getName(), kinds), keep: part.keep });
+			for (const piece of node.getMesh().listPrimitives()) pieces.push({ piece, world, sheet: slotOf(part.model, piece.getMaterial()), kind: kindOf(piece.getMaterial().getName(), kinds), keep: part.keep });
 		}
 	}
 	const grid = Math.ceil(Math.sqrt(sheets.length));
@@ -68,7 +69,7 @@ async function gather({ parts, kinds, sheets: wanted }, small) {
 				places.push((margin + u * (1 - 2 * margin) + (sheet % grid)) / grid, (margin + (1 - v) * (1 - 2 * margin) + Math.floor(sheet / grid)) / grid);
 				made.push(kind);
 			}
-			solid.push(...[0, 1, 2, 0, 2, 3].map((i) => base + i));
+			loose.push(...[0, 1, 2, 0, 2, 3].map((i) => base + i));
 			continue;
 		}
 		const [position, normal, place] = ["POSITION", "NORMAL", "TEXCOORD_0"].map((name) => piece.getAttribute(name));
@@ -95,7 +96,7 @@ async function gather({ parts, kinds, sheets: wanted }, small) {
 			made.push(kind);
 		}
 		const corners = Array.from(piece.getIndices().getArray());
-		if (kind === 4) loose.push(...leaves(positions, base, corners, keep?.[+small] ?? 1));
+		if (kind === 4) for (const i of leaves(positions, base, corners, keep?.[+small] ?? 1)) loose.push(i);
 		else for (const i of corners) solid.push(base + i);
 	}
 	return { positions: new Float32Array(positions), normals, places, made, solid: new Uint32Array(solid), loose, sheets, grid };
@@ -138,10 +139,71 @@ function leaves(positions, base, corners, keep) {
 	return kept;
 }
 
+/** Writes a shape as one file: column by column, and every number as the step from the one before, because that packs best. */
+export function pack(name, { index, positions, normals, places, made }, fine = 8192) {
+	const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);
+	if (count > 65535) throw new Error(`${name} has too many corners`);
+	const source = new Uint32Array(count);
+	remap.forEach((to, i) => to !== 0xffffffff && (source[to] = i));
+	const head = Buffer.alloc(12);
+	[count, index.length, fine].forEach((n, i) => head.writeUInt32LE(n, i * 4));
+	const file = [head];
+	const column = (Type, wide, read) => {
+		for (let c = 0; c < wide; c++) {
+			const list = new Type(count);
+			for (let i = 0, last = 0; i < count; i++) {
+				const value = Math.round(read(source[i], c));
+				list[i] = value - last;
+				last = value;
+			}
+			file.push(Buffer.from(list.buffer));
+		}
+		const over = (Type.BYTES_PER_ELEMENT * count * wide) % 4;
+		if (over) file.push(Buffer.alloc(4 - over));
+	};
+	column(Int16Array, 3, (i, c) => positions[i * 3 + c] * fine);
+	column(Int16Array, 2, (i, c) => places[i * 2 + c] * 32767);
+	column(Int8Array, 3, (i, c) => normals[i * 3 + c] * 127);
+	column(Int8Array, 1, (i) => made[i]);
+	const steps = new Uint16Array(index.length);
+	let high = 0;
+	index.forEach((i, k) => {
+		steps[k] = high - i;
+		if (i === high) high++;
+	});
+	file.push(Buffer.from(steps.buffer));
+	return gzipSync(Buffer.concat(file), { level: 9 });
+}
+
+/** All pictures of one sort next to each other. */
+export async function sheetOf({ sheets, grid, size, pale }, texture, empty) {
+	const cell = Math.round(size / grid);
+	const whole = Buffer.alloc(size * size * 4);
+	for (let i = 0; i < whole.length; i++) whole[i] = empty[i % 4];
+	for (const [k, sheet] of sheets.entries()) {
+		const material = sheet?.material;
+		if (!material) continue;
+		const image = texture(material)?.getImage();
+		if (!image) continue;
+		const raw = await sharp(Buffer.from(image)).resize(cell, cell, { fit: "fill" }).ensureAlpha().raw().toBuffer();
+		// The house brings the colour, so its walls are only light and dark.
+		if (empty[2] === 129 && pale?.some((name) => material.getName().endsWith(name))) {
+			const light = (i) => raw[i] * 0.3 + raw[i + 1] * 0.59 + raw[i + 2] * 0.11;
+			let sum = 0;
+			for (let i = 0; i < raw.length; i += 4) sum += light(i);
+			const gain = 178 / (sum / (raw.length / 4));
+			for (let i = 0; i < raw.length; i += 4) raw.fill(Math.min(255, light(i) * gain), i, i + 3);
+		}
+		const [left, top] = [(k % grid) * cell, Math.floor(k / grid) * cell];
+		for (let y = 0; y < cell; y++) raw.copy(whole, ((top + y) * size + left) * 4, y * cell * 4, (y + 1) * cell * 4);
+	}
+	return whole;
+}
+
 const lines = [];
 async function bake(name, thing) {
 	const report = [];
-	for (const small of [false, true]) {
+	for (const small of thing.flat ? [false] : [false, true]) {
 		const { positions, normals, places, made, solid, loose, sheets, grid } = await gather(thing, small);
 		if (!small) report.push(name, `${sheets.length} pictures`);
 		const [corners, size] = [(small ? thing.corners[1] : thing.corners[0]) * 3, (thing.size ?? 512) / (small ? 2 : 1)];
@@ -163,63 +225,8 @@ async function bake(name, thing) {
 			if (index.length > corners * (small ? 1.6 : 3)) [index] = MeshoptSimplifier.simplifySloppy(index, positions, 3, null, corners, 0.05);
 		}
 		index = new Uint32Array([...index, ...loose]);
-		const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);
-		const source = new Uint32Array(count);
-		remap.forEach((to, i) => to !== 0xffffffff && (source[to] = i));
-		const fine = thing.fine ?? 8192;
-		const head = Buffer.alloc(12);
-		[count, index.length, fine].forEach((n, i) => head.writeUInt32LE(n, i * 4));
-		const file = [head];
-		// Column by column, and every number as the step from the one before: that packs best.
-		const column = (Type, wide, read) => {
-			for (let c = 0; c < wide; c++) {
-				const list = new Type(count);
-				for (let i = 0, last = 0; i < count; i++) {
-					const value = Math.round(read(source[i], c));
-					list[i] = value - last;
-					last = value;
-				}
-				file.push(Buffer.from(list.buffer));
-			}
-			const over = (Type.BYTES_PER_ELEMENT * count * wide) % 4;
-			if (over) file.push(Buffer.alloc(4 - over));
-		};
-		column(Int16Array, 3, (i, c) => positions[i * 3 + c] * fine);
-		column(Int16Array, 2, (i, c) => places[i * 2 + c] * 32767);
-		column(Int8Array, 3, (i, c) => normals[i * 3 + c] * 127);
-		column(Int8Array, 1, (i) => made[i]);
-		const steps = new Uint16Array(index.length);
-		let high = 0;
-		index.forEach((i, k) => {
-			steps[k] = high - i;
-			if (i === high) high++;
-		});
-		if (count > 65535) throw new Error(`${name} has too many corners`);
-		file.push(Buffer.from(steps.buffer));
-		const shape = gzipSync(Buffer.concat(file), { level: 9 });
-		const cell = Math.round(size / grid);
-		const picture = async (texture, empty) => {
-			const whole = Buffer.alloc(size * size * 4);
-			for (let i = 0; i < whole.length; i++) whole[i] = empty[i % 4];
-			for (const [k, sheet] of sheets.entries()) {
-				const material = sheet?.material;
-				if (!material) continue;
-				const image = texture(material)?.getImage();
-				if (!image) continue;
-				const raw = await sharp(Buffer.from(image)).resize(cell, cell, { fit: "fill" }).ensureAlpha().raw().toBuffer();
-				// The house brings the colour, so its walls are only light and dark.
-				if (empty[2] === 129 && thing.pale?.some((name) => material.getName().endsWith(name))) {
-					const light = (i) => raw[i] * 0.3 + raw[i + 1] * 0.59 + raw[i + 2] * 0.11;
-					let sum = 0;
-					for (let i = 0; i < raw.length; i += 4) sum += light(i);
-					const gain = 178 / (sum / (raw.length / 4));
-					for (let i = 0; i < raw.length; i += 4) raw.fill(Math.min(255, light(i) * gain), i, i + 3);
-				}
-				const [left, top] = [(k % grid) * cell, Math.floor(k / grid) * cell];
-				for (let y = 0; y < cell; y++) raw.copy(whole, ((top + y) * size + left) * 4, y * cell * 4, (y + 1) * cell * 4);
-			}
-			return whole;
-		};
+		const shape = pack(name, { index, positions, normals, places, made }, thing.fine);
+		const picture = (texture, empty) => sheetOf({ sheets, grid, size, pale: thing.pale }, texture, empty);
 		const colours = await picture((m) => m.getBaseColorTexture(), [128, 128, 129, 255]);
 		const [bumps, shine] = [await picture((m) => m.getNormalTexture(), [128, 128, 255, 255]), await picture((m) => m.getMetallicRoughnessTexture(), [0, 200, 0, 255])];
 		const relief = Buffer.alloc(size * size * 3);
@@ -235,5 +242,8 @@ async function bake(name, thing) {
 	}
 	lines.push(report.join("  "));
 }
-await Promise.all(Object.entries(THINGS).filter(([name]) => !only.length || only.includes(name)).map(([name, thing]) => bake(name, thing)));
+const chosen = Object.entries(THINGS).filter(([name]) => !only.length || only.includes(name));
+await Promise.all(chosen.map(([name, thing]) => bake(name, thing)));
+// Phones get houses with flat fronts, and those share one picture.
+if (chosen.some(([, thing]) => thing.flat)) lines.push(await flatten(Object.entries(THINGS).filter(([, thing]) => thing.flat), `${out}/small`));
 console.log(lines.sort().join("\n"));

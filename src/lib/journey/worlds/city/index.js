@@ -3,6 +3,7 @@ import { mix } from "../../palettes.js";
 import { finishOf } from "../paint.js";
 import { person } from "../../sets/parts/people.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
+import { pick } from "./photographed.js";
 import { birds, boats, cars, steam } from "./life.js";
 import {
 	barrier, bed, boulder, can, chair, column, compost, container, crane, drum, fence, flood,
@@ -282,8 +283,17 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 	let prev = "";
 	while (z > to + 2.4) {
 		const luck = kit.seeded(z * 2.1 + side * 11);
-		let wide = 3.2 + luck * 1.6;
 		let style = styles[Math.floor(kit.seeded(z + 13) * styles.length)];
+		// Most houses are photographed. Workshops, Nubian houses and here and there a shop are not.
+		if (!["workshop", "nubian"].includes(style) && (n % 3 !== 1 || id === "home")) {
+			const { cast, wide, size, color } = pick(n + (side > 0 ? 1 : 0), luck);
+			const mid = z - wide / 2;
+			list.push({ cast: [cast], spot: spotAt(at, side, mid, clear + 1.75, { s: size, color }), wide, z: mid, gap: 0.06 });
+			z -= wide + (luck > 0.7 ? 1.2 : 0.06);
+			if (++n > 7) break;
+			continue;
+		}
+		let wide = 3.2 + luck * 1.6;
 		let shop = SHOPS[Math.floor(kit.seeded(z + 17) * SHOPS.length)];
 		let tall = kit.seeded(z + 7) > 0.5 ? 1 : 0;
 		let name = houseName(style, shop);
@@ -398,7 +408,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		if (rich) putRow(planter, spotsAlong(kit, at, from, to, side, clear - 0.2, 10, 10, 0.45));
 		const wood = rich ? fullTrees : lightTrees;
 		if (pits.length) putRow(wood.palm, pits.filter((pit) => pit.side === side).map((pit) => spotAt(at, side, pit.z, pit.across, { s: 1.32 + kit.seeded(pit.z) * 0.22 })));
-		if (id === "experience" || id === "more") putRow(wood.ficus, spotsAlong(kit, at, from, to, side, clear + 0.6, 9.5, 14, 0.3).slice(0, rich ? 2 : 1));
+		if (id === "experience" || id === "more") putRow(wood.ficus, spotsAlong(kit, at, from, to, side, clear + 0.6, 9.5, 14, 0.3).slice(0, rich ? 2 : 1).map((spot) => ({ ...spot, s: spot.s * 1.45, color: undefined })));
 		if (rich && kit.seeded(from * side + 3) > 0.55) putRow(hydrant, spotsAlong(kit, at, from, to, side, clear + 0.15, 16, 16, 0.1).slice(0, 1));
 		if (rich && kit.seeded(from + side * 2) > 0.58) putRow(postbox, spotsAlong(kit, at, from, to, side, clear + 0.2, 17, 18, 0.1).slice(0, 1));
 

@@ -21,6 +21,7 @@ Poly Haven models under other names. Those names are used in `things.mjs`.
 1. Put the 1k glTF of every model in one folder, `<name>/<name>_1k.gltf` or `<name>.glb`.
 2. `python tree.py <folder>/jacaranda_tree <folder>/street_tree` makes a tree of 12 000 triangles out of four million.
 3. `node bake.mjs <folder> ../../static/scans` writes everything, or only the names that follow.
+   Phones get houses with a flat front that is photographed from the real one (`flatten.mjs`): 36 triangles instead of 9 000.
 4. Raise `EDITION` in `src/lib/journey/worlds/scans.js`.
 
 `things.mjs` says what each thing is made of. The houses are put together from single walls, windows and doors,

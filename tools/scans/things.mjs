@@ -31,15 +31,15 @@ function house(ground, up) {
 	// A low wall around the roof.
 	for (const x of [-wide / 2, wide / 2]) for (const way of [1, -1]) parts.push({ panel: [[x, high, way * x > 0 ? 0 : -DEEP], [0, 0, way * x > 0 ? -DEEP : DEEP], [0, 0.75, 0]], sheet: "plaster" });
 	parts.push({ panel: [[-wide / 2, high, 0], [wide, 0, 0], [0, 0, -DEEP]], sheet: "plaster" });
-	return { parts, sheets: ["objects", "plaster", "trim_01", "trim_02"], pale: ["plaster", "trim_01"], kinds: { plaster: 1, trim_01: 1, glass: 2 }, fine: 1024, size: 2048 };
+	return { parts, sheets: ["objects", "plaster", "trim_01", "trim_02"], pale: ["plaster", "trim_01"], kinds: { plaster: 1, trim_01: 1, glass: 2 }, fine: 1024, size: 2048, wide, high: high + 0.75, deep: DEEP };
 }
 
 export const THINGS = {
-	flats: { ...house(["large", "door"], [["centered_double", "centered_large"], ["centered_double", "centered_large"], ["centered_double", "centered_large"]]), corners: [9000, 2200] },
-	corner: { ...house(["double", "back", "large"], [["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"]]), corners: [12000, 2800], sheet: "flats" },
-	narrow: { ...house(["door"], [["centered_double"], ["centered_large"], ["centered_large"], ["centered_double"]]), corners: [6000, 1500], sheet: "flats" },
-	lantern: { parts: [{ model: "street_lamp_01" }], kinds: { glass: 3, bulb: 3 }, corners: [2600, 700], fine: 7000 },
-	covered: { parts: [{ model: "covered_car" }], corners: [4200, 1000] },
+	flats: { ...house(["large", "door"], [["centered_double", "centered_large"], ["centered_double", "centered_large"], ["centered_double", "centered_large"]]), corners: [9000], flat: true },
+	corner: { ...house(["double", "back", "large"], [["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"], ["centered_large", "centered_small", "centered_large"]]), corners: [12500], sheet: "flats", flat: true },
+	narrow: { ...house(["door"], [["centered_double"], ["centered_large"], ["centered_large"], ["centered_double"]]), corners: [6000], sheet: "flats", flat: true },
+	lantern: { parts: [{ model: "street_lamp_01" }], kinds: { glass: 3, bulb: 3 }, corners: [2600, 1200], fine: 7000 },
+	covered: { parts: [{ model: "covered_car" }], corners: [4200, 2400] },
 	tree: { parts: [{ model: "street_tree", keep: [1, 0.3] }], kinds: { leaves: 4 }, corners: [2600, 700], weld: true, fine: 3000 },
 	bench: { parts: [{ model: "bench.painted" }], corners: [630, 200] },
 	pot: { parts: [{ model: "plant.floor-02" }], corners: [3600, 900] },
