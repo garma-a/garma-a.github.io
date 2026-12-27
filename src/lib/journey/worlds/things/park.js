@@ -90,7 +90,7 @@ const tuftLeaf = () => leaf(0.32, 0.05);
 
 /** A cloud of overlapping leaves. The core stays inside so the outline is foliage, not a ball. */
 function cloud(parts, cx, cy, cz, r, seed, rich, toneShift = 0) {
-	const n = rich ? 38 : 18;
+	const n = rich ? 28 : 14;
 	parts.push([ball(r * 0.28, 6, 5), LEAF[0], [cx, cy - r * 0.08, cz], [0, 0, 0], [1.15, 0.72, 1.05], 0, "leaf"]);
 	for (let i = 0; i < n; i++) {
 		const a = dice(seed + i * 1.7) * Math.PI * 2;
@@ -164,7 +164,7 @@ function palmParts(rich) {
 	}
 	const top = rich ? 2.32 : 2.22;
 	parts.push([ball(0.12, 8, 6), BARK, [0.01, top, 0], [0, 0, 0], [1.2, 0.62, 1.15], 0, "bark"]);
-	const fronds = rich ? 11 : 7;
+	const fronds = rich ? 9 : 6;
 	for (let i = 0; i < fronds; i++) {
 		const a = (i / fronds) * Math.PI * 2 + dice(i * 1.3) * 0.22;
 		const droop = 0.55 + dice(i * 3.1) * 0.5;
@@ -210,7 +210,7 @@ function cypressParts(rich) {
 		const r = 0.34 * (1 - t * 0.78) + 0.05;
 		const tone = LEAF[t > 0.72 ? 2 : t > 0.38 ? 1 : 0];
 		parts.push([ball(r * 0.92, 7, 5), tone, [(dice(i) - 0.5) * 0.025, y, (dice(i + 3) - 0.5) * 0.025], [0, i * 0.4, 0], [1.08, 0.62, 1.05], 0, "leaf"]);
-		const needles = rich ? 22 : 12;
+		const needles = rich ? 16 : 9;
 		for (let k = 0; k < needles; k++) {
 			const a = (k / needles) * Math.PI * 2 + i * 0.41;
 			const len = 0.09 + (1 - t) * 0.06;
@@ -224,7 +224,7 @@ function cypressParts(rich) {
 
 function bushParts(rich) {
 	const parts = [[ball(0.14, 7, 5), LEAF[0], [0.02, 0.12, -0.01], [0, 0, 0], [1.2, 0.62, 1.1], 0, "leaf"]];
-	const n = rich ? 92 : 40;
+	const n = rich ? 42 : 22;
 	for (let i = 0; i < n; i++) {
 		const a = dice(i * 2.2) * Math.PI * 2;
 		const r = 0.02 + dice(i * 3.3) * 0.3;
@@ -295,13 +295,15 @@ const earth = (wide, rich) => {
 const lawnOf = (rich) => {
 	const parts = [[brick(10.2, 0.028, 22.4, 0.008), LAWN, [0, 0.014, 0], [0, 0, 0], 1, 0, "grass"]];
 	if (!rich) return parts;
-	for (let i = 0; i < 8; i++) {
-		const x = -3.4 + (i % 4) * 2.1 + dice(i) * 0.4;
-		const z = -8 + Math.floor(i / 4) * 9 + dice(i * 2) * 1.2;
-		parts.push([ball(1.1 + dice(i) * 0.4, 8, 5), mix(LAWN, LEAF[2], 0.18), [x, 0.02, z], [0, i, 0], [1.2, 0.16, 1], 0, "grass"]);
+	for (let i = 0; i < 12; i++) {
+		const x = -4.1 + (i % 4) * 2.3 + dice(i) * 0.5;
+		const z = -9 + Math.floor(i / 4) * 6.2 + dice(i * 2) * 1.1;
+		const h = 0.22 + dice(i * 3) * 0.2;
+		parts.push([ball(1.2 + dice(i) * 0.5, 8, 5), mix(LAWN, i % 2 ? LEAF[3] : LEAF[2], 0.28), [x, 0.02, z], [0, i, 0], [1.3, h, 1.1], 0, "grass"]);
 	}
-	for (let i = 0; i < 7; i++) {
-		parts.push([brick(0.42, 0.03, 0.32, 0.02), mix(SAND, WALL, 0.2), [-1.6 + (i % 2) * 0.15, 0.03, -7.5 + i * 2.3], [0, 0.2 * (i % 3), 0], 1, 0, "stone"]);
+	for (let i = 0; i < 11; i++) {
+		const z = -9.2 + i * 1.85;
+		parts.push([brick(0.48, 0.035, 0.36, 0.02), mix(SAND, WALL, 0.18 + dice(i) * 0.1), [-2.4 + (i % 2) * 0.22, 0.032, z], [0, 0.25 * (i % 3) - 0.2, 0], 1, 0, "stone"]);
 	}
 	return parts;
 };
@@ -372,7 +374,7 @@ export const casts = (rich) => ({
 		[brick(0.08, 0.04, 0.04, 0), IRON, [0.42, 0.48, 0.12], [0, 0.35, 0], 1, 0, "metal"],
 	]),
 	picnic: mold(() => [
-		[brick(1.4, 0.06, 0.7, 0.02), WOOD, [0, 0.72, 0], [0, 0, 0], 1, 0, "wood"],
+		[brick(1.7, 0.07, 0.85, 0.02), WOOD, [0, 0.74, 0], [0, 0, 0], 1, 0, "wood"],
 		...[-0.5, 0.5].map((x) => [brick(0.08, 0.7, 0.08, 0.02), mix(WOOD, INK, 0.15), [x, 0.35, 0], [0, 0, 0], 1, 0, "wood"]),
 		[brick(1.4, 0.05, 0.28, 0.015), mix(WOOD, WALL, 0.1), [0, 0.42, 0.55], [0, 0, 0], 1, 0, "wood"],
 		[brick(1.4, 0.05, 0.28, 0.015), mix(WOOD, WALL, 0.1), [0, 0.42, -0.55], [0, 0, 0], 1, 0, "wood"],
@@ -673,9 +675,9 @@ export const lampPost = mold(() => [
 	[post(0.07, 0.1, 0.12, 8), IRON, [0, 0.06, 0], [0, 0, 0], 1, 0, "metal"],
 	[post(0.032, 0.048, 2.05, 8), IRON, [0, 1.1, 0], [0, 0, 0], 1, 0, "metal"],
 	[ring(0.05, 0.012, Math.PI * 2, 10, 5), mix(IRON, CREAM, 0.2), [0, 0.55, 0], [Math.PI / 2, 0, 0], 1, 0, "metal"],
-	[brick(0.08, 0.04, 0.28, 0.015), IRON, [0, 2.12, 0.08], [0.15, 0, 0], 1, 0, "metal"],
-	[lathe([[0.02, 0], [0.11, 0.02], [0.13, 0.08], [0.1, 0.16], [0.04, 0.2]], 12), mix(IRON, CREAM, 0.15), [0, 2.02, 0.18], [0, 0, 0], 1, 0, "metal"],
-	[ball(0.09, 10, 8), "#ffe2b0", [0, 2.08, 0.18], [0, 0, 0], 1, 1.7, "glass"],
+	[brick(0.08, 0.04, 0.28, 0.015), IRON, [0, 2.16, 0.1], [0.2, 0, 0], 1, 0, "metal"],
+	[lathe([[0.02, 0], [0.12, 0.02], [0.14, 0.07], [0.09, 0.12], [0.03, 0.14]], 12), mix(IRON, CREAM, 0.15), [0, 2.14, 0.2], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+	[ball(0.085, 10, 8), "#ffe2b0", [0, 2.14, 0.3], [0, 0, 0], 1, 1.7, "glass"],
 ]);
 
 export const bone = mold(() => [

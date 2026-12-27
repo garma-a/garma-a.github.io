@@ -1,286 +1,96 @@
-import { Shape } from "three";
-import { mix } from "../../palettes.js";
-import { ball, brick, cut, lathe, mold, post, ring } from "../mold.js";
+import { Vector3 } from "three";
+import { cast } from "../clay.js";
+import { ball, brick, lathe, mold, post, ring } from "../mold.js";
 
-/* Cars and bikes. Front toward +z, so a parked car along the kerb keeps its nose down the road. */
+/* Cars and bikes. The big ones were sculpted before (tools/sculpt/models/vehicles.js), only their lamps
+   are made here. The front looks toward +z, so what is parked keeps its nose down the road. */
 
-const add = (parts, geo, color, at, turn = [0, 0, 0], scale = 1, glow = 0, finish = "plastic") => {
-	parts.push([geo, color, at, turn, scale, glow, finish]);
+/** A lamp, a bit wider than high. */
+const lamp = (x, y, z, r, color, glow) => [-1, 1].map((s) => [ball(r, 10, 7), color, [s * x, y, z], [0, 0, 0], [1, 1, 0.42], glow, "glass"]);
+const RED = "#c43c3c";
+const AMBER = "#e39a3a";
+const WARM = "#ffe2b0";
+
+const driven = (model, colours, lamps) => {
+	const lights = mold(() => lamps);
+	const paint = { dark: "#20232c", chrome: "#c9ccd2", tyre: "#191b21", rim: "#b4b7be", white: "#e9e4d6", glass: "#27394c", ...colours };
+	return {
+		get matte() {
+			return cast(model, paint, "vehicles").matte;
+		},
+		get glow() {
+			return lights.glow;
+		},
+	};
 };
-const thin = (w, h, d) => brick(w, h, d, 0.011);
-const SIDE = [0, -Math.PI / 2, 0];
 
-function wheel(parts, x, z, r = 0.27) {
-	const out = x === 0 ? 1 : Math.sign(x);
-	add(parts, ring(r * 0.78, r * 0.2, Math.PI * 2, 10, 4), "#1a1e24", [x, r, z], [0, Math.PI / 2, 0], 1, 0, "rubber");
-	add(parts, post(r * 0.58, r * 0.58, 0.07, 20), "#c8c4bc", [x, r, z], [0, 0, Math.PI / 2], 1, 0, "metal");
-	add(parts, post(r * 0.2, r * 0.2, 0.09, 20), "#8a8680", [x + out * 0.012, r, z], [0, 0, Math.PI / 2], 1, 0, "metal");
-	for (let i = 0; i < 5; i++) {
-		const a = (i / 5) * Math.PI * 2 + 0.3;
-		add(parts, post(0.011, 0.011, 0.028, 20), "#5a5e66", [x + out * 0.042, r + Math.sin(a) * r * 0.32, z + Math.cos(a) * r * 0.32], [0, 0, Math.PI / 2], 1, 0, "metal");
-	}
+export const car = driven("car", { paint: "#c9b48c", gap: "#5d4f3a" }, [...lamp(0.55, 0.59, 1.915, 0.085, WARM, 1.1), ...lamp(0.71, 0.585, 1.84, 0.035, AMBER, 0.6), ...lamp(0.58, 0.68, -1.9, 0.07, RED, 0.7)]);
+export const microbus = driven("microbus", { paint: "#dcd8cd", gap: "#6f6c69", stripe: "#3a6aaa", bag: "#8a5a3c", sack: "#b79d72" }, [...lamp(0.61, 0.68, 2.165, 0.088, WARM, 1.1), ...lamp(0.75, 0.68, 2.1, 0.035, AMBER, 0.6), ...lamp(0.7, 0.86, -2.17, 0.06, RED, 0.7), ...lamp(0.7, 0.75, -2.17, 0.045, AMBER, 0.5)]);
+export const tuktuk = driven("tuktuk", { paint: "#d9a02f", cloth: "#272a35", seat: "#8c3b3b" }, [
+	[ball(0.078, 12, 8), WARM, [0, 0.7, 1.005], [-0.3, 0, 0], [1, 1, 0.42], 1.1, "glass"],
+	...lamp(0.5, 0.64, -1.135, 0.045, RED, 0.7),
+]);
+export const scooter = driven("scooter", { paint: "#c4553c", seat: "#4a3226", chrome: "#d4d6da" }, [
+	[ball(0.053, 12, 8), WARM, [0, 0.965, 0.508], [0, 0, 0], [1, 1, 0.42], 1.1, "glass"],
+	[brick(0.09, 0.05, 0.03, 0.014), RED, [0, 0.56, -0.85], [0.2, 0, 0], 1, 0.7, "glass"],
+]);
+
+/** A tube from one point to another. */
+function tube(a, b, r, color, finish = "enamel", sides = 8) {
+	const [from, to] = [new Vector3(...a), new Vector3(...b)];
+	const way = to.clone().sub(from);
+	const long = way.length();
+	// First lean back, then look the right way.
+	const lean = Math.acos(way.y / long);
+	const look = Math.atan2(way.x, way.z);
+	const middle = from.add(to).multiplyScalar(0.5).toArray();
+	return look === 0 || Math.abs(way.x) < 1e-6
+		? [post(r, r, long, sides), color, middle, [way.z < 0 ? -lean : lean, 0, 0], 1, 0, finish]
+		: [post(r, r, long, sides), color, middle, [0, look - Math.PI / 2, -lean], 1, 0, finish];
 }
 
-function arch(parts, x, z, r = 0.36) {
-	add(parts, ring(r, 0.02, Math.PI, 8, 3), "#1c1814", [x, r * 0.72, z], [0, Math.PI / 2, 0], 1, 0, "rubber");
-}
-
-function lamp(parts, x, y, z, color, glow, face = 1) {
-	add(parts, ring(0.058, 0.01, Math.PI * 2, 12, 5), "#d8d4cc", [x, y, z], [face < 0 ? Math.PI : 0, 0, 0], 1, 0, "metal");
-	add(parts, ball(0.04, 8, 6), color, [x, y, z + face * 0.016], [0, 0, 0], 1, glow, "glass");
-}
-
-function carBody() {
-	const s = new Shape();
-	s.moveTo(-1.95, 0.2);
-	s.lineTo(-1.62, 0.2);
-	s.absarc(-1.22, 0.2, 0.38, Math.PI, 0, true);
-	s.lineTo(0.84, 0.2);
-	s.absarc(1.22, 0.2, 0.38, Math.PI, 0, true);
-	s.lineTo(1.86, 0.22);
-	s.quadraticCurveTo(1.96, 0.28, 1.94, 0.42);
-	s.lineTo(1.78, 0.58);
-	s.lineTo(1.42, 0.7);
-	s.lineTo(0.48, 0.74);
-	s.lineTo(-1.48, 0.76);
-	s.lineTo(-1.78, 0.64);
-	s.quadraticCurveTo(-1.96, 0.48, -1.95, 0.2);
-	return cut(s, 1.6, 0.03, 5);
-}
-
-function carCabin() {
-	const s = new Shape();
-	s.moveTo(-1.12, 0.72);
-	s.lineTo(0.42, 0.72);
-	s.lineTo(0.18, 1.34);
-	s.lineTo(-0.86, 1.38);
-	s.closePath();
-	return cut(s, 1.28, 0.025, 4);
-}
-
-export const car = mold(() => {
-	const parts = [];
-	const paint = "#b7aea0";
-	const glass = mix("#c5dcea", "#4a6880", 0.28);
-	add(parts, carBody(), paint, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, carCabin(), paint, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, thin(1.16, 0.5, 0.02), glass, [0, 1.04, 0.32], [0.52, 0, 0], 1, 0.28, "glass");
-	add(parts, thin(1.1, 0.38, 0.02), glass, [0, 1.05, -0.98], [-0.42, 0, 0], 1, 0.18, "glass");
-	add(parts, thin(0.02, 0.4, 0.42), glass, [0.65, 1.05, 0.02], [0, 0, 0], 1, 0.22, "glass");
-	add(parts, thin(0.02, 0.4, 0.42), glass, [-0.65, 1.05, 0.02], [0, 0, 0], 1, 0.22, "glass");
-	add(parts, thin(0.02, 0.36, 0.34), glass, [0.65, 1.03, -0.5], [0, 0, 0], 1, 0.16, "glass");
-	add(parts, thin(0.02, 0.36, 0.34), glass, [-0.65, 1.03, -0.5], [0, 0, 0], 1, 0.16, "glass");
-	add(parts, thin(0.035, 0.42, 0.05), paint, [0.66, 1.04, -0.22], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(0.035, 0.42, 0.05), paint, [-0.66, 1.04, -0.22], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(1.46, 0.07, 0.1), "#d8d4cc", [0, 0.3, 1.9], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(1.46, 0.07, 0.1), "#d8d4cc", [0, 0.3, -1.9], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.4, 0.14, 0.03), "#2a2e38", [0, 0.48, 1.92], [0, 0, 0], 1, 0, "metal");
-	for (let i = 0; i < 3; i++) add(parts, thin(0.34, 0.01, 0.016), "#8a8680", [0, 0.45 + i * 0.03, 1.94], [0, 0, 0], 1, 0, "metal");
-	lamp(parts, 0.52, 0.5, 1.9, "#ffe2b0", 1.2, 1);
-	lamp(parts, -0.52, 0.5, 1.9, "#ffe2b0", 1.2, 1);
-	lamp(parts, 0.52, 0.5, -1.9, "#c44848", 0.55, -1);
-	lamp(parts, -0.52, 0.5, -1.9, "#c44848", 0.55, -1);
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [0.7, 0.48, 1.86], [0, 0, 0], 1, 0.4, "glass");
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [-0.7, 0.48, 1.86], [0, 0, 0], 1, 0.4, "glass");
-	add(parts, thin(0.012, 0.26, 0.62), mix(paint, "#1a1e24", 0.4), [0.8, 0.58, 0.12], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(0.012, 0.26, 0.62), mix(paint, "#1a1e24", 0.4), [-0.8, 0.58, 0.12], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(0.028, 0.022, 0.09), "#d8d4cc", [0.81, 0.66, 0.26], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.028, 0.022, 0.09), "#d8d4cc", [-0.81, 0.66, 0.26], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.1, 0.05, 0.07), paint, [0.82, 0.9, 0.38], [0, 0.25, 0], 1, 0, "enamel");
-	add(parts, thin(0.1, 0.05, 0.07), paint, [-0.82, 0.9, 0.38], [0, -0.25, 0], 1, 0, "enamel");
-	add(parts, thin(0.018, 0.01, 0.26), "#2a2e38", [0.16, 0.78, 0.58], [0.55, 0.18, 0], 1, 0, "rubber");
-	add(parts, thin(0.018, 0.01, 0.26), "#2a2e38", [-0.14, 0.78, 0.58], [0.55, -0.12, 0], 1, 0, "rubber");
-	add(parts, thin(0.32, 0.09, 0.016), "#e8e0c8", [0, 0.38, 1.96], [0, 0, 0], 1, 0, "paper");
-	add(parts, thin(0.32, 0.09, 0.016), "#e8e0c8", [0, 0.38, -1.96], [0, 0, 0], 1, 0, "paper");
-	add(parts, thin(0.86, 0.025, 1.05), "#8a8680", [0, 1.4, -0.16], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.025, 0.04, 1.0), "#6a6e76", [-0.38, 1.43, -0.16], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.025, 0.04, 1.0), "#6a6e76", [0.38, 1.43, -0.16], [0, 0, 0], 1, 0, "metal");
-	for (const z of [1.22, -1.22]) {
-		wheel(parts, 0.66, z);
-		wheel(parts, -0.66, z);
-		arch(parts, 0.79, z, 0.37);
-		arch(parts, -0.79, z, 0.37);
-	}
-	return parts;
-});
-
-function busBody() {
-	const s = new Shape();
-	s.moveTo(-2.2, 0.22);
-	s.lineTo(-1.7, 0.22);
-	s.absarc(-1.28, 0.22, 0.4, Math.PI, 0, true);
-	s.lineTo(0.98, 0.22);
-	s.absarc(1.38, 0.22, 0.4, Math.PI, 0, true);
-	s.lineTo(2.12, 0.26);
-	s.quadraticCurveTo(2.24, 0.36, 2.2, 0.62);
-	s.lineTo(2.1, 0.98);
-	s.lineTo(-2.08, 1.02);
-	s.quadraticCurveTo(-2.24, 0.78, -2.2, 0.22);
-	return cut(s, 1.72, 0.03, 5);
-}
-
-function busCabin() {
-	const s = new Shape();
-	s.moveTo(-1.98, 0.98);
-	s.lineTo(1.52, 0.98);
-	s.lineTo(1.22, 1.88);
-	s.lineTo(-1.8, 1.94);
-	s.closePath();
-	return cut(s, 1.52, 0.028, 4);
-}
-
-export const microbus = mold(() => {
-	const parts = [];
-	const white = "#d8d2c8";
-	const glass = mix("#c5dcea", "#4a6880", 0.26);
-	add(parts, busBody(), white, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, busCabin(), white, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, thin(1.74, 0.07, 3.5), "#3a6aaa", [0, 0.9, 0], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(1.28, 0.5, 0.02), glass, [0, 1.46, 1.42], [0.32, 0, 0], 1, 0.24, "glass");
-	add(parts, thin(1.22, 0.38, 0.02), glass, [0, 1.5, -1.9], [0, 0, 0], 1, 0.16, "glass");
-	for (const x of [0.8, -0.8]) {
-		add(parts, thin(0.025, 0.5, 0.7), glass, [x, 1.48, 0.78], [0, 0, 0], 1, 0.28, "glass");
-		add(parts, thin(0.025, 0.5, 0.7), glass, [x, 1.48, -0.08], [0, 0, 0], 1, 0.28, "glass");
-		add(parts, thin(0.025, 0.46, 0.55), glass, [x, 1.46, -0.9], [0, 0, 0], 1, 0.22, "glass");
-		add(parts, thin(0.04, 0.52, 0.045), white, [x, 1.48, 0.36], [0, 0, 0], 1, 0, "enamel");
-		add(parts, thin(0.04, 0.52, 0.045), white, [x, 1.48, -0.5], [0, 0, 0], 1, 0, "enamel");
-	}
-	add(parts, thin(0.016, 0.62, 0.46), mix(white, "#6a6e76", 0.2), [0.86, 0.72, 0.38], [0, 0, 0], 1, 0, "enamel");
-	add(parts, thin(0.02, 0.02, 0.08), "#d8d4cc", [0.88, 0.78, 0.52], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(1.52, 0.07, 0.1), "#d8d4cc", [0, 0.34, 2.16], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(1.52, 0.07, 0.1), "#d8d4cc", [0, 0.34, -2.16], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.46, 0.16, 0.03), "#2a2e38", [0, 0.58, 2.18], [0, 0, 0], 1, 0, "metal");
-	lamp(parts, 0.55, 0.64, 2.16, "#ffe2b0", 1.2, 1);
-	lamp(parts, -0.55, 0.64, 2.16, "#ffe2b0", 1.2, 1);
-	lamp(parts, 0.55, 0.66, -2.16, "#c44848", 0.5, -1);
-	lamp(parts, -0.55, 0.66, -2.16, "#c44848", 0.5, -1);
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [0.76, 0.58, 2.1], [0, 0, 0], 1, 0.35, "glass");
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [-0.76, 0.58, 2.1], [0, 0, 0], 1, 0.35, "glass");
-	add(parts, thin(0.028, 0.022, 0.09), "#d8d4cc", [0.87, 0.9, 0.66], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.12, 0.06, 0.07), white, [0.9, 1.18, 1.28], [0, 0.25, 0], 1, 0, "enamel");
-	add(parts, thin(0.12, 0.06, 0.07), white, [-0.9, 1.18, 1.28], [0, -0.25, 0], 1, 0, "enamel");
-	add(parts, thin(0.018, 0.01, 0.28), "#2a2e38", [0.18, 1.2, 1.72], [0.42, 0.12, 0], 1, 0, "rubber");
-	add(parts, thin(0.34, 0.09, 0.016), "#e8e0c8", [0, 0.44, 2.22], [0, 0, 0], 1, 0, "paper");
-	add(parts, thin(1.0, 0.025, 1.3), "#8a8680", [0, 1.98, -0.18], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.025, 0.05, 1.25), "#6a6e76", [-0.44, 2.02, -0.18], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.025, 0.05, 1.25), "#6a6e76", [0.44, 2.02, -0.18], [0, 0, 0], 1, 0, "metal");
-	for (const z of [1.38, -1.28]) {
-		wheel(parts, 0.7, z);
-		wheel(parts, -0.7, z);
-		arch(parts, 0.85, z, 0.39);
-		arch(parts, -0.85, z, 0.39);
-	}
-	return parts;
-});
-
-function tukBody() {
-	const s = new Shape();
-	s.moveTo(-1.18, 0.22);
-	s.lineTo(-0.78, 0.22);
-	s.absarc(-0.42, 0.22, 0.32, Math.PI, 0, true);
-	s.lineTo(0.62, 0.22);
-	s.absarc(0.92, 0.22, 0.28, Math.PI, 0, true);
-	s.lineTo(1.16, 0.36);
-	s.lineTo(1.08, 0.72);
-	s.lineTo(0.62, 0.92);
-	s.lineTo(-0.98, 0.9);
-	s.lineTo(-1.18, 0.52);
-	s.closePath();
-	return cut(s, 1.18, 0.028, 5);
-}
-
-export const tuktuk = mold(() => {
-	const parts = [];
-	const green = "#2f6a4c";
-	const glass = mix("#c5dcea", "#4a6880", 0.24);
-	add(parts, tukBody(), green, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, thin(1.08, 0.035, 1.2), "#1a3e30", [0, 1.5, -0.12], [0.04, 0, 0], 1, 0, "cloth");
-	for (const [x, z] of [[-0.5, 0.4], [0.5, 0.4], [-0.5, -0.68], [0.5, -0.68]]) {
-		add(parts, post(0.018, 0.018, 0.58, 6), "#d8d4cc", [x, 1.2, z], [0, 0, 0], 1, 0, "metal");
-	}
-	add(parts, thin(0.9, 0.42, 0.018), mix(glass, "#e8f2f6", 0.35), [0, 1.16, 0.7], [0.16, 0, 0], 1, 0.32, "glass");
-	add(parts, thin(0.018, 0.34, 0.42), mix(glass, "#e8f2f6", 0.3), [0.58, 1.14, -0.08], [0, 0, 0], 1, 0.24, "glass");
-	add(parts, thin(0.018, 0.34, 0.42), mix(glass, "#e8f2f6", 0.3), [-0.58, 1.14, -0.08], [0, 0, 0], 1, 0.24, "glass");
-	add(parts, thin(0.68, 0.07, 0.36), "#3a2418", [0, 0.64, -0.22], [0, 0, 0], 1, 0, "leather");
-	add(parts, thin(0.64, 0.26, 0.035), "#3a2418", [0, 0.82, -0.42], [0.18, 0, 0], 1, 0, "leather");
-	add(parts, thin(0.26, 0.018, 0.018), "#d8d4cc", [0, 0.9, 0.58], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(1.02, 0.05, 0.07), "#d8d4cc", [0, 0.32, 1.14], [0, 0, 0], 1, 0, "metal");
-	lamp(parts, 0, 0.66, 1.12, "#ffe2b0", 1.15, 1);
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [0.4, 0.58, 1.06], [0, 0, 0], 1, 0.35, "glass");
-	add(parts, thin(0.07, 0.035, 0.025), "#e0a040", [-0.4, 0.58, 1.06], [0, 0, 0], 1, 0.35, "glass");
-	add(parts, thin(0.26, 0.07, 0.016), "#e8e0c8", [0, 0.4, 1.18], [0, 0, 0], 1, 0, "paper");
-	add(parts, thin(0.09, 0.045, 0.05), green, [0.6, 0.98, 0.36], [0, 0.2, 0], 1, 0, "enamel");
-	add(parts, thin(0.09, 0.045, 0.05), green, [-0.6, 0.98, 0.36], [0, -0.2, 0], 1, 0, "enamel");
-	add(parts, thin(0.016, 0.01, 0.18), "#2a2e38", [0.08, 1.28, 0.78], [0.3, 0, 0], 1, 0, "rubber");
-	wheel(parts, 0, 0.92, 0.22);
-	wheel(parts, 0.46, -0.42, 0.22);
-	wheel(parts, -0.46, -0.42, 0.22);
-	arch(parts, 0.58, -0.42, 0.3);
-	arch(parts, -0.58, -0.42, 0.3);
-	return parts;
-});
-
-function scooterBody() {
-	const s = new Shape();
-	s.moveTo(-0.78, 0.16);
-	s.lineTo(-0.5, 0.16);
-	s.absarc(-0.28, 0.16, 0.24, Math.PI, 0, true);
-	s.lineTo(0.22, 0.16);
-	s.absarc(0.46, 0.16, 0.24, Math.PI, 0, true);
-	s.lineTo(0.7, 0.22);
-	s.lineTo(0.74, 0.48);
-	s.lineTo(0.52, 0.78);
-	s.lineTo(0.28, 0.7);
-	s.lineTo(0.08, 0.52);
-	s.lineTo(-0.22, 0.5);
-	s.lineTo(-0.58, 0.58);
-	s.lineTo(-0.78, 0.36);
-	s.closePath();
-	return cut(s, 0.46, 0.022, 5);
-}
-
-export const scooter = mold(() => {
-	const parts = [];
-	const paint = "#c45a42";
-	const glass = mix("#c5dcea", "#4a6880", 0.3);
-	add(parts, scooterBody(), paint, [0, 0, 0], SIDE, 1, 0, "enamel");
-	add(parts, thin(0.26, 0.05, 0.3), "#2a2420", [0, 0.6, -0.1], [0, 0, 0], 1, 0, "leather");
-	add(parts, thin(0.34, 0.016, 0.016), "#d8d4cc", [0, 0.9, 0.46], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.016, 0.26, 0.016), "#d8d4cc", [0, 0.76, 0.48], [0.25, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.16, 0.12, 0.012), mix(glass, "#e8f2f6", 0.3), [0, 0.78, 0.58], [-0.35, 0, 0], 1, 0.24, "glass");
-	lamp(parts, 0, 0.58, 0.7, "#ffe2b0", 1.1, 1);
-	add(parts, thin(0.07, 0.035, 0.016), "#c44848", [0, 0.46, -0.74], [0, 0, 0], 1, 0.35, "glass");
-	add(parts, thin(0.14, 0.05, 0.016), "#e8e0c8", [0, 0.3, -0.76], [0, 0, 0], 1, 0, "paper");
-	add(parts, thin(0.08, 0.035, 0.04), paint, [0.2, 0.8, 0.4], [0, 0.25, 0], 1, 0, "enamel");
-	add(parts, thin(0.08, 0.035, 0.04), paint, [-0.2, 0.8, 0.4], [0, -0.25, 0], 1, 0, "enamel");
-	wheel(parts, 0.12, 0.46, 0.2);
-	wheel(parts, 0.12, -0.28, 0.2);
-	arch(parts, 0.22, 0.46, 0.26);
-	arch(parts, 0.22, -0.28, 0.26);
-	return parts;
-});
-
+/** The bike of the bakery. Bread first, brakes later. */
 export const bicycle = mold(() => {
-	const parts = [];
-	const frame = "#3a5a78";
-	for (const x of [-0.42, 0.42]) {
-		add(parts, ring(0.27, 0.028, Math.PI * 2, 12, 6), "#1a1e24", [x, 0.28, 0], [0, Math.PI / 2, 0], 1, 0, "rubber");
-		add(parts, ring(0.24, 0.01, Math.PI * 2, 10, 4), "#c8c4bc", [x, 0.28, 0], [0, Math.PI / 2, 0], 1, 0, "metal");
-		add(parts, post(0.03, 0.03, 0.04, 6), "#8a8680", [x, 0.28, 0], [Math.PI / 2, 0, 0], 1, 0, "metal");
-		for (let i = 0; i < 6; i++) add(parts, thin(0.01, 0.46, 0.01), "#c8c4bc", [x, 0.28, 0], [0, 0, (i / 6) * Math.PI], 1, 0, "metal");
-	}
-	add(parts, post(0.016, 0.016, 0.62, 6), frame, [-0.02, 0.52, 0], [0, 0, 1.15], 1, 0, "metal");
-	add(parts, post(0.016, 0.016, 0.52, 6), frame, [-0.16, 0.52, 0], [0, 0, 0.42], 1, 0, "metal");
-	add(parts, post(0.016, 0.016, 0.5, 6), frame, [0.14, 0.5, 0], [0, 0, -0.55], 1, 0, "metal");
-	add(parts, post(0.015, 0.015, 0.4, 6), frame, [0.3, 0.58, 0], [0, 0, 0.12], 1, 0, "metal");
-	add(parts, post(0.014, 0.014, 0.38, 6), frame, [-0.28, 0.48, 0], [0, 0, -0.7], 1, 0, "metal");
-	add(parts, brick(0.2, 0.035, 0.09, 0.012), "#2a2420", [-0.1, 0.76, 0], [0, 0, 0], 1, 0, "leather");
-	add(parts, thin(0.26, 0.018, 0.018), "#c8c4bc", [0.36, 0.8, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.018, 0.12, 0.018), "#c8c4bc", [0.36, 0.74, 0.1], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.018, 0.12, 0.018), "#c8c4bc", [0.36, 0.74, -0.1], [0, 0, 0], 1, 0, "metal");
-	add(parts, brick(0.2, 0.12, 0.14, 0.018), "#c4a070", [0.42, 0.68, 0], [0, 0, 0], 1, 0, "wood");
-	add(parts, ring(0.045, 0.01, Math.PI * 1.5, 8, 4), "#8a8680", [-0.04, 0.4, 0.04], [0.4, 0.3, 0], 1, 0, "metal");
-	add(parts, thin(0.08, 0.02, 0.04), "#2a2e38", [-0.42, 0.52, 0], [0, 0, 0], 1, 0, "metal");
-	add(parts, thin(0.02, 0.55, 0.02), "#8a8680", [-0.18, 0.28, 0.08], [0.15, 0, 0.2], 1, 0, "metal");
-	return parts;
+	const [paint, steel, dark, wood, bread] = ["#3d6f86", "#c3c6cc", "#1d2026", "#9a6f42", "#c99552"];
+	const [rear, front, crank, seat, head] = [[0, 0.34, -0.52], [0, 0.34, 0.56], [0, 0.31, -0.08], [0, 0.8, -0.24], [0, 0.82, 0.34]];
+	const wheel = ([, y, z]) => [
+		[ring(0.32, 0.021, Math.PI * 2, 24, 7), dark, [0, y, z], [0, Math.PI / 2, 0], 1, 0, "rubber"],
+		[ring(0.296, 0.01, Math.PI * 2, 24, 5), steel, [0, y, z], [0, Math.PI / 2, 0], 1, 0, "metal"],
+		[post(0.024, 0.024, 0.085, 8), steel, [0, y, z], [0, 0, Math.PI / 2], 1, 0, "metal"],
+		...Array.from({ length: 9 }, (_, i) => [post(0.0035, 0.0035, 0.59, 4), steel, [i % 2 ? 0.008 : -0.008, y, z], [(i / 9) * Math.PI, 0, 0], 1, 0, "metal"]),
+	];
+	const guard = ([, y, z], start) => [ring(0.36, 0.014, 1.9, 14, 5), paint, [0, y, z], [start, Math.PI / 2, 0], [1, 1, 1.8], 0, "enamel"];
+	const loaf = (x, y, z, tilt) => [lathe([[0, 0], [0.085, 0.004], [0.1, 0.016], [0.082, 0.032], [0, 0.036]], 12), bread, [x, y, z], [tilt, 0, tilt * 0.6], 1, 0, "leather"];
+	return [
+		...wheel(rear),
+		...wheel(front),
+		guard(rear, 0),
+		guard(front, 0),
+		tube(crank, seat, 0.018, paint),
+		tube(crank, [0, 0.74, 0.36], 0.02, paint),
+		tube([0, 0.72, -0.21], [0, 0.78, 0.35], 0.018, paint),
+		tube(head, [0, 0.62, 0.42], 0.024, paint),
+		...[-0.045, 0.045].flatMap((x) => [tube([x, 0.34, -0.52], [x * 0.5, 0.31, -0.08], 0.011, paint), tube([x, 0.34, -0.52], [x * 0.5, 0.72, -0.21], 0.01, paint), tube([x, 0.62, 0.42], [x, 0.34, 0.56], 0.012, steel, "metal")]),
+		tube(seat, [0, 0.89, -0.27], 0.013, steel, "metal"),
+		[brick(0.15, 0.06, 0.25, 0.028), "#4a2f22", [0, 0.915, -0.28], [0.06, 0, 0], 1, 0, "leather"],
+		tube(head, [0, 0.95, 0.31], 0.014, steel, "metal"),
+		[ring(0.23, 0.012, 2.1, 12, 6), steel, [0, 0.96, 0.09], [Math.PI / 2, 0, Math.PI / 2 - 1.05], 1, 0, "metal"],
+		...[-1, 1].map((s) => tube([s * 0.2, 0.96, 0.21], [s * 0.225, 0.95, 0.09], 0.019, dark, "rubber")),
+		[ring(0.085, 0.009, Math.PI * 2, 18, 5), steel, [0.045, 0.31, -0.08], [0, Math.PI / 2, 0], 1, 0, "metal"],
+		tube([0.055, 0.395, -0.08], [0.055, 0.365, -0.52], 0.006, dark, "metal", 5),
+		tube([0.055, 0.225, -0.08], [0.055, 0.315, -0.52], 0.006, dark, "metal", 5),
+		tube([0.075, 0.31, -0.08], [0.075, 0.2, 0.04], 0.011, steel, "metal"),
+		tube([-0.06, 0.31, -0.08], [-0.06, 0.42, -0.2], 0.011, steel, "metal"),
+		[brick(0.09, 0.022, 0.055, 0.008), dark, [0.125, 0.2, 0.04], [0, 0, 0], 1, 0, "rubber"],
+		[brick(0.09, 0.022, 0.055, 0.008), dark, [-0.11, 0.42, -0.2], [0, 0, 0], 1, 0, "rubber"],
+		tube([-0.05, 0.33, -0.3], [-0.2, 0.015, -0.36], 0.01, steel, "metal"),
+		// The tray on the rack, with this morning's bread.
+		...[-0.07, 0.07].flatMap((x) => [tube([x, 0.76, -0.3], [x, 0.76, -0.86], 0.009, steel, "metal"), tube([x, 0.76, -0.78], [x * 0.6, 0.35, -0.54], 0.008, steel, "metal")]),
+		[brick(0.52, 0.02, 0.62, 0.006), wood, [0, 0.785, -0.62], [0, 0, 0], 1, 0, "wood"],
+		...[-1, 1].flatMap((s) => [[brick(0.02, 0.075, 0.62, 0.006), wood, [s * 0.26, 0.82, -0.62], [0, 0, 0], 1, 0, "wood"], [brick(0.52, 0.075, 0.02, 0.006), wood, [0, 0.82, -0.62 + s * 0.31], [0, 0, 0], 1, 0, "wood"]]),
+		...[[-0.13, -0.77], [0.1, -0.79], [-0.12, -0.55], [0.12, -0.57], [0, -0.44], [-0.02, -0.68], [0.14, -0.68], [-0.14, -0.66]].map(([x, z], i) => loaf(x, 0.8 + (i > 4 ? 0.036 : 0) + (i % 3) * 0.004, z, i > 4 ? 0.12 : 0.03)),
+		tube([0, 0.76, 0.37], [0, 0.78, 0.43], 0.008, steel, "metal"),
+		[ball(0.042, 12, 8), steel, [0, 0.785, 0.44], [0, 0, 0], [1, 1, 0.8], 0, "metal"],
+		[ball(0.034, 10, 7), "#ffe2b0", [0, 0.785, 0.468], [0, 0, 0], [1, 1, 0.7], 0.8, "glass"],
+	];
 });

@@ -146,13 +146,12 @@ export const park = {
 		const path = clear < 5 ? c.gravelPhone : c.gravelDesk;
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
-			const mx = mid(kit, zMid);
-			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
-			put(c.lawn, [{ x: side * (clear + 5.15), z: zMid, along: kit.road }]);
-			put(c.border, [{ x: side * (1.32 + pathW + 0.08), z: zMid, along: kit.road }]);
-			put(c.mow, [{ x: side * (clear + 1.8), z: zMid, along: kit.road }]);
-			put(c.mow, [{ x: side * (clear + 3.7), z: zMid, along: kit.road }]);
-			if (dense) put(c.mow, [{ x: side * (clear + 5.9), z: zMid, along: kit.road }]);
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+			put(c.lawn, [{ x: side * (clear + 5.15), z: zMid, along: kit.road, from, to }]);
+			put(c.border, [{ x: side * (1.32 + pathW + 0.08), z: zMid, along: kit.road, from, to }]);
+			put(c.mow, [{ x: side * (clear + 1.8), z: zMid, along: kit.road, from, to }]);
+			put(c.mow, [{ x: side * (clear + 3.7), z: zMid, along: kit.road, from, to }]);
+			if (dense) put(c.mow, [{ x: side * (clear + 5.9), z: zMid, along: kit.road, from, to }]);
 		}
 
 		const ficus = [];
@@ -181,21 +180,21 @@ export const park = {
 				else cypress.push(spot);
 				if (chance > 0.34) bushes.push({ x: side * (clear + 0.45 + chance * 1.6) + mid(kit, z), z: z - 0.85, ry: chance * 7, s: 0.82 + chance * 0.32 });
 				if (rich) {
-					const tufts = dense ? 5 : 3;
+					const tufts = dense ? 3 : 2;
 					for (let k = 0; k < tufts; k++) {
 						const gx = clear + 0.35 + seeded(z + k * 3.1 + side) * (dense ? 7.5 : 5.4);
 						grass.push({ x: side * gx + mid(kit, z), z: z + seeded(z * 3 + k) * 1.8 - 0.6, ry: k * 2.1, s: 0.7 + seeded(k + z) * 0.7 });
 					}
-					if (chance > 0.32) {
-						const gx = side * (clear + 0.55 + chance * 1.8) + mid(kit, z);
-						const many = 7 + Math.floor(chance * 5);
-						for (let k = 0; k < many; k++) flowers.push({ x: gx + (seeded(z + k) - 0.5) * 1.15, z: z - 0.6 + seeded(z * 2 + k) * 1.1, s: 0.85 + seeded(k) * 0.4 });
-						for (let k = 0; k < 4; k++) clover.push({ x: gx + (seeded(z * 4 + k) - 0.5) * 0.9, z: z + seeded(k * 3 + z) * 0.8, s: 0.9 + seeded(k) * 0.3 });
+					if (chance > 0.22) {
+						const gx = side * (clear + 0.7 + chance * 2.2) + mid(kit, z);
+						const many = 6 + Math.floor(chance * 4);
+						for (let k = 0; k < many; k++) flowers.push({ x: gx + (seeded(z + k) - 0.5) * 1.45, z: z - 0.7 + seeded(z * 2 + k) * 1.35, s: 0.9 + seeded(k) * 0.45 });
+						for (let k = 0; k < 6; k++) clover.push({ x: gx + (seeded(z * 4 + k) - 0.5) * 1.15, z: z + seeded(k * 3 + z) * 1.0, s: 0.95 + seeded(k) * 0.35 });
 					}
 					if (chance > 0.36) leaves.push({ x: x + mid(kit, z + 0.4), z: z + 0.35, ry: chance * 5, s: 0.85 + chance * 0.2 });
 				}
-				if (n % 3 === (side > 0 ? 1 : 0) && chance > 0.25) lamps.push({ x: side * (clear + 0.22) + mid(kit, z), z: z - 0.5, ry: side > 0 ? Math.PI : 0 });
-				if (chance > 0.55) stones.push({ x: side * (1.7 + chance * 0.55) + mid(kit, z), z: z - 0.4, ry: chance * 4, s: 0.7 + chance * 0.2 });
+				if (n % 3 === (side > 0 ? 1 : 0) && chance > 0.25) lamps.push({ x: side * (clear + 0.22) + mid(kit, z), z: z - 0.5, ry: 0 });
+				if (chance > 0.72) stones.push({ x: side * (clear + 0.55 + chance * 0.4) + mid(kit, z), z: z - 0.4, ry: chance * 4, s: 0.85 + chance * 0.25 });
 			}
 		}
 
@@ -210,7 +209,8 @@ export const park = {
 		once(extras.fence, from - 2.4, -1, { ry: 0.04, dx: 2.5 });
 		once(extras.fence, from - 4.2, -1, { ry: -0.05, dx: 2.55 });
 		once(extras.gate, from - 5.8, -1, { ry: 0.08, dx: 2.35 });
-		once(extras.picnic, from - 6.8, -1, { ry: 0.35, dx: 1.7 });
+		once(extras.picnic, from - 3.6, 1, { ry: -0.55, dx: 0.85, s: 1.15 });
+		once(benches, from - 2.2, 1, { ry: Math.PI - 0.2, dx: 0.7 });
 		once(extras.pond, from - 14.6, 1, { dx: 2.4, s: 0.95 });
 		once(extras.hoop, from - 7.6, -1, { dx: 3.3, ry: 0.25 });
 		once(extras.tunnel, from - 8.9, -1, { dx: 3.5, ry: 1.15 });
@@ -256,8 +256,6 @@ export const park = {
 		yield* shop.spread(group, still);
 		yield;
 
-		const lines = () => {};
-
 		const ducks = [];
 		if (!phone && extras.pond[0]) {
 			const p = extras.pond[0];
@@ -274,7 +272,6 @@ export const park = {
 		}
 		const strays = herd(group, shop, "dog", walkers);
 		return (clock) => {
-			lines(clock);
 			if (flock) {
 				flock.spots.forEach((p, i) => flock.move(i, { ...p, x: p.home.x + Math.sin(clock * 0.4 + i) * 0.32, z: p.home.z + Math.cos(clock * 0.35 + i * 1.4) * 0.26, ry: clock * 0.3 + i, y: 0.09 + Math.sin(clock * 1.4 + i) * 0.012 }));
 				flock.done();

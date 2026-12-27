@@ -298,11 +298,12 @@ export function mold(parts) {
 	};
 }
 
-/** A long prop that was made straight, laid along the bends of the road. */
-function laid(geometry, { x = 0, z = 0, along }) {
+/** A long prop that was made straight, laid along the bends of the road and cut off where its part of the road ends. */
+function laid(geometry, { x = 0, z = 0, along, from = Infinity, to = -Infinity }) {
 	const copy = geometry.clone();
 	const { array } = copy.attributes.position;
 	for (let i = 0; i < array.length; i += 3) {
+		array[i + 2] = Math.min(from, Math.max(to, z + array[i + 2])) - z;
 		const at = along(z + array[i + 2]);
 		// In a bend the road takes more room from left to right.
 		array[i] = (x + array[i]) / Math.cos(at.turn) - x + at.x;

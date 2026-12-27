@@ -193,12 +193,11 @@ export const clinic = {
 		const zMid = (from + to) / 2;
 		const still = [];
 		const put = (cast, spots) => still.push([cast, spots]);
-		const path = clear < 5 ? c.slabPhone : c.slabDesk;
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
-			const mx = mid(kit, zMid);
-			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
-			put(c.guide, [{ x: side * (clear - 0.42), z: zMid, along: kit.road }]);
+			const path = clear < 5 ? (side < 0 ? c.slabPhoneL : c.slabPhoneR) : side < 0 ? c.slabDeskL : c.slabDeskR;
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
+			put(c.guide, [{ x: side * (1.32 + 1.15), z: zMid, along: kit.road, from, to }]);
 		}
 
 		const cabinets = [];
@@ -250,8 +249,8 @@ export const clinic = {
 		once(hospitals, from - span * 0.82, -1, { dx: 8.4, ry: Math.PI / 2, s: 0.7 });
 		once(wings, from - 3.8, -1, { dx: 2.7, ry: Math.PI / 2 });
 		once(walks, from - 8.8, -1, { dx: 3.6, ry: 0.08 });
-		once(bays, from - 9.4, 1, { dx: 2.15, ry: 0.08 });
-		once(vans, from - 9.2, 1, { dx: 2.2, ry: Math.PI / 2 + 0.12 });
+		if (from - 4.8 > to && from - 4.8 < from) bays.push({ x: 1.32 + pathW / 2 + mid(kit, from - 4.8), z: from - 4.8, ry: 0, s: 1 });
+		once(vans, from - 5.2, 1, { dx: 2.05, ry: Math.PI / 2 + 0.08 });
 		once(benches, from - 5.4, 1, { dx: 1.7, ry: -Math.PI / 2 });
 		once(helis, from - 3.6, 1, { dx: 0.4, ry: -0.4 });
 		once(benches, from - 4.1, -1, { ry: 0.15 });

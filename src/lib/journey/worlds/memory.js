@@ -183,7 +183,7 @@ export const memory = {
 		const path = clear < 5 ? c.floorPhone : c.floorDesk;
 		const pathW = clear < 5 ? 2.68 : 5.08;
 		for (const side of [-1, 1]) {
-			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road }]);
+			put(path, [{ x: side * (1.32 + pathW / 2), z: zMid, along: kit.road, from, to }]);
 		}
 
 		const racks = [];
@@ -209,7 +209,7 @@ export const memory = {
 				if (chance > 0.72) opens.push(spot);
 				else racks.push(spot);
 				lamps.push({ x: spot.x - side * 0.62, y: 2.95, z: spot.z + side * 0.08, ry: spot.ry, s: 1, phase: n * 1.7 + side });
-				if (n % 3 === (side > 0 ? 1 : 0)) beams.push({ x: side * (clear + 2.4) + mid(z), z: z - 0.4, ry: Math.PI / 2 });
+				if (n % 3 === (side > 0 ? 1 : 0)) beams.push({ x: side * (clear + 2.4) + mid(z), z: z - 0.4, ry: side * Math.PI / 2 });
 				if (rich && chance > 0.55) marks.push({ x: side * (clear + 0.7) + mid(z), z: z - 0.8, ry: side * 0.1 });
 			}
 		}

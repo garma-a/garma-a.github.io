@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh } from "three";
 import { mix } from "../../palettes.js";
 import { finishOf } from "../paint.js";
+import { person } from "../../sets/parts/people.js";
 import { houseCasts, HOME_TONES } from "./houses.js";
 import { birds, boats, cars, steam } from "./life.js";
 import {
@@ -51,19 +52,27 @@ const HOUSE_OF = {
 	door: "cairoDoorHouse",
 };
 
-const CAP = new Color("#9a94a0");
-function groundTone(hex) {
+const PAVE = {
+	home: "#6468a4",
+	about: "#6266a2",
+	contact: "#60649e",
+	experience: "#b48474",
+	stack: "#547098",
+	projects: "#4e8486",
+	more: "#5e7c6c",
+	education: "#8e7aa4",
+};
+
+function shade(hex, amount) {
 	const c = new Color(hex);
-	const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-	const cap = 0.2126 * CAP.r + 0.7152 * CAP.g + 0.0722 * CAP.b;
-	if (lum > cap) c.multiplyScalar(cap / lum);
-	c.r = Math.min(c.r, CAP.r);
-	c.g = Math.min(c.g, CAP.g);
-	c.b = Math.min(c.b, CAP.b);
+	c.multiplyScalar(1 + amount);
+	c.r = Math.min(c.r, 0.86);
+	c.g = Math.min(c.g, 0.84);
+	c.b = Math.min(c.b, 0.88);
 	return `#${c.getHexString()}`;
 }
 
-function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
+function pave(at, from, to, clear, seeded, tones, pits, rich = true, id = "home") {
 	const inner = 1.5;
 	const outer = clear + 3.05;
 	const positions = [];
@@ -74,10 +83,12 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
 	const cracks = [];
 	const stone = finishOf("hewn");
 	const metal = finishOf("metal");
-	const base = groundTone(mix(tones.wall2, "#3e3c46", 0.78));
-	const joint = groundTone(mix(base, "#1c1e26", 0.38));
-	const kerb = groundTone(mix(base, "#2e2c34", 0.34));
-	const drain = groundTone(mix(base, "#1a1c24", 0.46));
+	const base = PAVE[id] ?? PAVE.home;
+	const joint = shade(mix(base, tones.roof, 0.34), -0.1);
+	const kerb = shade(mix(base, tones.roof, 0.18), -0.08);
+	const drain = shade(mix(base, tones.roof, 0.46), -0.14);
+	const border = shade(mix(base, tones.roof, 0.28), -0.12);
+	const cobble = shade(mix(base, tones.roof, 0.22), -0.14);
 	const push = (x, y, z, color, kind, nx, ny, nz) => {
 		positions.push(x, y, z);
 		normals.push(nx, ny, nz);
@@ -122,8 +133,8 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
 		for (let z = from; z > to; z -= 0.7) {
 			const z1 = Math.max(to, z - 0.68);
 			quad(place(side, z, inner, 0.125), place(side, z, inner + 0.2, 0.125), place(side, z1, inner, 0.125), place(side, z1, inner + 0.2, 0.125), kerb);
-			quad(place(side, z, inner, 0.125), place(side, z, inner, 0.02), place(side, z1, inner, 0.125), place(side, z1, inner, 0.02), mix(kerb, "#1a1c24", 0.22), stone, [-side, 0, 0]);
-			quad(place(side, z, inner + 0.2, 0.125), place(side, z, inner + 0.2, 0.04), place(side, z1, inner + 0.2, 0.125), place(side, z1, inner + 0.2, 0.04), mix(kerb, "#1a1c24", 0.12), stone, [side, 0, 0]);
+			quad(place(side, z, inner, 0.125), place(side, z, inner, 0.02), place(side, z1, inner, 0.125), place(side, z1, inner, 0.02), shade(kerb, -0.1), stone, [-side, 0, 0]);
+			quad(place(side, z, inner + 0.2, 0.125), place(side, z, inner + 0.2, 0.04), place(side, z1, inner + 0.2, 0.125), place(side, z1, inner + 0.2, 0.04), shade(kerb, -0.04), stone, [side, 0, 0]);
 			quad(place(side, z, inner + 0.2, 0.032), place(side, z, inner + 0.36, 0.032), place(side, z1, inner + 0.2, 0.032), place(side, z1, inner + 0.36, 0.032), drain);
 		}
 		quad(place(side, from, inner + 0.36, 0.028), place(side, from, outer, 0.028), place(side, to, inner + 0.36, 0.028), place(side, to, outer, 0.028), joint);
@@ -142,17 +153,20 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
 					const midX = (left + x1) / 2;
 					if (!inPit(side, midZ, midX)) {
 						const luck = seeded(z * 1.7 + side * 9 + col * 3.1);
-						const n = Math.abs(Math.round(z * 4 + col * 7 + side * 13));
-						const cracked = luck > 0.982;
-						const odd = n % 25 === 0;
-						const drift = (luck - 0.5) * 0.04;
-						const tone = cracked
-							? groundTone(mix(base, "#4a443e", 0.12))
-							: odd
-								? groundTone(mix(base, tones.wood, 0.08))
-								: groundTone(mix(base, drift > 0 ? "#6a6870" : "#3a3840", Math.abs(drift)));
+						const near = seeded(Math.round(z * 2) * 1.3 + Math.round(midX * 2) * 2.1 + side * 5);
+						const step = luck < 0.34 ? -0.08 : luck < 0.68 ? 0 : 0.08;
+						const dRow = 8 + Math.floor(seeded(side * 6.1 + from) * 2);
+						const dCol = 3 + Math.floor(seeded(side * 3.7 + 1.4) * 2);
+						const diamond = ((row === dRow || row === dRow + 1) && (col === dCol || col === dCol + 1))
+							|| ((row === dRow + 12 || row === dRow + 13) && (col === dCol + 1 || col === dCol + 2));
+						const edge = midX > outer - tile * 0.85;
+						const tone = diamond
+							? shade(mix(base, "#efe8dc", 0.22), 0.06)
+							: edge
+								? border
+								: shade(mix(base, tones.wall, 0.05 + near * 0.06), step);
 						quad(place(side, z, left, 0.044), place(side, z, x1, 0.044), place(side, z1, left, 0.044), place(side, z1, x1, 0.044), tone);
-						if (cracked) cracks.push({ side, z: midZ, across: midX });
+						if (luck > 0.982 && midX > outer - 0.7) cracks.push({ side, z: midZ, across: midX });
 					}
 				}
 				x0 += tile;
@@ -161,13 +175,27 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
 			z = z1 - gap;
 			row++;
 		}
+		for (let z = from - 1.2; z > to + 0.8; z -= 5.5) {
+			const z0 = z;
+			const z1 = z - 0.46;
+			for (let across = inner + 0.42; across < outer - 0.12; across += 0.16) {
+				const wobble = (seeded(z * 2.2 + across * 5 + side) - 0.5) * 0.03;
+				quad(
+					place(side, z0, across, 0.058),
+					place(side, z0, Math.min(outer - 0.04, across + 0.12), 0.058),
+					place(side, z1, across, 0.058),
+					place(side, z1, Math.min(outer - 0.04, across + 0.12), 0.058),
+					shade(cobble, wobble),
+				);
+			}
+		}
 		for (let z = from - 2; z > to; z -= 9) {
 			const z0 = z;
 			const z1 = z - 0.42;
 			const a0 = inner + 0.62;
 			const a1 = inner + 1.28;
-			const bar = groundTone(mix(base, "#8a8680", 0.28));
-			const slot = groundTone(mix(base, "#2a2e36", 0.22));
+			const bar = shade(mix(base, "#8a8680", 0.22), 0.02);
+			const slot = shade(mix(base, tones.roof, 0.35), -0.06);
 			quad(place(side, z0, a0, 0.05), place(side, z0, a1, 0.05), place(side, z0 - 0.035, a0, 0.05), place(side, z0 - 0.035, a1, 0.05), bar, metal);
 			quad(place(side, z1 + 0.035, a0, 0.05), place(side, z1 + 0.035, a1, 0.05), place(side, z1, a0, 0.05), place(side, z1, a1, 0.05), bar, metal);
 			quad(place(side, z0, a0, 0.05), place(side, z0, a0 + 0.035, 0.05), place(side, z1, a0, 0.05), place(side, z1, a0 + 0.035, 0.05), bar, metal);
@@ -184,18 +212,10 @@ function pave(at, from, to, clear, seeded, tones, pits, rich = true) {
 				}
 			}
 		}
-		for (let k = 0; k < 5; k++) {
-			const z = to + 1.15 + k * 0.16;
-			if (z > from) continue;
-			for (let n = 0; n < 7; n++) {
-				const across = inner + 0.42 + n * 0.14;
-				quad(place(side, z, across, 0.05), place(side, z, across + 0.07, 0.05), place(side, z - 0.07, across, 0.05), place(side, z - 0.07, across + 0.07, 0.05), groundTone(mix("#8a8478", tones.wall2, 0.4)));
-			}
-		}
 		for (const pit of pits.filter((one) => one.side === side)) {
-			const rim = groundTone(mix(base, "#6a6660", 0.16));
+			const rim = border;
 			quad(place(side, pit.z + 0.5, pit.across - 0.5, 0.05), place(side, pit.z + 0.5, pit.across + 0.5, 0.05), place(side, pit.z - 0.5, pit.across - 0.5, 0.05), place(side, pit.z - 0.5, pit.across + 0.5, 0.05), rim);
-			quad(place(side, pit.z + 0.38, pit.across - 0.38, 0.036), place(side, pit.z + 0.38, pit.across + 0.38, 0.036), place(side, pit.z - 0.38, pit.across - 0.38, 0.036), place(side, pit.z - 0.38, pit.across + 0.38, 0.036), groundTone(mix("#5a4a38", tones.wall, 0.18)));
+			quad(place(side, pit.z + 0.38, pit.across - 0.38, 0.036), place(side, pit.z + 0.38, pit.across + 0.38, 0.036), place(side, pit.z - 0.38, pit.across - 0.38, 0.036), place(side, pit.z - 0.38, pit.across + 0.38, 0.036), shade(mix("#5a4a38", tones.wall, 0.28), 0.04));
 		}
 	}
 	const geometry = new BufferGeometry();
@@ -257,6 +277,11 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 		let shop = SHOPS[Math.floor(kit.seeded(z + 17) * SHOPS.length)];
 		let tall = kit.seeded(z + 7) > 0.5 ? 1 : 0;
 		let name = houseName(style, shop);
+		if (!rich) {
+			const phoneNames = ["cairoCafe", "cairoDoorHouse", "brickHouse", "cairoPharmacy"];
+			name = phoneNames[n % phoneNames.length];
+			tall = 0;
+		}
 		let key = `${name}:${tall}`;
 		if (key === prev || name === prev.split(":")[0]) {
 			tall = tall ? 0 : 1;
@@ -269,7 +294,7 @@ function housesAlong(kit, at, from, to, side, clear, id, casts, rich) {
 		const gap = luck > 0.82 ? 1.05 + luck * 0.7 : 0.16 + luck * 0.28;
 		const mid = z - wide / 2;
 		list.push({
-			cast: casts.pick(name, rich ? side : -1, rich ? tall : 0),
+			cast: casts.pieces(name, rich ? side : -1, rich ? tall : 0),
 			spot: spotAt(at, side, mid, clear + 3.1, {
 				s: wide / 4.3,
 				color: mix("#e7e0d4", tones.wall2, 0.08 + tall * 0.22 + luck * 0.16),
@@ -331,7 +356,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 			}
 		}
 	}
-	const paved = pave(at, from, to, clear, kit.seeded, tones, pits, rich);
+	const paved = pave(at, from, to, clear, kit.seeded, tones, pits, rich, id);
 	const floor = new Mesh(paved.geometry, kit.shop.paint);
 	floor.receiveShadow = true;
 	group.add(floor);
@@ -339,7 +364,20 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 
 	const still = [];
 	const putRow = (cast, spots) => spots.length && still.push([cast, spots]);
-	putRow(weed, paved.cracks.map((crack) => ({ ...spotAt(at, crack.side, crack.z, crack.across), s: 0.8 + kit.seeded(crack.z) * 0.4 })));
+	const grass = [];
+	for (const side of [-1, 1]) {
+		let z = from - 1.4;
+		let n = 0;
+		while (z > to + 0.6 && n < 3) {
+			if (kit.seeded(z * 1.7 + side * 4) > 0.35) {
+				grass.push(spotAt(at, side, z, clear + 2.85, { s: 1.05 + kit.seeded(z) * 0.2, ry: kit.seeded(z + 2) * 2 }));
+				grass.push(spotAt(at, side, z + 0.35, clear - 0.02, { s: 0.9, ry: 0.6 }));
+				n++;
+			}
+			z -= 3.4 + kit.seeded(z + side) * 1.6;
+		}
+	}
+	putRow(weed, grass);
 
 	for (const side of [-1, 1]) {
 		putRow(lamp, id === "home" ? lampsInPairs(kit, at, from, to, side, clear) : spotsAlong(kit, at, from, to, side, clear - 0.15, 7.6, 2, 0.18));
@@ -353,7 +391,7 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 
 		const row = housesAlong(kit, at, from, to, side, clear, id, casts, rich);
 		for (const one of row) {
-			still.push([one.cast, [one.spot]]);
+			for (const cast of one.cast) still.push([cast, [one.spot]]);
 			if (one.gap > 0.9) {
 				still.push([bin, [spotAt(at, side, one.z - one.wide / 2 - one.gap / 2, clear + 0.7, { s: 0.9 })]]);
 				if (rich) still.push([catSleep, [spotAt(at, side, one.z - one.wide / 2 - one.gap * 0.4, clear + 1.05, { s: 0.95, ry: 0.4 })]]);
@@ -450,10 +488,49 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		if (id === "home" || id === "projects") putRow(tuktuk, [spotAt(at, 1, from - 13.4, clear + 0.6, { ry: -0.06 })]);
 	}
 
-	yield* kit.shop.spread(group, still);
+	const packed = [];
+	const byCast = new Map();
+	for (const [cast, spots] of still) {
+		if (!spots.length) continue;
+		if (!byCast.has(cast)) {
+			byCast.set(cast, []);
+			packed.push([cast, byCast.get(cast)]);
+		}
+		byCast.get(cast).push(...spots);
+	}
+	yield* kit.shop.spread(group, packed);
 	yield;
 
 	const ticks = [];
+	if (rich) {
+		const seat = (side, z, across, localX, localZ) => {
+			const spot = spotAt(at, side, z, across);
+			const c = Math.cos(spot.ry);
+			const s = Math.sin(spot.ry);
+			return { x: spot.x + localX * c + localZ * s, z: spot.z - localX * s + localZ * c, turn: spot.ry + Math.PI };
+		};
+		const folk = id === "home" || id === "experience"
+			? [
+				{ ...seat(id === "home" ? 1 : -1, from - (id === "home" ? 11.2 : 9.6), clear + 0.85, -0.58, 0.12), pose: "sit", hair: "scarf", top: "#8a3040", legs: "#3a3040", seed: 1.2 },
+				{ ...spotAt(at, -1, from - 6.4, clear + 2.35), pose: "stand", turn: Math.PI, hair: "short", top: "#3a5a78", legs: "#2c3344", seed: 2.4 },
+			]
+			: [
+				{ ...spotAt(at, -1, from - 5.6, clear + 2.4), pose: "stand", turn: Math.PI * 0.92, hair: "neat", top: "#4a6a58", legs: "#2a3038", seed: 1.6 },
+				{ ...spotAt(at, 1, from - 9.4, clear + 2.15), pose: "stand", turn: -Math.PI * 0.85, hair: "bun", top: "#6a4060", legs: "#343044", seed: 3.1 },
+			];
+		for (const one of folk.slice(0, 2)) {
+			const who = person(kit, group, {
+				x: one.x, y: one.pose === "sit" ? 0.02 : 0, z: one.z, turn: one.turn ?? one.ry ?? 0, size: 0.92,
+				pose: one.pose, hair: one.hair, top: one.top, legs: one.legs, skin: Math.floor(kit.seeded(one.seed) * 4),
+			});
+			if (one.pose === "stand") {
+				who.arm(who.left, 0.55, 0.85, 0.18);
+				who.arm(who.right, 0.35, 0.7, 0.12);
+			}
+			ticks.push((clock) => who.breathe(clock, one.seed));
+			yield;
+		}
+	}
 	ticks.push(birds(kit, group, { x: here.x, z: mid - 2, y: 7.2, n: rich ? 6 : 3 }));
 	if (rich) ticks.push(cars(kit, group, { x: here.x + clear + 8.4, z: mid, span: Math.min(16, from - to) }));
 	if (id === "home" || id === "stack") ticks.push(steam(kit, group, [{ x: at(from - 5).x - (clear + 0.9), y: 0.08, z: from - 5 }]));

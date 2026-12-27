@@ -29,63 +29,63 @@ const wheel = (x, y, z) => [
 	[post(0.018, 0.018, 0.034, 8), STEEL, [x, y, z], [Math.PI / 2, 0, 0], 1, 0, "metal"],
 ];
 
-const slabs = (wide, rich) => {
-	const joint = mix(STONE, INK, 0.34);
-	const base = mix(STONE, INK, 0.06);
+const slabs = (wide, rich, side) => {
+	// Daylight lifts the slabs, so the paint sits darker than the tone the road should show.
+	const joint = mix(STONE, INK, 0.52);
+	const base = mix(STONE, TEAL, 0.32);
+	const second = mix(TEAL, INK, 0.3);
+	const stripe = mix("#2aa7c9", INK, 0.28);
+	const grass = mix(LEAF[1], INK, 0.1);
 	const parts = [[brick(wide, 0.034, 22.4, 0.006), joint, [0, 0.017, 0], [0, 0, 0], 1, 0, "hewn"]];
-	const sx = rich ? 0.6 : 0.86;
-	const sz = rich ? 0.9 : 1.2;
-	const cols = Math.max(2, Math.floor((wide - 0.08) / sx));
+	const cols = rich ? 6 : 3;
+	const sx = (wide - 0.1) / cols;
+	const sz = rich ? 0.62 : 0.88;
 	const rows = Math.floor(22.2 / sz);
 	const x0 = -((cols - 1) * sx) / 2;
 	const z0 = -((rows - 1) * sz) / 2;
+	// One continuous hospital-colour line on the walking surface, turning toward the entrance.
+	// The bay and the van sit on that line, so the turn covers several rows and reaches the outer edge.
+	const stripeCol = side > 0 ? 1 : cols - 2;
+	const turnAt = (localZ) => Math.max(0, Math.min(rows - 1, Math.round((localZ - z0) / sz)));
+	const midTurn = turnAt(side > 0 ? 4.8 : -7.04);
+	const turn0 = Math.max(0, midTurn - (rich ? 3 : 2));
+	const turn1 = Math.min(rows - 1, midTurn + (rich ? 3 : 2));
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
-			const n = dice(i * 13.1 + k * 7.7 + wide);
-			const tone = mix(base, n > 0.5 ? CREAM : TEAL, 0.02 + n * 0.03);
-			parts.push([brick(sx - 0.045, 0.016, sz - 0.045, 0.004), tone, [x0 + i * sx, 0.042, z0 + k * sz], [0, 0, 0], 1, 0, "hewn"]);
-			if (rich && n > 0.82) parts.push([brick(sx * 0.62, 0.005, sz * 0.46, 0), mix(base, TEAL, 0.38), [x0 + i * sx + 0.03, 0.053, z0 + k * sz - 0.04], [0, 0.15, 0], 1, 0, "glass"]);
-			if (rich && n < 0.12) {
-				parts.push([brick(0.16, 0.006, 0.06, 0), mix(LEAF[1], WOOD, 0.2), [x0 + i * sx - 0.1, 0.053, z0 + k * sz + 0.12], [0, n * 8, 0.1], 1, 0, "leaf"]);
-				parts.push([brick(0.12, 0.006, 0.05, 0), mix(LEAF[2], WOOD, 0.3), [x0 + i * sx + 0.08, 0.053, z0 + k * sz - 0.08], [0, n * 5, -0.2], 1, 0, "leaf"]);
-			}
+			const onTurn = k >= turn0 && k <= turn1 && (side > 0 ? i >= stripeCol : i <= stripeCol);
+			const onStripe = i === stripeCol || onTurn;
+			const secondTone = !onStripe && k % 4 === 1;
+			const tone = onStripe ? stripe : secondTone ? second : base;
+			parts.push([brick(sx - 0.04, 0.016, sz - 0.04, 0.004), tone, [x0 + i * sx, 0.042, z0 + k * sz], [0, 0, 0], 1, 0, "hewn"]);
 		}
 	}
-	for (const z of [-7.4, 1.6, 8.2]) {
-		parts.push([brick(0.42, 0.014, 0.42, 0.01), mix(INK, STEEL, 0.2), [wide * 0.22, 0.05, z], [0, 0, 0], 1, 0, "metal"]);
-		parts.push([ring(0.14, 0.016, Math.PI * 2, 12, 4), STEEL, [wide * 0.22, 0.058, z], [Math.PI / 2, 0, 0], 1, 0, "metal"]);
-		parts.push([brick(0.28, 0.008, 0.04, 0), mix(STEEL, CREAM, 0.15), [wide * 0.22, 0.06, z], [0, 0, 0], 1, 0, "metal"]);
+	// A few joints grow grass. The strip sits in the gap, a little above the slab tops, aligned with the slabs.
+	const grassRows = rich ? [4, 11, 19, 28] : [3, 9, 16];
+	for (const k of grassRows) {
+		if (k >= rows) continue;
+		const z = z0 + (k - 0.5) * sz;
+		parts.push([brick(wide - 0.22, 0.012, 0.038, 0), grass, [0, 0.052, z], [0, 0, 0], 1, 0, "grass"]);
 	}
-	for (const z of [-4.2, 3.6, 7.4]) {
-		parts.push([brick(0.1, 0.008, 0.55, 0), CREAM, [-wide * 0.18, 0.055, z], [0, 0, 0], 1, 0, "enamel"]);
-		parts.push([brick(0.34, 0.008, 0.1, 0), CREAM, [-wide * 0.18, 0.055, z + 0.28], [0, 0.7, 0], 1, 0, "enamel"]);
-		parts.push([brick(0.34, 0.008, 0.1, 0), CREAM, [-wide * 0.18, 0.055, z + 0.28], [0, -0.7, 0], 1, 0, "enamel"]);
-	}
-	parts.push([brick(0.12, 0.05, 22.2, 0.008), mix(STONE, INK, 0.16), [-wide / 2 + 0.06, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
+	parts.push([brick(0.14, 0.05, 22.2, 0.008), mix(STONE, INK, 0.28), [-wide / 2 + 0.07, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
 	return parts;
 };
 
 const studs = (rich) => {
-	const parts = [];
-	const n = rich ? 28 : 16;
-	for (let i = 0; i < n; i++) {
-		const z = -10.6 + i * (21.2 / (n - 1));
-		parts.push([post(0.055, 0.06, 0.022, 8), mix(BRASS, CREAM, 0.08), [0, 0.052, z], [0, 0, 0], 1, 0, "metal"]);
-	}
-	return parts;
+	const n = rich ? 36 : 18;
+	return Array.from({ length: n }, (_, i) => [post(0.045, 0.055, 0.012, 10), mix(BRASS, CREAM, 0.45), [0, 0.054, -10.6 + i * (21.2 / (n - 1))], [0, 0, 0], 1, 0, "enamel"]);
 };
 
 export const casts = (rich) => ({
-	slabDesk: mold(() => slabs(5.08, true)),
-	slabPhone: mold(() => slabs(2.68, false)),
+	slabDeskL: mold(() => slabs(5.08, true, -1)),
+	slabDeskR: mold(() => slabs(5.08, true, 1)),
+	slabPhoneL: mold(() => slabs(2.68, false, -1)),
+	slabPhoneR: mold(() => slabs(2.68, false, 1)),
 	guide: mold(() => studs(true)),
 	bay: mold(() => [
-		[brick(3.4, 0.016, 5.2, 0.004), mix(STONE, CREAM, 0.2), [0, 0.048, 0], [0, 0, 0], 1, 0, "stone"],
-		[brick(3.2, 0.012, 0.08, 0), ACCENT, [0, 0.058, 2.4], [0, 0, 0], 1, 0, "enamel"],
-		[brick(3.2, 0.012, 0.08, 0), ACCENT, [0, 0.058, -2.4], [0, 0, 0], 1, 0, "enamel"],
-		[brick(0.08, 0.012, 4.8, 0), CREAM, [-1.5, 0.058, 0], [0, 0, 0], 1, 0, "enamel"],
-		[brick(0.08, 0.012, 4.8, 0), CREAM, [1.5, 0.058, 0], [0, 0, 0], 1, 0, "enamel"],
-		[cross(0.28), ACCENT, [0, 0.06, 0], [Math.PI / 2, 0, 0], 1, 0, "enamel"],
+		[brick(3.15, 0.012, 0.1, 0), mix(TEAL, INK, 0.12), [0, 0.058, 2.15], [0, 0, 0], 1, 0, "enamel"],
+		[brick(3.15, 0.012, 0.1, 0), mix(TEAL, INK, 0.12), [0, 0.058, -2.15], [0, 0, 0], 1, 0, "enamel"],
+		[brick(0.1, 0.012, 4.2, 0), mix(TEAL, INK, 0.08), [-1.48, 0.058, 0], [0, 0, 0], 1, 0, "enamel"],
+		[brick(0.1, 0.012, 4.2, 0), mix(TEAL, INK, 0.08), [1.48, 0.058, 0], [0, 0, 0], 1, 0, "enamel"],
 	]),
 	hospital: mold(() => {
 		const parts = [
@@ -96,8 +96,8 @@ export const casts = (rich) => ({
 			[brick(2.2, 2.3, 0.12, 0.03), mix(WALL2, TEAL, 0.2), [0, 1.25, 2.62], [0, 0, 0], 1, 0, "glass"],
 			[brick(0.08, 2.2, 0.08, 0.015), STEEL, [-1.05, 1.15, 2.72], [0, 0, 0], 1, 0, "metal"],
 			[brick(0.08, 2.2, 0.08, 0.015), STEEL, [1.05, 1.15, 2.72], [0, 0, 0], 1, 0, "metal"],
-			[brick(0.82, 2.05, 0.05, 0.012), mix(GLASS, CREAM, 0.1), [-0.38, 1.12, 2.74], [0, 0, 0], 1, 0.35, "glass"],
-			[brick(0.82, 2.05, 0.05, 0.012), mix(GLASS, CREAM, 0.1), [0.52, 1.12, 2.74], [0, 0, 0], 1, 0.35, "glass"],
+			[brick(0.82, 2.05, 0.05, 0.012), "#ffe6c4", [-0.38, 1.12, 2.74], [0, 0, 0], 1, 0.85, "glass"],
+			[brick(0.82, 2.05, 0.05, 0.012), "#ffe6c4", [0.52, 1.12, 2.74], [0, 0, 0], 1, 0.85, "glass"],
 			[brick(0.04, 0.28, 0.04, 0.008), STEEL, [-0.08, 1.15, 2.78], [0, 0, 0], 1, 0, "metal"],
 			[brick(0.04, 0.28, 0.04, 0.008), STEEL, [0.22, 1.15, 2.78], [0, 0, 0], 1, 0, "metal"],
 			[cross(0.42), ACCENT, [0, 6.55, 2.64], [0, 0, 0], 1, 0, "enamel"],
@@ -116,8 +116,10 @@ export const casts = (rich) => ({
 			for (let i = 0; i < (rich ? 8 : 5); i++) {
 				const x = -5.25 + i * (rich ? 1.5 : 2.4);
 				if (Math.abs(x) < 1.35 && y < 3) continue;
+				const lit = dice(x * 3 + y) > 0.58;
 				parts.push([brick(0.78, 1.15, 0.08, 0.015), mix(WALL2, INK, 0.15), [x, y, 2.6], [0, 0, 0], 1, 0, "enamel"]);
-				parts.push([brick(0.64, 0.98, 0.05, 0.012), mix(GLASS, TEAL, 0.12), [x, y, 2.66], [0, 0, 0], 1, dice(x * 3 + y) > 0.55 ? 1.15 : 0, "window"]);
+				parts.push([brick(0.64, 0.98, 0.05, 0.012), lit ? "#ffe2b0" : mix(GLASS, INK, 0.35), [x, y, 2.66], [0, 0, 0], 1, lit ? 1.05 : 0, "glass"]);
+				if (lit) parts.push([brick(0.28, 0.42, 0.02, 0.006), mix(WALL, WOOD, 0.2), [x - 0.12, y - 0.12, 2.69], [0, 0, 0], 1, 0.15, "enamel"]);
 				parts.push([brick(0.86, 0.07, 0.12, 0.015), WALL2, [x, y - 0.64, 2.68], [0, 0, 0], 1, 0, "stone"]);
 			}
 		}

@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
 import { mix } from "../../palettes.js";
-import { ball, brick, cone, lathe, mold, post, ring } from "../mold.js";
+import { ball, brick, lathe, mold, post, ring } from "../mold.js";
 
 /* A data hall at night: racks, raised floor, cooling, and the things people leave beside the machines. */
 
@@ -12,8 +12,8 @@ export const ACCENT = "#ff6a50";
 export const CREAM = "#f1ece2";
 export const INK = "#161a24";
 export const STEEL = "#b0a0a6";
-export const FLOOR = "#9a829c";
-export const TILE = "#b49ab4";
+export const FLOOR = "#3e3348";
+export const TILE = "#52445c";
 export const CABLE = ["#c45a48", "#c4a05a", "#3a9aa0", "#6a7a9a"];
 
 const dice = (n) => {
@@ -84,7 +84,7 @@ const rackParts = (rich, open) => {
 };
 
 const floorStrip = (wide, rich) => {
-	const parts = [[brick(wide, 0.05, 22.4, 0.008), FLOOR, [0, 0.025, 0], [0, 0, 0], 1, 0, "enamel"]];
+	const parts = [[brick(wide, 0.05, 22.4, 0.008), FLOOR, [0, 0.025, 0], [0, 0, 0], 1, 0, "plastic"]];
 	const cell = rich ? 0.6 : 0.9;
 	const cols = Math.floor((wide - 0.1) / cell);
 	const rows = Math.floor(22.1 / cell);
@@ -94,7 +94,7 @@ const floorStrip = (wide, rich) => {
 		for (let k = 0; k < rows; k++) {
 			const x = x0 + i * cell;
 			const z = z0 + k * cell;
-			parts.push([brick(cell - 0.04, 0.016, cell - 0.04, 0.004), mix(TILE, WALL, dice(i * 5 + k) * 0.12), [x, 0.055, z], [0, 0, 0], 1, 0, "enamel"]);
+			parts.push([brick(cell - 0.04, 0.016, cell - 0.04, 0.004), mix(TILE, WALL, dice(i * 5 + k) * 0.06), [x, 0.055, z], [0, 0, 0], 1, 0, "plastic"]);
 			if (rich && (i + k) % 3 === 0) {
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x - 0.12, 0.066, z], [0, 0, 0], 1, 0, "plastic"]);
 				parts.push([brick(0.08, 0.008, 0.08, 0), mix(INK, FLOOR, 0.35), [x + 0.12, 0.066, z + 0.1], [0, 0, 0], 1, 0, "plastic"]);
@@ -148,15 +148,15 @@ export const casts = (rich) => ({
 	]),
 	beam: mold(() => [
 		[brick(0.16, 0.18, 3.2, 0.02), mix(ROOF, WALL2, 0.2), [0, 5.55, 0], [0, 0, 0], 1, 0, "metal"],
-		[brick(3.2, 0.07, 0.07, 0.012), mix(METAL, WALL2, 0.15), [0, 5.72, 0], [0, 0, 0], 1, 0, "metal"],
+		// The thin rail runs between the two posts. A rail along the road would end in the gap to the next beam.
+		[brick(0.07, 0.07, 2.9, 0.012), mix(METAL, WALL2, 0.15), [0, 5.72, 0], [0, 0, 0], 1, 0, "metal"],
 		[post(0.055, 0.07, 5.5, 6), mix(METAL, WALL2, 0.1), [0, 2.75, -1.45], [0, 0, 0], 1, 0, "metal"],
 		[post(0.055, 0.07, 5.5, 6), mix(METAL, WALL2, 0.1), [0, 2.75, 1.45], [0, 0, 0], 1, 0, "metal"],
 		[brick(0.22, 0.06, 0.22, 0.012), mix(WALL2, INK, 0.1), [0, 0.04, -1.45], [0, 0, 0], 1, 0, "metal"],
 		[brick(0.22, 0.06, 0.22, 0.012), mix(WALL2, INK, 0.1), [0, 0.04, 1.45], [0, 0, 0], 1, 0, "metal"],
-		[brick(0.55, 0.06, 0.22, 0.015), mix(INK, METAL, 0.15), [0, 5.42, 0.4], [0, 0, 0], 1, 0, "metal"],
-		[brick(0.42, 0.04, 0.16, 0.01), "#ffe2b0", [0, 5.38, 0.4], [0, 0, 0], 1, 1.55, "glass"],
-		[cone(0.55, 1.35, 10), "#ffe6cc", [0, 4.62, 0.4], [Math.PI, 0, 0], 1, 0.07, "glass"],
-		[post(0.42, 0.42, 0.012, 12), "#ffe2b0", [0, 0.07, 0.4], [0, 0, 0], 1, 0.22, "glass"],
+		[brick(0.55, 0.06, 0.22, 0.015), mix(INK, METAL, 0.15), [0, 5.42, 0.28], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.42, 0.05, 0.16, 0.01), "#ffe2b0", [0, 5.36, 0.46], [0.35, 0, 0], 1, 1.55, "glass"],
+		[post(0.32, 0.32, 0.01, 10), "#ffe2b0", [0, 0.07, 0.4], [0, 0, 0], 1, 0.16, "glass"],
 	]),
 	openTile: mold(() => [
 		[brick(0.7, 0.04, 0.7, 0.01), mix(INK, FLOOR, 0.15), [0, 0.02, 0], [0, 0, 0], 1, 0, "metal"],
@@ -186,7 +186,7 @@ export const casts = (rich) => ({
 	]),
 	lamp: mold(() => [
 		[brick(0.06, 0.06, 0.04, 0.01), INK, [0, 0, 0], [0, 0, 0], 1, 0, "metal"],
-		[ball(0.028, 6, 4), "#ffd2a4", [0, 0, 0.03], [0, 0, 0], 1, 1.4, "glass"],
+		[ball(0.03, 6, 4), "#ffd2a4", [0, 0, 0.055], [0, 0, 0], 1, 1.4, "glass"],
 	]),
 	ladder: mold(() => [
 		[brick(0.05, 2.4, 0.05, 0.012), mix(ACCENT, "#8a6a62", 0.2), [-0.22, 1.2, 0], [0.12, 0, 0], 1, 0, "enamel"],

@@ -11,8 +11,8 @@ export const WOOD = "#b0713e";
 export const ACCENT = "#ffd23c";
 export const CREAM = "#f1ece2";
 export const INK = "#161a24";
-export const TILE = ["#3d528c", "#4c6298", "#314678"];
-export const GROUT = "#1a274c";
+export const TILE = ["#c4b08a", "#9a4e42", "#2f6e74"];
+export const GROUT = "#5a4638";
 export const BRASS = "#c4a05a";
 export const RED = "#b85a4a";
 export const TEAL = "#3a9aa0";
@@ -30,26 +30,33 @@ const teaGlass = (x, y, z, turn = 0) => [
 ];
 
 const tilesOf = (wide, rich) => {
-	const parts = [[brick(wide, 0.04, 22.4, 0.006), GROUT, [0, 0.02, 0], [0, 0, 0], 1, 0, "hewn"]];
-	const cell = rich ? 0.62 : 0.9;
-	const cols = Math.max(2, Math.floor((wide - 0.22) / cell));
+	// Night light lifts the floor, so the cement sits darker than the people and screens.
+	const cream = mix(TILE[0], INK, 0.26);
+	const brickRed = mix(TILE[1], INK, 0.16);
+	const petrol = mix(TILE[2], INK, 0.18);
+	const paint = [cream, petrol, brickRed];
+	// One 4 by 4 motif: cream field, petrol corners, brick centres. Whole tiles, joints aligned.
+	const motif = [
+		[1, 0, 0, 1],
+		[0, 2, 0, 0],
+		[0, 0, 2, 0],
+		[1, 0, 0, 1],
+	];
+	const parts = [[brick(wide, 0.04, 22.4, 0.006), mix(GROUT, INK, 0.18), [0, 0.02, 0], [0, 0, 0], 1, 0, "hewn"]];
+	const cols = rich ? 8 : 4;
+	const cell = (wide - 0.2) / cols;
 	const rows = Math.floor(22.1 / cell);
 	const x0 = -((cols - 1) * cell) / 2;
 	const z0 = -((rows - 1) * cell) / 2;
 	for (let i = 0; i < cols; i++) {
 		for (let k = 0; k < rows; k++) {
-			const x = x0 + i * cell;
-			const z = z0 + k * cell;
-			const worn = dice(i * 17 + k * 9 + wide) > 0.9;
-			const tone = worn ? mix(TILE[(i + k) % 3], INK, 0.12) : TILE[(i + k * 2) % 3];
-			parts.push([brick(cell - 0.05, 0.014, cell - 0.05, 0.004), tone, [x, 0.044, z], [0, 0, 0], 1, 0, "hewn"]);
-			// One square inlay, turned a quarter, on a regular beat. A whole brick, not a loose triangle.
-			if ((i + k) % 2 === 0) parts.push([brick(cell * 0.28, 0.008, cell * 0.28, 0.002), mix(TILE[(i + k + 1) % 3], CREAM, 0.08), [x, 0.054, z], [0, Math.PI / 4, 0], 1, 0, "hewn"]);
-			if (worn && rich) parts.push([brick(cell * 0.22, 0.006, 0.05, 0), mix(GROUT, INK, 0.2), [x + cell * 0.18, 0.05, z - cell * 0.16], [0, 0.4, 0], 1, 0, "hewn"]);
+			const worn = dice(i * 17 + k * 9 + wide) > 0.94;
+			const tone = paint[motif[k % 4][i % 4]];
+			parts.push([brick(cell - 0.05, 0.014, cell - 0.05, 0.004), worn ? mix(tone, INK, 0.08) : tone, [x0 + i * cell, 0.044, z0 + k * cell], [0, 0, 0], 1, 0, "hewn"]);
 		}
 	}
-	parts.push([brick(0.12, 0.05, 22.2, 0.008), mix(WALL2, INK, 0.18), [-wide / 2 + 0.06, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
-	parts.push([brick(0.1, 0.018, 22.2, 0.004), mix(TILE[1], CREAM, 0.12), [wide / 2 - 0.08, 0.05, 0], [0, 0, 0], 1, 0, "hewn"]);
+	parts.push([brick(0.12, 0.05, 22.2, 0.008), mix(GROUT, INK, 0.22), [-wide / 2 + 0.06, 0.03, 0], [0, 0, 0], 1, 0, "stone"]);
+	parts.push([brick(0.1, 0.018, 22.2, 0.004), mix(petrol, cream, 0.18), [wide / 2 - 0.08, 0.05, 0], [0, 0, 0], 1, 0, "hewn"]);
 	return parts;
 };
 
@@ -285,8 +292,9 @@ export const casts = (rich) => ({
 	lamp: mold(() => [
 		[post(0.045, 0.07, 2.35, 8), mix(INK, WALL2, 0.15), [0, 1.18, 0], [0, 0, 0], 1, 0, "metal"],
 		[post(0.12, 0.14, 0.06, 8), mix(INK, WALL2, 0.1), [0, 0.04, 0], [0, 0, 0], 1, 0, "metal"],
-		[lathe([[0.04, 0], [0.12, 0.02], [0.14, 0.08], [0.08, 0.16], [0.03, 0.18]], 10), mix(INK, CREAM, 0.12), [0, 2.32, 0], [0, 0, 0], 1, 0, "metal"],
-		[ball(0.08, 8, 6), "#ffe2b0", [0, 2.38, 0], [0, 0, 0], 1, 1.75, "glass"],
+		[brick(0.06, 0.06, 0.22, 0.012), mix(INK, WALL2, 0.1), [0, 2.4, 0.08], [0, 0, 0], 1, 0, "metal"],
+		[lathe([[0.03, 0], [0.13, 0.02], [0.15, 0.07], [0.1, 0.12], [0.04, 0.14]], 10), mix(INK, CREAM, 0.12), [0, 2.4, 0.16], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+		[ball(0.075, 8, 6), "#ffe2b0", [0, 2.4, 0.26], [0, 0, 0], 1, 1.75, "glass"],
 	]),
 	string: mold(() => {
 		const parts = [[brick(4.4, 0.014, 0.014, 0), mix(INK, CREAM, 0.15), [0, 3.2, 0], [0, 0, 0.08], 1, 0, "cloth"]];

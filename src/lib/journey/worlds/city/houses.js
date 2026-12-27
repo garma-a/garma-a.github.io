@@ -48,8 +48,8 @@ function windowAt(parts, x, y, z, w, h, tones, seed, face = "front", rich = true
 		if (kind < 0.28) put(thin(w * 0.42, h * 0.7, 0.012), mix("#c45a62", pane, 0.25), -w * 0.18, -0.02, 0.02, [0, 0, 0], 0.15, "cloth");
 		else if (kind < 0.5) {
 			put(lathe([[0.03, 0], [0.05, 0.02], [0.04, 0.08]], 6), "#8a5a40", w * 0.16, -h * 0.22, 0.02, [0, 0, 0], 0, "stone");
-			put(ball(0.07, 6, 4), "#3f7f4c", w * 0.16, -h * 0.08, 0.02, [0, 0, 0], [1.1, 0.7, 0.6], 0, "leaf");
-		} else if (kind < 0.72) put(ball(0.035, 6, 4), "#ffe2b0", -w * 0.12, h * 0.18, 0.02, [0, 0, 0], 1, 1.2, "glass");
+			put(ball(0.07, 6, 4), "#3f7f4c", w * 0.16, -h * 0.08, 0.02, [0, 0, 0], 0, "leaf");
+		} else if (kind < 0.72) put(ball(0.035, 6, 4), "#ffe2b0", -w * 0.12, h * 0.18, 0.02, [0, 0, 0], 1.2, "glass");
 		else put(thin(w * 0.16, h * 0.38, 0.012), "#2a2430", w * 0.1, -h * 0.12, 0.02, [0, 0, 0], 0, "cloth");
 	}
 	put(thin(w + 0.28, 0.07, 0.16), mix(tones.wall2, "#b8a890", 0.42), 0, -h / 2 - 0.09, 0.06, [0, 0, 0], 0, "stone");
@@ -170,7 +170,14 @@ function cornice(parts, wide, deep, y, tones) {
 	}
 }
 
-function cairoDoor(parts, x, tones) {
+function cairoDoor(parts, x, tones, rich = true) {
+	if (!rich) {
+		const wood = mix(tones.wood, "#3a2418", 0.28);
+		add(parts, brick(0.96, DOOR - 0.06, 0.06, 0.011), wood, [x, DOOR / 2 + 0.01, 0.035], [0, 0, 0], 1, 0, "wood");
+		add(parts, brick(1.2, 0.1, 0.12, 0.011), mix(tones.wall2, "#cfc3ae", 0.48), [x, DOOR + 0.12, 0.04], [0, 0, 0], 1, 0, "stone");
+		add(parts, ball(0.028, 8, 6), mix(tones.accent, "#ffe2b0", 0.15), [x, DOOR + 0.28, 0.2], [0, 0, 0], 1, 1.4, "glass");
+		return;
+	}
 	const wood = mix(tones.wood, "#3a2418", 0.28);
 	const stone = mix(tones.wall2, "#cfc3ae", 0.48);
 	add(parts, thin(1.18, DOOR + 0.14, 0.1), mix(tones.wall, "#161a24", 0.22), [x, DOOR / 2 + 0.08, -0.02]);
@@ -190,13 +197,13 @@ function cairoDoor(parts, x, tones) {
 	add(parts, mass(1.1, 0.06, 0.18, 0.016), mix(stone, "#161a24", 0.2), [x, 0.175, 0.05], [0, 0, 0], 1, 0, "stone");
 	add(parts, post(0.028, 0.032, 0.14, 6), mix("#2a2e38", tones.wood, 0.3), [x, DOOR + 0.52, 0.1], [0, 0, 0], 1, 0, "metal");
 	add(parts, thin(0.14, 0.03, 0.08), mix("#2a2e38", tones.wood, 0.3), [x, DOOR + 0.46, 0.14], [0, 0, 0], 1, 0, "metal");
-	add(parts, lathe([[0.018, 0], [0.06, 0.012], [0.065, 0.07], [0.045, 0.12], [0.025, 0.14], [0.016, 0.18]], 8), mix(tones.accent, "#ffe2b0", 0.15), [x, DOOR + 0.34, 0.16], [0, 0, 0], 1, 1.65, "glass");
-	add(parts, cone(0.07, 0.05, 7), mix("#2a2e38", tones.wood, 0.25), [x, DOOR + 0.52, 0.16], [0, 0, 0], 1, 0, "metal");
+	add(parts, cone(0.055, 0.04, 8), mix("#2a2e38", tones.wood, 0.25), [x, DOOR + 0.5, 0.14], [0, 0, 0], 1, 0, "metal");
+	add(parts, ball(0.032, 10, 8), mix(tones.accent, "#ffe2b0", 0.15), [x, DOOR + 0.38, 0.24], [0, 0, 0], 1, 1.55, "glass");
 }
 
 function awning(parts, wx, wide, tones, rich) {
 	const wood = tones.wood;
-	const stripes = 7;
+	const stripes = rich ? 7 : 4;
 	const awningW = wide * 0.52;
 	add(parts, thin(awningW + 0.06, 0.055, 0.06), wood, [wx, 2.78, 0.02], [0, 0, 0], 1, 0, "wood");
 	add(parts, thin(0.03, 0.03, 1.12), mix("#2a2e38", wood, 0.3), [wx - awningW / 2 + 0.02, 2.28, 0.52], [-0.92, 0, 0], 1, 0, "metal");
@@ -242,11 +249,11 @@ function shopFront(parts, wide, tones, seed, kind, rich) {
 			add(parts, ball(0.035, 6, 5), mix(tones.accent, "#ffe2b0", 0.2), [wx + 0.08, 1.78, -0.04], [0, 0, 0], 1, 1.2, "glass");
 			add(parts, thin(0.01, 0.16, 0.01), "#5a5e66", [wx + 0.08, 1.9, -0.04], [0, 0, 0], 1, 0, "metal");
 		}
-		cairoDoor(parts, wide * 0.3, tones);
+		cairoDoor(parts, wide * 0.3, tones, rich);
 		awning(parts, wx, wide, tones, rich);
 		add(parts, mass(1.16, 0.28, 0.06, 0.018), mix(wood, "#2a2018", 0.28), [wx, 2.86, 0.07], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(1.04, 0.18, 0.025), mix("#ffe2b0", tones.accent, 0.25), [wx, 2.86, 0.12], [0, 0, 0], 1, 1.35, "glass");
-		add(parts, lathe([[0.02, 0], [0.05, 0.01], [0.045, 0.08], [0.02, 0.1]], 8), "#ffe2b0", [wide * 0.3, 2.42, 0.16], [0, 0, 0], 1, 1.25, "glass");
+		add(parts, ball(0.028, 8, 6), "#ffe2b0", [wide * 0.3, 2.4, 0.24], [0, 0, 0], 1, 1.25, "glass");
 	} else if (kind === "pharmacy") {
 		add(parts, thin(wide * 0.52, 1.58, 0.08), mix("#d8efe4", "#ffd9a0", 0.2), [-0.18, 1.36, 0.01], [0, 0, 0], 1, 0.8);
 		add(parts, thin(wide * 0.46, 0.04, 0.18), wood, [-0.18, 1.18, -0.02], [0, 0, 0], 1, 0, "wood");
@@ -260,7 +267,7 @@ function shopFront(parts, wide, tones, seed, kind, rich) {
 		add(parts, thin(wide * 0.48, 0.09, 0.09), frame, [-0.18, 0.62, 0.06], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(0.06, 1.42, 0.06), frame, [-0.18 - wide * 0.23, 1.34, 0.06], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(0.06, 1.42, 0.06), frame, [-0.18 + wide * 0.23, 1.34, 0.06], [0, 0, 0], 1, 0, "wood");
-		cairoDoor(parts, wide * 0.3, tones);
+		cairoDoor(parts, wide * 0.3, tones, rich);
 		add(parts, thin(0.44, 0.44, 0.06), "#2a6a48", [wide * 0.3, 2.58, 0.09], [0, 0, 0], 1, 0.3, "enamel");
 		add(parts, thin(0.26, 0.07, 0.03), "#d8e8dc", [wide * 0.3, 2.58, 0.13], [0, 0, 0], 1, 0.95, "enamel");
 		add(parts, thin(0.07, 0.26, 0.03), "#d8e8dc", [wide * 0.3, 2.58, 0.13], [0, 0, 0], 1, 0.95, "enamel");
@@ -270,7 +277,7 @@ function shopFront(parts, wide, tones, seed, kind, rich) {
 		const wx = -wide * 0.2;
 		add(parts, thin(wide * 0.46, 1.68, 0.1), mix(wood, "#2a2018", 0.22), [wx, 1.38, -0.04], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(wide * 0.4, 1.42, 0.08), mix("#c4a070", tones.accent, 0.3), [wx, 1.36, 0.02], [0, 0, 0], 1, 0.75);
-		cairoDoor(parts, wide * 0.34, tones);
+		cairoDoor(parts, wide * 0.34, tones, rich);
 		if (rich) {
 			const spines = ["#8a3040", "#3a5a78", "#b89450", "#4a6a48", "#6a4060"];
 			add(parts, thin(wide * 0.38, 0.035, 0.14), wood, [wx, 0.92, 0.06], [0, 0, 0], 1, 0, "wood");
@@ -284,14 +291,21 @@ function shopFront(parts, wide, tones, seed, kind, rich) {
 		add(parts, thin(1.02, 0.26, 0.06), mix(wood, "#2a2018", 0.22), [wx, 2.84, 0.07], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(0.9, 0.16, 0.02), "#ffe2b0", [wx, 2.84, 0.11], [0, 0, 0], 1, 1.1, "glass");
 	} else if (kind === "garage") {
-		add(parts, thin(wide * 0.7, 1.52, 0.06), mix("#3a3228", tones.accent, 0.2), [0.05, 0.82, 0.02], [0, 0, 0], 1, 0.18);
-		add(parts, thin(0.7, 0.55, 0.4), "#4a4038", [-0.42, 0.32, 0.08], [0, 0.2, 0], 1, 0, "metal");
-		add(parts, thin(0.55, 0.4, 0.35), "#6a4030", [0.38, 0.28, 0.1], [0, -0.15, 0], 1, 0, "wood");
-		add(parts, thin(0.42, 0.7, 0.28), "#5a4a38", [0.55, 0.42, 0.06], [0, 0.1, 0], 1, 0, "wood");
-		for (let i = 0; i < 5; i++) add(parts, thin(wide * 0.66, 0.1, 0.035), i % 2 ? "#c8c0b4" : "#6a6e76", [0.05, 2.28 - i * 0.13, 0.06], [0, 0, 0], 1, 0, "metal");
+		if (rich) {
+			add(parts, thin(0.7, 0.035, 0.12), tones.wood, [-0.28, 1.16, 0.08], [0, 0, 0], 1, 0, "wood");
+			add(parts, thin(0.7, 0.035, 0.12), tones.wood, [-0.28, 0.76, 0.08], [0, 0, 0], 1, 0, "wood");
+			for (let i = 0; i < 5; i++) add(parts, lathe([[0.018, 0], [0.03, 0.012], [0.026, 0.09]], 6), i % 2 ? "#c45a42" : "#d8c48a", [-0.52 + i * 0.11, 0.82, 0.1], [0, 0, 0], 1, 0, "enamel");
+			for (let i = 0; i < 4; i++) add(parts, thin(0.07, 0.13, 0.05), i % 2 ? "#3a5a78" : "#8a3040", [-0.5 + i * 0.12, 1.26, 0.1], [0, 0, 0], 1, 0, "paper");
+			add(parts, ball(0.03, 8, 6), "#ffe2b0", [0.32, 1.38, 0.1], [0, 0, 0], 1, 1.25, "glass");
+		}
+		add(parts, thin(0.55, 0.42, 0.32), "#4a4038", [0.72, 0.24, 0.16], [0, 0.2, 0], 1, 0, "metal");
+		add(parts, thin(0.42, 0.32, 0.28), "#6a4030", [1.05, 0.2, 0.22], [0, -0.15, 0], 1, 0, "wood");
+		add(parts, thin(wide * 0.72, 1.52, 0.05), mix("#2a2420", tones.wall, 0.15), [0.05, 0.8, 0.02], [0, 0, 0], 1, 0, "metal");
+		add(parts, thin(wide * 0.66, 1.42, 0.04), mix("#5a3a28", "#ffd2a0", 0.42), [0.05, 0.78, 0.05], [0, 0, 0], 1, 0.5);
+		for (let i = 0; i < 4; i++) add(parts, thin(wide * 0.66, 0.1, 0.035), i % 2 ? "#c8c0b4" : "#6a6e76", [0.05, 2.28 - i * 0.12, 0.08], [0, 0, 0], 1, 0, "metal");
 		add(parts, thin(wide * 0.7, 0.07, 0.09), "#4a4e56", [0.05, 2.48, 0.03], [0, 0, 0], 1, 0, "metal");
-		add(parts, thin(wide * 0.66, 0.08, 0.04), "#8a8680", [0.05, 1.58, 0.07], [0, 0, 0], 1, 0, "metal");
-		add(parts, thin(0.08, 0.08, 0.04), "#c8b070", [0.05, 1.58, 0.1], [0, 0, 0], 1, 0, "gold");
+		add(parts, thin(wide * 0.66, 0.08, 0.04), "#8a8680", [0.05, 1.78, 0.09], [0, 0, 0], 1, 0, "metal");
+		add(parts, thin(0.08, 0.08, 0.04), "#c8b070", [0.05, 1.78, 0.12], [0, 0, 0], 1, 0, "gold");
 	} else if (kind === "workshop") {
 		add(parts, thin(wide * 0.62, 2.05, 0.06), mix("#2a3038", tones.accent, 0.16), [-0.08, 1.12, 0.02], [0, 0, 0], 1, 0.2);
 		add(parts, thin(0.55, 0.7, 0.35), "#6a5a48", [-0.22, 0.42, 0.08], [0, 0.15, 0], 1, 0, "wood");
@@ -304,14 +318,20 @@ function shopFront(parts, wide, tones, seed, kind, rich) {
 	} else if (kind === "modern") {
 		add(parts, thin(wide * 0.4, 1.9, 0.05), mix("#3a2a20", tones.accent, 0.22), [-wide * 0.22, 1.18, -0.04], [0, 0, 0], 1, 0.22);
 		add(parts, thin(0.55, 0.7, 0.08), tones.wood, [-wide * 0.28, 0.7, 0.02], [0, 0, 0], 1, 0, "wood");
-		add(parts, thin(wide * 0.42, 2.05, 0.03), mix("#2a3848", tones.accent, 0.2), [-wide * 0.22, 1.22, 0.04], [0, 0, 0], 1, 0.32, "glass");
+		add(parts, thin(wide * 0.4, 1.7, 0.04), mix("#e8c898", tones.accent, 0.18), [-wide * 0.22, 1.2, -0.02], [0, 0, 0], 1, 0.72);
+		add(parts, thin(wide * 0.42, 2.05, 0.03), mix("#f0d2a4", tones.accent, 0.16), [-wide * 0.22, 1.22, 0.04], [0, 0, 0], 1, 0.55, "glass");
+		if (rich) {
+			add(parts, thin(wide * 0.32, 0.035, 0.12), tones.wood, [-wide * 0.22, 1.35, 0.02], [0, 0, 0], 1, 0, "wood");
+			for (let i = 0; i < 4; i++) add(parts, thin(0.07, 0.16, 0.05), i % 2 ? "#8a3040" : "#3a5a78", [-wide * 0.34 + i * 0.1, 1.46, 0.05], [0, 0, 0], 1, 0, "paper");
+		}
 		add(parts, thin(wide * 0.44, 0.06, 0.06), tones.wood, [-wide * 0.22, 2.28, 0.05], [0, 0, 0], 1, 0, "wood");
 		add(parts, thin(wide * 0.44, 0.08, 0.08), tones.wood, [-wide * 0.22, 0.22, 0.05], [0, 0, 0], 1, 0, "wood");
-		cairoDoor(parts, wide * 0.28, tones);
+		cairoDoor(parts, wide * 0.28, tones, rich);
 		if (rich) for (let i = 0; i < 7; i++) add(parts, thin(0.045, 2.15, 0.06), tones.wood, [wide * 0.02 + i * 0.1, 1.2, 0.08], [0, 0, 0], 1, 0, "wood");
 	} else {
-		cairoDoor(parts, -wide * 0.16, tones);
+		cairoDoor(parts, -wide * 0.16, tones, rich);
 		windowAt(parts, wide * 0.24, 1.55, 0, 0.8, 1.4, tones, seed + 9, "front", rich);
+		add(parts, thin(0.7, 0.16, 0.03), "#ffe2b0", [-wide * 0.16, DOOR + 0.28, 0.08], [0, 0, 0], 1, 1.05, "glass");
 	}
 }
 
@@ -329,29 +349,36 @@ function sideWindows(parts, wide, deep, floors, tones, seed, rich, face = "left"
 }
 
 /** Parts of one house. `style` is cairo, brick, modern, workshop or nubian. */
-export function house({ wide = 4.2, deep = 4.4, floors = 3, style = "cairo", tones = HOME, seed = 1, shop = "cafe", rich = true, side = "left" } = {}) {
+export function house({ wide = 4.2, deep = 4.4, floors = 3, style = "cairo", tones = HOME, seed = 1, shop = "cafe", rich = true, side = "left", part = "all" } = {}) {
 	const parts = [];
 	const wallFinish = style === "brick" ? "bricks" : style === "workshop" ? "metal" : "plaster";
 	const raw = style === "brick" ? mix(tones.wall, "#8a4038", 0.42) : style === "nubian" ? mix(tones.wall, "#c9a07e", 0.5) : style === "modern" ? mix(tones.wall, "#d8d0c4", 0.35) : tones.wall;
-	const wall = mix(raw, "#f3eee6", 0.35);
-	const wall2 = mix(style === "nubian" ? mix(tones.wall2, "#3a6a88", 0.42) : tones.wall2, "#f3eee6", 0.28);
+	const wall = mix(raw, "#f3eee6", 0.52);
+	const wall2 = mix(style === "nubian" ? mix(tones.wall2, "#3a6a88", 0.42) : tones.wall2, "#f3eee6", 0.42);
 	const groundTone = mix(wall, wall2, 0.32);
 	const top = GROUND + (floors - 1) * STOREY;
 	const block = rich ? mass : (w, h, d) => brick(w, h, d, 0.011);
-	add(parts, block(wide + 0.1, 0.35, deep + 0.1, 0.025), mix(wall2, "#8a8070", 0.4), [0, 0.175, -deep / 2], [0, 0, 0], 1, 0, "stone");
-	add(parts, block(wide, GROUND - 0.32, deep, 0.04), groundTone, [0, 0.35 + (GROUND - 0.32) / 2, -deep / 2], [0, 0, 0], 1, 0, style === "brick" ? "bricks" : "stone");
-	add(parts, block(wide - 0.04, top - GROUND + 0.08, deep - 0.04, 0.04), wall, [0, GROUND + (top - GROUND) / 2, -deep / 2], [0, 0, 0], 1, 0, wallFinish);
-	add(parts, mass(0.16, top - 0.15, 0.16, 0.03), wall2, [-wide / 2 + 0.02, top / 2, -0.02], [0, 0, 0], 1, 0, wallFinish);
-	add(parts, mass(0.16, top - 0.15, 0.16, 0.03), wall2, [wide / 2 - 0.02, top / 2, -0.02], [0, 0, 0], 1, 0, wallFinish);
-	if (style === "cairo") {
-		add(parts, post(0.12, 0.14, top - 0.18, 8), wall2, [-wide / 2 + 0.05, top / 2, 0.03], [0, 0, 0], 1, 0, "plaster");
-		add(parts, post(0.12, 0.14, top - 0.18, 8), wall2, [wide / 2 - 0.05, top / 2, 0.03], [0, 0, 0], 1, 0, "plaster");
-		add(parts, mass(0.26, 0.1, 0.26, 0.025), mix(wall2, "#c8bca8", 0.25), [-wide / 2 + 0.05, 0.42, 0.04], [0, 0, 0], 1, 0, "stone");
-		add(parts, mass(0.26, 0.1, 0.26, 0.025), mix(wall2, "#c8bca8", 0.25), [wide / 2 - 0.05, 0.42, 0.04], [0, 0, 0], 1, 0, "stone");
+	if (part === "all" || part === "walls") {
+		add(parts, block(wide + 0.1, 0.35, deep + 0.1, 0.025), mix(wall2, "#8a8070", 0.4), [0, 0.175, -deep / 2], [0, 0, 0], 1, 0, "stone");
+		add(parts, block(wide, GROUND - 0.32, deep, 0.04), groundTone, [0, 0.35 + (GROUND - 0.32) / 2, -deep / 2], [0, 0, 0], 1, 0, style === "brick" ? "bricks" : "stone");
+		add(parts, block(wide - 0.04, top - GROUND + 0.08, deep - 0.04, 0.04), wall, [0, GROUND + (top - GROUND) / 2, -deep / 2], [0, 0, 0], 1, 0, wallFinish);
+		add(parts, mass(0.16, top - 0.15, 0.16, 0.03), wall2, [-wide / 2 + 0.02, top / 2, -0.02], [0, 0, 0], 1, 0, wallFinish);
+		add(parts, mass(0.16, top - 0.15, 0.16, 0.03), wall2, [wide / 2 - 0.02, top / 2, -0.02], [0, 0, 0], 1, 0, wallFinish);
+		if (style === "cairo") {
+			add(parts, post(0.12, 0.14, top - 0.18, 8), wall2, [-wide / 2 + 0.05, top / 2, 0.03], [0, 0, 0], 1, 0, "plaster");
+			add(parts, post(0.12, 0.14, top - 0.18, 8), wall2, [wide / 2 - 0.05, top / 2, 0.03], [0, 0, 0], 1, 0, "plaster");
+			add(parts, mass(0.26, 0.1, 0.26, 0.025), mix(wall2, "#c8bca8", 0.25), [-wide / 2 + 0.05, 0.42, 0.04], [0, 0, 0], 1, 0, "stone");
+			add(parts, mass(0.26, 0.1, 0.26, 0.025), mix(wall2, "#c8bca8", 0.25), [wide / 2 - 0.05, 0.42, 0.04], [0, 0, 0], 1, 0, "stone");
+		}
+		add(parts, mass(wide + 0.12, 0.08, 0.16, 0.018), mix(wall2, "#c8bca8", 0.3), [0, GROUND, 0.04], [0, 0, 0], 1, 0, "stone");
 	}
-	add(parts, mass(wide + 0.12, 0.08, 0.16, 0.018), mix(wall2, "#c8bca8", 0.3), [0, GROUND, 0.04], [0, 0, 0], 1, 0, "stone");
+	if (part === "walls") return parts;
+	if (part !== "upper") {
+		shopFront(parts, wide, { ...tones, wall, wall2 }, seed, style === "modern" ? "modern" : shop, rich);
+		add(parts, thin(1.45, 0.008, 1.05), mix("#c4a078", tones.accent, 0.18), [shop === "cafe" ? wide * 0.06 : -wide * 0.04, 0.02, 0.78], [0, 0, 0], 1, 0.28);
+	}
+	if (part === "shop") return parts;
 	if (rich) cornice(parts, wide, deep, top - 0.06, { ...tones, wall2 });
-	shopFront(parts, wide, { ...tones, wall, wall2 }, seed, style === "modern" ? "modern" : shop, rich);
 	const axes = wide > 4.4 ? 3 : 2;
 	const balconyMode = Math.floor(dice(seed + 40) * 4);
 	for (let f = 1; f < floors; f++) {
@@ -402,7 +429,7 @@ export function house({ wide = 4.2, deep = 4.4, floors = 3, style = "cairo", ton
 export function farHouse({ wide = 5.2, deep = 4.2, floors = 6, tones = HOME, seed = 1 } = {}) {
 	const parts = [];
 	const top = 2.4 + floors * 2.2;
-	add(parts, mass(wide, top, deep, 0.04), tones.wall, [0, top / 2, -deep / 2]);
+	add(parts, brick(wide, top, deep, 0.011), tones.wall, [0, top / 2, -deep / 2]);
 	add(parts, thin(wide - 0.18, top - 0.36, 0.03), tones.wall2, [0, top / 2, 0.02], [0, 0, 0], 1, 0, "window");
 	add(parts, thin(0.03, top - 0.5, deep - 0.3), tones.wall2, [wide / 2 - 0.01, top / 2, -deep / 2], [0, 0, 0], 1, 0, "window");
 	add(parts, mass(wide + 0.08, 0.24, deep + 0.06, 0.025), tones.roof, [0, top + 0.08, -deep / 2], [0, 0, 0], 1, 0, "stone");
@@ -443,10 +470,29 @@ export function houseCasts(rich = true) {
 				mold(() => house({ ...opts, wide, floors, seed, rich, side: "left" })),
 				mold(() => house({ ...opts, wide, floors, seed, rich, side: "right" })),
 			];
+			made.pairs[`${key}:walls`] = [
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "left", part: "walls" })),
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "right", part: "walls" })),
+			];
+			made.pairs[`${key}:shop`] = [
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "left", part: "shop" })),
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "right", part: "shop" })),
+			];
+			made.pairs[`${key}:upper`] = [
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "left", part: "upper" })),
+				mold(() => house({ ...opts, wide, floors, seed, rich, side: "right", part: "upper" })),
+			];
 		}
 		return made.pairs[key];
 	};
 	made.pick = (name, side, tall = 0) => pair(name, rich ? tall : 0)[side < 0 ? 0 : 1];
+	made.pieces = (name, side, tall = 0) => {
+		const floors = rich ? tall : 0;
+		const slot = side < 0 ? 0 : 1;
+		pair(name, floors);
+		const key = `${name}:${floors}`;
+		return [made.pairs[`${key}:walls`][slot], made.pairs[`${key}:shop`][slot], made.pairs[`${key}:upper`][slot]];
+	};
 	Object.defineProperty(made, "farBlock", { get: () => (made._far ??= mold(() => farHouse({ seed: 5 }))) });
 	Object.defineProperty(made, "farBlockB", { get: () => (made._farB ??= mold(() => farHouse({ wide: 4.6, deep: 3.8, floors: 5, seed: 9, tones: { ...HOME, wall: mix(HOME.wall, HOME.wall2, 0.35) } }))) });
 	for (const name of Object.keys(SPECS)) {

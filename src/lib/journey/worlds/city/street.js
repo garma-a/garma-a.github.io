@@ -124,7 +124,7 @@ export const palm = mold(() => {
 	add(parts, ball(0.16, 7, 5), mix(bark, "#3a2a20", 0.15), [0.04, 3.32, 0.02], [0, 0, 0], [1.1, 0.7, 1], 0, "bark");
 	const leaf = frondShape(0.95);
 	const tip = frondShape(0.72);
-	for (let i = 0; i < 11; i++) {
+	for (let i = 0; i < 9; i++) {
 		const a = (i / 11) * Math.PI * 2 + 0.18;
 		const out = 0.55 + (i % 3) * 0.08;
 		const rise = 0.22 - (i % 4) * 0.06;
@@ -373,11 +373,20 @@ export const catSleep = mold(() => [
 	[pill(0.022, 0.08, 5), "#8a7060", [0.08, 0.05, 0.1], [1.3, 0.4, 0], 1, 0, "fur"],
 ]);
 
-export const weed = mold(() => [
-	[thin(0.04, 0.16, 0.02), "#3f7f4c", [0, 0.08, 0], [0.2, 0.3, 0.1], 1, 0, "leaf"],
-	[thin(0.035, 0.13, 0.018), "#5a9a56", [0.04, 0.07, 0.02], [-0.15, 0.8, 0.2], 1, 0, "leaf"],
-	[thin(0.03, 0.11, 0.016), "#2c5f42", [-0.03, 0.06, -0.02], [0.25, -0.4, -0.1], 1, 0, "leaf"],
-]);
+export const weed = mold(() => {
+	const parts = [];
+	const blades = [
+		[0.0, 0.0, 0.18, 0.09],
+		[0.02, 0.012, -0.35, 0.07],
+		[-0.018, 0.01, 0.55, 0.08],
+		[0.01, -0.018, -0.7, 0.062],
+		[-0.012, -0.014, 0.9, 0.068],
+	];
+	for (const [x, z, lean, h] of blades) {
+		add(parts, thin(0.012, h, 0.005), lean > 0 ? "#3d4a28" : "#465230", [x, h / 2, z], [lean * 0.35, lean, lean * 0.2], 1, 0, "leaf");
+	}
+	return parts;
+});
 
 export const rack = mold(() => {
 	const parts = [];

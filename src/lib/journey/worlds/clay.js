@@ -15,7 +15,7 @@ async function unzip(file) {
 /** Goes up when a file in static/models changes, so that nobody gets an old one from their browser. */
 const EDITION = 1;
 /** Everything that was sculpted. The website fetches these files while it builds the first piece of the road. */
-export const fetchModels = () => Promise.all(["people", "animals", "things"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
+export const fetchModels = () => Promise.all(["people", "animals", "things", "vehicles"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
 
 /** Fetches a box of models. Asking twice is free. It never fails: without the file the models are simply missing. */
 export function fetchBox(name, url) {
