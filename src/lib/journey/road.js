@@ -147,7 +147,7 @@ export function asphalt(tones, shared, marks = {}) {
 				float worn = max(1.0 - smoothstep(0.02, 0.34, abs(side - lane * 0.55)), 1.0 - smoothstep(0.02, 0.34, abs(side - lane * 1.35)));
 				worn *= smoothstep(0.25, 0.7, texture2D(grain, at * vec2(0.05, 0.22)).g);
 				float paint = 0.0;
-				float hole = smoothstep(0.7, 0.86, grit) * smoothstep(0.5, 0.66, texture2D(grain, at * 0.19 + 0.3).r) * near1;
+				float hole = smoothstep(0.62, 0.95, grit) * smoothstep(0.46, 0.72, texture2D(grain, at * 0.19 + 0.3).r) * near1;
 				float wet = 0.0;
 				float cover = 0.0;
 				float rim = 0.0;
@@ -161,9 +161,9 @@ export function asphalt(tones, shared, marks = {}) {
 					float oil = smoothstep(0.74, 0.9, texture2D(grain, at * vec2(0.15, 0.07) + 0.4).g) * smoothstep(0.4, 1.2, side);
 					diffuseColor.rgb *= 1.0 - oil * 0.34;
 					crack = 1.0 - smoothstep(0.0, 0.026, abs(at.x - 0.55 * sin(at.y * 0.17) - (texture2D(grain, vec2(at.y * 0.09, 0.2)).r - 0.5) * 1.1));
-					crack += (1.0 - smoothstep(0.0, 0.018, abs(fract(at.y * 0.07 + at.x * 0.03) - 0.5) - 0.47)) * step(0.64, grit);
+					crack += smoothstep(0.4984, 0.4997, abs(fract(at.y * 0.07 + at.x * 0.03 + (texture2D(grain, vec2(at.x * 0.11, 0.6)).r - 0.5) * 0.04) - 0.5)) * smoothstep(0.42, 0.6, broad);
 					diffuseColor.rgb *= 1.0 - crack * 0.38 * near1;
-					diffuseColor.rgb *= 1.0 - hole * 0.26;
+					diffuseColor.rgb *= 1.0 - hole * 0.2;
 					// Tyre marks where the road bends.
 					float scrub = smoothstep(0.04, 0.12, abs(turn)) * (1.0 - smoothstep(0.0, 0.07, abs(fract(at.y * 0.35 + at.x * 0.8) - 0.5) - 0.43));
 					diffuseColor.rgb *= 1.0 - scrub * 0.16;
@@ -209,9 +209,9 @@ export function asphalt(tones, shared, marks = {}) {
 						mapRough = mix(surfaceAt(reliefMap, vRoad.xz / 2.0, 0.0).b, surfaceAt(reliefMap, vRoad.xz / 2.0, 1.0).b, worn * 0.55);
 					}
 					float groove = cover * (1.0 - smoothstep(0.01, 0.028, abs(fract(d * 12.0) - 0.5) - 0.36));
-					vec3 iron = vec3(0.115, 0.11, 0.104) * (0.8 + grit * 0.3) * (1.0 - groove * 0.5);
+					vec3 iron = vec3(0.075, 0.071, 0.066) * (0.8 + grit * 0.3) * (1.0 - groove * 0.5);
 					diffuseColor.rgb = mix(diffuseColor.rgb, iron, cover);
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.165, 0.155), rim);
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.117, 0.11), rim);
 					// The request leaves a soft pool of light that dies after six metres.
 					float behind = head - at.y;
 					float trail = smoothstep(-0.4, 0.3, behind) * exp(-max(behind, 0.0) / 2.2) * (1.0 - smoothstep(1.2, 6.0, behind));
@@ -234,7 +234,7 @@ export function asphalt(tones, shared, marks = {}) {
 					mapRough = 0.8;
 				}`
 			)
-			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(0.8 + stones * 0.14, mapRough, fade), 0.12, wet); roughnessFactor = mix(roughnessFactor, 0.38, cover); roughnessFactor = mix(roughnessFactor, 0.52, rim); roughnessFactor -= worn * 0.025;")
+			.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(0.8 + stones * 0.14, mapRough, fade), 0.12, wet); roughnessFactor = mix(roughnessFactor, 0.62, cover); roughnessFactor = mix(roughnessFactor, 0.52, rim); roughnessFactor -= worn * 0.025;")
 			.replace(
 				"#include <normal_fragment_maps>",
 				`if (abs(lane2.x) < wide) {
@@ -253,7 +253,7 @@ export function asphalt(tones, shared, marks = {}) {
 				"#include <metalnessmap_fragment>",
 				`#include <metalnessmap_fragment>
 				metalnessFactor = mix(metalnessFactor, 0.38, wet * 0.65);
-				metalnessFactor = mix(metalnessFactor, 0.35, cover);`
+				metalnessFactor = mix(metalnessFactor, 0.12, cover);`
 			);
 	};
 	/** Builds the road from one place to another. */

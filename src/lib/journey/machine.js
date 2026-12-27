@@ -239,7 +239,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const start = 36;
 
 	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
-	const plain = ["day", "land", "indoors", "power", "fill", "gloss", "near", "far", "open"];
+	const plain = ["day", "land", "indoors", "power", "fill", "gloss", "near", "far"];
 	const tone = Object.fromEntries(["horizon", "moon", "sky", "warm", "sun", "above", "below", "floor", "light", "line", "second"].map((name) => [name, new Color()]));
 	/** The numbers that go with them. `place` is whose sky it is, and `change` is 1 where one takes over from another. */
 	const airs = { ...Object.fromEntries(plain.map((name) => [name, 0])), from: new Vector3(), disc: [0, 0], place: home, change: 0 };
@@ -766,7 +766,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	let settled = false;
 	let building = true;
-	let exposure = home.open;
 
 	function tick(now) {
 		handle = requestAnimationFrame(tick);
@@ -822,7 +821,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			halo.material.opacity = 0.55 + Math.sin(clock * 3) * 0.04;
 		}
 		lines.uniforms.head.value = -depth;
-		lamp.intensity = (guide ? 9 : 6 + Math.sin(clock * 3) * 0.5) * (1 - airs.day * 0.85);
+		lamp.intensity = (guide ? 9 : 4.4 + Math.sin(clock * 3) * 0.3) * (1 - airs.day * 0.85);
 
 		// The stops. Each one wakes up as the request gets close.
 		const reach = (0.75 * stage.clientHeight) / total;
@@ -870,7 +869,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		scene.environmentRotation.y = turnOf([sunFrom.x, 0, sunFrom.z]);
 		// One sky cannot blend into another, so they trade places where hardly anybody sees them.
 		scene.environmentIntensity = airs.gloss * (1 - airs.change * 0.8);
-		exposure += (airs.open - exposure) * fade;
 		const far = sky.material.uniforms;
 		far.top.value.lerp(local.sky, fade);
 		far.moon.value.lerp(local.moon, fade);
@@ -896,7 +894,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				smooth = progress();
 			}
 		} else if (!calm && (veil < 1 || missing().way > 30)) veil = Math.max(0, veil - dt / 0.45);
-		renderer.toneMappingExposure = exposure * (1 - veil);
+		renderer.toneMappingExposure = 1 - veil;
 
 		// The camera.
 		const shot = shotAt ? shotAt(t) : onTheRoad(t, dt);

@@ -102,7 +102,7 @@ export function sky(horizon, top, shared) {
 					float ring = length(off);
 					float body1 = smoothstep(1.05, 0.95, ring);
 					float seas = texture2D(grain, off * 0.13 + 0.2).r;
-					vec3 body = moon * mix(0.72 + 0.5 * smoothstep(0.35, 0.62, seas), 3.4, day);
+					vec3 body = moon * mix(1.15 + 0.6 * smoothstep(0.35, 0.62, seas), 3.4, day);
 
 					// Two layers of clouds, lit from where the light is.
 					vec2 field = d.xz / (up + 0.16);

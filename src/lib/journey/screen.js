@@ -65,7 +65,35 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 		bloom.setSize = (width, height) => setSize.call(bloom, width / 2, height / 2);
 	}
 	composer.addPass(bloom);
-	composer.addPass(new OutputPass());
+	// The last step develops the picture like a film: a bit sharper, deeper shadows that lean to blue,
+	// light that leans to yellow, corners that fall off and a trace of grain.
+	const film = new OutputPass();
+	film.uniforms.texel = { value: new Vector2(1, 1) };
+	film.uniforms.time = { value: 0 };
+	film.material.uniforms = film.uniforms;
+	film.material.fragmentShader = film.material.fragmentShader
+		.replace("uniform sampler2D tDiffuse;", "uniform sampler2D tDiffuse;\nuniform vec2 texel;\nuniform float time;")
+		.replace(
+			"gl_FragColor = texture2D( tDiffuse, vUv );",
+			`gl_FragColor = texture2D( tDiffuse, vUv );
+			vec3 around = texture2D( tDiffuse, vUv + texel * vec2( 1.0, 1.0 ) ).rgb + texture2D( tDiffuse, vUv + texel * vec2( -1.0, 1.0 ) ).rgb + texture2D( tDiffuse, vUv + texel * vec2( 1.0, -1.0 ) ).rgb + texture2D( tDiffuse, vUv - texel ).rgb;
+			vec3 edge = clamp( gl_FragColor.rgb - around * 0.25, -0.12, 0.12 );
+			gl_FragColor.rgb = max( gl_FragColor.rgb + edge * 0.45, 0.0 );`
+		)
+		.replace(
+			/#endif\s*\}\s*$/,
+			`#endif
+			vec3 c = clamp( gl_FragColor.rgb, 0.0, 1.0 );
+			c = mix( c, c * c * ( 3.0 - 2.0 * c ), 0.2 );
+			float grey = dot( c, vec3( 0.3, 0.59, 0.11 ) );
+			c *= mix( vec3( 0.955, 0.99, 1.045 ), vec3( 1.02, 1.0, 0.965 ), smoothstep( 0.08, 0.7, grey ) );
+			vec2 off = vUv - 0.5;
+			c *= 1.0 - dot( off, off ) * 0.34;
+			c += ( fract( sin( dot( gl_FragCoord.xy + time, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) * 0.014;
+			gl_FragColor.rgb = c;
+		}`
+		);
+	composer.addPass(film);
 
 	// A slow device steps down one level at a time until the ride is smooth. The level is
 	// remembered for the next page. Only when even the last one crawls for a while does the
@@ -94,6 +122,7 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 		renderer.setSize(width, height, false);
 		composer.setPixelRatio(ratio);
 		composer.setSize(width, height);
+		film.uniforms.texel.value.set(1 / (width * ratio), 1 / (height * ratio));
 	}
 
 	const fancy = new Set(); // Glass that costs a lot and nobody misses.
@@ -123,7 +152,10 @@ export function createScreen({ renderer, scene, camera, phone, onSlow }) {
 
 	return {
 		resize,
-		draw: (dt) => composer.render(dt),
+		draw(dt) {
+			film.uniforms.time.value = (film.uniforms.time.value + 17.3) % 997;
+			composer.render(dt);
+		},
 
 		/** Looks at how long every frame takes, and simplifies the picture when they are slow. While the road is `building`, some always are. */
 		watch(seconds, building = false) {
