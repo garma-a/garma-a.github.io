@@ -114,11 +114,12 @@ function rescue(kit, spot) {
 	const other = new Group();
 	other.position.set(-x, 0, 1.15);
 	spot.add(other);
-	const finder = person(kit, other, { x: 0.1, turn: 0.5, top: "#f5694a", legs: "#2c3f66", hair: "short", skin: 2, tint: "#1e1512" });
+	const finder = person(kit, other, { x: phone ? 0.1 : -0.4, turn: 0.5, top: "#f5694a", legs: "#2c3f66", hair: "short", skin: 2, tint: "#1e1512" });
 	shop.put(finder.right.hand, mold([[brick(0.13, 0.25, 0.025, 0.012), "#10151f", [0, 0.05, 0.05]], [brick(0.11, 0.21, 0.004, 0), "#8ff0dc", [0, 0.05, 0.034], [0, 0, 0], 1, 1.4]]), 0, 0, 0.02);
-	const marker = shop.put(other, pin, -0.75, 0, 0.1, 0.2, 0.42);
-	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.85, z: 0.35, yaw: -1.2, s: 1.25, sit: 1, color: "#fbf7ee" }]);
-	const car = shop.put(spot, van, phone ? -2.6 : -5.2, 0, phone ? -2.6 : -0.3, phone ? -0.5 : -0.42, phone ? 0.78 : 0.95);
+	const marker = shop.put(other, pin, phone ? -0.75 : -1.2, 0, 0.1, 0.2, 0.42);
+	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.25, sit: 1, color: "#fbf7ee" }]);
+	// Parked behind the finder. The screens hang at the same height, so it keeps away from them.
+	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, phone ? -0.5 : -0.62, phone ? 0.78 : 1);
 	return (clock) => {
 		patient.members[0].tilt = Math.sin(clock * 0.8) > 0.3 ? 0.25 : 0;
 		patient.update(clock);
@@ -200,7 +201,7 @@ function game(kit, spot) {
 function servers(kit, spot) {
 	const { shop, phone } = kit;
 	const x = phone ? 2 : 2.7;
-	shop.plant(spot, server, phone ? [{ x: -2.75, z: -0.3, ry: 0.4, s: 0.86 }, { x: 2.75, z: -0.3, ry: -0.4, s: 0.86 }] : [{ x: -4.6, z: 0.3, ry: 0.35 }, { x: 4.6, z: 0.3, ry: -0.35 }]);
+	shop.plant(spot, server, phone ? [{ x: -2.75, z: -0.3, ry: 0.4, s: 0.86 }, { x: 2.75, z: -0.3, ry: -0.4, s: 0.86 }] : [{ x: -4.2, z: 0.5, ry: 0.35, s: 0.66 }, { x: 4.2, z: 0.5, ry: -0.35, s: 0.66 }]);
 	const left = new Group();
 	left.position.set(-x, 0, 1.25);
 	const right = new Group();

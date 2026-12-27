@@ -911,9 +911,9 @@ func (lst *list) isSendToWaiter(value string) bool {
 	},
 	pupzy: {
 		title: "Pupzy",
-		subtitle: "Startup app: I built the backend",
+		subtitle: "Startup app, team work: I built the backend",
 		description:
-			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026: rescue calls, lost and found, adoption and a marketplace in all 27 governorates, in Arabic and English. I built the whole backend as a freelancer for the company behind it. Another team member builds the Flutter app.",
+			"A mobile app for Egypt's pets, live on Google Play and the App Store since 2026: rescue calls, lost and found, adoption and a marketplace in all 27 governorates, in Arabic and English. It is team work. Mathew built the mobile app in Flutter, and I built the backend behind it as a freelancer. I have no Flutter experience, so none of the app's code is mine.",
 		year: "2026",
 		liveLink: "https://join.pupzy.net",
 		liveLabel: "Get the app",
@@ -975,7 +975,6 @@ func (lst *list) isSendToWaiter(value string) bool {
 			"Drizzle ORM",
 			"Firebase Auth",
 			"Docker",
-			"Flutter",
 		],
 		mainIdea:
 			"79 GraphQL operations, 42 tables, 106 indexes and more than 3,100 automated tests that have to pass before a release goes out.",
@@ -1045,9 +1044,9 @@ func (lst *list) isSendToWaiter(value string) bool {
 				rationale: "Photos live outside the API, and notifications reach Android and iPhone the same way.",
 			},
 			{
-				layer: "Mobile app",
+				layer: "Mobile app, built by Mathew",
 				technologies: ["Flutter", "GraphQL client"],
-				rationale: "One app for both stores, built by a teammate on top of this API.",
+				rationale: "Mathew's part of the project: one app for both stores, on top of my API.",
 			},
 		],
 		systemDesign: [
@@ -1117,7 +1116,7 @@ func (lst *list) isSendToWaiter(value string) bool {
 		title: "Sahsah (صحصح)",
 		subtitle: "Game startup: I built the backend and the web app",
 		description:
-			"A live party trivia game in Egyptian Arabic, English and Franco. A host runs a 36-question board for two teams while everyone else follows on their own screen by entering a six-digit room code. I built the web platform: the Next.js website, the NestJS game server, the PostgreSQL design and the staff dashboard. A teammate leads the companion Flutter app, which is still in development.",
+			"A live party trivia game in Egyptian Arabic, English and Franco. A host runs a 36-question board for two teams while everyone else follows on their own screen by entering a six-digit room code. I built the web platform: the Next.js website, the NestJS game server, the PostgreSQL design and the staff dashboard. Mathew builds the mobile app in Flutter, which is still in development.",
 		year: "2026",
 		liveLink: "https://sa7sa7.cc",
 		stack: [

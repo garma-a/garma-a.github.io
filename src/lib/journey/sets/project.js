@@ -17,7 +17,7 @@ export function project(kit, group) {
 		const faces = [];
 		// On phones the columns need all the room, and these screens stood here before.
 		if (step.screens && !(step.bars && kit.phone)) {
-			const wall = screens(kit, spot, step.screens, { high: Boolean(step.scene) });
+			const wall = screens(kit, spot, step.screens, { high: Boolean(step.scene), aside: Boolean(step.bars) });
 			all.push(wall.update);
 			faces.push(...wall.faces);
 		}

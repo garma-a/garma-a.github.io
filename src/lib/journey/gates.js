@@ -129,7 +129,8 @@ const trimmings = {
 				]),
 			])
 		);
-		return { x: 0, y: top + 0.62, z: 0.1 };
+		// In front of the roof, so its tip never cuts through the name.
+		return { x: 0, y: top + 0.62, z: 0.56 };
 	},
 };
 

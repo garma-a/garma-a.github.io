@@ -45,10 +45,11 @@ function screen(kit, parent, url, { x, y, z = 0, high, wide, pole = true }) {
 /**
  * Hangs up to four screens around a spot on the road.
  * @param {string[]} urls
- * @param {{ high?: boolean, beside?: boolean, room?: boolean }} how `high` leaves the ground in front of them to
- *   somebody else, `beside` keeps to the right side, and `room` leaves the upper edge to a sign.
+ * @param {{ high?: boolean, beside?: boolean, room?: boolean, aside?: boolean }} how `high` leaves the ground in front of them to
+ *   somebody else, `beside` keeps to the right side, `room` leaves the upper edge to a sign,
+ *   and `aside` keeps the middle free for two columns.
  */
-export function screens(kit, parent, urls, { high = false, beside = false, room = false } = {}) {
+export function screens(kit, parent, urls, { high = false, beside = false, room = false, aside = false } = {}) {
 	const { phone } = kit;
 	const tall = shapeOf(urls[0]) < 0.7;
 	const many = urls.length > 2;
@@ -71,6 +72,7 @@ export function screens(kit, parent, urls, { high = false, beside = false, room 
 		}
 		if (high) return { x: side * (phone ? 1.54 : 3.85), y: phone ? 3.1 : 3.02, z: -1.2, high: phone ? 1.6 : 2.15, wide: phone ? 2.72 : 4.3 };
 		if (many) return { x: side * (phone ? 1.54 : 3.5), y: second ? (phone ? 1.42 : 1.12) : phone ? 3.1 : 3.18, z: second ? 0.25 : 0, high: phone ? 1.52 : 1.86, wide: phone ? 2.72 : 3.8, pole: false };
+		if (aside) return { x: side * 4.95, y: 2.2, z: -0.2, high: 2.3, wide: 3.1 };
 		return { x: side * (phone ? 1.54 : 4.4), y: phone ? 3.1 : 2.2, z: phone ? -0.6 : 0, high: phone ? 1.6 : 2.3, wide: phone ? 2.72 : 3.7 };
 	});
 	const all = urls.map((url, i) => screen(kit, parent, url, spots[i]));
