@@ -1,5 +1,5 @@
 /* Turns the clay models into one small file for the website.
-   node tools/sculpt/bake.mjs people            makes everything in models/people.js
+   node tools/sculpt/bake.mjs animals           makes everything in models/animals.js
    node tools/sculpt/bake.mjs people head-man   only makes one model again, and keeps the others
 
    The file starts with the length of a list, then the list as JSON, then the numbers. Every corner has

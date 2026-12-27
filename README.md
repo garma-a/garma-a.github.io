@@ -60,12 +60,14 @@ node tools/shoot.cjs out.jpg 1400x800 "show=people&one=0&far=1.3&high=1.75&at=1.
 
 Every file in `tools/shows/` is a show. `turn`, `high`, `far` and `at` place the camera, `phone=1` builds the light version.
 
-People, animals, vehicles and a few soft things are sculpted in code (`tools/sculpt/models/`) and baked into `static/models/`.
+Animals, vehicles and a few soft things are sculpted in code (`tools/sculpt/models/`) and baked into `static/models/`.
 After a change, bake them again and raise `EDITION` in `src/lib/journey/worlds/clay.js`, or visitors keep the old file:
 
 ```bash
-node tools/sculpt/bake.mjs people   # or animals, things, vehicles
+node tools/sculpt/bake.mjs animals   # or things, vehicles
 ```
+
+People are made in `tools/people/` from free MakeHuman data, see the README there.
 
 Trees grow in `src/lib/journey/worlds/things/trees.js`, leaf by leaf, for the park and the city.
 

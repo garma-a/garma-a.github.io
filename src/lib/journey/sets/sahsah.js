@@ -73,9 +73,9 @@ export function sahsah(kit, group) {
 	buzzer.add(lights);
 
 	const sides = [
-		{ name: "You", x: -2.3, ink: "#c93f36", hat: ["#f2452f", "#ffe9a8"], looks: { hair: "long", tint: "#3a2418", wear: "hoodie", top: "#f0b13c", trim: "#fff3d8", legs: "#2c3a66", skin: 1 } },
-		{ name: "Rivals", x: 2.3, ink: "#1f8f98", hat: ["#35cfd8", "#fff6e0"], looks: { hair: "neat", tint: "#1e1512", wear: "jumper", top: "#3f9c8f", trim: "#2a6f66", legs: "#3b2f4f", skin: 2, beard: true, glasses: "#2b2b33" } },
-	].map(({ name, x, ink, hat, looks }) => {
+		{ name: "You", x: -2.3, ink: "#c93f36", hat: ["#f2452f", "#ffe9a8"], who: "player2" },
+		{ name: "Rivals", x: 2.3, ink: "#1f8f98", hat: ["#35cfd8", "#fff6e0"], who: "player1" },
+	].map(({ name, x, ink, hat, who: face }) => {
 		const spot = new Group();
 		spot.position.set(x, 0, 0.55);
 		spot.rotation.y = x < 0 ? 0.28 : -0.28;
@@ -84,7 +84,7 @@ export function sahsah(kit, group) {
 		const text = kit.sign(name, 0.92);
 		text.position.set(0, 0.72, 0.27);
 		spot.add(text);
-		const who = actor(kit, spot, { z: -0.5, ...looks });
+		const who = actor(kit, spot, { z: -0.5, who: face });
 		const cap = kit.shop.put(who.person.head, partyHat(...hat), x < 0 ? 0.03 : -0.03, 0.37, -0.01);
 		cap.rotation.z = x < 0 ? -0.12 : 0.12;
 		const points = [-1, 0, 1].map((i) => {

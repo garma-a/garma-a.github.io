@@ -7,10 +7,10 @@ import { screens } from "./parts/screens.js";
 import { framed, legs, signLamps } from "./parts/signs.js";
 
 const GUESTS = [
-	{ hair: "neat", wear: "shirt", top: "#dfe3ea", trim: "#8d6a44", legs: "#3a4660", skin: 1, beard: true, shoes: "#5a3d2a" },
-	{ hair: "bun", wear: "jumper", top: "#5f9c86", trim: "#3f7463", legs: "#40305c", tint: "#4a2b1e", glasses: "#7a3d52" },
-	{ hair: "long", wear: "shirt", top: "#d9a45c", trim: "#fff0d8", legs: "#2c3a66", tint: "#3a2418", skin: 1, card: true, accent: "#3f86c4" },
-	{ hair: "scarf", tint: "#3f8aa3", coat: "#dfe4e6", top: "#4f97ad", legs: "#2b4a5c", stethoscope: true },
+	"boss",
+	"boss2",
+	"helper",
+	"nurse",
 ];
 
 /** Experience: one place of work after the other. A sign says where, and there is always somebody at work. */

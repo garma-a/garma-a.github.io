@@ -67,7 +67,7 @@ export function redis(kit, group) {
 	name.position.set(0, 5.75, 0.4);
 	group.add(name);
 
-	const worker = actor(kit, group, { x: -2.35, z: 2.7, turn: 0.3, size: 1.12, hair: "bun", tint: "#4a2b1e", wear: "scrubs", top: "#b8463a", trim: "#7d2a26", legs: "#3a3140", shoes: "#2a2430", headset: "#ffb066", skin: 1 });
+	const worker = actor(kit, group, { x: -2.35, z: 2.7, turn: 0.3, size: 1.12, who: "worker" });
 	const hands = new Vector3(-2.2, 1.2, 3);
 	// Where the request waits. Commands leave from here.
 	const door = new Vector3(0, 0.42, 4.4);

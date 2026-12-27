@@ -1,4 +1,4 @@
-import { Bone, BufferAttribute, BufferGeometry, Color, Skeleton, SkinnedMesh, Sphere, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color } from "three";
 import { finishOf } from "./paint.js";
 
 /* Models that were sculpted before, see tools/sculpt. One file holds a whole box of parts, and what
@@ -6,7 +6,7 @@ import { finishOf } from "./paint.js";
 
 const boxes = new Map();
 
-async function unzip(file) {
+export async function unzip(file) {
 	if (typeof DecompressionStream === "function") return new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 	const { gunzipSync } = await import("three/addons/libs/fflate.module.js");
 	return gunzipSync(new Uint8Array(await file.arrayBuffer())).slice().buffer;
@@ -15,7 +15,7 @@ async function unzip(file) {
 /** Goes up when a file in static/models changes, so that nobody gets an old one from their browser. */
 const EDITION = 1;
 /** Everything that was sculpted. The website fetches these files while it builds the first piece of the road. */
-export const fetchModels = () => Promise.all(["people", "animals", "things", "vehicles"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
+export const fetchModels = () => Promise.all(["animals", "things", "vehicles"].map((name) => fetchBox(name, `/models/${name}.bin?${EDITION}`)));
 
 /** Fetches a box of models. Asking twice is free. It never fails: without the file the models are simply missing. */
 export function fetchBox(name, url) {
@@ -162,30 +162,4 @@ export function cast(model, colours, name = "things") {
 	const made = { matte };
 	if (boxes.get(name)?.bytes) casts.set(key, made);
 	return made;
-}
-
-/** The bones of a box, hanging on each other, in the pose the models were made in. */
-export function skeleton(name) {
-	const bones = {};
-	const places = {};
-	for (const [bone, parent, x, y, z] of boxes.get(name)?.bones ?? []) {
-		const one = (bones[bone] = new Bone());
-		places[bone] = [x, y, z];
-		const [px, py, pz] = places[parent] ?? [0, 0, 0];
-		one.position.set(x - px, y - py, z - pz);
-		bones[parent]?.add(one);
-	}
-	return bones;
-}
-
-/** A body that moves with its bones. */
-export function flesh(geometry, material, bones, root) {
-	const mesh = new SkinnedMesh(geometry, material);
-	mesh.add(bones[root]);
-	mesh.updateMatrixWorld(true);
-	mesh.bind(new Skeleton(Object.values(bones)));
-	// Arms and legs move, so the room it may need is larger than the model.
-	mesh.boundingSphere = new Sphere(new Vector3(0, 1, 0), 1.7);
-	mesh.castShadow = mesh.receiveShadow = true;
-	return mesh;
 }

@@ -78,7 +78,7 @@ export function quality(kit, group) {
 	}
 
 	// The bench on the left with the machine that measures, and whoever has to believe it.
-	const bot = actor(kit, group, { x: -2.62, z: 0.62, turn: 0.32, size: 1.06, hair: "neat", tint: "#241712", beard: true, glasses: "#22384a", coat: "#e9ebee", top: "#5cb0c8", legs: "#3a4a5e", stethoscope: true, shoes: "#4a4038", look: 0.12 });
+	const bot = actor(kit, group, { x: -2.62, z: 0.62, turn: 0.32, size: 1.06, who: "tester", look: 0.12 });
 	shop.put(group, bench, -2.62, 0, 1.4, 0.32, 1.04);
 	shop.put(group, analyzer, -2.98, 0.9, 1.54, 0.4, 0.86);
 	shop.put(group, rack, -2.2, 0.9, 1.3, 0.2, 1.05);

@@ -130,7 +130,7 @@ export function badge(kit, group) {
 		return material;
 	});
 
-	const guard = person(kit, group, { x: phone ? -1.95 : -2.2, z: 1.7, turn: 0.42, size: phone ? 1.12 : 1.2, hair: "neat", beard: true, skin: 1, wear: "shirt", top: "#c9d4f0", trim: "#26336a", legs: "#1d2750", shoes: "#1a1a22", sole: "#15151b", tint: "#17110f", card: true, accent: "#ff3d86" });
+	const guard = person(kit, group, { x: phone ? -1.95 : -2.2, z: 1.7, turn: 0.42, size: phone ? 1.12 : 1.2, who: "guard" });
 	shop.put(guard.head, cap, 0, 0.318, 0.008, 0, 1.2);
 	const talks = { body: guard.head, height: 0.62 };
 	// Somebody to click on, without asking every finger of the hand.

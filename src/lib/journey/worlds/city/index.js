@@ -522,17 +522,17 @@ export function* district(kit, group, at, { id, from, to, clear }) {
 		};
 		const folk = id === "home" || id === "experience"
 			? [
-				{ ...seat(id === "home" ? 1 : -1, from - (id === "home" ? 11.2 : 9.6), clear + 0.85, -0.58, 0.12), pose: "sit", hair: "scarf", top: "#8a3040", legs: "#3a3040", seed: 1.2 },
-				{ ...spotAt(at, -1, from - 6.4, clear + 2.35), pose: "stand", turn: Math.PI, hair: "short", top: "#3a5a78", legs: "#2c3344", seed: 2.4 },
+				{ ...seat(id === "home" ? 1 : -1, from - (id === "home" ? 11.2 : 9.6), clear + 0.85, -0.58, 0.12), pose: "sit", who: "player4", seed: 1.2 },
+				{ ...spotAt(at, -1, from - 6.4, clear + 2.35), pose: "stand", turn: Math.PI, who: "finder", seed: 2.4 },
 			]
 			: [
-				{ ...spotAt(at, -1, from - 5.6, clear + 2.4), pose: "stand", turn: Math.PI * 0.92, hair: "neat", top: "#4a6a58", legs: "#2a3038", seed: 1.6 },
-				{ ...spotAt(at, 1, from - 9.4, clear + 2.15), pose: "stand", turn: -Math.PI * 0.85, hair: "bun", top: "#6a4060", legs: "#343044", seed: 3.1 },
+				{ ...spotAt(at, -1, from - 5.6, clear + 2.4), pose: "stand", turn: Math.PI * 0.92, who: "player3", seed: 1.6 },
+				{ ...spotAt(at, 1, from - 9.4, clear + 2.15), pose: "stand", turn: -Math.PI * 0.85, who: "helper", seed: 3.1 },
 			];
 		for (const one of folk.slice(0, 2)) {
 			const who = person(kit, group, {
 				x: one.x, y: one.pose === "sit" ? 0.02 : 0, z: one.z, turn: one.turn ?? one.ry ?? 0, size: 0.92,
-				pose: one.pose, hair: one.hair, top: one.top, legs: one.legs, skin: Math.floor(kit.seeded(one.seed) * 4),
+				pose: one.pose, who: one.who,
 			});
 			if (one.pose === "stand") {
 				who.arm(who.left, 0.55, 0.85, 0.18);

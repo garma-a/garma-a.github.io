@@ -25,7 +25,7 @@ export function graduation(kit, group) {
 		0.2,
 		size
 	);
-	const graduate = person(kit, group, { x: -x, y: 0.306 * size, z: 0.5, turn: 0.22, size: phone ? 1.3 : 1.62, hair: "cap", tint: "#1e1512", glasses: "#2b2b33", wear: "gown", coat: "#2a3570", trim: "#d8a94e", top: "#eef0f4", accent: "#8a2f3f", legs: "#1b2247", shoes: "#2a2320", sole: "#3a302b" });
+	const graduate = person(kit, group, { x: -x, y: 0.306 * size, z: 0.5, turn: 0.22, size: phone ? 1.3 : 1.62, who: "graduate" });
 	const scroll = shop.put(graduate.right.grip, mold([
 		[post(0.03, 0.03, 0.34, 18, true), "#f2e9d4", [0, 0, 0], [0, 0, 0], 1, 0, "paper"],
 		...[0.022, 0.013].flatMap((r) => [-0.168, 0.168].map((y) => [ring(r, 0.0035, Math.PI * 2, 16, 5), "#d9ceb4", [0, y, 0], [Math.PI / 2, 0, 0], 1, 0, "paper"])),

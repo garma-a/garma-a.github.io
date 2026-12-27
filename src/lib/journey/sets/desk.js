@@ -2,7 +2,6 @@ import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sphere
 import { ball, brick, cut, lathe, mold, pill, plateShape, post, ring } from "../worlds/mold.js";
 import { around, backpack, chair, duck, monstera, mug, notebook } from "./parts/furniture.js";
 import { person } from "./parts/people.js";
-import { GARMA } from "./parts/scenes.js";
 
 /** How much larger than everybody else on the road the engineer is. Desk and chair as well. */
 const SIZE = 1.62;
@@ -199,7 +198,7 @@ export function desk(kit, group) {
 	seat.position.set(0.3, 0, 0.3);
 	group.add(seat);
 	const stool = shop.put(seat, chair(), 0, 0, 0.24, Math.PI, SIZE);
-	const garma = person(kit, seat, { ...GARMA, headset: "#e0408a", pose: "sit", turn: Math.PI, size: SIZE });
+	const garma = person(kit, seat, { who: "garma", pose: "sit", turn: Math.PI, size: SIZE });
 	const { head } = garma;
 	garma.root.position.z = 0.12;
 	const poses = garma.arms.map(() => [0.9, 0.6, 0]);
