@@ -470,7 +470,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	} else {
 		stops.forEach((stop, i) => {
 			const { id, z, long = 0 } = stop;
-			const before = stops[i - 1];
 			const own = kitOf(id);
 			if (stop.gate) {
 				const { at = 7, gap = 1.9, count = 4 } = stop.gate;
@@ -478,16 +477,16 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				part(from + 1, from - count * gap, (group) => gate(own, group, paved, { ...stop.gate, gap, count, from }));
 			}
 			const world = worlds[id];
-			if (world) {
-				// One part per step, so only what can be seen is drawn.
-				for (let from = z + 12; from > z - long - 12; from -= PACE * 2) {
-					const to = Math.max(z - long - 12, from - PACE * 2);
+			// From behind its own gate to behind the next one, so the ground never ends. One part for
+			// every two steps, so only what can be seen is drawn.
+			const BEHIND = 14.4;
+			const next = stops[i + 1];
+			const finish = next ? next.z + BEHIND : z - long - 8;
+			for (let from = z + BEHIND; from > finish + 0.1; from -= PACE * 2) {
+				const to = Math.max(finish, from - PACE * 2);
+				if (world) {
 					part(from, to, (group) => world.scatter(along(own), group, { from, to, clear: upright ? 4 : 6.4, dense: false, plain: true }));
-				}
-			} else {
-				const close = before && before.z - z < 20;
-				for (let from = z + (close ? 7 : 14); from > z - long - 8; from -= PACE * 2) {
-					const to = Math.max(z - long - 8, from - PACE * 2);
+				} else {
 					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6 }));
 				}
 			}
