@@ -2,13 +2,11 @@ import {
 	AdditiveBlending,
 	BoxGeometry,
 	Color,
-	CylinderGeometry,
 	DirectionalLight,
 	Euler,
 	Fog,
 	Group,
 	HemisphereLight,
-	InstancedMesh,
 	MathUtils,
 	Matrix4,
 	Mesh,
@@ -32,16 +30,17 @@ import * as air from "./air.js";
 import { creatures } from "./creatures.js";
 import { ASIDE, flightPath, projectFlight, ZONE } from "./flight.js";
 import { gate } from "./gates.js";
+import { skyLight, turnOf } from "./hours.js";
 import { mix, paletteOf } from "./palettes.js";
 import { pictures } from "./pictures.js";
 import { framing, timeline } from "./ride.js";
-import { asphalt, course, HALF, RISE } from "./road.js";
+import { asphalt, course, HALF, RISE, roadHalf, WALK } from "./road.js";
 import { createRenderer, createScreen } from "./screen.js";
 import { sets, toys } from "./sets/index.js";
 import { PACE, trail } from "./trail.js";
 import { district } from "./worlds/city/index.js";
 import { fetchModels, putAway } from "./worlds/clay.js";
-import { lathe, mold, post, roundBox, tidy, workshop } from "./worlds/mold.js";
+import { mold, roundBox, tidy, workshop } from "./worlds/mold.js";
 import { worlds } from "./worlds/index.js";
 
 const FLOOR = -0.6;
@@ -60,13 +59,6 @@ const seeded = (n) => {
 	const v = Math.sin(n * 12.9898) * 43758.5453;
 	return v - Math.floor(v);
 };
-
-/** A low lamp next to the road, cast in iron. */
-const bollard = mold(() => [
-	[lathe([[0.001, 0], [0.1, 0], [0.1, 0.035], [0.07, 0.06], [0.06, 0.1], [0.05, 0.14], [0.046, 0.4], [0.062, 0.42], [0.062, 0.45], [0.05, 0.47], [0.05, 0.49], [0.001, 0.49]], 16), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
-	[lathe([[0.001, 0.56], [0.068, 0.56], [0.072, 0.575], [0.05, 0.61], [0.018, 0.63], [0.016, 0.65], [0.001, 0.655]], 16), "#ffffff", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
-	...[0, 1, 2, 3].map((i) => [post(0.005, 0.005, 0.08, 5), "#dddddd", [Math.cos(i * 1.571 + 0.785) * 0.058, 0.525, Math.sin(i * 1.571 + 0.785) * 0.058], [0, 0, 0], 1, 0, "metal"]),
-]);
 
 /**
  * The 3D side of the journey: one request on one road.
@@ -91,6 +83,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	// Upright screens, tablets too, have less room next to the road.
 	const isUpright = () => stage.clientWidth <= 760 || stage.clientWidth / stage.clientHeight <= 0.95;
 	const upright = isUpright();
+	roadHalf(upright);
 	// Bumps, shadows and rooms behind windows, for devices that can take it.
 	const rich = !phone && (navigator.hardwareConcurrency ?? 8) > 4;
 	// People, animals and furniture come in files of their own. They travel while the first piece is built.
@@ -118,20 +111,32 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	const scene = new Scene();
 	const home = paletteOf(only ?? "home");
-	scene.fog = new Fog(home.horizon, 12, 48);
+	scene.fog = new Fog(home.horizon, home.near, home.far);
 	const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
 	/* ───────── Light and materials ───────── */
 
-	const environment = air.studio(renderer);
-	scene.environment = environment.texture;
+	// Lamps in a studio, until the light of the real sky is here.
+	const studio = air.studio(renderer);
+	scene.environment = studio.texture;
+	scene.environmentIntensity = 0.5;
+	const skies = new Map();
+	/** The light of one hour. Everything that shines mirrors it. */
+	function roomOf({ room }) {
+		if (!skies.has(room)) {
+			const sky = { texture: null, dispose() {} };
+			skies.set(room, sky);
+			skyLight(renderer, room).then((target) => (gone ? target.dispose() : Object.assign(sky, { texture: target.texture, dispose: () => target.dispose() })), () => {});
+		}
+		return skies.get(room).texture;
+	}
 
-	const sun = new DirectionalLight("#fff6ec", only ? 1.9 : 2);
-	sun.position.set(-5, 9, 6);
-	const shade = new HemisphereLight("#ffffff", "#000000", 1.5);
+	const sun = new DirectionalLight(home.sun, home.power);
+	const sunFrom = new Vector3(...home.from);
+	const shade = new HemisphereLight(home.above, home.below, home.fill);
 	scene.add(sun, shade);
 
-	const shop = workshop({ renderer, air: scene.fog.color, rich });
+	const shop = workshop({ renderer, air: scene.fog.color, rich, phone });
 	const sky = air.sky(scene.fog.color, home.sky, shop.shared);
 	scene.add(sky);
 
@@ -232,9 +237,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const start = 36;
 
 	/* Which colours belong to a place. Every stop keeps its own for a while, and between two of them they blend. */
-	const plain = ["day", "land", "indoors"];
-	const tone = { horizon: new Color(), moon: new Color(), sky: new Color(), floor: new Color(), light: new Color(), line: new Color(), second: new Color(), metal: new Color(), dark: new Color() };
-	const airs = { day: 0, land: 0, indoors: 0 };
+	const plain = ["day", "land", "indoors", "power", "fill", "gloss", "near", "far"];
+	const tone = Object.fromEntries(["horizon", "moon", "sky", "warm", "sun", "above", "below", "floor", "light", "line", "second"].map((name) => [name, new Color()]));
+	/** The numbers that go with them. `place` is whose sky it is, and `change` is 1 where one takes over from another. */
+	const airs = { ...Object.fromEntries(plain.map((name) => [name, 0])), from: new Vector3(), disc: [0, 0], place: home, change: 0 };
 	const inks = stops.map(({ id }) => Object.fromEntries(Object.keys(tone).map((name) => [name, new Color(paletteOf(id)[name])])));
 	/** The colours at `z`. The answer is only valid until the next call. */
 	function tones(z) {
@@ -244,24 +250,38 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const from = a.z - (a.long ?? 0);
 		const part = b ? MathUtils.smoothstep((from - z) / (from - b.z), 0.24, 0.62) : 0;
 		for (const name in tone) tone[name].copy(inks[i][name]).lerp(inks[b ? i + 1 : i][name], part);
-		for (const name of plain) airs[name] = MathUtils.lerp(paletteOf(a.id)[name] ?? 0, paletteOf((b ?? a).id)[name] ?? 0, part);
+		const [here, there] = [paletteOf(a.id), paletteOf((b ?? a).id)];
+		for (const name of plain) airs[name] = MathUtils.lerp(here[name] ?? 0, there[name] ?? 0, part);
+		airs.from.set(...here.from).normalize().lerp(v2.set(...there.from).normalize(), part).normalize();
+		airs.disc = [0, 1].map((k) => MathUtils.lerp(here.disc[k], there.disc[k], part));
+		airs.place = part < 0.5 ? here : there;
+		airs.next = there;
+		airs.change = here.room === there.room ? 0 : 1 - Math.abs(part - 0.5) * 2;
 		return tone;
 	}
 	const end = only ? worldEnd - 34 : stops.at(-1).z + 1.9;
 
-	const { light: lines, pave } = asphalt(tones, shop.shared);
+	const gateAt = [];
+	let clinic = [1, 0];
+	for (const stop of stops) {
+		if (!stop.gate) continue;
+		const { at = 7, gap = 1.9, count = 4 } = stop.gate;
+		gateAt.push(stop.gate.from ?? stop.z + at + (count - 1) * gap);
+		if (stop.id === "quality") clinic = [stop.z + 16, stop.z - (stop.long ?? 0) - 16];
+	}
+	const { light: lines, pave } = asphalt(tones, shop.shared, { gates: gateAt, clinic });
 	add(pave(paved, start, end)).position.y = FLOOR + RISE;
 
-	const { mesh: floor, ripples } = air.floor(home.floor, scene.fog.color, new Color(home.line), shop.shared, { glow: only ? 0.3 : 0.2 });
+	const { mesh: floor, wild } = air.floor(home.floor, shop.shared);
 	floor.position.y = FLOOR - 0.02;
 	add(floor);
 
-	// The request: a small sun, so bright that it is almost white, in the colours of wherever it is.
-	const request = add(new Mesh(new SphereGeometry(0.13, 24, 16), new MeshBasicMaterial({ color: new Color(3, 3, 3) })));
-	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: home.line, blending: AdditiveBlending, depthWrite: false, fog: false }));
-	halo.scale.setScalar(1.7);
+	// The request: a small lamp, bright enough to light the asphalt around it.
+	const request = add(new Mesh(new SphereGeometry(0.055, 16, 12), new MeshBasicMaterial({ color: new Color(1.55, 1.35, 1.05) })));
+	const halo = new Sprite(new SpriteMaterial({ map: air.halo(), color: "#ffe2b0", blending: AdditiveBlending, depthWrite: false, fog: false }));
+	halo.scale.setScalar(0.32);
 	request.add(halo);
-	const lamp = add(new PointLight(home.line, 60, 12, 1.7));
+	const lamp = add(new PointLight("#ffd2a0", 18, 7, 1.8));
 
 	// A bright light that waits at whichever stop is on screen.
 	const key = add(new PointLight(home.light, 0, 28, 1.6));
@@ -329,13 +349,6 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 				...base,
 				...outfit,
 				creature: (...details) => people.creature(outfit, ...details),
-				/** Clear glass around things that are cast in one piece. */
-				pane: (cast, spots) => {
-					const mesh = new InstancedMesh(cast.matte, outfit.glass, spots.length);
-					spots.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(spot.x, spot.y ?? 0, spot.z ?? 0)));
-					mesh.renderOrder = 3;
-					return [mesh];
-				},
 			});
 		}
 		return kits.get(palette);
@@ -352,7 +365,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 	const nothing = { width: 2.5, height: 2.1, middle: 1.95, eye: 1.8, dock: 3.6, power: 60, lamp: [2.5, 6, 6] };
 	for (const stop of stops) {
 		const group = new Group();
-		group.position.set(stop.x, FLOOR + RISE + stop.y, stop.z);
+		group.position.set(stop.x, FLOOR + RISE + 0.04 + stop.y, stop.z);
 		stop.group = group;
 		stop.framed = { ...nothing, ...builders[stop.id]?.view };
 		stop.view = { ...stop.framed };
@@ -431,9 +444,10 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 
 	/* ───────── Along the road ───────── */
 
-	const part = (from, to, build) => {
+	const walk = FLOOR + RISE + WALK - 0.044;
+	const part = (from, to, build, y = FLOOR) => {
 		const group = new Group();
-		group.position.y = FLOOR;
+		group.position.y = y;
 		piece(group, from, to, () => build(group));
 	};
 	// The worlds are drawn along a straight line. Here they follow the bends of the road.
@@ -456,13 +470,15 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const { z } = stops[0];
 		// As long as the pavements of the worlds are.
 		const stride = PACE * 2;
-		part(z + 18, z - 9, (group) => world.scatter(own, group, { from: z - 7 + stride, to: z - 7, clear: 4.6, dense: false }));
+		part(z + 18, z - 9, (group) => world.scatter(own, group, { from: z - 7 + stride, to: z - 7, clear: 4.6, dense: false }), walk);
+		// A wide card pushes the camera back, and then more of the place is in the picture.
+		part(z - 7 + stride * 2, z + 18, (group) => world.scatter(own, group, { from: z - 7 + stride * 2, to: z - 7 + stride, clear: 5.2, dense: false }), walk);
 		for (let from = z - 7; from > worldEnd - 26; from -= stride) {
-			part(from, from - stride, (group) => world.scatter(own, group, { from, to: from - stride, clear: 5.2, dense: !phone }));
+			part(from, from - stride, (group) => world.scatter(own, group, { from, to: from - stride, clear: 5.2, dense: !phone }), walk);
 		}
 		zones.forEach((zone, i) => {
 			part(zone.z + 3, zone.z - 3, (group) => {
-				group.position.set(zone.side * ASIDE, FLOOR, zone.z);
+				group.position.set(zone.side * ASIDE, ASIDE > HALF + 0.2 ? walk : FLOOR + RISE + 0.03, zone.z);
 				group.rotation.y = -zone.side * 0.12;
 				return world.heroes[i % world.heroes.length](kitOf(only), group);
 			});
@@ -485,34 +501,13 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			for (let from = z + BEHIND; from > finish + 0.1; from -= PACE * 2) {
 				const to = Math.max(finish, from - PACE * 2);
 				if (world) {
-					part(from, to, (group) => world.scatter(along(own), group, { from, to, clear: upright ? 4 : 6.4, dense: false, plain: true }));
+					part(from, to, (group) => world.scatter(along(own), group, { from, to, clear: upright ? 4 : 6.4, dense: false, plain: true }), walk);
 				} else {
-					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6 }));
+					part(from + 1, to, (group) => district(own, group, paved, { id, from, to, clear: !upright && stop.framed.wide?.width > 4 ? 7 : 4.6, goes: to > finish + 0.1 || Boolean(next && !worlds[next.id]) }), walk);
 				}
 			}
 		});
 	}
-	const guide = only ? worlds[only].guide(kitOf(only), scene) : null;
-	if (guide) request.visible = false;
-
-	// Low lamps on both sides that light up when the request comes by.
-	const posts = [];
-	for (let z = 9; z > end + 1; z -= 3.2) {
-		if (stops.some((stop) => builders[stop.id] && z < stop.z + 3.4 && z > stop.z - (stop.long ?? 0) - 3.4)) continue;
-		const { x, y, turn } = paved(z);
-		for (const side of [-1, 1]) {
-			const at = z - side * (HALF + 0.42) * Math.sin(turn);
-			const { line, second, metal, light } = tones(at);
-			posts.push({ x: x + side * (HALF + 0.42) * Math.cos(turn), y, z: at, lit: 0, pole: metal.clone().lerp(light, 0.25), asleep: light.clone().lerp(side < 0 ? line : second, 0.4).multiplyScalar(0.55), hot: (side < 0 ? line : second).clone().lerp(light, 0.35).multiplyScalar(1.7) });
-		}
-	}
-	shop.plant(scene, bollard, posts.map((p) => ({ x: p.x, y: FLOOR + p.y, z: p.z, color: p.pole }))).done();
-	const lamps = add(new InstancedMesh(new CylinderGeometry(0.052, 0.052, 0.07, 14, 1, true), new MeshBasicMaterial(), posts.length));
-	lamps.frustumCulled = false;
-	posts.forEach((p, i) => {
-		lamps.setMatrixAt(i, matrix.makeTranslation(p.x, FLOOR + p.y + 0.525, p.z));
-		lamps.setColorAt(i, p.asleep);
-	});
 
 	/* ───────── The ride ───────── */
 
@@ -801,35 +796,11 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const spot = paved(depth);
 		const { ball, eye } = base;
 		Object.assign(ball, { x: spot.x, y: FLOOR + RISE + spot.y, z: depth, speed });
-		request.position.set(ball.x, ball.y + 0.3 + Math.abs(Math.sin(clock * 2.4)) * 0.05, depth);
-		if (guide) {
-			const ahead = paved(depth - 0.6).x - ball.x;
-			guide.spot.position.set(ball.x + 0.75, ball.y, depth);
-			// It runs ahead, and turns around as soon as somebody stops to read.
-			const { x, z } = guide.spot.position;
-			const facing = quiet > 24 ? Math.atan2(z - camera.position.z, camera.position.x - x) : Math.atan2(0.6, ahead);
-			guide.spot.rotation.y += (facing - guide.spot.rotation.y) * ease(5);
-			guide.update(clock, speed);
-			// Above and behind the companion, so the light is a rim on its back and not a flood in its face.
-			lamp.position.set(ball.x + 0.2, FLOOR + 1.6, depth - 1.6);
-		} else {
-			lamp.position.copy(request.position).setY(ball.y + 0.5);
-			halo.material.opacity = 0.4 + Math.sin(clock * 3) * 0.05;
-		}
+		request.position.set(ball.x, ball.y + 0.42 + Math.abs(Math.sin(clock * 2.4)) * 0.03, depth);
+		lamp.position.copy(request.position).setY(ball.y + 0.55);
+		halo.material.opacity = 0.55 + Math.sin(clock * 3) * 0.04;
 		lines.uniforms.head.value = -depth;
-		lines.uniforms.time.value = clock;
-		// A small pulse runs ahead of the request, again and again.
-		lines.uniforms.pulse.value = -depth + ((clock * 9) % 60) - 26;
-		lamp.intensity = guide ? 11 : 10 + Math.sin(clock * 3) * 2;
-
-		posts.forEach((p, n) => {
-			if (Math.abs(p.z - depth) > 24) return;
-			const near = Math.max(0, 1 - Math.hypot(p.x - ball.x, p.z - depth) / 5);
-			const wish = Math.abs(p.z - depth) > 16 ? 0 : Math.max(near * 1.5, depth < p.z ? 0.3 : 0.08);
-			p.lit += (wish - p.lit) * ease(8);
-			lamps.setColorAt(n, color.copy(p.asleep).lerp(p.hot, Math.min(1, p.lit)));
-		});
-		if (posts.length) lamps.instanceColor.needsUpdate = true;
+		lamp.intensity = (4.4 + Math.sin(clock * 3) * 0.3) * (1 - airs.day * 0.85);
 
 		// The stops. Each one wakes up as the request gets close.
 		const reach = (0.75 * stage.clientHeight) / total;
@@ -843,16 +814,16 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			if (!brightest || stop.weight > brightest.weight) brightest = stop;
 		}
 		const shine = brightest?.weight ?? 0;
-		key.intensity = shine ** 2 * brightest.view.power * 0.72;
+		// In daylight nobody needs a lamp.
+		key.intensity = shine ** 2 * brightest.view.power * 0.6 * (1 - airs.day * 0.93);
 		if (brightest) {
 			const at = brightest.z - (brightest.set.along ?? 0);
-			// The companion waits right in front of the toy, so there the light comes from further up.
-			const [x, y, z] = guide ? [-1, 9, 3.6] : brightest.view.lamp;
+			const [x, y, z] = brightest.view.lamp;
 			key.position.set(brightest.x + x, FLOOR + brightest.y + y, at + z);
 		}
 		if (only && !shine) {
 			// Further on, the light walks along with the visitor.
-			key.intensity = 44;
+			key.intensity = 36 * (1 - airs.day * 0.85);
 			key.position.set(camera.position.x + 1.5, 6.5, camera.position.z - 1.5);
 		}
 		for (const { group, from, to, ready, update } of pieces) {
@@ -864,29 +835,34 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		const fade = settled ? ease(3.2) : 1;
 		settled = true;
 		scene.fog.color.lerp(local.horizon, fade);
+		scene.fog.near += (airs.near - scene.fog.near) * fade;
+		scene.fog.far += (airs.far - scene.fog.far) * fade;
+		sun.color.lerp(local.sun, fade);
+		sun.intensity += (airs.power - sun.intensity) * fade;
+		sunFrom.lerp(airs.from, fade).normalize();
+		shop.shared.evening.value += (1 - airs.day - shop.shared.evening.value) * fade;
+		roomOf(airs.next ?? airs.place);
+		const room = roomOf(airs.place);
+		if (room && scene.environment !== room) scene.environment = room;
+		scene.environmentRotation.y = turnOf([sunFrom.x, 0, sunFrom.z]);
+		// One sky cannot blend into another, so they trade places where hardly anybody sees them.
+		scene.environmentIntensity = airs.gloss * (1 - airs.change * 0.8);
 		const far = sky.material.uniforms;
 		far.top.value.lerp(local.sky, fade);
 		far.moon.value.lerp(local.moon, fade);
 		far.land.value += (airs.land - far.land.value) * fade;
 		far.day.value += (airs.day - far.day.value) * fade;
-		ripples.wild.value += (Math.min(1, airs.land * 1.2) - ripples.wild.value) * fade;
+		far.warm.value.lerp(local.warm, fade);
+		far.disc.value.lerp(v2.set(airs.disc[0], airs.disc[1], 0), fade);
+		wild.value += (Math.min(1, airs.land * 1.2) - wild.value) * fade;
 		floor.material.color.lerp(local.floor, fade);
 		key.color.lerp(local.light, fade);
 		// Hardly tinted: whatever it shines on keeps its own colour.
-		lamp.color.lerp(color.copy(local.line).lerp(local.light, 0.6), fade);
-		halo.material.color.lerp(local.line, fade);
-		ripples.tint.value.lerp(local.line, fade);
-		shade.color.lerp(color.copy(local.horizon).lerp(local.light, 0.55), fade);
-		shade.groundColor.lerp(local.metal, fade);
-		// Between dark machines somebody has to switch on the ceiling lamps.
-		shade.intensity += (1.5 + airs.indoors * 1.3 - shade.intensity) * fade;
-		if (!only) {
-			// The worlds of the projects draw their own lines on the floor.
-			const plain = shine < 0.02 || !worlds[brightest.id];
-			ripples.time.value = clock;
-			ripples.spot.value.set(ball.x, ball.z);
-			ripples.strength.value += ((plain ? 1 : 0) - ripples.strength.value) * ease(3);
-		}
+		lamp.color.lerp(color.set("#ffd2a0"), fade);
+		halo.material.color.lerp(color.set("#ffe2b0"), fade);
+		shade.color.lerp(local.above, fade);
+		shade.groundColor.lerp(local.below, fade);
+		shade.intensity += (airs.fill * (1 + airs.change * 0.25) - shade.intensity) * fade;
 
 		if (!calm && leap) {
 			veil = Math.min(1, veil + dt / 0.2);
@@ -918,8 +894,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 			// In steps as large as one dot of the shadow, or its edges would crawl.
 			const dot = 26 / 2048;
 			sun.target.position.set(Math.round(camera.position.x / dot) * dot, FLOOR, Math.round((camera.position.z - 10.5) / dot) * dot);
-			sun.position.set(-5, 9, 6).multiplyScalar(2.1).add(sun.target.position);
 		}
+		sun.position.copy(sunFrom).multiplyScalar(24).add(sun.target.position);
 		floor.position.set(camera.position.x, floor.position.y, camera.position.z - 40);
 
 		// Looking for something to click is not cheap, so do it once per frame at most.
@@ -948,7 +924,7 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		} else follow(tag, 0, 0, 0, false);
 
 		paint.work();
-		screen.draw(dt);
+		screen.draw(dt, airs.day);
 	}
 
 	function play(on) {
@@ -972,7 +948,8 @@ export async function createMachine({ root, stage, canvas, bubble, tag, content,
 		disposeTree(scene);
 		paint.close();
 		shop.dispose();
-		environment.dispose();
+		studio.dispose();
+		skies.forEach((sky) => sky.dispose());
 		screen.dispose();
 	};
 

@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from "three";
 import { mix } from "../../palettes.js";
-import { ball, brick, cone, lathe, mold, post, ring } from "../mold.js";
+import { ball, brick, cone, lathe, mold, post, ring, scanned } from "../mold.js";
 import { sprig } from "../things/trees.js";
 
 /* Things that belong to one district: a checkpoint, a harbour, a cinema, a garden, Aswan, a roof. */
@@ -452,11 +452,6 @@ export const tower = mold(() => {
 	return parts;
 });
 
-export const river = mold(() => [
-	[brick(18, 0.035, 4.6, 0.01), "#1a3058", [0, 0.018, 0], [0, 0, 0], 1, 0, "water"],
-	[brick(18, 0.02, 0.4, 0.01), "#2a4068", [0, 0.03, 2.1], [0, 0, 0], 1, 0, "water"],
-]);
-
 export const hospital = mold(() => {
 	const parts = [];
 	add(parts, brick(4.2, 3.4, 2.4, 0.05), "#c8c0b4", [0, 1.7, -1.1], [0, 0, 0], 1, 0, "plaster");
@@ -656,11 +651,11 @@ export const chair = mold(() => [
 	[thin(0.16, 0.12, 0.01), "#e8e0d0", [0.02, 0.44, 0.02], [0, 0.2, 0], 1, 0, "paper"],
 ]);
 
-export const tinPlant = mold(() => [
+export const tinPlant = scanned("pot", mold(() => [
 	[lathe([[0.1, 0], [0.12, 0.03], [0.11, 0.22]], 8), "#8a8680", [0, 0, 0], [0, 0, 0], 1, 0, "metal"],
 	[ball(0.14, 6, 5), "#3f7f4c", [0, 0.32, 0], [0, 0, 0], [1.1, 0.8, 1], 0, "leaf"],
 	[ball(0.08, 6, 4), "#5a9a56", [0.06, 0.38, 0.04], [0, 0, 0], 1, 0, "leaf"],
-]);
+]), 0.9);
 
 export const parapet = mold(() => [
 	[brick(3.2, 0.55, 0.18, 0.03), "#4a5590", [0, 0.28, 0], [0, 0, 0], 1, 0, "plaster"],

@@ -32,6 +32,7 @@
 		width: 48px;
 		min-height: 44px;
 		padding: 0;
+		border-radius: 10px;
 		font-size: 24px;
 	}
 

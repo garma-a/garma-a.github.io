@@ -1,9 +1,9 @@
 import { Color, Group, InstancedMesh, MeshBasicMaterial, Shape } from "three";
 import { mix } from "./palettes.js";
-import { RISE } from "./road.js";
+import { HALF as ROAD, RISE, WALK } from "./road.js";
 import { around } from "./sets/parts/furniture.js";
-import { bolts, framed, marquee, truss } from "./sets/parts/signs.js";
-import { ball, brick, crossShape, cut, lathe, mold, pill, plateShape, post, ring, roundBox } from "./worlds/mold.js";
+import { framed, marquee, truss } from "./sets/parts/signs.js";
+import { ball, brick, crossShape, cut, lathe, mold, pill, plateShape, post, ring } from "./worlds/mold.js";
 
 /* Gates over the road. Every stop has an entrance of its own, built the way somebody would really
    build it, and behind it strings of lamps and paper flags lead to the stop, like in the streets of
@@ -14,37 +14,39 @@ const lay = [Math.PI / 2, 0, 0];
 
 /* ───────── Lamps and flags on a string ───────── */
 
-const HALF = 2.3; // Where the poles stand.
+/** Poles stand on the pavement, just outside the kerb. */
+const span = () => ROAD + 0.55;
 const HIGH = 3.95;
 const LAMPS = 9;
 /** How high the string hangs, from -1 to 1 across the road. */
 const hang = (t) => HIGH - 0.08 - (1 - t * t) * 0.42;
 
-const string = ({ frame, metal, line, second, card }, phone) => {
+const string = ({ metal, card }, phone) => {
 	const pole = mix(metal, "#1c1f2e", 0.35);
-	const flags = [line, mix("#ffffff", line, 0.12), second, mix(frame, "#ffffff", 0.2)].map((ink) => mix(ink, card, 0.16));
+	// Paper that hung in the sun for a summer.
+	const flags = ["#9c4d3f", "#d8ceb5", "#54707e", "#b38f4c", "#d8ceb5"].map((ink) => mix(ink, card, 0.08));
 	const wires = phone ? 8 : 16;
 	return mold([
 		...[-1, 1].flatMap((s) => [
-			[lathe([[0.001, 0], [0.13, 0], [0.13, 0.05], [0.085, 0.1], [0.07, 0.3], [0.042, 0.36], [0.036, HIGH], [0.001, HIGH]], phone ? 10 : 16), pole, [s * HALF, 0, 0], flat, 1, 0, "enamel"],
-			[ball(0.06, 12, 9), "#c9a45c", [s * HALF, HIGH + 0.05, 0], flat, 1, 0, "gold"],
-			[post(0.052, 0.052, 0.05, 12), "#c9a45c", [s * HALF, 1.25, 0], flat, 1, 0, "gold"],
+			[lathe([[0.001, 0], [0.13, 0], [0.13, 0.05], [0.085, 0.1], [0.07, 0.3], [0.042, 0.36], [0.036, HIGH], [0.001, HIGH]], phone ? 10 : 16), pole, [s * span(), 0, 0], flat, 1, 0, "enamel"],
+			[ball(0.06, 12, 9), "#c9a45c", [s * span(), HIGH + 0.05, 0], flat, 1, 0, "gold"],
+			[post(0.052, 0.052, 0.05, 12), "#c9a45c", [s * span(), 1.25, 0], flat, 1, 0, "gold"],
 			// A curl of iron that holds the string.
-			[ring(0.12, 0.011, Math.PI * 1.3, 14, 6), pole, [s * (HALF - 0.13), HIGH - 0.17, 0], [0, 0, s > 0 ? 0 : Math.PI * 0.7], 1, 0, "enamel"],
+			[ring(0.12, 0.011, Math.PI * 1.3, 14, 6), pole, [s * (span() - 0.13), HIGH - 0.17, 0], [0, 0, s > 0 ? 0 : Math.PI * 0.7], 1, 0, "enamel"],
 		]),
 		...around(wires, (i) => {
 			const [a, b] = [(i / wires) * 2 - 1, ((i + 1) / wires) * 2 - 1];
-			const [ax, ay, bx, by] = [a * HALF, hang(a), b * HALF, hang(b)];
+			const [ax, ay, bx, by] = [a * span(), hang(a), b * span(), hang(b)];
 			return [post(0.008, 0.008, Math.hypot(bx - ax, by - ay) + 0.01, 5), "#15161f", [(ax + bx) / 2, (ay + by) / 2, 0], [0, 0, Math.atan2(by - ay, bx - ax) - Math.PI / 2], 1, 0, "rubber"];
 		}),
 		...around(LAMPS, (i) => {
 			const t = ((i + 0.5) / LAMPS) * 2 - 1;
-			return [post(0.02, 0.026, 0.05, 8), "#1b1c26", [t * HALF, hang(t) - 0.03, 0], flat, 1, 0, "plastic"];
+			return [post(0.02, 0.026, 0.05, 8), "#1b1c26", [t * span(), hang(t) - 0.03, 0], flat, 1, 0, "plastic"];
 		}),
 		// Two paper flags between two lamps, every one cut like a tongue.
 		...around((LAMPS - 1) * 2, (i) => {
 			const t = ((Math.floor(i / 2) + (i % 2 ? 1.18 : 0.82)) / LAMPS) * 2 - 1;
-			return [cut(new Shape().moveTo(-0.07, 0).lineTo(0.07, 0).lineTo(0.07, -0.13).lineTo(0, -0.2).lineTo(-0.07, -0.13).closePath(), 0.004, 0), flags[i % flags.length], [t * HALF, hang(t) - 0.005, 0], [0.06 * ((i % 3) - 1), 0.12 * ((i % 5) - 2), 0], 1, 0, "flag"];
+			return [cut(new Shape().moveTo(-0.07, 0).lineTo(0.07, 0).lineTo(0.07, -0.13).lineTo(0, -0.2).lineTo(-0.07, -0.13).closePath(), 0.004, 0), flags[i % flags.length], [t * span(), hang(t) - 0.005, 0], [0.06 * ((i % 3) - 1), 0.12 * ((i % 5) - 2), 0], 1, 0, "flag"];
 		}),
 	]);
 };
@@ -88,27 +90,45 @@ const entrances = {
 			],
 		};
 	},
-	/** A wheel of steel that the road runs through. */
-	ring({ frame, metal, line, card }) {
-		const steel = mix(frame, "#c8d2e0", 0.25);
-		const [r, y, y2] = [2.4, 1.78, 4.66];
+	/** A crane of the harbour, on wheels, that lifts containers over the road. */
+	crane({ metal, line, second, card }, phone) {
+		const [paint, dark, steel] = ["#b58a2c", "#3a3d40", mix(metal, "#9aa0a2", 0.5)];
+		const y = 4.5;
+		// Every leg is a box of steel that leans inwards a little.
+		const leg = (s, z) => {
+			const [from, to] = [[s * 2.62, 0.62, z * 1.05], [s * 2.36, 4.25, z * 0.42]];
+			const [dx, dy, dz] = to.map((v, i) => v - from[i]);
+			return [brick(0.24, Math.hypot(dx, dy, dz), 0.2, 0.01), paint, from.map((v, i) => (v + to[i]) / 2), [Math.atan2(dz, dy), 0, -Math.atan2(dx, dy)], 1, 0, "enamel"];
+		};
 		return {
-			name: { y: y2, z: 0.2 },
+			name: { y, z: 0.5 },
 			parts: [
-				...[-0.18, 0.18].map((z) => [ring(r, 0.062, Math.PI * 2, 72, 10), steel, [0, y, z], flat, 1, 0, "enamel"]),
-				[ring(r + 0.2, 0.04, Math.PI * 2, 72, 8), mix(metal, "#c8d2e0", 0.3), [0, y, 0], flat, 1, 0, "metal"],
-				...around(36, (i, a) => [
-					[post(0.018, 0.018, 0.37, 6), "#aab2bf", [Math.cos(a) * r, y + Math.sin(a) * r, 0], lay, 1, 0, "metal"],
-					...[-1, 1].map((s) => [post(0.014, 0.014, 0.28, 6), "#8d96a6", [Math.cos(a) * (r + 0.1), y + Math.sin(a) * (r + 0.1), s * 0.09], [s * 0.7 * Math.sin(a), s * -0.7 * Math.cos(a), a - Math.PI / 2], 1, 0, "metal"]),
-					[ball(0.03, 8, 6), mix(line, "#fff2dc", 0.55), [Math.cos(a) * r, y + Math.sin(a) * r, 0.25], flat, 1, i % 3 ? 1.2 : 2],
-				]),
-				// What it rests on, and the sign on its top.
 				...[-1, 1].flatMap((s) => [
-					[brick(1.06, 0.5, 0.92, 0.04), "#8b8a90", [s * 1.87, 0.17, 0], flat, 1, 0, "hewn"],
-					[brick(0.98, 0.04, 0.84, 0.01), steel, [s * 1.87, 0.43, 0], flat, 1, 0, "enamel"],
-					[brick(0.06, 0.62, 0.06, 0.01), steel, [s * 0.95, y2 - 0.42, 0], flat, 1, 0, "metal"],
+					leg(s, -1),
+					leg(s, 1),
+					[brick(0.34, 0.34, 2.7, 0.015), paint, [s * 2.62, 0.62, 0], flat, 1, 0, "enamel"],
+					[brick(0.14, 0.14, 1.25, 0.008), paint, [s * 2.48, 2.5, 0], flat, 1, 0, "enamel"],
+					...[-1, 1].flatMap((z) => [
+						[post(0.31, 0.31, 0.24, 22), "#1d1e20", [s * 2.62, 0.31, z * 1.02], [0, 0, Math.PI / 2], 1, 0, "rubber"],
+						[post(0.16, 0.16, 0.26, 14), steel, [s * 2.62, 0.31, z * 1.02], [0, 0, Math.PI / 2], 1, 0, "metal"],
+						[brick(0.38, 0.5, 0.7, 0.02), dark, [s * 2.62, 0.6, z * 1.02], flat, [1, 0.55, 1], 0, "metal"],
+						// Black and yellow, for whoever does not look where they drive.
+						...around(3, (i) => [brick(0.345, 0.1, 0.02, 0), i % 2 ? "#d8b23c" : "#1d1e20", [s * 2.62, 0.5 + i * 0.1, z * 1.355], [0, 0, 0.0], 1, 0, "enamel"]),
+					]),
+					// A ladder on the outside, and a lamp that looks down.
+					...(phone ? [] : around(11, (i) => [brick(0.02, 0.02, 0.36, 0), steel, [s * (2.77 - i * 0.024), 1 + i * 0.3, 0.78 - i * 0.03], flat, 1, 0, "metal"])),
+					[brick(0.24, 0.1, 0.2, 0.01), dark, [s * 1.7, y - 0.52, 0.42], [0.5, 0, 0], 1, 0, "metal"],
+					[brick(0.18, 0.02, 0.14, 0), mix(s < 0 ? line : second, "#fff2dc", 0.75), [s * 1.7, y - 0.57, 0.44], [0.5, 0, 0], 1, 1.8],
 				]),
-				...marquee(3.2, 0.7, y2, 0.16, { frame: steel, face: card, lamp: mix(line, "#fff2dc", 0.6) }),
+				// Two girders with a walkway between them, and the winch that runs on top.
+				...[-0.36, 0.3].map((z) => [brick(5.5, 0.5, 0.16, 0.01), paint, [0, y + 0.1, z], flat, 1, 0, "enamel"]),
+				...[-0.36, 0.3].flatMap((z) => [-0.14, 0.34].map((dy) => [brick(5.52, 0.04, 0.24, 0), mix(paint, "#4a3a18", 0.25), [0, y + dy, z], flat, 1, 0, "enamel"])),
+				[brick(5.3, 0.03, 0.46, 0), steel, [0, y + 0.3, -0.03], flat, 1, 0, "metal"],
+				...[0.62, 0.92].map((dy) => [post(0.015, 0.015, 5.3, 6), steel, [0, y + dy, 0.34], [0, 0, Math.PI / 2], 1, 0, "metal"]),
+				...around(phone ? 6 : 11, (i, a, n = phone ? 6 : 11) => [post(0.014, 0.014, 0.6, 6), steel, [(i / (n - 1) - 0.5) * 5.3, y + 0.62, 0.34], flat, 1, 0, "metal"]),
+				[brick(0.9, 0.42, 0.62, 0.02), dark, [-1.35, y + 0.6, -0.05], flat, 1, 0, "metal"],
+				[post(0.17, 0.17, 0.66, 18), steel, [-0.72, y + 0.55, -0.05], [Math.PI / 2, 0, 0], 1, 0, "metal"],
+				...marquee(3.4, 0.7, y + 0.1, 0.42, { frame: dark, face: card, lamp: mix(line, "#fff2dc", 0.6), every: 0.22 }),
 			],
 		};
 	},
@@ -182,75 +202,86 @@ const entrances = {
 			],
 		};
 	},
-	/** The door of a very large doghouse, with shingles and flower boxes. */
-	house({ line, card }, phone) {
-		const [oak, warm] = ["#8a5f3c", "#b98052"];
-		const [ridge, eave, out] = [5.25, 3.3, 2.75];
-		const lean = Math.atan2(ridge - eave, out);
-		const long = Math.hypot(ridge - eave, out);
-		const rows = 8;
-		const each = phone ? 1 : 5;
+	/** The entrance of an old park: two pillars of brick, an arch of iron, and gates that stand open. */
+	park({ line, card }, phone) {
+		const [brickwork, stone, iron] = ["#a08a70", "#b9ae9b", "#2d3532"];
+		const x = 2.42;
+		const bars = phone ? 6 : 10;
+		// The arch rises from pillar to pillar.
+		const bow = (t, grow = 0) => [Math.cos(t * Math.PI) * -(2.1 + grow * 0.3), 3.35 + Math.sin(t * Math.PI) * (1.25 + grow)];
+		const steps = phone ? 12 : 20;
 		return {
-			name: { y: 3.86, z: 0.62 },
+			name: { y: 4.0, z: 0.16 },
 			parts: [
 				...[-1, 1].flatMap((s) => [
-					...[-0.42, 0.42].map((z) => [brick(0.2, eave + 0.32, 0.2, 0.02), oak, [s * 2.22, (eave + 0.3) / 2, z], flat, 1, 0, "wood"]),
-					[brick(0.36, 0.14, 1.2, 0.02), "#8f8a84", [s * 2.22, 0.07, 0], flat, 1, 0, "hewn"],
-					[brick(0.13, 0.8, 0.13, 0.012), oak, [s * 1.98, 3.22, 0.42], [0, 0, s * -0.72], 1, 0, "wood"],
-					// Boards on the side, and a box with flowers.
-					...around(3, (i) => [brick(0.05, 0.26, 0.74, 0.01), i % 2 ? warm : mix(warm, oak, 0.4), [s * 2.24, 0.4 + i * 0.28, 0], flat, 1, 0, "wood"]),
-					[brick(0.3, 0.2, 0.72, 0.02), mix("#c9714c", oak, 0.2), [s * 2.45, 1.32, 0], flat, 1, 0, "wood"],
-					...around(12, (i) => [ball(0.075, 7, 5), ["#4f8a4a", "#68a35a", "#3f7a45"][i % 3], [s * (2.42 + (i % 2) * 0.08), 1.45 + ((i * 7) % 5) * 0.018, -0.3 + i * 0.054], [i, i * 2, 0], [1, 0.8, 1], 0, "leaf"]),
-					...around(8, (i) => [ball(0.036, 7, 5), ["#f3c0a8", "#e8604a", "#ffd98c"][i % 3], [s * (2.4 + (i % 3) * 0.05), 1.54 + ((i * 5) % 4) * 0.014, -0.28 + i * 0.08], flat, [1, 0.7, 1], 0, "cloth"]),
-					// The roof: boards first, then rows of shingles that lie on each other.
-					[brick(long + 0.12, 0.06, 1.5, 0.01), oak, [(s * out) / 2, (ridge + eave) / 2, 0], [0, 0, -s * lean], 1, 0, "wood"],
-					...around(rows, (i) => {
-						const t = (i + 0.55) / rows;
-						const [x, y] = [out * (1 - t) + 0.02, eave + (ridge - eave) * t];
-						return around(each, (k) => {
-							const wide = 1.56 / each;
-							const luck = ((i * 13 + k * 29) % 11) / 11;
-							return [brick(long / rows + 0.12, 0.05, wide - 0.02, 0.012), mix(["#c65f42", "#b9523a", "#d06f4c"][(i + k * 2) % 3], "#7a3a2c", luck * 0.3), [s * (x + Math.sin(lean) * 0.07), y + Math.cos(lean) * 0.07, -0.78 + (k + 0.5) * wide], [0, 0, -s * (lean - 0.07)], 1, 0, "wood"];
-						});
+					[brick(0.72, 3.5, 0.72, 0.01), brickwork, [s * x, 1.75, 0], flat, 1, 0, "bricks"],
+					[brick(0.88, 0.42, 0.88, 0.02), stone, [s * x, 0.21, 0], flat, 1, 0, "hewn"],
+					[brick(0.94, 0.12, 0.94, 0.02), stone, [s * x, 3.52, 0], flat, 1, 0, "hewn"],
+					[brick(0.8, 0.1, 0.8, 0.02), stone, [s * x, 3.62, 0], flat, 1, 0, "hewn"],
+					[ball(0.24, 20, 14), stone, [s * x, 3.88, 0], flat, 1, 0, "stone"],
+					[post(0.1, 0.17, 0.1, 16), stone, [s * x, 3.69, 0], flat, 1, 0, "stone"],
+					[brick(0.34, 0.24, 0.02, 0.004), "#8c8a80", [s * x, 1.55, 0.37], flat, 1, 0, "metal"],
+					// A wing of the gate, pushed back against the kerb.
+					...around(bars, (i) => {
+						const t = (i + 0.5) / bars;
+						const high = 1.9 + Math.sin(t * Math.PI * 0.5) * 0.45;
+						return [
+							[brick(0.024, high, 0.024, 0), iron, [s * (x - 0.42), 0.16 + high / 2, -0.3 - t * 1.75], flat, 1, 0, "enamel"],
+							[post(0.001, 0.026, 0.12, 4), iron, [s * (x - 0.42), 0.22 + high, -0.3 - t * 1.75], flat, 1, 0, "enamel"],
+						];
 					}),
-					[brick(long + 0.16, 0.16, 0.05, 0.012), mix("#efe0c4", oak, 0.1), [(s * out) / 2, (ridge + eave) / 2 - 0.02, 0.77], [0, 0, -s * lean], 1, 0, "wood"],
+					...[0.32, 1.15, 1.9].map((y) => [brick(0.034, 0.055, 1.8, 0), iron, [s * (x - 0.42), y, -1.18], flat, 1, 0, "enamel"]),
+					...lantern(s * x, 2.75, 0.62, mix(line, "#ffd9a0", 0.75), phone),
 				]),
-				[post(0.075, 0.075, 1.6, 10), "#a34a35", [0, ridge + 0.09, 0], lay, 1, 0, "wood"],
-				[brick(4.7, 0.18, 0.2, 0.02), oak, [0, 3.44, 0.42], flat, 1, 0, "wood"],
-				// Boards behind the name, and a paw on top.
-				...around(6, (i) => {
-					const y = 3.62 + i * 0.25;
-					const half = Math.max(0.12, ((ridge - y - 0.22) / (ridge - eave)) * out);
-					return [brick(half * 2, 0.235, 0.05, 0.01), i % 2 ? "#e9d3ac" : "#dfc59a", [0, y, 0.44], flat, 1, 0, "wood"];
+				...[0, 0.42].flatMap((grow) => around(steps, (i) => {
+					const [[ax, ay], [bx, by]] = [bow(i / steps, grow), bow((i + 1) / steps, grow)];
+					return [brick(Math.hypot(bx - ax, by - ay) + 0.02, 0.05, 0.06, 0), iron, [(ax + bx) / 2, (ay + by) / 2, 0], [0, 0, Math.atan2(by - ay, bx - ax)], 1, 0, "enamel"];
+				})),
+				...around(phone ? 9 : 17, (i, a, n = phone ? 9 : 17) => {
+					const t = (i + 1) / (n + 1);
+					const [[ax, ay], [bx, by]] = [bow(t), bow(t, 0.42)];
+					return [
+						[brick(0.02, Math.hypot(bx - ax, by - ay), 0.02, 0), iron, [(ax + bx) / 2, (ay + by) / 2, 0], [0, 0, -Math.atan2(bx - ax, by - ay)], 1, 0, "enamel"],
+						...(i % 2 ? [[ring(0.085, 0.01, Math.PI * 2, 16, 5), iron, [(ax + bx) / 2, (ay + by) / 2, 0.02], flat, 1, 0, "enamel"]] : []),
+					];
 				}),
-				...framed(2.85, 0.42, { frame: oak, face: card, edge: 0.05, deep: 0.08, finish: "wood" }).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y + 3.86, z + 0.56], ...rest]),
-				[ball(0.15, 16, 12), oak, [0, 4.36, 0.48], flat, [1.15, 0.9, 0.3], 0, "leather"],
-				...[[-0.2, 4.5], [-0.075, 4.6], [0.075, 4.6], [0.2, 4.5]].map(([x, y]) => [ball(0.062, 12, 9), oak, [x, y, 0.48], [0, 0, -x * 1.5], [0.85, 1.15, 0.5], 0, "leather"]),
-				...[-1, 1].flatMap((s) => lantern(s * 1.75, 3.2, 0.5, mix(line, "#ffd9a0", 0.6), phone)),
+				...framed(2.95, 0.52, { frame: iron, face: card, edge: 0.05, deep: 0.08, finish: "enamel" }).map(([shape, ink, [px, y, z], ...rest]) => [shape, ink, [px, y + 4.0, z + 0.1], ...rest]),
+				...[-1.2, 1.2].map((px) => [brick(0.03, 0.4, 0.03, 0), iron, [px, 4.38, 0.04], flat, 1, 0, "enamel"]),
 			],
 		};
 	},
-	/** Blocks from an old game, stacked by hand. */
-	pixel({ frame, metal, line, second, card }) {
-		const size = 0.38;
-		const spots = [];
-		for (let y = 0; y < 8; y++) for (const s of [-1, 1]) spots.push([s * 2.28, y], ...(y % 3 === 0 ? [[s * 2.66, y]] : []));
-		for (const s of [-1, 1]) spots.push([s * 1.9, 8], [s * 2.28, 8], [s * 1.52, 9], [s * 1.9, 9]);
-		for (let i = -4; i <= 4; i++) spots.push([i * size, 10]);
-		const inks = [frame, mix(frame, "#ffffff", 0.16), mix(frame, metal, 0.6), mix(frame, card, 0.3)];
-		const block = roundBox(size - 0.012, size - 0.012, 0.52, 0.035, 2);
+	/** The entrance of a fair: painted beams, a board with bulbs, and canvas in stripes. */
+	fair({ card }, phone) {
+		const [wood, red, cream, blue] = ["#8b6747", "#9d3f33", "#ddd2b8", "#3f6278"];
+		const x = 2.4;
+		const stripes = phone ? 9 : 13;
 		return {
-			name: { y: 4.62, z: 0.4 },
+			name: { y: 4.4, z: 0.4 },
 			parts: [
-				...spots.map(([x, y], i) => [block, i % 9 === 4 ? line : i % 11 === 7 ? second : inks[(i * 7 + y) % 4], [x, size * (y + 0.5), (((i * 5) % 3) - 1) * 0.012], flat, 1, 0, "plastic"]),
-				...marquee(3.5, 0.78, 4.62, 0.34, { frame: "#e0453c", face: card, lamp: "#ffe9a8", every: 0.17 }),
-				...[-1, 1].map((s) => [post(0.05, 0.05, 0.5, 10), "#aab2bf", [s * 1.3, 4.3, 0], flat, 1, 0, "metal"]),
-				// The controls stand next to it, large enough for a giant.
-				[brick(0.8, 0.34, 0.6, 0.06), "#20264e", [2.62, 0.2, 0.62], [0.12, 0, 0], 1, 0, "plastic"],
-				[post(0.028, 0.028, 0.34, 12), "#c7ced8", [2.44, 0.52, 0.62], [0.1, 0, -0.16], 1, 0, "metal"],
-				[ball(0.1, 20, 14), "#e0453c", [2.47, 0.72, 0.64], flat, 1, 0, "plastic"],
-				...[["#ffd23c", 0], ["#3fdce0", 0.18]].map(([ink, dx], i) => [post(0.065, 0.07, 0.06, 20), ink, [2.7 + dx, 0.38, 0.6 + i * 0.06], [0.12, 0, 0], 1, 0, "plastic"]),
-				...[-1, 1].flatMap((s) => bolts(0.24, 0.24, 0, 0.018).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x + s * 2.28, y + size / 2, z + 0.275], ...rest])),
+				...[-1, 1].flatMap((s) => [
+					...[-0.3, 0.3].map((z) => [brick(0.18, 4.9, 0.18, 0.01), wood, [s * x, 2.45, z], flat, 1, 0, "wood"]),
+					[brick(0.62, 0.3, 1, 0.02), "#8b8784", [s * x, 0.15, 0], flat, 1, 0, "concrete"],
+					// Boards between the posts, painted red and cream a long time ago.
+					...around(9, (i) => [brick(0.05, 0.27, 0.5, 0.004), i % 2 ? red : cream, [s * (x + 0.02), 0.5 + i * 0.285, 0], flat, 1, 0, "wood"]),
+					...around(9, (i) => [brick(0.2, 0.27, 0.04, 0.004), i % 2 ? red : cream, [s * x, 0.5 + i * 0.285, 0.41], flat, 1, 0, "wood"]),
+					[brick(0.1, 1.3, 0.1, 0), wood, [s * 1.98, 3.3, 0.1], [0, 0, s * -0.7], 1, 0, "wood"],
+					[post(0.02, 0.02, 0.9, 8), "#b8b3a6", [s * x, 5.3, 0], flat, 1, 0, "metal"],
+					[cut(new Shape().moveTo(0, 0).lineTo(s * 0.5, 0.12).lineTo(0, 0.26).closePath(), 0.006, 0, 1), s < 0 ? red : blue, [s * x, 5.42, 0], [0, 0.2, 0], 1, 0, "flag"],
+				]),
+				[brick(5.2, 0.2, 0.2, 0.01), wood, [0, 3.85, 0.3], flat, 1, 0, "wood"],
+				[brick(5.2, 0.2, 0.2, 0.01), wood, [0, 4.94, 0.3], flat, 1, 0, "wood"],
+				// Canvas over the way in. It ends in tongues.
+				...around(stripes, (i) => {
+					const [w, at] = [5 / stripes, ((i + 0.5) / stripes - 0.5) * 5];
+					return [
+						[brick(w, 0.02, 1.25, 0), i % 2 ? red : cream, [at, 5.02, -0.3], [-0.18, 0, 0], 1, 0, "cloth"],
+						[cut(new Shape().moveTo(-w / 2, 0).lineTo(w / 2, 0).lineTo(w / 2, -0.2).quadraticCurveTo(0, -0.42, -w / 2, -0.2).closePath(), 0.012, 0, 5), i % 2 ? red : cream, [at, 3.78, 0.42], flat, 1, 0, "cloth"],
+					];
+				}),
+				...marquee(3.6, 0.78, 4.4, 0.34, { frame: red, face: card, lamp: "#ffdf9e", every: 0.2 }),
+				// The cable of the lamps runs down to a box.
+				[pill(0.013, 3.3, 6), "#15161f", [x + 0.12, 2.6, 0.42], flat, 1, 0, "rubber"],
+				[brick(0.26, 0.36, 0.14, 0.012), "#8f9490", [x + 0.02, 1.2, 0.5], flat, 1, 0, "metal"],
 			],
 		};
 	},
@@ -313,7 +344,7 @@ export function* gate(kit, group, at, { kind, from, gap = 1.9, count = 4, name }
 	const spots = Array.from({ length: count }, (_, i) => {
 		const z = from - i * gap;
 		const { x, y, turn } = at(z);
-		return { x, y: y + RISE - 0.06, z, ry: turn, lit: 0 };
+		return { x, y: y + RISE + WALK, z, ry: turn, lit: 0 };
 	});
 	const entrance = entrances[kind]?.(kit.palette, kit.phone);
 	const strings = entrance ? spots.slice(1) : spots;
@@ -339,7 +370,7 @@ export function* gate(kit, group, at, { kind, from, gap = 1.9, count = 4, name }
 	strings.forEach(({ x, y, z, ry }, i) => {
 		for (let k = 0; k < LAMPS; k++) {
 			const t = ((k + 0.5) / LAMPS) * 2 - 1;
-			lamps.setMatrixAt(i * LAMPS + k, kit.stand(x + Math.cos(ry) * t * HALF, y + hang(t) - 0.08, z - Math.sin(ry) * t * HALF, ry));
+			lamps.setMatrixAt(i * LAMPS + k, kit.stand(x + Math.cos(ry) * t * span(), y + hang(t) - 0.08, z - Math.sin(ry) * t * span(), ry));
 		}
 	});
 	lamps.computeBoundingSphere();

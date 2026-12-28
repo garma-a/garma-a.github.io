@@ -1,5 +1,5 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
-import { brick, cone, lathe, mold, pill, post, ring } from "../worlds/mold.js";
+import { brick, lathe, mold, pill, post, ring } from "../worlds/mold.js";
 import { around, monstera } from "./parts/furniture.js";
 import { person } from "./parts/people.js";
 
@@ -16,7 +16,6 @@ export function graduation(kit, group) {
 			[post(0.86, 0.86, 0.012, 44), "#7a2f42", [0, 0.303, 0], [0, 0, 0], 1, 0, "cloth"],
 			[ring(0.87, 0.012, Math.PI * 2, 48, 6), "#d8a94e", [0, 0.304, 0], [Math.PI / 2, 0, 0], [1, 1, 0.6], 0, "gold"],
 			[ring(1.045, 0.014, Math.PI * 2, 52, 6), "#d8a94e", [0, 0.29, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-			...around(phone ? 18 : 26, (i, a) => [post(0.017, 0.017, 0.012, 10), "#ffdf9a", [Math.sin(a) * 1.056, 0.225, Math.cos(a) * 1.056], [Math.PI / 2, 0, -a], 1, 1.4]),
 			...around(12, (i, a) => [brick(0.02, 0.1, 0.012, 0.003), "#8a5d44", [Math.sin(a) * 1.232, 0.08, Math.cos(a) * 1.232], [0, a, 0], 1, 0, "wood"]),
 		]),
 		-x,
@@ -25,7 +24,7 @@ export function graduation(kit, group) {
 		0.2,
 		size
 	);
-	const graduate = person(kit, group, { x: -x, y: 0.306 * size, z: 0.5, turn: 0.22, size: phone ? 1.3 : 1.62, hair: "cap", tint: "#1e1512", glasses: "#2b2b33", wear: "gown", coat: "#2a3570", trim: "#d8a94e", top: "#eef0f4", accent: "#8a2f3f", legs: "#1b2247", shoes: "#2a2320", sole: "#3a302b" });
+	const graduate = person(kit, group, { x: -x, y: 0.306 * size, z: 0.5, turn: 0.22, size: phone ? 1.3 : 1.62, who: "graduate" });
 	const scroll = shop.put(graduate.right.grip, mold([
 		[post(0.03, 0.03, 0.34, 18, true), "#f2e9d4", [0, 0, 0], [0, 0, 0], 1, 0, "paper"],
 		...[0.022, 0.013].flatMap((r) => [-0.168, 0.168].map((y) => [ring(r, 0.0035, Math.PI * 2, 16, 5), "#d9ceb4", [0, y, 0], [Math.PI / 2, 0, 0], 1, 0, "paper"])),
@@ -34,7 +33,7 @@ export function graduation(kit, group) {
 	]), 0, 0, 0);
 	scroll.rotation.set(Math.PI / 2 - 0.3, 0, 0.5);
 
-	if (!phone) shop.put(group, monstera("#a8707c"), -x - 1.75, 0, 0.1, 1.1, 1.7);
+	if (!phone) shop.put(group, monstera("rubber"), -x - 1.75, 0, 0.1, 1.1, 1.35);
 
 	// Not a picture of the certificate: only a board with what it says.
 	const [w, h] = phone ? [2.7, 2.5] : [4.3, 2.6];

@@ -3,15 +3,12 @@ import { herd } from "../../worlds/animals.js";
 import { microscope } from "../../worlds/clinic.js";
 import { server } from "../../worlds/memory.js";
 import { ball, mold, post, ring } from "../../worlds/mold.js";
-import { pin, van } from "../../worlds/park.js";
+import { sign, van } from "../../worlds/park.js";
 import { analyzer, backpack, bench, blanket, bowl, buzzer, cart, desk, handy, medkit, memory, monstera, rack, samples, sofa, vial } from "./furniture.js";
 import { person } from "./people.js";
 
 /* What people do with a project. Every scene fills a group in the middle of the road, leaves the
    road itself free, and returns what happens in every frame. */
-
-/** Garma looks the same everywhere: curls, round glasses, and the hoodie. */
-export const GARMA = { hair: "short", tint: "#1e1512", glasses: "#2b2b33", wear: "hoodie", top: "#5a54c8", trim: "#e6e2f4", legs: "#2f3b5c", accent: "#e0408a" };
 
 /** Doctors at work: one at the microscope, one with a sample in front of the machine that measured it. */
 function* lab(kit, spot) {
@@ -27,7 +24,7 @@ function* lab(kit, spot) {
 	shop.put(left, microscope, 0.32, 0.86, 0.08, -0.5, 0.3);
 	shop.put(left, rack, -0.55, 0.86, 0.1, 0.12);
 	shop.put(left, samples, -0.12, 0.86, 0.2, -0.2);
-	const first = person(kit, left, { x: 0.3, z: -0.56, coat: "#dfe4e6", top: "#4f97ad", legs: "#2f4a5a", hair: "neat", beard: true, glasses: "#22384a", stethoscope: true, shoes: "#4a4038" });
+	const first = person(kit, left, { who: "doctor", x: 0.3, z: -0.56 });
 	yield;
 
 	// The analyzer, with the chart of the day on its screen.
@@ -58,7 +55,7 @@ function* lab(kit, spot) {
 	display.rotation.x = -0.12;
 	machine.add(display);
 	const alarm = shop.put(machine, mold([[ball(0.03, 12, 8), "#ff5a6e", [0, 0, 0], [0, 0, 0], [1, 1.25, 1], 1.5]]), 0.27, 0.625, -0.08);
-	const second = person(kit, right, { x: -0.42, z: -0.56, coat: "#dfe4e6", top: "#c9808c", legs: "#4f3d4c", hair: "scarf", tint: "#3f8aa3", card: true, accent: "#c8505a" });
+	const second = person(kit, right, { who: "nurse", x: -0.42, z: -0.56 });
 	yield;
 	shop.put(second.right.grip, vial, 0, 0, 0.02);
 	shop.put(left, monstera(), -1.15, 0, -0.35, 0.4, 1.25);
@@ -93,23 +90,23 @@ function* rescue(kit, spot) {
 	shop.put(place, blanket(), -0.1, 0, 0.18, -0.12, 1.05);
 	shop.put(place, medkit(), 0.78, 0, 0.5, -0.5, 1.05);
 	shop.put(place, bowl(), -0.86, 0, 0.62, 0, 1);
-	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.3, sit: 1, happy: 0.5, color: "#d9a066" }]);
+	const patient = herd(place, shop, "dog", [{ x: -0.28, y: 0.08, z: 0.2, yaw: -1.0, s: 1.25, sit: 1, happy: 0.5, color: "#9d7b59" }]);
 	// A fresh bandage around the front leg.
 	shop.put(place, mold([[post(0.079, 0.07, 0.15, 18), "#f3eee2", [0, 0, 0], [0, 0, 0], 1, 0, "cloth"], ...[0, 1, 2].map((i) => [ring(0.077 - i * 0.002, 0.006, Math.PI * 2, 18, 6), "#ddd5c4", [0, 0.045 - i * 0.045, 0], [Math.PI / 2, 0.12, 0], 1, 0, "cloth"])]), -0.245, 0.29, 0.471);
-	const vet = person(kit, place, { x: 0.36, z: -0.12, turn: -0.75, pose: "kneel", wear: "scrubs", top: "#2a8478", trim: "#1c625a", legs: "#235048", hair: "bun", tint: "#4a2b1e", stethoscope: true, skin: 1 });
+	const vet = person(kit, place, { who: "vet", x: 0.36, z: -0.12, turn: -0.75, pose: "kneel" });
 	yield;
 	// The person who found it, with the app in one hand.
 	const other = new Group();
 	other.position.set(-x, 0, 1.15);
 	spot.add(other);
-	const finder = person(kit, other, { x: phone ? 0.1 : -0.4, turn: 0.5, wear: "jumper", top: "#c8553d", trim: "#8f3a2b", legs: "#34466a", hair: "short", skin: 2, tint: "#1e1512" });
+	const finder = person(kit, other, { x: phone ? 0.1 : -0.4, turn: 0.5, who: "finder" });
 	yield;
 	shop.put(other, backpack(), phone ? 0.62 : -0.98, 0, phone ? 0.25 : 0.5, 0.5, 0.95);
 	shop.put(finder.right.grip, handy("#8fe0cf"));
-	const marker = shop.put(other, pin, phone ? -0.75 : -1.2, 0, 0.1, 0.2, 0.42);
-	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.25, sit: 1, color: "#d3cabb" }]);
+	shop.put(other, sign, phone ? -0.75 : -1.25, 0, 0.1, 0.2);
+	const friend = phone ? null : herd(other, shop, "cat", [{ x: 0.5, z: 0.35, yaw: -1.2, s: 1.1, sit: 1, color: "#a07450" }]);
 	// Parked behind the finder. The screens hang at the same height, so it keeps away from them.
-	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, phone ? -0.5 : -0.62, phone ? 0.78 : 1);
+	const car = shop.put(spot, van, phone ? -2.6 : -2.95, 0, phone ? -2.9 : -4.6, Math.PI / 2 - (phone ? 0.5 : 0.62), phone ? 0.68 : 0.86);
 	return (clock) => {
 		patient.members[0].tilt = Math.sin(clock * 0.8) > 0.3 ? 0.25 : 0;
 		patient.update(clock);
@@ -127,7 +124,6 @@ function* rescue(kit, spot) {
 		finder.wave = (finder.wave ?? 0) + ((waves ? 1 : 0) - (finder.wave ?? 0)) * 0.08;
 		finder.arm(finder.left, 0.1 + finder.wave * 2.7, 0.25 + finder.wave * (0.25 + Math.sin(clock * 9) * 0.3), 0.15 + finder.wave * 0.25);
 		finder.head.rotation.set(0.24 * (1 - finder.wave), -finder.wave * 0.5, 0);
-		marker.position.y = Math.abs(Math.sin(clock * 2)) * 0.14;
 		car.position.y = Math.abs(Math.sin(clock * 9)) * 0.012;
 		car.children[1].material = Math.sin(clock * 7) > 0 ? shop.light : kit.dimLight;
 	};
@@ -145,13 +141,11 @@ function* game(kit, spot) {
 		place.rotation.y = -s * 0.28;
 		spot.add(place);
 		const red = s < 0;
-		shop.put(place, red ? sofa("#a8503f", "#7d392e", "#e0b04a", "#efe2c8") : sofa("#3f8fa8", "#2c6a86", "#e6dcc6", "#d9a441"), 0, 0, 0, 0, phone ? 0.92 : 1);
-		const looks = red
-			? [{ hair: "short", tint: "#1e1512", skin: 1, top: "#d9774a", legs: "#2f3d66", wear: "hoodie", trim: "#f0e2cc" }, { hair: "long", tint: "#5a3320", wear: "shirt", top: "#e0b04a", trim: "#fff3d8", legs: "#33405f" }]
-			: [{ hair: "scarf", tint: "#4a62b0", wear: "jumper", top: "#7fb8c9", trim: "#5b97a9", legs: "#3a3f5c" }, { hair: "neat", tint: "#2b1d17", skin: 2, wear: "tee", top: "#e6dcc6", trim: "#c94f5c", legs: "#2f3d66", glasses: "#2b2b33" }];
+		shop.put(place, red ? sofa("#7a4034", "#552c25", "#b8944e", "#d3c8b2") : sofa("#4c666c", "#364a50", "#c9bfa8", "#a8864a"), 0, 0, 0, 0, phone ? 0.92 : 1);
+		const team = red ? ["player1", "player2"] : ["player4", "player3"];
 		const players = [];
-		for (const [i, look] of looks.entries()) {
-			const one = person(kit, place, { ...look, x: (i ? 1 : -1) * 0.42, y: 0.02, z: 0.1, pose: "sit" });
+		for (const [i, who] of team.entries()) {
+			const one = person(kit, place, { who, x: (i ? 1 : -1) * 0.42, y: 0.02, z: 0.1, pose: "sit" });
 			shop.put(one.right.grip, lit);
 			players.push(one);
 			yield;
@@ -193,15 +187,15 @@ function* servers(kit, spot) {
 	right.position.set(x, 0, 1.25);
 	spot.add(left, right);
 	shop.put(left, cart, 0, 0, 0.46);
-	const typist = person(kit, left, { ...GARMA, headset: "#c8402f" });
+	const typist = person(kit, left, { who: "garma" });
 	yield;
-	const helper = person(kit, right, { turn: 0.55, hair: "long", tint: "#3a2418", wear: "shirt", top: "#d99a55", trim: "#f6ead6", legs: "#463a5a", skin: 1 });
+	const helper = person(kit, right, { who: "helper", turn: 0.55 });
 	yield;
 	const stick = shop.put(helper.right.grip, memory, 0, 0, 0.03);
 	return (clock) => {
 		typist.breathe(clock);
-		typist.arm(typist.left, 0.62, 1.05 + Math.sin(clock * 13) * 0.07, -0.12);
-		typist.arm(typist.right, 0.62, 1.05 + Math.cos(clock * 11) * 0.07, -0.12);
+		typist.arm(typist.left, 0.24, 0.86 + Math.sin(clock * 13) * 0.05, -0.1);
+		typist.arm(typist.right, 0.24, 0.86 + Math.cos(clock * 11) * 0.05, -0.1);
 		typist.head.rotation.set(0.2, Math.sin(clock * 0.5) * 0.2, 0);
 		helper.breathe(clock, 2);
 		const reach = 0.5 + Math.sin(clock * 0.9) * 0.5;
@@ -220,14 +214,14 @@ export function* office(kit, spot, { guest }) {
 	place.rotation.y = -0.25;
 	spot.add(place);
 	shop.put(place, desk, 0, 0, 0.46);
-	const garma = person(kit, place, GARMA);
+	const garma = person(kit, place, { who: "garma" });
 	yield;
-	const visitor = guest && person(kit, spot, { x: phone ? -1.9 : -2.5, z: 1.1, turn: 0.45, ...guest });
+	const visitor = guest && person(kit, spot, { x: phone ? -1.9 : -2.5, z: 1.1, turn: 0.45, who: guest });
 	yield;
 	return (clock) => {
 		garma.breathe(clock);
-		garma.arm(garma.left, 0.62, 1.05 + Math.sin(clock * 13) * 0.07, -0.12);
-		garma.arm(garma.right, 0.62, 1.05 + Math.cos(clock * 11) * 0.07, -0.12);
+		garma.arm(garma.left, 0.24, 0.86 + Math.sin(clock * 13) * 0.05, -0.1);
+		garma.arm(garma.right, 0.24, 0.86 + Math.cos(clock * 11) * 0.05, -0.1);
 		garma.head.rotation.set(0.18, Math.sin(clock * 0.6) * 0.3 - 0.1, 0);
 		if (!visitor) return;
 		visitor.breathe(clock, 2);

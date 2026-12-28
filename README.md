@@ -30,7 +30,7 @@ A beautiful, customizable Svelte component library for creating professional por
 | What the scenes are made of: screens, signs, people, furniture, system diagrams, bars | `src/lib/journey/sets/parts/` |
 | The road itself, how the camera rides on it, and in which order everything comes | `src/lib/journey/road.js`, `ride.js`, `trail.js` |
 | The entrances over the road | `src/lib/journey/gates.js` |
-| The Cairo streets next to the road: houses, shops, street life | `src/lib/journey/worlds/city/` |
+| The Cairo streets next to the road: houses, shops, street life, the people who walk there (`walkers.js`) | `src/lib/journey/worlds/city/` |
 | The surroundings of the projects, and the props in them | `src/lib/journey/worlds/`, `worlds/things/` |
 | How a prop is made, and what it is made of: wood, brick, cloth, metal | `src/lib/journey/worlds/mold.js`, `paint.js` |
 | The colors of every stop, its card and its buttons | `src/lib/journey/palettes.js` |
@@ -58,14 +58,17 @@ npx vite --config tools/vite.config.js        # then open localhost:4180/tools/b
 node tools/shoot.cjs out.jpg 1400x800 "show=people&one=0&far=1.3&high=1.75&at=1.6"
 ```
 
-Every file in `tools/shows/` is a show. `turn`, `high`, `far` and `at` place the camera, `phone=1` builds the light version.
+Every file in `tools/shows/` is a show. `show=prop&of=park&prop=bench` shows any single prop. `turn`, `high`, `far` and `at` place the camera, `phone=1` builds the light version.
 
-People, animals, vehicles and a few soft things are sculpted in code (`tools/sculpt/models/`) and baked into `static/models/`.
+Animals, vehicles and a few soft things are sculpted in code (`tools/sculpt/models/`) and baked into `static/models/`.
 After a change, bake them again and raise `EDITION` in `src/lib/journey/worlds/clay.js`, or visitors keep the old file:
 
 ```bash
-node tools/sculpt/bake.mjs people   # or animals, things, vehicles
+node tools/sculpt/bake.mjs animals   # or things, vehicles
 ```
+
+People are made in `tools/people/` from free MakeHuman data, see the README there.
+Houses, trees, lamps, plants and more in `static/scans/` are photographed ones from Poly Haven, see `tools/scans/`.
 
 Trees grow in `src/lib/journey/worlds/things/trees.js`, leaf by leaf, for the park and the city.
 

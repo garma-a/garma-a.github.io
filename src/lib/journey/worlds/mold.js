@@ -27,6 +27,8 @@ import {
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { gentle } from "../air.js";
+import { scans } from "./scans.js";
+import { loadSurfaces } from "../surfaces.js";
 import { finishOf, footprints, grain, LIGHT, noGrain, painted } from "./paint.js";
 
 /* Props are cast from many small shapes into one geometry with painted corners, so a whole
@@ -76,6 +78,7 @@ export function roundBox(w, h, d, radius, steps = 2) {
 	geometry.setAttribute("position", new BufferAttribute(positions, 3));
 	geometry.setAttribute("normal", normals);
 	geometry.setIndex(index);
+	geometry.userData.bevel = reach;
 	return geometry;
 }
 
@@ -108,17 +111,6 @@ export function crossShape(size, arm = size * 0.34) {
 	const points = [[-arm, size], [arm, size], [arm, arm], [size, arm], [size, -arm], [arm, -arm], [arm, -size], [-arm, -size], [-arm, -arm], [-size, -arm], [-size, arm], [-arm, arm]];
 	points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
 	s.closePath();
-	return s;
-}
-
-export function heartShape(size) {
-	const k = size;
-	const s = new Shape();
-	s.moveTo(0, -k);
-	s.bezierCurveTo(-0.35 * k, -0.62 * k, -1.1 * k, -0.2 * k, -1.02 * k, 0.38 * k);
-	s.bezierCurveTo(-0.95 * k, 0.92 * k, -0.25 * k, 1.02 * k, 0, 0.5 * k);
-	s.bezierCurveTo(0.25 * k, 1.02 * k, 0.95 * k, 0.92 * k, 1.02 * k, 0.38 * k);
-	s.bezierCurveTo(1.1 * k, -0.2 * k, 0.35 * k, -0.62 * k, 0, -k);
 	return s;
 }
 
@@ -238,6 +230,12 @@ export function melt(pile) {
 			const own = (point + i / 3) * 4;
 			stuff[own] = kind;
 			if (LIGHT.has(kind)) stuff[own + 2] = Math.max(0, Math.min(1, positions[k + 1] / 2.6)) * 255;
+			// Bit 1 marks a worn bevel. Bit 0 stays for clay that keeps its own colour.
+			const reach = geometry.userData.bevel;
+			const bevel = reach
+				? (Math.abs(x) > reach[0] + 1e-4) + (Math.abs(y) > reach[1] + 1e-4) + (Math.abs(z) > reach[2] + 1e-4) >= 2
+				: !/Sphere|Capsule|Torus|Cone|Cylinder|Lathe/.test(geometry.type) && (Math.abs(ways[i]) > 0.32) + (Math.abs(ways[i + 1]) > 0.32) + (Math.abs(ways[i + 2]) > 0.32) >= 2;
+			if (bevel) stuff[own + 3] |= 2;
 		}
 		const order = geometry.index?.array;
 		const turns = cornersOf(geometry);
@@ -299,6 +297,18 @@ export function mold(parts) {
 		},
 	};
 }
+
+/** A prop that has been photographed, see scans.js. The molded one keeps its place, and stands there if the photographs never arrive. */
+export const scanned = (scan, cast, size = 1) => ({
+	scan,
+	size,
+	get matte() {
+		return cast.matte;
+	},
+	get glow() {
+		return cast.glow;
+	},
+});
 
 /* ── Room for everything ── */
 
@@ -406,14 +416,26 @@ function laid(geometry, { x = 0, z = 0, along, from = Infinity, to = -Infinity }
  * Materials and ways to place molds. One workshop per scene, so everything shares two materials.
  * `air` is the colour of the horizon, and `rich` is for devices that can take every detail.
  */
-export function workshop({ renderer, air = new Color("#334"), rich = false } = {}) {
-	const shared = { grain: { value: noGrain() }, time: { value: 0 }, air: { value: air } };
+export function workshop({ renderer, air = new Color("#334"), rich = false, phone = false } = {}) {
+	const shared = {
+		grain: { value: noGrain() },
+		time: { value: 0 },
+		air: { value: air },
+		evening: { value: 1 },
+		colourMap: { value: null },
+		reliefMap: { value: null },
+		photoMean: { value: new Float32Array(60).fill(0.5) },
+		fade: { value: 0 },
+		ground: { value: -0.6 },
+		anisotropy: phone ? 4 : 8,
+	};
 	let sheet = null;
 	if (renderer) {
 		shared.grain.value.dispose();
 		sheet = grain(renderer);
 		shared.grain.value = sheet.texture;
 	}
+	const surfaces = loadSurfaces(shared, { renderer, phone, rich });
 	const paint = painted(shared, rich);
 	const light = gentle(new MeshBasicMaterial({ vertexColors: true }));
 
@@ -423,6 +445,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 			return mesh;
 		});
 
+	const library = scans({ phone, rich, shared });
 	const standing = [];
 	const dummy = new Object3D();
 	const stand = (spot) => {
@@ -452,7 +475,8 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 		/** One prop that can move on its own. */
 		put(parent, cast, x = 0, y = 0, z = 0, angle = 0, scale = 1) {
 			const prop = new Group();
-			prop.add(...meshes(cast, (geometry, material) => new Mesh(geometry, material)));
+			if (cast.scan) this.scatter(prop, cast, [{ x: 0, z: 0 }]);
+			else prop.add(...meshes(cast, (geometry, material) => new Mesh(geometry, material)));
 			prop.position.set(x, y, z);
 			prop.rotation.y = angle;
 			prop.scale.setScalar(scale);
@@ -463,16 +487,75 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 		/** The wind, and everything else in the paint that moves. */
 		tick(clock) {
 			shared.time.value = clock;
+			surfaces.tick();
 		},
 		/** Shade under everything in a group that stands on the ground. Call it when the group is complete. */
 		settle: (group) => footprints(group),
 		dispose() {
 			sheet?.dispose();
+			surfaces.dispose();
+		},
+		/** Copies of something photographed, as soon as the photographs are here. */
+		scatter(parent, cast, spots) {
+			const { material, ready } = library(cast.scan);
+			const group = new Group();
+			// It throws its shade on the ground from the start.
+			group.userData.feet = [[cast.matte.userData.feet, spots]];
+			parent.add(group);
+			ready.then(
+				(geometry) => {
+					const mesh = new InstancedMesh(geometry, material, spots.length);
+					spots.forEach((spot, i) => {
+						stand({ ...spot, s: (spot.s ?? 1) * cast.size });
+						mesh.setMatrixAt(i, dummy.matrix);
+						if (spot.color) mesh.setColorAt(i, tint.set(spot.color));
+					});
+					mesh.castShadow = mesh.receiveShadow = true;
+					mesh.computeBoundingSphere();
+					group.add(mesh);
+				},
+				() => this.plant(group, cast, spots)
+			);
+		},
+		/** Many photographed things with one material, as soon as all of them are here. */
+		gather(parent, material, casts) {
+			const group = new Group();
+			group.userData.feet = casts.map(([cast, spots]) => [cast.matte.userData.feet, spots]);
+			parent.add(group);
+			Promise.all(casts.map(([cast]) => library(cast.scan).ready)).then(
+				(shapes) => {
+					const sum = (what) => casts.reduce((total, [, spots], i) => total + what(shapes[i], spots), 0);
+					const kinds = [...new Set(shapes)];
+					const mesh = new BatchedMesh(sum((_, spots) => spots.length), kinds.reduce((n, { attributes }) => n + attributes.position.count, 0), kinds.reduce((n, { index }) => n + index.count, 0), material);
+					mesh.sortObjects = false;
+					mesh.castShadow = mesh.receiveShadow = true;
+					const known = new Map(kinds.map((shape) => [shape, mesh.addGeometry(shape)]));
+					casts.forEach(([cast, spots], i) => {
+						for (const spot of spots) {
+							const one = mesh.addInstance(known.get(shapes[i]));
+							stand({ ...spot, s: (spot.s ?? 1) * cast.size });
+							mesh.setMatrixAt(one, dummy.matrix);
+							mesh.setColorAt(one, tint.set(spot.color ?? "#ffffff"));
+						}
+					});
+					group.add(mesh);
+				},
+				() => casts.forEach(([cast, spots]) => this.plant(group, cast, spots))
+			);
 		},
 		/** Everything that never moves: a list of [prop, spots]. All of it together takes two draw calls.
 		    A long prop with `along` in its spot, like a pavement, follows the road: along(z) says where that is. */
 		strew(parent, list) {
-			const wanted = list.filter(([, spots]) => spots.length);
+			// Photographed things that share their pictures share a draw call as well.
+			const sheets = new Map();
+			for (const [cast, spots] of list) {
+				if (!cast.scan || !spots.length) continue;
+				const { material } = library(cast.scan);
+				if (!sheets.has(material)) sheets.set(material, []);
+				sheets.get(material).push([cast, spots]);
+			}
+			for (const [material, casts] of sheets) casts.length > 1 ? this.gather(parent, material, casts) : this.scatter(parent, ...casts[0]);
+			const wanted = list.filter(([cast, spots]) => spots.length && !cast.scan);
 			for (const [layer, material] of [["matte", paint], ["glow", light]]) {
 				const casts = wanted.filter(([cast]) => cast[layer]);
 				if (!casts.length) continue;
@@ -497,7 +580,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 			}
 		},
 		/** Like strew, but with a pause after every prop that has to be cast first, and nothing ends up in
-		    anything else. For builders that are generators. */
+		    anything else. For builders that are generators. Returns what found a place. */
 		*spread(parent, list, road) {
 			for (const [cast, spots] of list) {
 				if (!spots.length) continue;
@@ -507,6 +590,7 @@ export function workshop({ renderer, air = new Color("#334"), rich = false } = {
 			const free = apart(list, road, standing);
 			yield;
 			this.strew(parent, free);
+			return free;
 		},
 		/** Many copies of one prop. A spot is { x, y, z, rx, ry, rz, s, color }. `own` is another material than the usual one. */
 		plant(parent, cast, spots, own) {

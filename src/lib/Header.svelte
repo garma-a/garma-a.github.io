@@ -3,7 +3,6 @@
 	import { page } from "$app/stores";
 	import { onMount } from "svelte";
 	import Icon from "./Icon.svelte";
-	import Footprints from "./Footprints.svelte";
 	import Logo from "./Logo.svelte";
 
 	export let resumeUrl =
@@ -15,9 +14,10 @@
 
 	// Away from the front page the links lead back to it.
 	$: home = $page.url.pathname.replace(/\/$/, "") === base ? "" : `${base}/`;
+	$: onProject = $page.url.pathname.includes("/projects/");
 
-	let isSticky = false;
 	let menuOpen = false;
+	let here = "";
 
 	function toggleMenu() {
 		menuOpen = !menuOpen;
@@ -27,32 +27,35 @@
 		menuOpen = false;
 	}
 
-	// The header turns solid as soon as this mark at the top of the page is out of sight.
-	let mark;
 	onMount(() => {
-		const seen = new IntersectionObserver(([entry]) => (isSticky = !entry.isIntersecting));
-		seen.observe(mark);
+		const ids = ["about", "experience", "stack", "projects", "quality", "pupzy", "sahsah", "redis", "more", "education", "contact"];
+		const stops = ids.map((id) => document.getElementById(id)).filter(Boolean);
+		if (!stops.length) return;
+		const seen = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) if (entry.isIntersecting) here = entry.target.id;
+			},
+			{ rootMargin: "-45% 0px -45% 0px" }
+		);
+		stops.forEach((stop) => seen.observe(stop));
 		return () => seen.disconnect();
 	});
 </script>
 
 <svelte:window on:keydown={(event) => event.key === "Escape" && closeMenu()} />
 
-<div class="mark" bind:this={mark} aria-hidden="true"></div>
-<header class="header" class:sticky={isSticky}>
+<header class="header">
 	<div class="header-inner">
 		<a href="{base}/" class="brand" on:click={closeMenu}><Logo /></a>
 
-		<!-- Desktop Nav (center) -->
 		<nav class="nav-desktop" aria-label="Main navigation">
-			<a href="{home}#about" class="nav-link">About</a>
-			<a href="{home}#experience" class="nav-link">Experience</a>
-			<a href="{home}#stack" class="nav-link">Tech stack</a>
-			<a href="{home}#projects" class="nav-link">Projects</a>
-			<a href="{home}#contact" class="nav-link">Contact</a>
+			<a href="{home}#about" class="nav-link" aria-current={here === "about" ? "true" : undefined}>About</a>
+			<a href="{home}#experience" class="nav-link" aria-current={here === "experience" ? "true" : undefined}>Experience</a>
+			<a href="{home}#stack" class="nav-link" aria-current={here === "stack" ? "true" : undefined}>Tech stack</a>
+			<a href="{home}#projects" class="nav-link" aria-current={onProject || ["projects", "quality", "pupzy", "sahsah", "redis", "more"].includes(here) ? "true" : undefined}>Projects</a>
+			<a href="{home}#contact" class="nav-link" aria-current={here === "contact" ? "true" : undefined}>Contact</a>
 		</nav>
 
-		<!-- Right actions -->
 		<div class="header-actions">
 			<div class="social-icons">
 				<a href={githubUrl} target="_blank" aria-label="GitHub" class="icon-btn">
@@ -66,12 +69,9 @@
 				</a>
 			</div>
 
-			<a href={resumeUrl} target="_blank" class="btn go small resume-btn" download>
-				<i><Icon name="download" /></i>
+			<a href={resumeUrl} target="_blank" class="btn small resume-btn" download>
 				Resume
 			</a>
-
-
 
 			<button class="hamburger" on:click={toggleMenu} aria-label="Toggle menu" aria-expanded={menuOpen}>
 				<i><Icon name={menuOpen ? "x" : "menu"} /></i>
@@ -79,26 +79,21 @@
 		</div>
 	</div>
 
-	<!-- Mobile drawer -->
 	{#if menuOpen}
 		<!-- svelte-ignore a11y-no-static-element-interactions -->
 		<div class="mobile-backdrop" on:click={closeMenu}></div>
 	{/if}
 	<div class="mobile-drawer" class:open={menuOpen}>
-		<!-- Close Button -->
 		<button class="mobile-close" on:click={closeMenu} aria-label="Close menu">
 			<i><Icon name="x" /></i>
 		</button>
 
-		<!-- Glowing footprints. They only walk while somebody can see them. -->
-		{#if menuOpen}<Footprints />{/if}
-
 		<nav class="mobile-nav" aria-label="Mobile navigation">
-			<a href="{home}#about" class="mobile-link" on:click={closeMenu}><i><Icon name="user" /></i> About</a>
-			<a href="{home}#experience" class="mobile-link" on:click={closeMenu}><i><Icon name="briefcase" /></i> Experience</a>
-			<a href="{home}#stack" class="mobile-link" on:click={closeMenu}><i><Icon name="code-alt" /></i> Tech stack</a>
-			<a href="{home}#projects" class="mobile-link" on:click={closeMenu}><i><Icon name="folder-open" /></i> Projects</a>
-			<a href="{home}#contact" class="mobile-link" on:click={closeMenu}><i><Icon name="chat" /></i> Contact</a>
+			<a href="{home}#about" class="mobile-link" on:click={closeMenu}>About</a>
+			<a href="{home}#experience" class="mobile-link" on:click={closeMenu}>Experience</a>
+			<a href="{home}#stack" class="mobile-link" on:click={closeMenu}>Tech stack</a>
+			<a href="{home}#projects" class="mobile-link" on:click={closeMenu}>Projects</a>
+			<a href="{home}#contact" class="mobile-link" on:click={closeMenu}>Contact</a>
 		</nav>
 
 		<div class="mobile-social">
@@ -114,55 +109,26 @@
 		</div>
 
 		<a href={resumeUrl} target="_blank" class="btn go mobile-resume" on:click={closeMenu} download>
-			<i><Icon name="download" /></i>
-			Download Resume
+			Download resume
 		</a>
 	</div>
 </header>
 
 <style>
-	.mark {
-		position: absolute;
-		top: 0;
-		width: 1px;
-		height: 80px;
-		pointer-events: none;
-	}
-
-	/* ═══ Header ═══ */
 	.header {
 		position: fixed;
 		top: 0;
 		left: 0;
 		width: 100%;
 		z-index: 1000;
-		padding: 0 5%;
+		padding: 0 32px;
 	}
 
-	/* The bar behind the header fades in on its own layer. No blur: with a 3D scene
-	   under it the browser would have to blur the whole width again for every frame. */
-	.header::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		background:
-			linear-gradient(90deg, transparent, #ff3d86 30%, #7f63ff 65%, transparent) bottom / 100% 1px no-repeat,
-			rgba(11, 14, 28, 0.95);
-		opacity: 0;
-		transition: opacity 0.35s ease;
-		will-change: opacity;
-	}
-
-	.header.sticky::before {
-		opacity: 1;
-	}
-
-	/* At the top of the page only a soft shadow, so the words can be read in front of any sky. */
 	.header::after {
 		content: "";
 		position: absolute;
-		inset: 0 0 -40px;
-		background: linear-gradient(rgba(6, 10, 24, 0.72), rgba(6, 10, 24, 0.45) 55%, transparent);
+		inset: 0 0 -48px;
+		background: linear-gradient(rgba(8, 10, 14, 0.72), rgba(8, 10, 14, 0.28) 58%, transparent);
 		pointer-events: none;
 		z-index: -1;
 	}
@@ -174,27 +140,16 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 70px;
+		height: 64px;
 	}
 
+	/* The letters stand in the upper part of their box. */
 	.brand {
-		position: relative;
 		display: block;
+		translate: 0 5px;
 		flex-shrink: 0;
-		padding-top: 7px;
-		transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
 	}
 
-	.brand::before {
-		content: "";
-		position: absolute;
-		inset: -18px -30px;
-		background: radial-gradient(closest-side, rgba(168, 70, 255, 0.55), transparent);
-		opacity: 0.45;
-		transition: opacity 0.35s ease;
-	}
-
-	/* ═══ Desktop nav ═══ */
 	.nav-desktop {
 		display: flex;
 		align-items: center;
@@ -204,34 +159,22 @@
 	.nav-link {
 		position: relative;
 		white-space: nowrap;
-		isolation: isolate;
-		padding: 9px 16px;
-		border-radius: 999px;
+		padding: 10px 12px;
 		color: var(--soft);
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: 500;
-		transition: color 0.2s ease;
 	}
 
-	.nav-link::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: linear-gradient(180deg, rgba(180, 110, 255, 0.42), rgba(120, 40, 230, 0.28));
-		box-shadow: inset 0 0 0 1px rgba(210, 170, 255, 0.4);
-		opacity: 0;
-		transform: scale(0.8);
-		transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
-		z-index: -1;
+	.nav-link[aria-current="true"] {
+		color: var(--ink);
+		box-shadow: inset 0 -2px 0 var(--ink);
 	}
 
-	/* ═══ Actions ═══ */
 	.header-actions,
 	.social-icons {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 	}
 
 	.icon-btn,
@@ -242,69 +185,44 @@
 		justify-content: center;
 		width: 44px;
 		height: 44px;
-		border-radius: 50%;
+		border-radius: 10px;
 		background: none;
 		color: var(--soft);
-		font-size: 21px;
+		font-size: 20px;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
-		transition:
-			transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4),
-			background-color 0.2s ease,
-			color 0.2s ease;
 	}
 
 	@media (hover: hover) {
-		.brand:hover {
-			transform: scale(1.04);
-		}
-
-		.brand:hover::before {
-			opacity: 1;
-		}
-
-		.nav-link:hover {
-			color: #fff;
-		}
-
-		.nav-link:hover::before {
-			opacity: 1;
-			transform: none;
-		}
-
+		.nav-link:hover,
 		.icon-btn:hover,
 		.hamburger:hover,
 		.mobile-close:hover {
-			background: rgba(180, 110, 255, 0.28);
 			color: #fff;
-			transform: translateY(-2px);
+		}
+
+		.btn.resume-btn:not(:disabled):hover {
+			background: #fff;
+			box-shadow: none;
+			color: #101410;
 		}
 	}
 
-	.nav-link:active::before {
-		opacity: 1;
-		transform: scale(0.94);
-	}
-
-	.icon-btn:active,
-	.hamburger:active,
-	.mobile-close:active {
-		background: rgba(180, 110, 255, 0.4);
-		transform: scale(0.92);
-		transition-duration: 0.05s;
-	}
-
-	.resume-btn {
-		margin-left: 8px;
+	/* An outline only: the one filled button of a screen belongs to its card. */
+	.btn.resume-btn {
+		min-height: 40px;
+		margin-left: 10px;
+		padding-inline: 16px;
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+		transition: background-color 0.16s ease, color 0.16s ease;
 	}
 
 	.hamburger {
 		display: none;
 		color: #fff;
-		font-size: 26px;
+		font-size: 24px;
 	}
 
-	/* ═══ Mobile ═══ */
 	.mobile-backdrop,
 	.mobile-drawer {
 		display: none;
@@ -321,12 +239,8 @@
 			display: flex;
 		}
 
-		.header-inner {
-			height: 60px;
-		}
-
-		.brand {
-			padding-top: 6px;
+		.header {
+			padding: 0 16px;
 		}
 
 		.mobile-backdrop {
@@ -334,7 +248,7 @@
 			position: fixed;
 			inset: 0;
 			z-index: 998;
-			background: rgba(6, 2, 14, 0.7);
+			background: rgba(8, 10, 14, 0.72);
 		}
 
 		.mobile-drawer {
@@ -344,100 +258,66 @@
 			z-index: 999;
 			display: flex;
 			flex-direction: column;
-			width: 320px;
+			width: min(320px, 100%);
 			height: 100vh;
 			height: 100dvh;
 			padding: 80px 24px 28px;
 			overflow: hidden auto;
 			overscroll-behavior: contain;
-			background: linear-gradient(170deg, #1c2650, #0a0f22 60%);
-			box-shadow: inset 1px 0 0 var(--edge);
+			background: #101318;
+			box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.09);
 			visibility: hidden;
 			transform: translateX(102%);
-			transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.3, 1), visibility 0s 0.4s;
+			transition: transform 0.32s ease, visibility 0s 0.32s;
 		}
 
 		.mobile-drawer.open {
 			visibility: visible;
 			transform: none;
-			transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+			transition: transform 0.32s ease;
 		}
 
 		.mobile-close {
 			position: absolute;
-			top: 16px;
-			right: 18px;
+			top: 10px;
+			right: 12px;
 			z-index: 1;
-			background: rgba(180, 110, 255, 0.2);
 			color: #fff;
 			font-size: 24px;
 		}
 
 		.mobile-nav {
-			position: relative;
-			z-index: 1;
 			display: flex;
 			flex-direction: column;
-			gap: 6px;
+			gap: 2px;
 			margin-bottom: 28px;
 		}
 
 		.mobile-link {
 			display: flex;
 			align-items: center;
-			gap: 14px;
-			min-height: 52px;
-			padding: 0 18px;
-			border-radius: 16px;
-			background: rgba(255, 255, 255, 0.05);
+			min-height: 48px;
 			color: var(--ink);
-			font-size: 18px;
+			font-size: 20px;
 			font-weight: 500;
 			-webkit-tap-highlight-color: transparent;
-			transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4), background-color 0.2s ease;
-		}
-
-		.mobile-link:active {
-			background: var(--chosen);
-			transform: scale(0.97);
-			transition-duration: 0.05s;
-		}
-
-		.mobile-link i {
-			color: var(--light);
-			font-size: 21px;
 		}
 
 		.mobile-social {
-			position: relative;
-			z-index: 1;
 			display: flex;
-			justify-content: center;
-			gap: 12px;
+			gap: 8px;
 			margin-bottom: 22px;
-			padding-top: 22px;
-			border-top: 1px solid var(--edge);
-		}
-
-		.mobile-social .icon-btn {
-			width: 48px;
-			height: 48px;
-			background: rgba(255, 255, 255, 0.06);
-			color: var(--ink);
+			padding-top: 18px;
+			border-top: 1px solid rgba(255, 255, 255, 0.09);
 		}
 
 		.mobile-resume {
-			z-index: 1;
 			flex: none;
-			min-height: 50px;
+			min-height: 46px;
 		}
 	}
 
 	@media (max-width: 520px) {
-		.header {
-			padding: 0 16px;
-		}
-
 		.mobile-drawer {
 			width: 100%;
 		}

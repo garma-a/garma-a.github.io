@@ -1,5 +1,5 @@
 import { cast } from "../../worlds/clay.js";
-import { ball, brick, cone, crossShape, cut, lathe, mold, pill, post, ring } from "../../worlds/mold.js";
+import { ball, brick, crossShape, cut, lathe, mold, pill, post, ring, scanned } from "../../worlds/mold.js";
 
 /* What stands around the people: benches, desks, machines, bags and mugs. Everything is about as
    large as next to somebody who is 1.95 high, and its front looks toward the visitor. */
@@ -32,17 +32,17 @@ const drawer = (x, y, z, w, h, colour, knob = "#aeb8c2") => [
 
 /** A bench from a laboratory, 1.75 wide and 0.86 high, with drawers, a door and a gas tap. */
 export const bench = mold(() => {
-	const [body, front] = ["#2f7288", "#3f8ba2"];
+	const [body, front] = ["#c3c8c8", "#d9dddb"];
 	return [
-		[brick(1.62, 0.7, 0.58, 0.012), body, [0, 0.43, -0.02], [0, 0, 0], 1, 0, "enamel"],
-		[brick(1.54, 0.08, 0.5, 0.004), "#1b3a47", [0, 0.04, -0.04], [0, 0, 0], 1, 0, "rubber"],
+		[brick(1.62, 0.7, 0.58, 0.012), body, [0, 0.43, -0.02], [0, 0, 0], 1, 0, "plastic"],
+		[brick(1.54, 0.08, 0.5, 0.004), "#24282b", [0, 0.04, -0.04], [0, 0, 0], 1, 0, "rubber"],
 		// The top has a dark core, and a lip that keeps liquids on it.
-		[brick(1.76, 0.034, 0.73, 0.008), "#dfe7ea", [0, 0.843, 0], [0, 0, 0], 1, 0, "enamel"],
-		[brick(1.74, 0.026, 0.71, 0.004), "#28505f", [0, 0.813, 0], [0, 0, 0], 1, 0, "plastic"],
+		[brick(1.76, 0.034, 0.73, 0.008), "#dfe7ea", [0, 0.843, 0], [0, 0, 0], 1, 0, "plastic"],
+		[brick(1.74, 0.026, 0.71, 0.004), "#8b9396", [0, 0.813, 0], [0, 0, 0], 1, 0, "plastic"],
 		...[0.66, 0.46, 0.235].flatMap((y, i) => drawer(-0.53, y, 0.277, 0.48, [0.15, 0.2, 0.2][i], front)),
 		...[-0.015, 0.505].flatMap((x, i) => [
-			[brick(0.5, 0.6, 0.022, 0.006), front, [x, 0.435, 0.277], [0, 0, 0], 1, 0, "enamel"],
-			[brick(0.4, 0.5, 0.008, 0.003), "#377f96", [x, 0.435, 0.289], [0, 0, 0], 1, 0, "enamel"],
+			[brick(0.5, 0.6, 0.022, 0.006), front, [x, 0.435, 0.277], [0, 0, 0], 1, 0, "plastic"],
+			[brick(0.4, 0.5, 0.008, 0.003), "#d3d7d5", [x, 0.435, 0.289], [0, 0, 0], 1, 0, "plastic"],
 			[brick(0.014, 0.14, 0.016, 0.004), "#aeb8c2", [x + (i ? -0.21 : 0.21), 0.5, 0.31], [0, 0, 0], 1, 0, "metal"],
 		]),
 		[brick(0.19, 0.075, 0.003, 0), "#eef1ee", [0.55, 0.62, 0.295], [0, 0, 0.02], 1, 0, "paper"],
@@ -209,14 +209,7 @@ export const medkit = () => cast("medkit", { fabric: "#c4473f", metal: "#c9ced4"
 export const blanket = () => cast("blanket", { fabric: "#a4604c" });
 export const bowl = () => cast("bowl", { fabric: "#e2ddd0", water: "#5f8fa8" });
 export const backpack = () => cast("backpack", { fabric: "#4f5f3c", dark: "#6b4a2e", metal: "#c9b27c" });
-export const monstera = (pot = "#c9bda8") => cast("monstera", { leaf: "#4f8a4a", stem: "#5f8d48", pot, soil: "#4a3428" });
+export const monstera = (kind = "pot") => scanned(kind, cast("monstera", { leaf: "#4f8a4a", stem: "#5f8d48", pot: "#c9bda8", soil: "#4a3428" }), 0.95);
 
 export const chair = () => cast("chair", { fabric: "#b8475a", dark: "#262a3c", metal: "#aab0bf", wheel: "#15171f" });
 export const duck = () => cast("duck", { fabric: "#e9b93c", accent: "#d9702f", dark: "#1a1a22" });
-
-/** A cone that says that somebody is at work here. */
-export const cone1 = mold(() => [
-	[brick(0.34, 0.03, 0.34, 0.01), "#2b2b31", [0, 0.015, 0], [0, 0, 0], 1, 0, "rubber"],
-	[cone(0.125, 0.5, 24), "#d9582c", [0, 0.27, 0], [0, 0, 0], 1, 0, "plastic"],
-	...[[0.2, 0.09], [0.33, 0.057]].map(([y, r]) => [post(r - 0.012, r + 0.006, 0.07, 24, true), "#f2eee4", [0, y, 0], [0, 0, 0], 1, 0, "paper"]),
-]);

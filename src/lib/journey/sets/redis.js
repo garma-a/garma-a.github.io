@@ -1,15 +1,32 @@
 import { Group, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from "three";
-import { mix } from "../palettes.js";
 import { brick, mold, pill, post } from "../worlds/mold.js";
 import { actor } from "./parts/actor.js";
 import { around } from "./parts/furniture.js";
-import { marquee } from "./parts/signs.js";
+import { framed, signLamps } from "./parts/signs.js";
 
 const COLS = 7;
 const ROWS = 6;
 const LAYERS = 5;
 // The way through: three cells wide, three cells high.
 const inDoor = (col, row) => row < 3 && col > 1 && col < 5;
+
+/** The front of one cell: a frame of steel, hinges, a handle, a label, and a lamp. The pane sits behind it. */
+const door = mold(() => [
+	...[-1, 1].flatMap((s) => [
+		[brick(0.075, 0.78, 0.06, 0.004), "#5b5f64", [s * 0.445, 0, 0], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.98, 0.075, 0.06, 0.004), "#5b5f64", [0, s * 0.365, 0], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.02, 0.09, 0.03, 0.003), "#9a9fa3", [-0.47, s * 0.24, 0.035], [0, 0, 0], 1, 0, "metal"],
+		[brick(0.018, 0.018, 0.045, 0), "#b9bec2", [0.41, s * 0.075, 0.05], [0, 0, 0], 1, 0, "metal"],
+	]),
+	[brick(0.02, 0.19, 0.018, 0.004), "#c4c8cb", [0.41, 0, 0.075], [0, 0, 0], 1, 0, "metal"],
+	[brick(0.2, 0.05, 0.006, 0), "#e2ddcc", [-0.24, -0.363, 0.033], [0, 0, 0], 1, 0, "paper"],
+	[brick(0.13, 0.008, 0.003, 0), "#3a3d40", [-0.25, -0.357, 0.037]],
+	[brick(0.018, 0.018, 0.012, 0), "#59d98a", [0.36, -0.363, 0.034], [0, 0, 0], 1, 1.3],
+	...around(5, (i) => [brick(0.028, 0.012, 0.004, 0), "#1a1c1e", [0.02 + i * 0.045, 0.367, 0.032], [0, 0, 0], 1, 0, "plastic"]),
+	// The inside: a shelf, and walls that keep the light of the neighbours out.
+	...[-1, 1].map((s) => [brick(0.03, 0.8, 0.9, 0), "#3a3d41", [s * 0.495, 0, -0.45], [0, 0, 0], 1, 0, "metal"]),
+	[brick(0.96, 0.02, 0.86, 0), "#6a6e72", [0, -0.32, -0.45], [0, 0, 0], 1, 0, "metal"],
+]);
 
 /** Redis: a wall of memory with a door in it. Every command sends a light from the request to its cell, or back. */
 export function redis(kit, group) {
@@ -30,12 +47,13 @@ export function redis(kit, group) {
 	const backs = planted(metal, cells.length);
 	const data = planted(new MeshBasicMaterial(), cells.length * LAYERS);
 	const fronts = planted(glass, cells.length);
+	shop.plant(group, door, cells.map(({ pos }) => ({ x: pos.x, y: pos.y, z: 0.46 })));
 	cells.forEach(({ pos }, i) => {
-		kit.place(fronts, i, pos.x, pos.y, pos.z, 0.94, 0.76, 0.9);
+		kit.place(fronts, i, pos.x, pos.y, 0.45, 0.84, 0.68, 0.02);
 		kit.place(backs, i, pos.x, pos.y, pos.z - 0.56, 0.96, 0.78, 0.2);
 	});
 	// The housing: a rack of steel with rails, vents, screws and the cables that somebody tied together.
-	const [shell, rail] = [mix(palette.dark, palette.metal, 0.35), "#8b8794"];
+	const [shell, rail] = ["#565b60", "#8b8f94"];
 	shop.put(
 		group,
 		mold([
@@ -56,7 +74,8 @@ export function redis(kit, group) {
 			[brick(2.8, 0.03, 0.03, 0), palette.second, [0, 2.53, 0.66], [0, 0, 0], 1, 1.6],
 			[brick(7.3, 0.03, 0.03, 0), palette.line, [0, 5.09, 0.66], [0, 0, 0], 1, 1.8],
 			...around(3, (i) => [post(0.32, 0.34, 0.1, 26), "#2a2431", [(i - 1) * 2.7 + (i === 1 ? 1.35 : 0), 5.4, -0.2], [0, 0, 0], 1, 0, "metal"]),
-			...marquee(3.2, 0.74, 5.78, 0.34, { frame: mix(palette.frame, "#e9d8c8", 0.12), face: palette.card, lamp: mix(palette.second, "#fff2dc", 0.6) }),
+			...framed(3.1, 0.62, { frame: "#7b7f83", face: palette.card, edge: 0.05, deep: 0.1, finish: "metal" }).map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y + 5.78, z + 0.34], ...rest]),
+			...signLamps(2.6, 6.2, 3, "#3a3d41").map(([shape, ink, [x, y, z], ...rest]) => [shape, ink, [x, y, z + 0.36], ...rest]),
 			...[-1, 1].map((s) => [post(0.04, 0.04, 0.3, 10), rail, [s * 1.1, 5.42, 0.26], [0, 0, 0], 1, 0, "metal"]),
 			// A ladder for the top rows.
 			...[-1, 1].map((s) => [post(0.028, 0.028, 5.3, 10), "#c9a45c", [3.02 + s * 0.24, 2.55, 0.92], [-0.09, 0, 0], 1, 0, "metal"]),
@@ -67,10 +86,10 @@ export function redis(kit, group) {
 	name.position.set(0, 5.75, 0.4);
 	group.add(name);
 
-	const worker = actor(kit, group, { x: -2.35, z: 2.7, turn: 0.3, size: 1.12, hair: "bun", tint: "#4a2b1e", wear: "scrubs", top: "#b8463a", trim: "#7d2a26", legs: "#3a3140", shoes: "#2a2430", headset: "#ffb066", skin: 1 });
+	const worker = actor(kit, group, { x: -2.35, z: 2.7, turn: 0.3, size: 1.12, who: "worker" });
 	const hands = new Vector3(-2.2, 1.2, 3);
 	// Where the request waits. Commands leave from here.
-	const door = new Vector3(0, 0.42, 4.4);
+	const start = new Vector3(0, 0.42, 4.4);
 	const light = new SphereGeometry(0.1, 16, 12);
 	const motes = Array.from({ length: 6 }, () => {
 		const mote = new Mesh(light, kit.glow);
@@ -189,7 +208,7 @@ export function redis(kit, group) {
 			memory = snapshot;
 			if (action === "wait") worker.waits = true;
 			if (action === "handoff") {
-				travel(door, hands, null, () => {
+				travel(start, hands, null, () => {
 					worker.waits = false;
 					worker.joy = 1.8;
 				});
@@ -201,10 +220,10 @@ export function redis(kit, group) {
 					tagged = cell;
 					showMemory();
 				};
-				if (action === "write") travel(door, cell.pos, key, arrive);
+				if (action === "write") travel(start, cell.pos, key, arrive);
 				else {
 					arrive();
-					if (action === "read") travel(cell.pos, door, null);
+					if (action === "read") travel(cell.pos, start, null);
 				}
 			}
 			showMemory();

@@ -184,7 +184,7 @@ export const projects = {
 				head: "50% more requests, zero regressions",
 				points: [
 					"I moved the server from Node.js to Bun, guarded by 179 unit tests",
-					"95% of answers within 19.4 ms, with 50 people at once on 8 million rows",
+					"95% of answers within 19.4 ms: 50 people at once, 8 million rows",
 				],
 				bars: { unit: "requests a second", from: ["Node.js", 600], to: ["Bun", 900] },
 				screens: [`${QC}/003_monitor_machines_bottom_Part.webp`, `${QC}/005_Alerts.webp`],
@@ -224,7 +224,7 @@ export const projects = {
 				flow: [
 					"Mathew's app asks one GraphQL API, signed in through Firebase",
 					"PostGIS finds reports and vets nearby, by real distance",
-					"A push is stored with the notification and checked again before it goes out",
+					"A push is stored with the notification, then checked again before it goes out",
 				],
 				design: {
 					base: "Docker, tested before every release",
@@ -242,8 +242,8 @@ export const projects = {
 				tab: "Results",
 				head: "Safe to change, every single week",
 				points: [
-					"More than 3,100 tests have to pass before a release goes out",
-					"Views are counted in memory and saved every three minutes, not one write per view",
+					"3,100+ tests have to pass before a release goes out",
+					"Views are counted in memory and saved every three minutes",
 				],
 				bars: { unit: "automated tests", from: ["Admin panel", 1069], to: ["Backend", 2085] },
 				screens: ["/imgs/pupzy/rescue.webp", "/imgs/pupzy/adopt.webp"],
@@ -301,7 +301,7 @@ export const projects = {
 				head: "Three times faster with a full house",
 				points: [
 					"100 rooms and 600 players in a local load test: 700 commands, none refused",
-					"I let players of a room share one prepared view instead of building it for each",
+					"The players of a room share one prepared view",
 				],
 				bars: { unit: "seconds to every screen", from: ["Before", 2.33], to: ["After", 0.78] },
 				screens: ["/imgs/Sahsah/002_home_arabic.webp", "/imgs/Sahsah/005_tokens.webp"],
@@ -357,7 +357,7 @@ export const projects = {
 			{
 				tab: "Results",
 				head: "Over 110,000 operations a second",
-				points: ["Measured with the official redis-benchmark: 50 clients, half of the answers within 0.23 ms", "You can try it yourself: the project page runs it in a terminal"],
+				points: ["Measured with the official redis-benchmark: 50 clients, half of the answers within 0.23 ms", "Try it yourself in the terminal on the project page"],
 				bars: { unit: "operations a second", from: ["1 client", 23000], to: ["50 clients", 115000] },
 				screens: ["/imgs/RedisGo/dataflow.webp", "/imgs/RedisGo/architecture.webp"],
 			},

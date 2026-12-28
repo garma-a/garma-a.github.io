@@ -189,6 +189,7 @@
 
 	.room.wide {
 		padding: 0;
+		scroll-margin-top: 76px;
 	}
 
 	.room.code {
@@ -199,83 +200,67 @@
 		padding-bottom: 22vh;
 	}
 
+	.long,
+	.body,
+	.story,
+	.marks,
+	.fact,
+	.flow,
+	.samples {
+		max-width: 68ch;
+	}
+
 	.long {
 		margin-top: 14px;
 		color: var(--ink);
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	.door {
 		margin-top: 18px;
-		font-size: clamp(44px, 5vw, 72px);
-		font-weight: 500;
-		letter-spacing: -0.03em;
-		line-height: 1.05;
-		background: linear-gradient(90deg, #fff, var(--hot) 60%, var(--second));
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+		color: var(--ink);
+		font-family: var(--title);
+		font-size: 44px;
+		font-weight: 600;
+		line-height: 46px;
 	}
 
-	/* ═══ The flow: one line of light with a station for every step ═══ */
 	.flow {
-		position: relative;
 		width: 100%;
-		margin-top: 20px;
+		margin-top: 16px;
 		list-style: none;
 		counter-reset: step;
 	}
 
-	.flow::before {
-		content: "";
-		position: absolute;
-		left: 17px;
-		top: 12px;
-		bottom: 40px;
-		width: 3px;
-		border-radius: 2px;
-		background: linear-gradient(var(--hot), var(--second));
-	}
-
 	.flow li {
 		position: relative;
-		padding: 0 0 18px 54px;
+		padding: 8px 0 8px 28px;
 		counter-increment: step;
-	}
-
-	.flow li:last-child {
-		padding-bottom: 0;
 	}
 
 	.flow li::before {
 		content: counter(step);
 		position: absolute;
 		left: 0;
-		top: 0;
-		display: grid;
-		place-items: center;
-		width: 37px;
-		height: 37px;
-		border-radius: min(var(--round), 50%);
-		background: var(--front);
-		box-shadow:
-			inset 0 1px 0 rgba(255, 255, 255, 0.35),
-			0 3px 0 var(--under),
-			0 0 0 4px var(--key-under);
-		color: #fff;
-		font-size: 17px;
+		top: 10px;
+		color: var(--ink);
+		font-family: var(--title);
+		font-size: 18px;
 		font-weight: 600;
+		line-height: 24px;
 	}
 
 	.flow h3 {
-		padding-top: 4px;
-		font-size: 18px;
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	.flow p {
 		margin-top: 2px;
 		color: var(--soft);
-		font-size: 16px;
-		line-height: 1.5;
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	dl {
@@ -284,20 +269,28 @@
 
 	dt {
 		margin-top: 12px;
-		color: var(--light);
-		font-size: 15px;
+		color: var(--faint);
+		font-size: 13px;
 		font-weight: 500;
+		line-height: 18px;
+		letter-spacing: 0.04em;
 	}
 
 	dd {
-		color: var(--soft);
+		color: var(--ink);
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	.won {
 		margin-top: 18px;
 	}
 
-	/* ═══ Code ═══ */
+	.names .btn[aria-pressed="true"] {
+		color: var(--ink);
+		box-shadow: inset 0 -2px 0 var(--hot);
+	}
+
 	.samples {
 		align-self: stretch;
 		min-width: 0;
@@ -305,29 +298,33 @@
 
 	.file {
 		margin-top: 2px;
-		color: var(--light);
+		color: var(--faint);
 		font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 		font-size: 14px;
+		line-height: 20px;
 		overflow-wrap: anywhere;
 	}
 
 	.insight {
 		margin: 8px 0 12px;
 		color: var(--soft);
-		font-size: 16px;
+		font-size: 17px;
+		line-height: 27px;
 	}
 
 	pre {
 		max-height: 42vh;
 		padding: 16px 18px;
 		overflow: auto;
-		border-radius: min(var(--curve), 14px);
+		border-radius: 14px;
 		background: var(--sunk);
 		box-shadow: inset 0 0 0 1px var(--edge);
-		color: #dfe5ee;
+		color: #e6eae8;
 		font-size: 14px;
 		line-height: 1.55;
 		tab-size: 2;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 
 	pre :global(*) {
@@ -336,7 +333,7 @@
 
 	/* The colours of the code, from the same purple light as everything else. */
 	pre :global(.hljs-comment) {
-		color: #8b97a8;
+		color: #b7c0cc;
 		font-style: italic;
 	}
 
@@ -369,40 +366,24 @@
 			padding-bottom: 14vh;
 		}
 
-		.flow {
-			margin-top: 14px;
-		}
-
-		.flow li {
-			padding: 0 0 13px 46px;
-		}
-
-		.flow li::before {
-			width: 32px;
-			height: 32px;
-			font-size: 15px;
-		}
-
-		.flow::before {
-			left: 15px;
-		}
-
-		.flow h3 {
-			padding-top: 2px;
-			font-size: 17px;
-		}
-
+		.long,
+		.flow h3,
 		.flow p,
 		.insight,
 		dd {
-			font-size: 15px;
-			line-height: 1.45;
+			font-size: 16px;
+			line-height: 24px;
+		}
+
+		.door {
+			font-size: 32px;
+			line-height: 34px;
 		}
 
 		pre {
 			max-height: 44vh;
 			padding: 12px 14px;
-			font-size: 12.5px;
+			font-size: 13px;
 		}
 	}
 

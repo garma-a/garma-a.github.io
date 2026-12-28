@@ -61,6 +61,8 @@
 		display: flex;
 		justify-content: space-between;
 		color: var(--soft);
+		font-size: 16px;
+		line-height: 24px;
 	}
 
 	output {

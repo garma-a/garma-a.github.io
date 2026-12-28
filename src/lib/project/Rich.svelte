@@ -12,7 +12,7 @@
 		background: rgba(255, 255, 255, 0.1);
 		color: var(--light);
 		font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-		font-size: 0.88em;
+		font-size: 0.94em;
 		overflow-wrap: anywhere;
 	}
 </style>

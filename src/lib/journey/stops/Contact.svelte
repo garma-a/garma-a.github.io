@@ -20,11 +20,6 @@
 <div class="part">
 	<h2>Let's talk</h2>
 	<p class="body">I read every message myself. Email is the fastest way.</p>
-	<div class="choices">
-		<a class="btn go" href="mailto:{contact.email}">Send an email</a>
-		<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
-		<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-	</div>
 </div>
 <div class="part">
 	<dl class="facts">
@@ -38,3 +33,8 @@
 	</dl>
 	{#if says && !live}<p class="result" aria-live="polite">“{says}”</p>{/if}
 </div>
+<p class="doors">
+	<a class="btn go" href="mailto:{contact.email}">Send an email</a>
+	<a class="btn" href={resumeUrl} target="_blank" download>Resume</a>
+	<a class="btn" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+</p>

@@ -18,8 +18,7 @@ function screen(kit, parent, url, { x, y, z = 0, high, wide, pole = true, under 
 	parent.add(body);
 	const phone = shape < 0.7;
 	const edge = phone ? 0.07 : 0.09;
-	const { line } = kit.palette;
-	kit.shop.put(body, mold(phone ? [...handset(w, h, line), ...(Math.abs(x) < 1.3 ? handsetWires(w, h) : handsetStand(w, h, y))] : [...monitor(w, h, line), ...(under ? rack(w, under, y) : pole ? monitorStand(h, y) : [])]));
+	kit.shop.put(body, mold(phone ? [...handset(w, h), ...(Math.abs(x) < 1.3 ? handsetWires(w, h) : handsetStand(w, h, y))] : [...monitor(w, h), ...(under ? rack(w, under, y) : pole ? monitorStand(h, y) : [])]));
 	kit.picture(body, url, w, h, 0, 0, 0.012, { whole: true, light: url.includes("/Qc_") ? 1.5 : 1 });
 	// Something large to hit with a finger, bezel included.
 	const face = new Mesh(new PlaneGeometry(w + edge * 2, h + edge * 2), new MeshBasicMaterial({ visible: false }));

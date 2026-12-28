@@ -1,6 +1,6 @@
 import { Euler, Vector3 } from "three";
 import { mix } from "../../palettes.js";
-import { ball, brick, cone, dome, lathe, mold, pill, post, ring } from "../mold.js";
+import { ball, brick, cone, dome, lathe, mold, pill, post, ring, scanned } from "../mold.js";
 
 /* Street furniture and vehicles. Cast in near white where the district tints them. */
 
@@ -14,7 +14,7 @@ const thin = (w, h, d) => {
 	return thins.get(key);
 };
 
-export const lamp = mold(() => {
+export const lamp = scanned("lantern", mold(() => {
 	const iron = "#2a2e38";
 	const parts = [];
 	add(parts, lathe([[0.16, 0], [0.18, 0.04], [0.14, 0.1], [0.1, 0.16], [0.08, 0.22]], 10), iron, [0, 0, 0], [0, 0, 0], 1, 0, "metal");
@@ -33,7 +33,7 @@ export const lamp = mold(() => {
 	add(parts, thin(0.2, 0.025, 0.025), iron, [0.18, 2.32, 0], [0, 0, 0], 1, 0, "metal");
 	add(parts, thin(0.14, 0.2, 0.016), "#8a3040", [0.18, 2.2, 0.02], [0.1, 0.2, 0.05], 1, 0, "cloth");
 	return parts;
-});
+}), 0.98);
 
 export const traffic = mold(() => {
 	const parts = [];
@@ -48,26 +48,7 @@ export const traffic = mold(() => {
 	return parts;
 });
 
-export const bench = mold(() => {
-	const iron = "#2c3038";
-	const wood = "#8a6248";
-	const parts = [];
-	for (const s of [-1, 1]) {
-		add(parts, brick(0.07, 0.08, 0.5, 0.02), iron, [s * 0.72, 0.06, 0], [0, 0, 0], 1, 0, "metal");
-		add(parts, brick(0.06, 0.4, 0.06, 0.015), iron, [s * 0.72, 0.26, 0.18], [0, 0, 0], 1, 0, "metal");
-		add(parts, brick(0.06, 0.52, 0.06, 0.015), iron, [s * 0.72, 0.58, -0.2], [0.18, 0, 0], 1, 0, "metal");
-		add(parts, ring(0.09, 0.014, Math.PI, 8, 5), iron, [s * 0.72, 0.4, 0.16], [0, Math.PI / 2, 0], 1, 0, "metal");
-		add(parts, thin(0.05, 0.05, 0.42), iron, [s * 0.72, 0.46, 0], [0, 0, 0], 1, 0, "metal");
-	}
-	for (let i = 0; i < 6; i++) {
-		const tone = i === 3 ? mix(wood, "#c4a070", 0.35) : wood;
-		add(parts, brick(1.5, 0.04, 0.075, 0.012), tone, [0, 0.46, -0.18 + i * 0.078], [0, 0, 0], 1, 0, "wood");
-	}
-	for (let i = 0; i < 3; i++) add(parts, brick(1.5, 0.038, 0.065, 0.012), wood, [0, 0.62 + i * 0.12, -0.24], [0.18, 0, 0], 1, 0, "wood");
-	return parts;
-});
-
-export const planter = mold(() => {
+export const planter = scanned("planter", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.26, 0], [0.32, 0.04], [0.34, 0.26], [0.3, 0.32]], 10), "#8a7060", [0, 0, 0], [0, 0, 0], 1, 0, "stone");
 	add(parts, post(0.28, 0.28, 0.035, 10), "#4a3a30", [0, 0.3, 0], [0, 0, 0], 1, 0, "stone");
@@ -80,9 +61,9 @@ export const planter = mold(() => {
 	add(parts, ball(0.038, 6, 5), "#b84a68", [0.02, 0.68, -0.08], [0, 0, 0], 1, 0, "leaf");
 	add(parts, thin(0.08, 0.02, 0.18), "#3f7f4c", [0.18, 0.4, 0.16], [0.4, 0.3, 0.2], 1, 0, "leaf");
 	return parts;
-});
+}), 0.95);
 
-export const bin = mold(() => {
+export const bin = scanned("bin", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.15, 0], [0.19, 0.04], [0.21, 0.52], [0.19, 0.6]], 10), "#3a4a42", [0, 0, 0], [0, 0, 0], 1, 0, "metal");
 	add(parts, post(0.22, 0.22, 0.045, 10), "#2a322e", [0, 0.62, 0], [0, 0, 0], 1, 0, "metal");
@@ -90,7 +71,7 @@ export const bin = mold(() => {
 	add(parts, ring(0.17, 0.011, Math.PI * 2, 10, 4), "#2a322e", [0, 0.28, 0], [Math.PI / 2, 0, 0], 1, 0, "metal");
 	add(parts, thin(0.04, 0.18, 0.04), "#2a322e", [0.18, 0.42, 0], [0, 0, 0], 1, 0, "metal");
 	return parts;
-});
+}), 0.9);
 
 export const bollard = mold(() => [
 	[lathe([[0.08, 0], [0.1, 0.04], [0.09, 0.52], [0.07, 0.6], [0.035, 0.64]], 8), "#3a3e48", [0, 0, 0], [0, 0, 0], 1, 0, "metal"],
@@ -238,7 +219,7 @@ export const crates = mold(() => {
 	return parts;
 });
 
-export const ahwa = mold(() => {
+export const ahwa = scanned("cafe", mold(() => {
 	const parts = [];
 	add(parts, lathe([[0.26, 0], [0.3, 0.025], [0.28, 0.05], [0.055, 0.07], [0.048, 0.7], [0.2, 0.72], [0.23, 0.76]], 12), "#c8a060", [0, 0, 0], [0, 0, 0], 1, 0, "gold");
 	for (const [x, z, ry] of [[-0.58, 0.12, 0.45], [0.52, -0.18, -0.55]]) {
@@ -255,7 +236,7 @@ export const ahwa = mold(() => {
 	add(parts, lathe([[0.035, 0], [0.045, 0.018], [0.04, 0.09]], 7), "#8a8680", [0.02, 0.78, 0.12], [0, 0, 0], 1, 0, "metal");
 	add(parts, lathe([[0.02, 0], [0.028, 0.015], [0.018, 0.04]], 7), "#c8a060", [0.02, 0.88, 0.12], [0, 0, 0], 1, 0, "gold");
 	return parts;
-});
+}), 1.05);
 
 export const pole = mold(() => {
 	const parts = [];
@@ -269,6 +250,12 @@ export const pole = mold(() => {
 	add(parts, thin(0.04, 0.5, 0.04), "#5a4a3c", [0.08, 4.5, 0.02], [0, 0, 0], 1, 0, "wood");
 	return parts;
 });
+
+/** It carries the wires, see lines() in index.js. */
+export const wirePole = scanned("pole", mold(() => [
+	[post(0.09, 0.13, 6.1, 8), "#5a4a3c", [0, 3.05, 0], [0, 0, 0], 1, 0, "wood"],
+	[brick(1.2, 0.09, 0.09, 0.018), "#5a4a3c", [0, 5.6, 0], [0, 0, 0], 1, 0, "wood"],
+]));
 
 export const bulbs = mold(() => {
 	const parts = [];
@@ -334,14 +321,14 @@ export const foldSign = mold(() => {
 	return parts;
 });
 
-export const hydrant = mold(() => [
+export const hydrant = scanned("hydrant", mold(() => [
 	[lathe([[0.1, 0], [0.12, 0.04], [0.1, 0.26], [0.075, 0.4], [0.095, 0.46]], 8), "#8a3030", [0, 0, 0], [0, 0, 0], 1, 0, "enamel"],
 	[post(0.035, 0.035, 0.14, 6), "#8a3030", [0.12, 0.26, 0], [0, 0, Math.PI / 2], 1, 0, "enamel"],
 	[post(0.035, 0.035, 0.14, 6), "#8a3030", [-0.12, 0.26, 0], [0, 0, Math.PI / 2], 1, 0, "enamel"],
 	[post(0.03, 0.03, 0.1, 6), "#6a2424", [0, 0.38, 0.1], [Math.PI / 2, 0, 0], 1, 0, "enamel"],
 	[dome(0.075), "#6a2424", [0, 0.48, 0], [0, 0, 0], 1, 0, "enamel"],
 	[ring(0.08, 0.012, Math.PI * 2, 8, 4), "#c8b070", [0, 0.18, 0], [Math.PI / 2, 0, 0], 1, 0, "gold"],
-]);
+]), 0.9);
 
 export const postbox = mold(() => [
 	[brick(0.36, 0.62, 0.3, 0.035), "#8a3030", [0, 0.72, 0], [0, 0, 0], 1, 0, "enamel"],

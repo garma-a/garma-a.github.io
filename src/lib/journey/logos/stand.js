@@ -36,8 +36,13 @@ export function stand(kit, parent, name, { x, z, size = 1.5, turn = 0, tall = 0.
 	parent.add(body);
 
 	const wide = size * 1.02;
-	const { dark, line, metal } = kit.palette;
-	const base = kit.shop.put(body, mold(plinth(wide, tall, 0.92, { stone: mix(dark, "#8a8c98", 0.42), trim: mix(metal, "#c9a86a", 0.6), light: line })));
+	const { dark, metal } = kit.palette;
+	const base = kit.shop.put(body, mold([
+		...plinth(wide, tall, 0.92, { stone: mix(dark, "#8a8c98", 0.42), trim: mix(metal, "#c9a86a", 0.6) }),
+		// The logo turns on a plate with a short axle.
+		[post(0.2, 0.22, 0.03, 26), "#6d7278", [0, tall + 0.012, 0], [0, 0, 0], 1, 0, "metal"],
+		[post(0.024, 0.024, 0.2, 10), "#a4a9ae", [0, tall + 0.1, 0], [0, 0, 0], 1, 0, "metal"],
+	]));
 	const sign = kit.sign(text, Math.min(1.5, wide * 0.94));
 	sign.position.set(0, Math.max(0.2, tall - 0.29), 0.482);
 	body.add(sign);

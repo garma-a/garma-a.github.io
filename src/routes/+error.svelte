@@ -1,9 +1,11 @@
 <script>
-	/* A page that does not exist. The scene stays off: whoever is lost wants a way back, not a download. */
+	/* A page that does not exist. One still picture of the street instead of the scene: whoever is
+	   lost wants a way back, not a download. */
 	import { base } from "$app/paths";
 	import { page } from "$app/stores";
 	import Card from "$lib/Card.svelte";
 	import Header from "$lib/Header.svelte";
+	import { frameName } from "$lib/journey/film.js";
 
 	$: lost = $page.status === 404;
 </script>
@@ -16,73 +18,42 @@
 <Header resumeUrl={`${base}/Backend_CV.pdf`} />
 
 <main>
-	<div class="service" aria-hidden="true"><i></i><i></i></div>
+	<img src="{base}{frameName(8)}" alt="" />
 	<Card>
 		<h1>{$page.status}</h1>
 		{#if lost}
-			<p class="story">Your request took a wrong turn. This service was asleep, and it would like to stay that way.</p>
+			<p class="story">Wrong turn. There is nothing on this street.</p>
 		{:else}
 			<p class="story">Something broke on the way. That was not you. Trying again usually helps.</p>
 		{/if}
 		<p class="ways">
 			<a class="btn go" href="{base}/">Back to the start</a>
-			<a class="btn" href="{base}/#redis">See the projects</a>
+			<a class="btn" href="{base}/#projects">See the projects</a>
 		</p>
 	</Card>
 </main>
 
 <style>
 	main {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		gap: 44px;
+		justify-content: flex-end;
 		min-height: 100vh;
 		min-height: 100svh;
-		padding: 90px 14px 40px;
-		background:
-			radial-gradient(60vmax 22vmax at 50% 72%, rgba(80, 110, 230, 0.45), transparent 70%),
-			linear-gradient(#070b1f, #24346f 60%, #101834);
+		padding: 90px 14px 24px;
+		background: #14161d;
 		color: var(--ink);
 		font-size: 17px;
 	}
 
-	/* One of the glass services from the trip, fast asleep. */
-	.service {
-		position: relative;
-		width: 150px;
-		height: 170px;
-		border-radius: 26px;
-		background: linear-gradient(160deg, rgba(190, 205, 255, 0.5), rgba(70, 95, 210, 0.35) 40%, rgba(20, 30, 90, 0.7));
-		box-shadow:
-			inset 0 0 0 2px rgba(210, 220, 255, 0.5),
-			inset 0 0 40px rgba(110, 140, 255, 0.5),
-			0 40px 60px -20px rgba(80, 110, 230, 0.6);
-		transform-origin: bottom;
-		animation: breath 3.4s ease-in-out infinite alternate;
-	}
-
-	.service i {
+	img {
 		position: absolute;
-		top: 62px;
-		left: 34px;
-		width: 28px;
-		height: 6px;
-		border-radius: 3px;
-		background: #ffffff;
-		box-shadow: 0 0 16px #ff7fae;
-	}
-
-	.service i + i {
-		left: auto;
-		right: 34px;
-	}
-
-	@keyframes breath {
-		to {
-			transform: scale(1.02, 0.965);
-		}
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
 	h1 {
@@ -103,11 +74,5 @@
 		flex-wrap: wrap;
 		gap: 10px;
 		margin-top: 22px;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.service {
-			animation: none;
-		}
 	}
 </style>
